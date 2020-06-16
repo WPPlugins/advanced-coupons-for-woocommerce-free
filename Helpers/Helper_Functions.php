@@ -227,7 +227,7 @@ class Helper_Functions {
     /**
      * Utility function that determines if a plugin is active or not.
      *
-     * @since 1.14
+     * @since 1.0
      * @access public
      *
      * @param string $plugin_basename Plugin base name. Ex. woocommerce/woocommerce.php
@@ -241,6 +241,22 @@ class Helper_Functions {
 
         return is_plugin_active( $plugin_basename );
 
+    }
+
+    /**
+     * Utility function that determines if a plugin is installed or not.
+     * 
+     * @since 1.1
+     * @access public
+     * 
+     * @param string $plugin_basename Plugin base name. Ex. woocommerce/woocommerce.php
+     * @return boolean True if active, false otherwise.
+     */
+    public function is_plugin_installed( $plugin_basename ) {
+
+        $plugin_file_path = trailingslashit( WP_PLUGIN_DIR ) . plugin_basename( $plugin_basename );
+
+        return file_exists( $plugin_file_path );
     }
 
     /**
@@ -488,14 +504,15 @@ class Helper_Functions {
      * This makes sure that it will work for both logged-in and non logged-in users.
      * 
      * @since 1.0
+     * @since 1.1 make sure request is not wc-ajax related if checking for is_cart()
      * @access public
      * 
      * @return bool True if viewing cart page, false otherwise.
      */
     public function is_cart() {
 
-        // if the default is_cart function works, then don't proceed.
-        if ( is_cart() && ! isset( $_REQUEST[ 'cart' ] ) ) return true;
+        // if the default is_cart function works and request is not wc-ajax related, then don't proceed.
+        if ( is_cart() && ! isset( $_REQUEST[ 'cart' ] ) && ! isset( $_REQUEST[ 'wc-ajax' ] ) ) return true;
 
         $protocol = ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] != 'off') || $_SERVER['SERVER_PORT'] == 443) ? "https://" : "http://";
         $url      = $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
@@ -508,6 +525,7 @@ class Helper_Functions {
      * This makes sure that it will work for both logged-in and non logged-in users.
      * 
      * @since 1.0
+     * @since 1.1 wc-ajax request value should only be 'update_order_review'
      * @access public
      * 
      * @return bool True if viewing cart page, false otherwise.
@@ -516,7 +534,7 @@ class Helper_Functions {
 
         if ( ! isset( $_GET[ 'wc-ajax' ] ) ) return false;
 
-        if ( $_REQUEST[ 'wc-ajax' ] === 'apply_coupon' ) return false;
+        if ( $_REQUEST[ 'wc-ajax' ] !== 'update_order_review' ) return false;
 
         // if the default is_checkout function works, then don't proceed.
         if ( is_checkout() ) return true;

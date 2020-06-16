@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Advanced Coupons for WooCommerce\n"
-"POT-Creation-Date: 2020-05-06 07:14+0800\n"
+"POT-Creation-Date: 2020-05-28 10:53+0800\n"
 "PO-Revision-Date: 2016-11-11 14:38+0800\n"
 "Last-Translator: \n"
 "Language-Team: Rymera Web Co <support@advancedcouponsplugin.com>\n"
@@ -21,7 +21,7 @@ msgstr ""
 "X-Poedit-SearchPathExcluded-2: js/lib\n"
 "X-Poedit-SearchPathExcluded-3: js/app\n"
 
-#: Helpers/Helper_Functions.php:309 Models/Cart_Conditions.php:622
+#: Helpers/Helper_Functions.php:325 Models/Cart_Conditions.php:622
 msgid "Guest"
 msgstr ""
 
@@ -616,176 +616,176 @@ msgstr ""
 msgid "Inactive coupon url"
 msgstr ""
 
-#: Models/Script_Loader.php:236
+#: Models/Script_Loader.php:252
 msgid ""
 "This is an empty condition group, just waiting for you to add some "
 "conditions to it…"
 msgstr ""
 
-#: Models/Script_Loader.php:237
+#: Models/Script_Loader.php:253
 msgid "No condition group"
 msgstr ""
 
-#: Models/Script_Loader.php:238
+#: Models/Script_Loader.php:254
 msgid "No products added"
 msgstr ""
 
-#: Models/Script_Loader.php:239
+#: Models/Script_Loader.php:255
 msgid "No categories added"
 msgstr ""
 
-#: Models/Script_Loader.php:240
+#: Models/Script_Loader.php:256
 msgid "Remove condition group"
 msgstr ""
 
-#: Models/Script_Loader.php:241
+#: Models/Script_Loader.php:257
 msgid "Remove condition field"
 msgstr ""
 
-#: Models/Script_Loader.php:242
+#: Models/Script_Loader.php:258
 msgid "Please fill the form properly"
 msgstr ""
 
-#: Models/Script_Loader.php:243
+#: Models/Script_Loader.php:259
 msgid ""
 "The set cart conditions data or part of it is invalid. Please fill the form "
 "properly."
 msgstr ""
 
-#: Models/Script_Loader.php:244
+#: Models/Script_Loader.php:260
 msgid "The value set in \"Non-qualifying button URL\" is not a valid url."
 msgstr ""
 
-#: Models/Script_Loader.php:245
+#: Models/Script_Loader.php:261
 msgid ""
 "You saved the data on an unpublished coupon. To make sure your changes won't "
 "be lost, the coupon will need to be saved. The page will now refresh."
 msgstr ""
 
-#: Models/Script_Loader.php:246
+#: Models/Script_Loader.php:262
 msgid ""
 "Error on saving. Please fill up the conditions, deals and type properly."
 msgstr ""
 
-#: Models/Script_Loader.php:247
+#: Models/Script_Loader.php:263
 msgid "Product selected have already been added."
 msgstr ""
 
-#: Models/Script_Loader.php:248
+#: Models/Script_Loader.php:264
 msgid "Category selected have already been added."
 msgstr ""
 
-#: Models/Script_Loader.php:249
+#: Models/Script_Loader.php:265
 msgid "No. of previous days"
 msgstr ""
 
-#: Models/Script_Loader.php:250
+#: Models/Script_Loader.php:266
 msgid "No. of orders"
 msgstr ""
 
-#: Models/Script_Loader.php:251
+#: Models/Script_Loader.php:267
 msgid "Add Product"
 msgstr ""
 
-#: Models/Script_Loader.php:252
+#: Models/Script_Loader.php:268
 msgid "Add Category"
 msgstr ""
 
-#: Models/Script_Loader.php:253
+#: Models/Script_Loader.php:269
 msgid "No shipping overrides added"
 msgstr ""
 
-#: Models/Script_Loader.php:254
+#: Models/Script_Loader.php:270
 msgid "No shipping overrides to save."
 msgstr ""
 
-#: Models/Script_Loader.php:255
+#: Models/Script_Loader.php:271
 msgid "Condition"
 msgstr ""
 
-#: Models/Script_Loader.php:256
+#: Models/Script_Loader.php:272
 msgid "Selected shipping zone is already added."
 msgstr ""
 
-#: Models/Script_Loader.php:257
+#: Models/Script_Loader.php:273
 msgid "Failed to add condition field."
 msgstr ""
 
-#: Models/Script_Loader.php:259
+#: Models/Script_Loader.php:275
 #: views/coupons/view-cart-condition-group-actions.php:22
 msgid "Add"
 msgstr ""
 
-#: Models/Script_Loader.php:260
+#: Models/Script_Loader.php:276
 msgid "Edit"
 msgstr ""
 
-#: Models/Script_Loader.php:261
+#: Models/Script_Loader.php:277
 #: views/coupons/view-cart-condition-group-actions.php:23
 msgid "Cancel"
 msgstr ""
 
-#: Models/Script_Loader.php:264
+#: Models/Script_Loader.php:280
 msgid "AND"
 msgstr ""
 
-#: Models/Script_Loader.php:265
+#: Models/Script_Loader.php:281
 msgid "OR"
 msgstr ""
 
-#: Models/Script_Loader.php:268
+#: Models/Script_Loader.php:284
 msgid "Product in cart"
 msgstr ""
 
-#: Models/Script_Loader.php:269
+#: Models/Script_Loader.php:285
 msgid "Product category in cart"
 msgstr ""
 
-#: Models/Script_Loader.php:270
+#: Models/Script_Loader.php:286
 msgid "Type to search"
 msgstr ""
 
-#: Models/Script_Loader.php:271
+#: Models/Script_Loader.php:287
 msgid "Quantity"
 msgstr ""
 
-#: Models/Script_Loader.php:272
+#: Models/Script_Loader.php:288
 msgid "Product"
 msgstr ""
 
-#: Models/Script_Loader.php:273
+#: Models/Script_Loader.php:289
 msgid "Product Category"
 msgstr ""
 
-#: Models/Script_Loader.php:276
+#: Models/Script_Loader.php:292
 msgid "EXACTLY"
 msgstr ""
 
-#: Models/Script_Loader.php:277
+#: Models/Script_Loader.php:293
 msgid "ANYTHING EXCEPT"
 msgstr ""
 
-#: Models/Script_Loader.php:278
+#: Models/Script_Loader.php:294
 msgid "MORE THAN"
 msgstr ""
 
-#: Models/Script_Loader.php:279
+#: Models/Script_Loader.php:295
 msgid "LESS THAN"
 msgstr ""
 
-#: Models/Script_Loader.php:282
+#: Models/Script_Loader.php:298
 msgid "Override price"
 msgstr ""
 
-#: Models/Script_Loader.php:283
+#: Models/Script_Loader.php:299
 msgid "Percentage discount"
 msgstr ""
 
-#: Models/Script_Loader.php:284
+#: Models/Script_Loader.php:300
 msgid "Fixed discount"
 msgstr ""
 
-#: Models/Script_Loader.php:285
+#: Models/Script_Loader.php:301
 msgid "No discount"
 msgstr ""
 
@@ -797,101 +797,161 @@ msgstr ""
 msgid "Coupon Applied Successfully"
 msgstr ""
 
-#: Models/Upsell.php:140
+#: Models/Upsell.php:141
+msgid "Auto Apply Coupon (premium)"
+msgstr ""
+
+#: Models/Upsell.php:149
 msgid "Upgrade to premium"
 msgstr ""
 
-#: Models/Upsell.php:187
+#: Models/Upsell.php:185
+msgid "Enable auto apply for this coupon."
+msgstr ""
+
+#: Models/Upsell.php:212
 msgid "Add Products (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:193
+#: Models/Upsell.php:218
 msgid "Scheduler (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:199
+#: Models/Upsell.php:224
 msgid "One Click Apply Notification (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:205
+#: Models/Upsell.php:230
 msgid "Shipping Overrides (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:242
-msgid "Product Quantity In The Cart (Premium)"
-msgstr ""
-
-#: Models/Upsell.php:243
-msgid "Custom Taxonomy Exist In The Cart (Premium)"
-msgstr ""
-
-#: Models/Upsell.php:244
-msgid "Within Hours After Customer Registered (Premium)"
-msgstr ""
-
-#: Models/Upsell.php:245
-msgid "Within Hours After Customer Last Order (Premium)"
-msgstr ""
-
-#: Models/Upsell.php:246
-msgid "Custom User Meta (Premium)"
-msgstr ""
-
-#: Models/Upsell.php:247 Models/Upsell.php:248
-msgid "Custom Cart Item Meta (Premium)"
-msgstr ""
-
-#: Models/Upsell.php:249
-msgid "Total Customer Spend (Premium)"
-msgstr ""
-
-#: Models/Upsell.php:250
-msgid "Has Ordered Before (Premium)"
-msgstr ""
-
-#: Models/Upsell.php:251
-msgid "Restrict by shipping zone and region (Premium)"
+#: Models/Upsell.php:267
+msgid "Reset usage count every:"
 msgstr ""
 
 #: Models/Upsell.php:269
+msgid "Never reset"
+msgstr ""
+
+#: Models/Upsell.php:270
+msgid "Every year (premium)"
+msgstr ""
+
+#: Models/Upsell.php:271
+msgid "Every month (premium)"
+msgstr ""
+
+#: Models/Upsell.php:272
+msgid "Every week (premium)"
+msgstr ""
+
+#: Models/Upsell.php:273
+msgid "Every day (premium)"
+msgstr ""
+
+#: Models/Upsell.php:275
+msgid ""
+"Set the time period to reset the usage limit count. <strong>Yearly:</strong> "
+"resets at start of the year. <strong>Monthly:</strong> resets at start of "
+"the month. <strong>Weekly:</strong> resets at the start of every week (day "
+"depends on the <em>\"Week Starts On\"</em> setting). <strong>Daily:</strong> "
+"resets everyday. Time is always set at 12:00am of the local timezone "
+"settings."
+msgstr ""
+
+#: Models/Upsell.php:296
+msgid "Exclude coupons (premium)"
+msgstr ""
+
+#: Models/Upsell.php:297
+msgid ""
+"This is the advanced version of the \"Individual use only\" field. Coupons "
+"listed here cannot be used in conjunction with this coupon."
+msgstr ""
+
+#: Models/Upsell.php:302
+msgid "Search coupons&hellip;"
+msgstr ""
+
+#: Models/Upsell.php:319
+msgid "Product Quantity In The Cart (Premium)"
+msgstr ""
+
+#: Models/Upsell.php:320
+msgid "Custom Taxonomy Exist In The Cart (Premium)"
+msgstr ""
+
+#: Models/Upsell.php:321
+msgid "Within Hours After Customer Registered (Premium)"
+msgstr ""
+
+#: Models/Upsell.php:322
+msgid "Within Hours After Customer Last Order (Premium)"
+msgstr ""
+
+#: Models/Upsell.php:323
+msgid "Custom User Meta (Premium)"
+msgstr ""
+
+#: Models/Upsell.php:324 Models/Upsell.php:325
+msgid "Custom Cart Item Meta (Premium)"
+msgstr ""
+
+#: Models/Upsell.php:326
+msgid "Total Customer Spend (Premium)"
+msgstr ""
+
+#: Models/Upsell.php:327
+msgid "Has Ordered Before (Premium)"
+msgstr ""
+
+#: Models/Upsell.php:328
+msgid "Shipping Zone And Region (Premium)"
+msgstr ""
+
+#: Models/Upsell.php:346
 msgid ""
 "Combination of Products (Premium) – good when dealing with variable products "
 "or multiple products"
 msgstr ""
 
-#: Models/Upsell.php:270
+#: Models/Upsell.php:347
 msgid ""
 "Product Categories (Premium) – good when you want to trigger or apply a "
 "range of products from a particular category or set of categories"
 msgstr ""
 
-#: Models/Upsell.php:288
+#: Models/Upsell.php:365
 msgid "Any Combination of Products (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:289
+#: Models/Upsell.php:366
 msgid "Product Categories (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:315 Models/Upsell.php:376
+#: Models/Upsell.php:393
+msgid "License"
+msgstr ""
+
+#: Models/Upsell.php:394 Models/Upsell.php:467
 msgid "Upgrade"
 msgstr ""
 
-#: Models/Upsell.php:382 views/premium/view-upgrade-settings-page.php:20
+#: Models/Upsell.php:473 views/premium/view-upgrade-settings-page.php:20
 msgid "Premium Add-on"
 msgstr ""
 
-#: Models/Upsell.php:384
+#: Models/Upsell.php:475
 msgid ""
 "Advanced Coupons Premium adds even more advanced features to your coupons so "
 "you can market your store better."
 msgstr ""
 
-#: Models/Upsell.php:385
+#: Models/Upsell.php:476
 msgid "Click here to read more and upgrade →"
 msgstr ""
 
-#: Models/Upsell.php:492
+#: Models/Upsell.php:604
 #, php-format
 msgid ""
 "<img src=\"%s\" alt=\"Advanced Coupons Premium\" style=\"height: 50px;\" />\n"
@@ -902,62 +962,115 @@ msgid ""
 "pricing &rarr;</a>"
 msgstr ""
 
-#: Models/Upsell.php:500
+#: Models/Upsell.php:612
 #, php-format
 msgid ""
 "You can do advanced BOGO deals in the <a href=\"%s\" target=\"_blank"
 "\">Premium add-on for Advanced Coupons</a>."
 msgstr ""
 
-#: Models/Upsell.php:529
+#: Models/Upsell.php:616
+#, php-format
+msgid ""
+"<img src=\"%s\" alt=\"Advanced Coupons Premium\" />\n"
+"                <h3>Upgrade To Reset Coupon Usage On Timer</h3>\n"
+"                <p>In Advanced Coupons Premium you can reset the usage "
+"counts of a coupon on a timer. This is great for running recurring deals "
+"such as daily deals, giving coupons to influencers to redeem samples and "
+"more.</p>\n"
+"                <a href=\"%s\" target=\"_blank\">See all features & pricing "
+"&rarr;</a>"
+msgstr ""
+
+#: Models/Upsell.php:624
+#, php-format
+msgid ""
+"<img src=\"%s\" alt=\"Advanced Coupons Premium\" />\n"
+"                <h3>Upgrade To Get Advanced Coupons Restrictions</h3>\n"
+"                <p>In Advanced Coupons Premium you can restrict the usage of "
+"this coupon more granularly with other specific coupons. This is great if "
+"you have a coupon that is allowed to work with some coupons but not others.</"
+"p>\n"
+"                <a href=\"%s\" target=\"_blank\">See all features & pricing "
+"&rarr;</a>"
+msgstr ""
+
+#: Models/Upsell.php:632
+#, php-format
+msgid ""
+"<img src=\"%s\" alt=\"Advanced Coupons Premium\" />\n"
+"                <h3>Upgrade To Apply Coupons Automatically</h3>\n"
+"                <p>In Advanced Coupons Premium you can have coupons "
+"automatically apply to a customer’s cart once the Cart Conditions match! "
+"Surprise and delight your customers with auto apply coupons.</p>\n"
+"                <a href=\"%s\" target=\"_blank\">See all features & pricing "
+"&rarr;</a>"
+msgstr ""
+
+#: Models/Upsell.php:665
 #, php-format
 msgid "<a href=\"%s\" target=\"_blank\"><b>Upgrade to Premium</b></a>"
 msgstr ""
 
-#: Models/Upsell.php:623
+#: Models/Upsell.php:777
+msgid "Wholesale Suite for WooCommerce"
+msgstr ""
+
+#: Models/Upsell.php:778
+msgid "Get the #1 rated wholesale solution for WooCommerce."
+msgstr ""
+
+#: Models/Upsell.php:789
+msgid "Advanced Coupons (PREMIUM)"
+msgstr ""
+
+#: Models/Upsell.php:790
 msgid ""
-"We hope you’ve been enjoying the free version of Advanced Coupons. Did you "
-"know there is a Premium add-on?"
+"More advanced BOGO deals, premium cart conditions, auto-apply, free gifts & "
+"more."
 msgstr ""
 
-#: Models/Upsell.php:624
+#: Models/Upsell.php:801
+msgid "WooCommerce Wholesale Prices (Install Free Plugin)"
+msgstr ""
+
+#: Models/Upsell.php:802
 msgid ""
-"It adds even more advanced features to your coupon so you can market your "
-"store better."
+"Lets you easily add wholesale pricing to your existing WooCommerce products."
 msgstr ""
 
-#: Models/Upsell.php:627
-msgid "Click here to see pricing & features  &rarr;"
+#: Models/Upsell.php:841
+msgid "How To Setup Wholesale On Your WooCommerce Store"
 msgstr ""
 
-#: Models/Upsell.php:630
-msgid "Dismiss this notice."
+#: Models/Upsell.php:860
+msgid "How To Grow A WooCommerce Store Using Coupon Deals"
 msgstr ""
 
-#: advanced-coupons-for-woocommerce-free.php:243
+#: advanced-coupons-for-woocommerce-free.php:244
 msgid "Activate this plugin"
 msgstr ""
 
-#: advanced-coupons-for-woocommerce-free.php:243
+#: advanced-coupons-for-woocommerce-free.php:244
 msgid "Click here to activate &rarr;"
 msgstr ""
 
-#: advanced-coupons-for-woocommerce-free.php:245
+#: advanced-coupons-for-woocommerce-free.php:246
 msgid "Install this plugin"
 msgstr ""
 
-#: advanced-coupons-for-woocommerce-free.php:245
+#: advanced-coupons-for-woocommerce-free.php:246
 msgid "Click here to install from WordPress.org repo &rarr;"
 msgstr ""
 
-#: advanced-coupons-for-woocommerce-free.php:247
+#: advanced-coupons-for-woocommerce-free.php:248
 #, php-format
 msgid ""
 "<br/>Please ensure you have the <a href=\"%1$s\" target=\"_blank\">%2$s</a> "
 "plugin installed and activated.<br/>"
 msgstr ""
 
-#: advanced-coupons-for-woocommerce-free.php:254
+#: advanced-coupons-for-woocommerce-free.php:255
 msgid ""
 "<b>Advanced Coupons for WooCommerce Free</b> plugin missing dependency.<br/>"
 msgstr ""
@@ -1088,6 +1201,130 @@ msgstr ""
 msgid "Save Cart Conditions"
 msgstr ""
 
+#: views/notices/view-getting-started-notice.php:6
+msgid "IMPORTANT INFORMATION"
+msgstr ""
+
+#: views/notices/view-getting-started-notice.php:8
+msgid ""
+"Thank you for choosing Advanced Coupons for WooCommerce – the free Advanced "
+"Coupons plugin gives WooCommerce store owners extra features on their "
+"WooCommerce coupons so they can market their stores better."
+msgstr ""
+
+#: views/notices/view-getting-started-notice.php:9
+msgid "Would you like to find out how to drive it?"
+msgstr ""
+
+#: views/notices/view-getting-started-notice.php:12
+msgid "Read The Getting Started Guide &rarr;"
+msgstr ""
+
+#: views/notices/view-getting-started-notice.php:14
+#: views/notices/view-promote-wws-notice.php:34
+msgid "Dismiss"
+msgstr ""
+
+#: views/notices/view-getting-started-notice.php:16
+#: views/notices/view-promote-wws-notice.php:36
+msgid "Dismiss this notice.."
+msgstr ""
+
+#: views/notices/view-old-acfw-plugin-notice.php:54
+msgid "Action required"
+msgstr ""
+
+#: views/notices/view-old-acfw-plugin-notice.php:56
+msgid ""
+"Hey there! Welcome to Advanced Coupons (Free Version). We noticed you "
+"already have the old Advanced Coupons premium plugin installed. The Premium "
+"version is now an add-on to the free version so you’ll need to make sure you "
+"have the latest version of both installed and active."
+msgstr ""
+
+#: views/notices/view-old-acfw-plugin-notice.php:58
+msgid ""
+"You need to update your old copy of Advanced Coupons for WooCommerce now to "
+"access all the new features."
+msgstr ""
+
+#: views/notices/view-old-acfw-plugin-notice.php:62
+#: views/notices/view-old-acfw-plugin-notice.php:67
+msgid "Update Plugin"
+msgstr ""
+
+#: views/notices/view-old-acfw-plugin-notice.php:64
+msgid "License detected. Update ready to proceed."
+msgstr ""
+
+#: views/notices/view-old-acfw-plugin-notice.php:69
+msgid ""
+"License detected, but update data was not yet fetched. Please try refreshing "
+"the page."
+msgstr ""
+
+#: views/notices/view-old-acfw-plugin-notice.php:73
+msgid ""
+"Please install a license so you can update, or deactivate this old plugin."
+msgstr ""
+
+#: views/notices/view-old-acfw-plugin-notice.php:75
+msgid "Install License"
+msgstr ""
+
+#: views/notices/view-old-acfw-plugin-notice.php:76
+msgid "Deactivate"
+msgstr ""
+
+#: views/notices/view-old-acfw-plugin-notice.php:77
+msgid "A valid license is required to update."
+msgstr ""
+
+#: views/notices/view-promote-wws-notice.php:15
+msgid "Activate Plugin"
+msgstr ""
+
+#: views/notices/view-promote-wws-notice.php:18
+msgid "Install Plugin"
+msgstr ""
+
+#: views/notices/view-promote-wws-notice.php:26
+msgid "FREE PLUGIN AVAILABLE"
+msgstr ""
+
+#: views/notices/view-promote-wws-notice.php:28
+msgid ""
+"Hey store owner! Do you sell to wholesale customers? Did you know that "
+"Advanced Coupons has a sister plugin called <strong>Wholesale Suite</strong> "
+"which lets you add wholesale pricing to your existing WooCommerce products? "
+"Best of all, it's free! You can add basic wholesale pricing to your store "
+"and have your wholesale customers make their orders online."
+msgstr ""
+
+#: views/notices/view-promote-wws-notice.php:29
+msgid "<strong>Click here to install WooCommerce Wholesale Prices</strong>"
+msgstr ""
+
+#: views/notices/view-upgrade-notice.php:5
+msgid ""
+"We hope you’ve been enjoying the free version of Advanced Coupons. Did you "
+"know there is a Premium add-on?"
+msgstr ""
+
+#: views/notices/view-upgrade-notice.php:6
+msgid ""
+"It adds even more advanced features to your coupon so you can market your "
+"store better."
+msgstr ""
+
+#: views/notices/view-upgrade-notice.php:9
+msgid "Click here to see pricing & features  &rarr;"
+msgstr ""
+
+#: views/notices/view-upgrade-notice.php:12
+msgid "Dismiss this notice."
+msgstr ""
+
 #: views/premium/view-add-products-panel.php:8
 #, php-format
 msgid ""
@@ -1123,54 +1360,47 @@ msgid ""
 "message when customers qualify."
 msgstr ""
 
-#: views/premium/view-old-acfw-plugin-notice.php:54
-msgid "Action required"
+#: views/premium/view-license-placeholder-settings-page.php:6
+msgid "Advanced Coupons License Activation"
 msgstr ""
 
-#: views/premium/view-old-acfw-plugin-notice.php:56
+#: views/premium/view-license-placeholder-settings-page.php:7
 msgid ""
-"Hey there! Welcome to Advanced Coupons (Free Version). We noticed you "
-"already have the old Advanced Coupons premium plugin installed. The Premium "
-"version is now an add-on to the free version so you’ll need to make sure you "
-"have the latest version of both installed and active."
+"Advanced Coupons comes in two versions - the free version (with feature "
+"limitations) and the Premium add-on."
 msgstr ""
 
-#: views/premium/view-old-acfw-plugin-notice.php:58
+#: views/premium/view-license-placeholder-settings-page.php:8
+msgid "See feature comparison "
+msgstr ""
+
+#: views/premium/view-license-placeholder-settings-page.php:15
+msgid "Your current license for Advanced Coupons:"
+msgstr ""
+
+#: views/premium/view-license-placeholder-settings-page.php:18
+msgid "Upgrade To Premium"
+msgstr ""
+
+#: views/premium/view-license-placeholder-settings-page.php:24
+#: views/premium/view-license-placeholder-settings-page.php:33
+msgid "Free Version"
+msgstr ""
+
+#: views/premium/view-license-placeholder-settings-page.php:25
 msgid ""
-"You need to update your old copy of Advanced Coupons for WooCommerce now to "
-"access all the new features."
+"You are currently using Advanced Coupons for WooCommerce Free on a GPL "
+"license. The free version includes a heap of great extra features for your "
+"WooCommerce coupons. The only requirement for the free version is that you "
+"have WooCommerce installed."
 msgstr ""
 
-#: views/premium/view-old-acfw-plugin-notice.php:62
-#: views/premium/view-old-acfw-plugin-notice.php:67
-msgid "Update Plugin"
+#: views/premium/view-license-placeholder-settings-page.php:29
+msgid "Plan"
 msgstr ""
 
-#: views/premium/view-old-acfw-plugin-notice.php:64
-msgid "License detected. Update ready to proceed."
-msgstr ""
-
-#: views/premium/view-old-acfw-plugin-notice.php:69
-msgid ""
-"License detected, but update data was not yet fetched. Please try refreshing "
-"the page."
-msgstr ""
-
-#: views/premium/view-old-acfw-plugin-notice.php:73
-msgid ""
-"Please install a license so you can update, or deactivate this old plugin."
-msgstr ""
-
-#: views/premium/view-old-acfw-plugin-notice.php:75
-msgid "Install License"
-msgstr ""
-
-#: views/premium/view-old-acfw-plugin-notice.php:76
-msgid "Deactivate"
-msgstr ""
-
-#: views/premium/view-old-acfw-plugin-notice.php:77
-msgid "A valid license is required to update."
+#: views/premium/view-license-placeholder-settings-page.php:30
+msgid "Version"
 msgstr ""
 
 #: views/premium/view-scheduler-panel.php:8

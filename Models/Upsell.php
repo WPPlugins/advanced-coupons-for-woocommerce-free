@@ -126,6 +126,7 @@ class Upsell implements Model_Interface , Initializable_Interface {
      * Register upsell metabox.
      * 
      * @since 1.0
+     * @since 1.1 Add auto apply metabox upsell.
      * @access public
      * 
      * @param string  $post_type Post type.
@@ -134,6 +135,14 @@ class Upsell implements Model_Interface , Initializable_Interface {
     public function register_upsell_metabox( $post_type , $post ) {
         
         if ( $post_type !== 'shop_coupon' ) return;
+
+        add_meta_box( 
+            'acfw-auto-apply-coupon', 
+            __( 'Auto Apply Coupon (premium)', 'advanced-coupons-for-woocommerce-free' ), 
+            array( $this , 'display_auto_apply_upsell_metabox' ),
+            'shop_coupon',
+            'side'
+        );
 
         add_meta_box(
             'acfw-premium-upsell', 
@@ -159,6 +168,22 @@ class Upsell implements Model_Interface , Initializable_Interface {
         <img style="margin-left: -12px;" src="' . $this->_constants->IMAGES_ROOT_URL() . '/premium-add-on-sidebar.png" alt="Advanced Coupons Premium" />
         </a>';
         
+    }
+
+    /**
+     * Display  auto apply upsell metabox content.
+     *
+     * @since 1.0
+     * @access public
+     *
+     * @param int $coupon_id WC_Coupon ID.
+     */
+    public function display_auto_apply_upsell_metabox( $post ) {
+
+        echo '<label>
+            <input id="acfw_auto_apply_coupon_field" type="checkbox" value="yes">
+            ' . __( 'Enable auto apply for this coupon.' , 'advanced-coupons-for-woocommerce-free' ) . '
+        </label>';
     }
 
 
@@ -228,6 +253,58 @@ class Upsell implements Model_Interface , Initializable_Interface {
     }
 
     /**
+     * Advanced usage limits fields.
+     * 
+     * @since 1.1
+     * @access public
+     * 
+     * @param int $coupon_id Coupon ID.
+     */
+    public function upsell_advanced_usage_limits_fields( $coupon_id ) {
+
+        woocommerce_wp_select( array(
+            'id'      => 'reset_usage_limit_period',
+            'label'   => __( 'Reset usage count every:' , 'advanced-coupons-for-woocommerce-free' ),
+            'options' => array(
+                'none'    => __( 'Never reset' , 'advanced-coupons-for-woocommerce-free' ),
+                'yearly'  => __( 'Every year (premium)' , 'advanced-coupons-for-woocommerce-free' ),
+                'monthly' => __( 'Every month (premium)' , 'advanced-coupons-for-woocommerce-free' ),
+                'weekly'  => __( 'Every week (premium)' , 'advanced-coupons-for-woocommerce-free' ),
+                'daily'   => __( 'Every day (premium)' , 'advanced-coupons-for-woocommerce-free' ),
+            ),
+            'description' => __( 'Set the time period to reset the usage limit count. <strong>Yearly:</strong> resets at start of the year. <strong>Monthly:</strong> resets at start of the month. <strong>Weekly:</strong> resets at the start of every week (day depends on the <em>"Week Starts On"</em> setting). <strong>Daily:</strong> resets everyday. Time is always set at 12:00am of the local timezone settings.' , 'advanced-coupons-for-woocommerce-free' ),
+            'desc_tip'    => true,
+            'value'       => 'none'
+        ) );
+
+    }
+
+    /**
+     * Add exclude coupon upsell field in usage restrictions tab.
+     * 
+     * @since 1.1
+     * @access public
+     * 
+     * @param int $coupon_id Coupon ID.
+     */
+    public function uspell_exclude_coupons_restriction( $coupon_id ) {
+
+        woocommerce_wp_select( array(
+            'id'          => 'exclude_coupon_ids',
+            'class'       => 'wc-product-search',
+            'style'       => 'width:50%;',
+            'label'       => __( 'Exclude coupons (premium)' , 'advanced-coupons-for-woocommerce-free' ),
+            'description' => __( 'This is the advanced version of the "Individual use only" field. Coupons listed here cannot be used in conjunction with this coupon.' , 'advanced-coupons-for-woocommerce' ),
+            'desc_tip'    => true,
+            'options'     => array(),
+            'custom_attributes' => array( 
+                'multiple'         => true,
+                'data-placeholder' => __( 'Search coupons&hellip;' , 'advanced-coupons-for-woocommerce-free' )
+            )
+        ) );
+    }
+
+    /**
      * Cart condition premium field options upsell.
      * 
      * @since 1.0
@@ -248,7 +325,7 @@ class Upsell implements Model_Interface , Initializable_Interface {
             'custom-cart-item-meta'      => __( 'Custom Cart Item Meta (Premium)' , 'advanced-coupons-for-woocommerce-free' ),
             'total-customer-spend'       => __( 'Total Customer Spend (Premium)' , 'advanced-coupons-for-woocommerce-free' ),
             'has-ordered-before'         => __( 'Has Ordered Before (Premium)' , 'advanced-coupons-for-woocommerce-free' ),
-            'shipping-zone-region'       => __( 'Restrict by shipping zone and region (Premium)' , 'advanced-coupons-for-woocommerce-free' )
+            'shipping-zone-region'       => __( 'Shipping Zone And Region (Premium)' , 'advanced-coupons-for-woocommerce-free' )
         );
 
         return array_merge( $options , $premium );
@@ -305,6 +382,7 @@ class Upsell implements Model_Interface , Initializable_Interface {
      * Register upsell settings section.
      * 
      * @since 1.0
+     * @since 1.1 Add license placeholder settings page.
      * @access public
      * 
      * @param array $sections ACFW settings sections.
@@ -312,6 +390,7 @@ class Upsell implements Model_Interface , Initializable_Interface {
      */
     public function register_upsell_settings_section( $sections ) {
 
+        $sections[ 'acfw_slmw_settings_section' ] = __( 'License' , 'advanced-coupons-for-woocommerce-free' );
         $sections[ 'acfw_premium' ] = __( 'Upgrade' , 'advanced-coupons-for-woocommerce-free' );
 
         return $sections;
@@ -321,6 +400,7 @@ class Upsell implements Model_Interface , Initializable_Interface {
      * Get upsell settings section fields.
      * 
      * @since 1.0
+     * @since 1.1 Add display for license placeholder settings page.
      * @access public
      * 
      * @param array  $settings        List of settings fields.
@@ -328,31 +408,42 @@ class Upsell implements Model_Interface , Initializable_Interface {
      */
     public function get_upsell_settings_section_fields( $settings , $current_section ) {
 
-        if ( $current_section !== 'acfw_premium' ) return $settings;
+        if ( ! in_array( $current_section , array( 'acfw_premium' , 'acfw_slmw_settings_section' ) ) ) return $settings;
 
         // hide save changes button.
         $GLOBALS[ 'hide_save_button' ] = true;
 
-        return array(
-
+        $settings = array(
             array(
                 'title' => '',
                 'type'  => 'title',
                 'desc'  => '',
-                'id'    => 'acfw_premium_main_title',
-            ),
+                'id'    => 'acfw_upsell_main_title',
+            )
+        );
 
-            array(
+        // display premium upsell content
+        if ( $current_section === 'acfw_premium' ) {
+            $settings[] = array(
                 'type' => 'acfw_premium',
                 'id'   => 'acfw_premium_content'
-            ),
+            );
+        }
+        
+        // display license upsell content
+        if ( $current_section === 'acfw_slmw_settings_section' ) {
+            $settings[] = array(
+                'type' => 'acfw_license_placeholder',
+                'id'   => 'acfw_license_placeholder_content'
+            );
+        }
 
-            array(
-                'type' => 'sectionend',
-                'id'   => 'acfw_premium_sectionend'
-            )
-
+        $settings[] = array(
+            'type' => 'sectionend',
+            'id'   => 'acfw_upsell_end'
         );
+
+        return $settings;
     }
 
     /**
@@ -413,6 +504,27 @@ class Upsell implements Model_Interface , Initializable_Interface {
     }
 
     /**
+     * Render ACFW license placeholder settings content.
+     * 
+     * @since 1.1
+     * @access public
+     * 
+     * @param array $value Array of options data. May vary depending on option type.
+     */
+    public function render_acfw_license_placeholder_content( $value ) {
+
+        $plugin_version = Plugin_Constants::VERSION; ?>
+        <tr valign="top" class="<?php echo esc_attr( $value[ 'id' ] ) . '-row'; ?>">
+            <td colspan="2">
+
+                <?php include $this->_constants->VIEWS_ROOT_PATH() . 'premium' . DIRECTORY_SEPARATOR . 'view-license-placeholder-settings-page.php'; ?>
+
+            </td>
+        </tr>
+        <?php
+    }
+
+    /**
      * Enqueue upgrade settings tab styles and scripts.
      * 
      * @since 1.0
@@ -424,7 +536,7 @@ class Upsell implements Model_Interface , Initializable_Interface {
     public function enqueue_upgrade_settings_scripts( $screen , $post_type ) {
 
         $section = isset( $_GET[ 'section' ] ) ? $_GET[ 'section' ] : '';
-        if ( $screen->id !== 'woocommerce_page_wc-settings' || $section !== 'acfw_premium' ) return;
+        if ( $screen->id !== 'woocommerce_page_wc-settings' || ! in_array( $section , array( 'acfw_premium' , 'acfw_slmw_settings_section' ) ) ) return;
 
         wp_enqueue_style( 'acfwf_upgrade_settings' , $this->_constants->CSS_ROOT_URL() . 'acfw-upgrade-settings.css' , array() , Plugin_Constants::VERSION , 'all' );
     }
@@ -499,6 +611,30 @@ class Upsell implements Model_Interface , Initializable_Interface {
             'bogo_deals_type' => sprintf(
                 __( 'You can do advanced BOGO deals in the <a href="%s" target="_blank">Premium add-on for Advanced Coupons</a>.' , 'advanced-coupons-for-woocommerce-free' ),
                 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=bogo'
+            ),
+            'usage_limits' => sprintf(
+                __( '<img src="%s" alt="Advanced Coupons Premium" />
+                <h3>Upgrade To Reset Coupon Usage On Timer</h3>
+                <p>In Advanced Coupons Premium you can reset the usage counts of a coupon on a timer. This is great for running recurring deals such as daily deals, giving coupons to influencers to redeem samples and more.</p>
+                <a href="%s" target="_blank">See all features & pricing &rarr;</a>' , 'advanced-coupon-for-woocommerce-free' ),
+                $this->_constants->IMAGES_ROOT_URL() . '/acfw-logo.png',
+                'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=usagelimits'
+            ),
+            'usage_restriction' => sprintf(
+                __( '<img src="%s" alt="Advanced Coupons Premium" />
+                <h3>Upgrade To Get Advanced Coupons Restrictions</h3>
+                <p>In Advanced Coupons Premium you can restrict the usage of this coupon more granularly with other specific coupons. This is great if you have a coupon that is allowed to work with some coupons but not others.</p>
+                <a href="%s" target="_blank">See all features & pricing &rarr;</a>' , 'advanced-coupon-for-woocommerce-free' ),
+                $this->_constants->IMAGES_ROOT_URL() . '/acfw-logo.png',
+                'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=usagerestriction'
+            ),
+            'auto_apply' => sprintf(
+                __( '<img src="%s" alt="Advanced Coupons Premium" />
+                <h3>Upgrade To Apply Coupons Automatically</h3>
+                <p>In Advanced Coupons Premium you can have coupons automatically apply to a customer’s cart once the Cart Conditions match! Surprise and delight your customers with auto apply coupons.</p>
+                <a href="%s" target="_blank">See all features & pricing &rarr;</a>' , 'advanced-coupon-for-woocommerce-free' ),
+                $this->_constants->IMAGES_ROOT_URL() . '/acfw-logo.png',
+                'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=autoapply'
             )
         );
 
@@ -569,145 +705,169 @@ class Upsell implements Model_Interface , Initializable_Interface {
     }
 
     /**
-     * Check if screen is eligible to display notice.
-     * 
-     * @since 1.0
-     * @access private
-     * 
-     * @param WP_Screen $screen      Current screen object.
-     * @param string    $post_type   Screen post type.
-     */
-    private function _is_screen_eligible_for_notice( $screen , $post_type ) {
-
-        $tab     = isset( $_GET[ 'tab' ] ) ? $_GET[ 'tab' ] : '';
-        $section = isset( $_GET[ 'section' ] ) ? $_GET[ 'section' ] : '';
-        
-        return $screen->id === 'plugins' || $post_type === 'shop_coupon' || ( $screen->id === 'woocommerce_page_wc-settings' && $tab === 'acfw_settings' && $section !== 'acfw_premium' );
-    }
-
-    /**
      * Display upgrade notice on admin notices.
      * 
      * @since 1.0
+     * @since 1.1 Don't show on ACFW settings upgrade page.
      * @access public
+     * 
+     * @param array $notice_options List of notice options.
+     * @return array Filtered list of notice options.
      */
-    public function display_upgrade_notice_on_admin_notices() {
+    public function register_upgrade_notice_option( $notice_options ) {
 
-        if ( get_option( Plugin_Constants::SHOW_UPGRADE_NOTICE ) !== 'yes' ) return;
+        $tab     = isset( $_GET[ 'tab' ] ) ? $_GET[ 'tab' ] : '';
+        $section = isset( $_GET[ 'section' ] ) ? $_GET[ 'section' ] : '';
 
-        $screen    = get_current_screen();
-        $post_type = get_post_type();
+        if ( $tab !== 'acfw_settings' || $section !== 'acfw_premium' )
+            $notice_options[ 'upgrade' ] = Plugin_Constants::SHOW_UPGRADE_NOTICE;
+
+        return $notice_options;
+    }
+
+    /**
+     * Register upgrade notice view path.
+     * 
+     * @since 1.0
+     * @access public
+     * 
+     * @param array $notice_paths List of notice paths.
+     * @return array Filtered list of notice paths.
+     */
+    public function register_upgrade_notice_view_path( $notice_paths ) {
         
-        if ( !$post_type && isset( $_GET[ 'post_type' ] ) )
-            $post_type = $_GET[ 'post_type' ];
+        $notice_paths[ 'upgrade' ] = $this->_constants->VIEWS_ROOT_PATH() . 'notices/view-upgrade-notice.php';
 
-        // display on all eligible places except for the admin notice.
-        if ( ! $this->_is_screen_eligible_for_notice( $screen , $post_type ) ) return;
-
-        $this->display_upgrade_notice_for_later();
+        return $notice_paths;
     }
 
-    /**
-     * Display upgrade notice.
-     * 
-     * @since 1.0
-     * @access public
-     */
-    public function display_upgrade_notice_for_later( $on_settings = false ) {
-        
-        $notice_class = $on_settings ? 'acfw-notice' : 'notice';
 
-        ?>
-        <div class="<?php echo $notice_class; ?> acfwf-upgrade-premium notice-success is-dismissable">
-            <p><img src="<?php echo $this->_constants->IMAGES_ROOT_URL() . '/acfw-logo.png'; ?>"></p>
-            <p><?php _e( 'We hope you’ve been enjoying the free version of Advanced Coupons. Did you know there is a Premium add-on?' , 'advanced-coupons-for-woocommerce-free' ); ?></p>
-            <p><?php _e( 'It adds even more advanced features to your coupon so you can market your store better.' , 'advanced-coupons-for-woocommerce-free' ); ?>
-            <p>
-                <a class="acfw-upgrade-button" href="https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=adminnotice" target="_blank">
-                    <?php _e( 'Click here to see pricing & features  &rarr;' , 'advanced-coupons-for-woocommerce-free' ); ?>
-                </a>
-            </p>
-            <button type="button" class="notice-dismiss"><span class="screen-reader-text"><?php _e( 'Dismiss this notice.' , 'advanced-coupons-for-woocommerce-free' ); ?></span></button>
-        </div>
-        <?php
-    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | WC Marketing
+    |--------------------------------------------------------------------------
+    */
 
     /**
-     * Display upgrade notice in settings.
+     * Filter through the WC Marketing recommended extensions transient and prepend our extensions.
      * 
-     * @since 1.0
+     * @since 1.1
      * @access public
      * 
-     * @param array  $settings        List of settings fields.
-     * @param string $current_section Current section id.
+     * @param array $recommended_plugins List of recommended plugins.
+     * @return array Filtered list of recommended plugins.
      */
-    public function display_upgrade_notice_in_settings( $settings , $current_section ) {
+    public function filter_wc_marketing_recommended_plugins( $recommended_plugins ) {
 
-        if ( $current_section === 'acfw_premium' || get_option( Plugin_Constants::SHOW_UPGRADE_NOTICE ) !== 'yes' ) return $settings;
-
-        $test = array_merge( array(
-
-            array(
-                'type'  => 'acfw_upgrade_notice_display',
-                'id'    => 'acfw_upgrade_notice_display',
-            ),
-
-        ) , $settings );
-
-        return $test;
-    }
-
-    /**
-     * Render display upgrade notice settings field.
-     * 
-     * @since 1.0
-     * @access public
-     * 
-     * @param array $value Array of options data. May vary depending on option type.
-     */
-    public function render_acfw_display_upgrade_notice_field( $value ) {
-        ?>
-        <tr valign="top" class="<?php echo esc_attr( $value[ 'id' ] ) . '-row'; ?>">
-            <td colspan="2">
-
-                <?php $this->display_upgrade_notice_for_later( true ); ?>
-
-            </td>
-        </tr>
-        <?php
-    }
-
-    /**
-     * Enqueue upgrade notice styles and scripts.
-     * 
-     * @since 1.0
-     * @access public
-     * 
-     * @param WP_Screen $screen    Current screen object.
-     * @param string    $post_type Screen post type.
-     */
-    public function enqueue_upgrade_notice_scripts( $screen , $post_type ) {
-
-        if ( get_option( Plugin_Constants::SHOW_UPGRADE_NOTICE ) !== 'yes' || ! $this->_is_screen_eligible_for_notice( $screen , $post_type ) ) return;
-
-        wp_enqueue_style( 'acfwf_upgrade_notice' , $this->_constants->CSS_ROOT_URL() . 'acfw-upgrade-notice.css' , array() , Plugin_Constants::VERSION , 'all' );
-        wp_enqueue_script( 'acfwf_upgrade_notice' , $this->_constants->JS_ROOT_URL() . 'acfw-upgrade-notice.js' , array( 'jquery' ) , Plugin_Constants::VERSION , true );
-    }
-
-    /**
-     * AJAX dismiss upgrade notice.
-     * 
-     * @since 1.0
-     * @access public
-     */
-    public function ajax_dismiss_upgrade_notice() {
-
-        if ( defined( 'DOING_AJAX' ) && DOING_AJAX && current_user_can( 'manage_woocommerce' ) ) {
-
-            update_option( Plugin_Constants::SHOW_UPGRADE_NOTICE , 'dismissed' );
+        // force fetch WC recommended plugins data if its not yet avaiable or when transient has expired.
+        if ( false === $recommended_plugins ) {
+            remove_filter( 'transient_wc_marketing_recommended_plugins' , array( $this , 'filter_wc_marketing_recommended_plugins' ) );
+            $wcmarketing         = new \Automattic\WooCommerce\Admin\Features\Marketing();
+            $recommended_plugins = $wcmarketing->get_recommended_plugins();
         }
 
-        wp_die();
+        // Show WWS info in recommended extensions when neither WWPP,WWLC and nor are installed.
+        if ( ! $this->_helper_functions->is_plugin_installed( Plugin_Constants::WWPP_PLUGIN_BASENAME )
+            && ! $this->_helper_functions->is_plugin_installed( Plugin_Constants::WWLC_PLUGIN_BASENAME )
+            && ! $this->_helper_functions->is_plugin_installed( Plugin_Constants::WWOF_PLUGIN_BASENAME ) ){
+
+            array_unshift( $recommended_plugins , array(
+                'title'       => __( 'Wholesale Suite for WooCommerce' , 'advanced-coupons-for-woocommerce-free' ),
+                'description' => __( 'Get the #1 rated wholesale solution for WooCommerce.' , 'advanced-coupons-for-woocommerce-free' ),
+                'url'         => 'https://wholesalesuiteplugin.com/bundle/?utm_source=acfwf&utm_medium=wcmarketing&utm_campaign=wcmarketingwwsbundleupsell',
+                'icon'        =>  $this->_constants->IMAGES_ROOT_URL() . 'Wholesale-Suite-Icon-WC-Marketing.png',
+                'product'     => 'wholesale-suite',
+                'plugin'      => 'wholesale-suite'
+            ) );
+        }
+
+        // Show ACFWP upsell when it is not yet installed.
+        if ( ! $this->_helper_functions->is_plugin_installed( Plugin_Constants::PREMIUM_PLUGIN ) ) {
+            array_unshift( $recommended_plugins , array(
+                'title'       => __( 'Advanced Coupons (PREMIUM)' , 'advanced-coupons-for-woocommerce-free' ),
+                'description' => __( 'More advanced BOGO deals, premium cart conditions, auto-apply, free gifts & more.' , 'advanced-coupons-for-woocommerce-free' ),
+                'url'         => 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=wcmarketing&utm_campaign=wcmarketingacfwpupsell',
+                'icon'        =>  $this->_constants->IMAGES_ROOT_URL() . 'Advanced-Coupons-Icon-WC-Marketing.png',
+                'product'     => 'advanced-coupons',
+                'plugin'      => 'advanced-coupons'
+            ) );
+        }
+
+        // Show WWP install plugin link when it is not yet installed.
+        if ( ! $this->_helper_functions->is_plugin_installed( Plugin_Constants::WWP_PLUGIN_BASENAME ) ) {
+            array_unshift( $recommended_plugins , array(
+                'title'       => __( 'WooCommerce Wholesale Prices (Install Free Plugin)' , 'advanced-coupons-for-woocommerce-free' ),
+                'description' => __( 'Lets you easily add wholesale pricing to your existing WooCommerce products.' , 'advanced-coupons-for-woocommerce-free' ),
+                'url'         => htmlspecialchars_decode( wp_nonce_url( 'update.php?action=install-plugin&plugin=woocommerce-wholesale-prices', 'install-plugin_woocommerce-wholesale-prices' ) ),
+                'icon'        =>  $this->_constants->IMAGES_ROOT_URL() . 'Wholesale-Suite-Icon-WC-Marketing.png',
+                'product'     => 'woocommerce-wholesale-prices',
+                'plugin'      => Plugin_Constants::WWP_PLUGIN_BASENAME
+            ) );
+        }
+            
+
+        return $recommended_plugins;
+    }
+
+    /**
+     * Filter through the WC Marketing knowledgebase articles transient and prepend our own articles.
+     * 
+     * @since 1.1
+     * @access public
+     * 
+     * @param array $knowledge_base List of WC kb articles.
+     * @param array Filtered list of WC kb articles.
+     */
+    public function filter_wc_marketing_knowledge_base( $knowledge_base ) {
+
+        // force fetch WC knowledge base data if its not yet avaiable or when transient has expired.
+        if ( false === $knowledge_base ) {
+            remove_filter( 'transient_wc_marketing_knowledge_base' , array( $this , 'filter_wc_marketing_knowledge_base' ) );
+            $wcmarketing    = new \Automattic\WooCommerce\Admin\Features\Marketing();
+            $knowledge_base = $wcmarketing->get_knowledge_base_posts();
+        }
+
+        $acfw_ebook_check = !empty( $knowledge_base ) ? array_filter( $knowledge_base, function( $kb ) {
+            return ( isset( $kb[ 'id' ] ) && $kb[ 'id' ] === 'acfwebook' );
+        }) : array();
+
+        if ( empty( $acfw_ebook_check ) ) {
+            array_unshift(
+                $knowledge_base,
+                array(
+                    'id'            => 'acfwebook',
+                    'title'         => __( 'How To Setup Wholesale On Your WooCommerce Store' , 'advanced-coupons-for-woocommerce-free' ),
+                    'date'          => date( 'Y-m-d\TH:i:s', time() ),
+                    'link'          => 'https://wholesalesuiteplugin.com/free-guide/?utm_source=acfwf&utm_medium=wcmarketing&utm_campaign=knowledgebase',
+                    'author_name'   => 'Josh Kohlbach',
+                    'author_avatar' => 'https://secure.gravatar.com/avatar/2f2da8c07f7031a969ae1bd233437a29?s=32&amp;d=mm&amp;r=g',
+                    'image'         => $this->_constants->IMAGES_ROOT_URL() . 'wws-free-ebook.png'
+                )
+            );
+        }
+
+        $wws_ebook_check = !empty( $knowledge_base ) ? array_filter( $knowledge_base, function( $kb ) {
+            return ( isset( $kb[ 'id' ] ) && $kb[ 'id' ] === 'wwsebook' );
+        }) : array();
+
+        if( empty( $wws_ebook_check ) ) {
+            array_unshift(
+                $knowledge_base,
+                array(
+                    'id'            => 'wwsebook',
+                    'title'         => __( 'How To Grow A WooCommerce Store Using Coupon Deals' , 'advanced-coupons-for-woocommerce-free' ),
+                    'date'          => date( 'Y-m-d\TH:i:s', time() ),
+                    'link'          => 'https://advancedcouponsplugin.com/how-to-grow-your-woocommerce-store-with-coupons/?utm_source=acfwf&utm_medium=wcmarketing&utm_campaign=knowledgebase',
+                    'author_name'   => 'Josh Kohlbach',
+                    'author_avatar' => 'https://secure.gravatar.com/avatar/2f2da8c07f7031a969ae1bd233437a29?s=32&amp;d=mm&amp;r=g',
+                    'image'         => $this->_constants->IMAGES_ROOT_URL() . 'acfw-free-ebook.png'
+                )
+            );
+        }
+
+        return $knowledge_base;
     }
 
 
@@ -726,12 +886,7 @@ class Upsell implements Model_Interface , Initializable_Interface {
      * @access public
      * @implements ACFWF\Interfaces\Initializable_Interface
      */
-    public function initialize() {
-
-        if ( $this->_helper_functions->is_plugin_active( Plugin_Constants::PREMIUM_PLUGIN ) ) return;
-
-        add_action( 'wp_ajax_acfwf_dismiss_upgrade_notice' , array( $this , 'ajax_dismiss_upgrade_notice' ) );
-        
+    public function initialize() {       
     }
 
     /**
@@ -742,6 +897,9 @@ class Upsell implements Model_Interface , Initializable_Interface {
      * @inherit ACFWF\Interfaces\Model_Interface
      */
     public function run() {
+
+        add_filter( 'transient_wc_marketing_recommended_plugins' , array( $this , 'filter_wc_marketing_recommended_plugins' ) );
+        add_filter( 'transient_wc_marketing_knowledge_base' , array( $this , 'filter_wc_marketing_knowledge_base' ) );
 
         if ( $this->_helper_functions->is_plugin_active( Plugin_Constants::PREMIUM_PLUGIN ) ) return;
 
@@ -754,18 +912,19 @@ class Upsell implements Model_Interface , Initializable_Interface {
         add_filter( 'woocommerce_get_settings_acfw_settings' , array( $this , 'get_upsell_settings_section_fields' ) , 10 , 2 );
         add_action( 'acfw_settings_help_section_options' , array( $this , 'help_settings_upgrade_section' ) );
         add_action( 'woocommerce_admin_field_acfw_premium' , array( $this , 'render_acfw_premium_settings_content' ) );
+        add_action( 'woocommerce_admin_field_acfw_license_placeholder' , array( $this , 'render_acfw_license_placeholder_content' ) );
         add_action( 'woocommerce_admin_field_acfw_upgrade_setting_field' , array( $this , 'render_acfw_upgrade_setting_field' ) );
         add_action( 'acfw_after_load_backend_scripts' , array( $this , 'enqueue_upgrade_settings_scripts' ) , 10 , 2 );
         add_action( 'woocommerce_coupon_data_panels' , array( $this , 'display_upsell_panel_views' ) );
+        add_action( 'woocommerce_coupon_options_usage_limit' , array( $this , 'upsell_advanced_usage_limits_fields' ) );
+        add_action( 'woocommerce_coupon_options_usage_restriction' , array( $this , 'uspell_exclude_coupons_restriction' ) );
         add_filter( 'acfw_edit_advanced_coupon_localize' , array( $this , 'add_upsell_localized_script_data_on_edit_advanced_coupon_js' ) );
         add_filter( 'plugin_action_links_' . $this->_constants->PLUGIN_BASENAME() , array( $this , 'plugin_upgrade_action_link' ) , 20 );
 
         add_action( 'admin_init' , array( $this , 'schedule_upgrade_notice_for_later' ) );
         add_action( Plugin_Constants::UPRADE_NOTICE_CRON , array( $this , 'trigger_show_upgrade_notice_for_later' ) );
-        add_action( 'admin_notices' , array( $this , 'display_upgrade_notice_on_admin_notices' ) );
-        add_action( 'acfw_after_load_backend_scripts' , array( $this , 'enqueue_upgrade_notice_scripts' ) , 10 , 2 );
-        add_filter( 'woocommerce_get_settings_acfw_settings' , array( $this , 'display_upgrade_notice_in_settings' ) , 10 , 2 );
-        add_action( 'woocommerce_admin_field_acfw_upgrade_notice_display' , array( $this , 'display_upgrade_notice_for_later' ) );
+        add_filter( 'acfw_admin_notice_option_names' , array( $this , 'register_upgrade_notice_option' ) );
+        add_filter( 'acfw_admin_notice_view_paths' , array( $this , 'register_upgrade_notice_view_path' ) );
     }
 
 }

@@ -426,7 +426,6 @@ class Bootstrap implements Model_Interface {
 
         // Add settings link to plugin action links
         add_filter( 'plugin_action_links_' . $this->_constants->PLUGIN_BASENAME() , array( $this , 'plugin_settings_action_link' ) , 10 );
-
     }
 
 }

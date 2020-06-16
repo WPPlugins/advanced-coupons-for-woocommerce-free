@@ -145,6 +145,14 @@ class Script_Loader implements Model_Interface {
                 'deps'  => array( 'jquery-timepicker' ),
                 'ver'   => Plugin_Constants::VERSION,
                 'media' => 'all'
+            ),
+
+            // ACFW Notices
+            'acfw-notices' => array(
+                'src'   => $this->_constants->CSS_ROOT_URL() . 'acfw-notices.css',
+                'deps'  => array(),
+                'ver'   => Plugin_Constants::VERSION,
+                'media' => 'all'
             )
 
         ) );
@@ -179,6 +187,14 @@ class Script_Loader implements Model_Interface {
             'acfw-settings' => array(
                 'src'    => $this->_constants->JS_ROOT_URL() . 'acfw-settings.js',
                 'deps'   => array( 'jquery' , 'jquery-ui-datepicker' , 'jquery-timepicker' ),
+                'ver'    => Plugin_Constants::VERSION,
+                'footer' => true
+            ),
+
+            // ACFW Notices
+            'acfw-notices' => array(
+                'src'    => $this->_constants->JS_ROOT_URL() . 'acfw-notices.js',
+                'deps'   => array( 'jquery' ),
                 'ver'    => Plugin_Constants::VERSION,
                 'footer' => true
             )

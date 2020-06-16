@@ -3,13 +3,13 @@
  * Plugin Name: Advanced Coupons for WooCommerce Free
  * Plugin URI: https://advancedcouponsplugin.com
  * Description: Advanced Coupons for WooCommerce (Free Version) gives WooCommerce store owners extra coupon features so they can market their stores better.
- * Version: 1.0
+ * Version: 1.1
  * Author: Rymera Web Co
  * Author URI: https://rymera.com.au
  * Requires at least: 5.2
  * Tested up to: 5.4
  * WC requires at least: 3.6.0
- * WC tested up to:      4.1.0
+ * WC tested up to:      4.1.1
  *
  * Text Domain: advanced-coupons-for-woocommerce-free
  * Domain Path: /languages/
@@ -32,6 +32,7 @@ use ACFWF\Models\Cart_Conditions;
 use ACFWF\Models\BOGO_Deals;
 
 use ACFWF\Models\Edit_Coupon;
+use ACFWF\Models\Notices;
 use ACFWF\Models\Upsell;
 use ACFWF\Models\ACFW_Settings;
 use ACFWF\Models\Bootstrap;
@@ -323,7 +324,7 @@ class ACFWF extends Abstract_Main_Plugin_Class {
                 header("Refresh:0");
         }
             
-        include $plugin_constants->VIEWS_ROOT_PATH() . 'premium/view-old-acfw-plugin-notice.php';
+        include $plugin_constants->VIEWS_ROOT_PATH() . 'notices/view-old-acfw-plugin-notice.php';
     }
 
     /**
@@ -397,14 +398,15 @@ class ACFWF extends Abstract_Main_Plugin_Class {
         $cart_conditions  = Cart_Conditions::get_instance( $this , $plugin_constants , $helper_functions );
         $edit_coupon      = Edit_Coupon::get_instance( $this , $plugin_constants , $helper_functions , $cart_conditions );
         $bogo_deals       = BOGO_Deals::get_instance( $this , $plugin_constants , $helper_functions );
+        $notices          = Notices::get_instance( $this , $plugin_constants , $helper_functions );
         $upsell           = Upsell::get_instance( $this , $plugin_constants , $helper_functions );
 
         // third party integration
         $currency_switcher = Currency_Switcher::get_instance( $this , $plugin_constants , $helper_functions );
 
         // boostrap args
-        $initiables     = array( $cart_conditions , $edit_coupon , $bogo_deals , $upsell );
-        $activatables   = array( $edit_coupon );
+        $initiables     = array( $cart_conditions , $edit_coupon , $bogo_deals , $notices, $upsell );
+        $activatables   = array( $edit_coupon , $notices );
         $deactivatables = array();
 
         Bootstrap::get_instance( $this , $plugin_constants , $helper_functions , $activatables , $initiables , $deactivatables );

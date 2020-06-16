@@ -1,3 +1,4 @@
+/*  ACFW premium page */
 .acfwf-upgrade-settings-block {
     width: 100%;
     max-width: 1000px;
@@ -115,4 +116,78 @@
     -webkit-border-radius: 5px;
     border-radius: 5px;
     text-decoration: none;
+}
+
+/*  License placeholder page */
+#license-placeholder {
+    max-width: 860px;
+}
+#license-placeholder * {
+    font-family: "Lato", 'Lato', Helvetica, Arial, Sans-serif;
+}
+#license-placeholder .action-button {
+    display: inline-block;
+    background: #ccc;
+    padding: 12px 30px;
+    font-size: 16px;
+    font-weight: bold;
+    text-decoration: none;
+    color: inherit;
+}
+#license-placeholder .action-button:hover,
+#license-placeholder .action-button:focus {
+    opacity: 0.8;
+}
+#license-placeholder .overview {
+    margin-bottom: 20px;
+}
+#license-placeholder .overview h1 {
+    padding: 0;
+    margin-bottom: 25px;
+    font-size: 22px;
+    line-height: 40px;
+}
+#license-placeholder .overview p {
+    margin-bottom: 15px;
+}
+#license-placeholder .overview .feature-comparison {
+    background: #035E6B;
+    color: #ffffff;
+}
+#license-placeholder .license-info {
+    border: 1px solid #D5D5D5;
+}
+#license-placeholder .license-info .heading {
+    padding: 10px 10px 10px 30px;
+    background: #f5f5f5;
+    border-bottom: 1px solid #D5D5D5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+#license-placeholder .license-info .heading:after {
+    content: '';
+    display: table;
+    clear: both;
+}
+#license-placeholder .license-info .heading .left {
+    width: calc(100% - 221px);
+}
+#license-placeholder .license-info .heading .upgrade-premium {
+    background: #C6CD2E;
+    color: #000000;
+}
+#license-placeholder .license-info .content {
+    background: #ffffff;
+    padding: 35px 30px;
+}
+#license-placeholder .license-info .content h2 {
+    margin: 0 0 10px;
+}
+#license-placeholder .license-info .content table {
+    margin-top: 25px;
+    max-width: 230px;
+}
+#license-placeholder .license-info .content table * {
+    padding: 0;
 }

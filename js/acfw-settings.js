@@ -31,8 +31,10 @@ jQuery(document).ready(function($) {
 
         showNoticeOnSettingsFallback : function() {
             
-            if ( ! $('.notice.acfwf-upgrade-premium').is(':visible') )
-                $('.acfw-notice.acfwf-upgrade-premium').show();
+            if ( ! $('.notice.acfw-admin-notice').is(':visible') )
+                $('.acfw-settings-notice.acfw-admin-notice').show();
+            else
+                $('.acfw-settings-notice.acfw-admin-notice').remove();
         }
 
     };

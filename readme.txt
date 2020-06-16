@@ -1,10 +1,10 @@
 === Smart WooCommerce Coupons by Advanced Coupons ===
 Contributors: jkohlbach, RymeraWebCo, Rymera01
 Donate link:
-Tags: woocommerce coupons, woocommerce bogo, advanced coupons, woocommerce url coupons, coupon roles
+Tags: woocommerce coupons, woocommerce bogo, advanced coupons, woocommerce url coupons, coupon roles, woocommerce coupons plugin
 Requires at least: 3.4
 Tested up to: 5.4.1
-Stable tag: 1.0
+Stable tag: 1.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ Make your WooCommerce coupons smart by adding extra features with Advanced Coupo
 
 = The Best WooCommerce Coupons Plugin =
 
-We believe that every store owner deserves to have the best features on their WooCommerce coupons so they can market their store better. That's why we built Advanced Coupons free version.
+Every store owner deserves to have the best features on their WooCommerce coupons so they can market their store better. That's why we built the free Advanced Coupons WooCommerce coupon plugin.
 
 **ADVANCED COUPONS FOR WOOCOMMERCE FREE VERSION**
 
@@ -27,16 +27,16 @@ We believe that every store owner deserves to have the best features on their Wo
 We've made WooCommerce coupons better so you can:
 
 1. Run WooCommerce BOGO deals
-1. Protect against accidental discount with Cart Conditions (coupon rules)
+1. Protect against accidental discounts with Cart Conditions (coupon rules)
 1. Get organized with coupon categories
-1. Apply WooCommerce URL coupons
+1. Apply coupons with a URL easily (WooCommerce URL coupons)
 1. Restrict WooCommerce coupons by user role
 1. Show WooCommerce coupons on the quick order preview box
 
 > <strong>ADVANCED COUPONS PREMIUM ADD-ON</strong><br />
 > This plugin is the free version of the Advanced Coupons Premium plugin. The premium version of Advanced Coupons adds EVEN MORE WooCommerce coupon enhancements and features.<br /><br />Click here to compare features and purchase the <a href="https://advancedcouponsplugin.com/?utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend">Advanced Coupons for WooCommerce Premium Add-on</a>.
 
-Here's some FREE VERSION features at a glance:
+Here are some FREE VERSION features at a glance:
 
 = WooCommerce BOGO Deals =
 
@@ -44,7 +44,7 @@ WooCommerce BOGO deal coupons, otherwise known as Buy One Get One deals, are VER
 
 Well now you can! With Advanced Coupons WooCommerce BOGO coupons you can easily run a BOGO (Buy One Get One) deal for your store.
 
-It's a much more flexible deal type compared to straight discounts that your customers will love!
+It's a much more flexible WooCommerce coupon type compared to straight discounts that your customers will love!
 
 = Protect Your Profits With Cart Conditions (Coupon Rules) =
 
@@ -62,11 +62,11 @@ And there's dozens more! You can also combine and mix and match cart conditions 
 
 If you've been running a store for a while chances are you have dozens, if not hundreds, of WooCommerce coupons!
 
-WooCommerce Advanced Coupons lets you organise your WooCommerce coupons into categories. 
+WooCommerce Advanced Coupons lets you get smart about how you organise your WooCommerce coupons by giving you the ability to put them into coupon categories. 
 
-You can name categories anything, such as "Support", "Site wide deals", "WooCommerce BOGO deals", "Affiliate Coupons", "Partner Offers" and more.
+You can name categories anything, such as "Support Coupons", "Site wide coupon deals", "WooCommerce BOGO deals", "Affiliate Coupons", "Partner Offers" and more.
 
-= WooCommerce URL Coupons =
+= WooCommerce URL Coupons (Apply WooCommerce Coupons With A Link) =
 
 Have you ever wanted to just give your customers a coupon link to apply a coupon? Well now you can with URL coupons.
 
@@ -84,7 +84,7 @@ Likewise, you can exclude certain user roles from being able to use WooCommerce 
 
 The new quick order preview button on the Orders List in WooCommerce is great, but it doesn't show coupons that were used on the order.
 
-Advanced Coupons will add a list of the coupons that were used on an order so you can quickly see without having to go into the Order edit screen. 
+Advanced Coupons will add a list of the WooCommerce coupons that were used on an order so you can quickly see without having to go into the Order edit screen. 
 
 These small but helpful enhancements speed up your processes dramatically. We're always looking for ways to improve people's workflow.
 
@@ -246,6 +246,11 @@ Thanks,
 Josh Kohlbach
 
 == Changelog ==
+
+= 1.1 =
+* Improvement: Add getting started guide on activation
+* Improvement: Fix naming on shipping zone/region cart condition
+* Bug Fix: Duplicate BOGO notices in certain environments
 
 = 1.0 =
 * Initial release

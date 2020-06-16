@@ -27,15 +27,18 @@ class Plugin_Constants {
     // Plugin configuration constants
     const TOKEN               = 'acfwf';
     const INSTALLED_VERSION   = 'acfwf_installed_version';
-    const VERSION             = '1.0';
+    const VERSION             = '1.1';
     const TEXT_DOMAIN         = 'advanced-coupons-for-woocommerce-free';
     const THEME_TEMPLATE_PATH = 'advanced-coupons-for-woocommerce-free';
     const META_PREFIX         = '_acfw_';
     const PREMIUM_PLUGIN      = 'advanced-coupons-for-woocommerce/advanced-coupons-for-woocommerce.php';
 
-    // Upgrade
-    const UPRADE_NOTICE_CRON = 'acfwf_upgrade_to_premium_cron';
-    const SHOW_UPGRADE_NOTICE = 'acfwf_show_upgrade_to_premium_notice';
+    // Notices
+    const SHOW_GETTING_STARTED_NOTICE = 'acfwf_show_getting_started_notice';
+    const UPRADE_NOTICE_CRON          = 'acfwf_upgrade_to_premium_cron';
+    const SHOW_UPGRADE_NOTICE         = 'acfwf_show_upgrade_to_premium_notice';
+    const PROMOTE_WWS_NOTICE_CRON     = 'acfwf_promote_wws_notice_cron';
+    const SHOW_PROMOTE_WWS_NOTICE     = 'acfwf_show_promote_wws_notice';
 
     // Coupon Meta Constants
     const COUPON_USER_ROLES_RESTRICTION   = 'acfw_coupon_user_roles_restriction';
@@ -106,7 +109,11 @@ class Plugin_Constants {
     // Reports
     const ACFW_REPORTS_TAB = 'acfw_reports';
 
-
+    // Marketing
+    const WWP_PLUGIN_BASENAME  = 'woocommerce-wholesale-prices/woocommerce-wholesale-prices.bootstrap.php';
+    const WWPP_PLUGIN_BASENAME = 'woocommerce-wholesale-prices-premium/woocommerce-wholesale-prices-premium.bootstrap.php';
+    const WWLC_PLUGIN_BASENAME = 'woocommerce-wholesale-lead-capture/woocommerce-wholesale-lead-capture.bootstrap.php';
+    const WWOF_PLUGIN_BASENAME = 'woocommerce-wholesale-order-form/woocommerce-wholesale-order-form.bootstrap.php';
 
 
     /*
