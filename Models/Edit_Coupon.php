@@ -156,6 +156,123 @@ class Edit_Coupon implements Model_Interface , Initializable_Interface , Activat
 
     }
 
+    /**
+     * Override the parent file set for screens that are related for the 'shop_coupon' post type.
+     * 
+     * @since 1.2
+     * @access public
+     * 
+     * @param string $parent_file Parent file name
+     * @return string Filtered parent file name.
+     */
+    public function override_coupon_categories_parent_file( $parent_file ) {
+
+        $screen = get_current_screen();
+
+        $post_type = $screen->post_type;
+        if ( !$post_type && isset( $_GET[ 'post_type' ] ) )
+            $post_type = $_GET[ 'post_type' ];
+
+        if ( is_admin() && isset( $_GET[ 'taxonomy' ] ) && $_GET[ 'taxonomy' ] === Plugin_Constants::COUPON_CAT_TAXONOMY )
+            $parent_file = 'acfw-admin';
+
+        return $parent_file;
+    }
+
+    /**
+     * Add "Coupons" top level menu and transfer all coupon related submenus to it.
+     * 
+     * @since 1.2
+     * @access public
+     * 
+     * @global $submenu Global submenu list.
+     */
+    public function add_coupon_admin_menus() {
+
+        global $submenu;
+
+        $toplevel_slug = 'acfw-admin';
+
+        // filter out all coupon categories related menus under WooCommerce.
+        $wc_coupon_submenus = array_filter( $submenu[ 'woocommerce' ] , function( $s ) {
+            return strpos( $s[2] , Plugin_Constants::COUPON_CAT_TAXONOMY ) !== false;
+        } );
+
+        // remove all coupon categories related submenus under WooCommerce.
+        $submenu[ 'woocommerce' ] = array_filter( $submenu[ 'woocommerce' ], function( $s ) use ( $wc_coupon_submenus ) {
+            return ! in_array( $s , $wc_coupon_submenus );
+        } );
+
+        add_menu_page(
+            '',
+            __( 'Coupons', 'advanced-coupons-for-woocommerce-free' ),
+            'edit_shop_coupons',
+            $toplevel_slug,
+            '',
+            'dashicons-tickets-alt',
+            '55.51'
+        );
+
+        add_submenu_page(
+            $toplevel_slug,
+            '',
+            __( 'All Coupons' , 'advanced-coupons-for-woocommerce-free' ),
+            'edit_shop_coupons',
+            'edit.php?post_type=shop_coupon&acfw'
+        );
+
+        add_submenu_page(
+            $toplevel_slug,
+            '',
+            __( 'Add New' , 'advanced-coupons-for-woocommerce-free' ),
+            'edit_shop_coupons',
+            'post-new.php?post_type=shop_coupon&acfw'
+        );
+
+        add_submenu_page(
+            $toplevel_slug,
+            '',
+            __( 'Coupon Categories' , 'advanced-coupons-for-woocommerce-free' ),
+            'edit_shop_coupons',
+            'edit-tags.php?taxonomy=' . Plugin_Constants::COUPON_CAT_TAXONOMY . '&amp;post_type=shop_coupon'
+        );
+
+        wc_admin_connect_page(
+            array(
+                'id'        => 'shop_coupon_cat',
+                'title'     => __( 'Advanced Coupons' , 'advanced-coupons-for-woocommerce-free' ),
+                'screen_id' => 'edit-shop_coupon_cat',
+                'path'      => 'edit-tags.php?post_type=shop_coupon&taxonomy=' . Plugin_Constants::COUPON_CAT_TAXONOMY,
+                'js_page'   => false
+            )
+        );
+
+        // unset the first submenu entry created by add_menu_page.
+        unset( $submenu[ $toplevel_slug ][0] );
+
+        do_action( 'acfw_register_admin_submenus' , $toplevel_slug );
+    }
+
+    /**
+     * Set custom icon style for Coupon top level admin menu.
+     * 
+     * @since 1.2
+     * @access public
+     */
+    public function coupon_admin_menu_icon_css() {
+        ?>
+        <style type="text/css">
+        #toplevel_page_acfw-admin .wp-menu-image:before {
+            font-family: WooCommerce !important;
+            content: '\e600';
+        }
+        </style>
+        <?php
+    }
+
+
+
+
     /*
     |--------------------------------------------------------------------------
     | Order Preview Popup
@@ -768,20 +885,14 @@ class Edit_Coupon implements Model_Interface , Initializable_Interface , Activat
     /**
      * Manually add coupon categories admin submenu under WooCommerce.
      * 
+     * @deprecated 1.2
+     * 
      * @since 1.0
      * @access public
      * 
      * @global array $submenu WordPress submenu instance list.
      */
     public function coupon_category_admin_menu() {
-
-        global $submenu;
-
-        $submenu[ 'woocommerce' ][] = array(
-            __( 'Coupon Categories' , 'advanced-coupons-for-woocommerce-free' ),
-            'manage_woocommerce',
-            admin_url( 'edit-tags.php?&post_type=shop_coupon&taxonomy=' . Plugin_Constants::COUPON_CAT_TAXONOMY )
-        );
     }
 
     /**
@@ -1107,9 +1218,11 @@ class Edit_Coupon implements Model_Interface , Initializable_Interface , Activat
     | AJAX functions
     |--------------------------------------------------------------------------
     */
-
+    
     /**
      * AJAX search free products.
+     * 
+     * @deprecated 1.2
      *
      * @since 1.0
      * @access public
@@ -1117,6 +1230,19 @@ class Edit_Coupon implements Model_Interface , Initializable_Interface , Activat
      * @global wpdb $wpdb Object that contains a set of functions used to interact with a database.
      */
     public function ajax_search_free_products() {
+
+        $this->ajax_search_products();
+    }
+
+    /**
+     * AJAX search products.
+     *
+     * @since 1.2
+     * @access public
+     *
+     * @global wpdb $wpdb Object that contains a set of functions used to interact with a database.
+     */
+    public function ajax_search_products() {
 
         global $wpdb;
 
@@ -1134,8 +1260,8 @@ class Edit_Coupon implements Model_Interface , Initializable_Interface , Activat
         $like_term     = '%' . $wpdb->esc_like( wc_clean( stripslashes( $_REQUEST['term'] ) ) ) . '%';
 		$post_statuses = current_user_can( 'edit_private_products' ) ? array( 'private', 'publish' ) : array( 'publish' );
 
-		$product_ids = $wpdb->get_col( "
-            SELECT DISTINCT posts.ID FROM {$wpdb->posts} posts
+		$product_ids = $wpdb->get_col( 
+            "SELECT DISTINCT posts.ID FROM {$wpdb->posts} posts
             LEFT JOIN {$wpdb->postmeta} postmeta ON ( posts.ID = postmeta.post_id AND postmeta.meta_key = '_sku' )
             WHERE (
                 posts.post_title LIKE '$like_term'
@@ -1145,18 +1271,18 @@ class Edit_Coupon implements Model_Interface , Initializable_Interface , Activat
             AND ( posts.post_type = 'product_variation' OR ( posts.post_type = 'product' AND posts.post_parent = 0 AND ( SELECT COUNT(posts2.ID) FROM {$wpdb->posts} posts2 WHERE posts2.post_parent = posts.ID AND posts2.post_type IN ( 'product' , 'product_variation' ) ) = 0 ) )
             AND posts.post_status IN ('" . implode( "','" , $post_statuses ) . "')
             $exclude_query
-            ORDER BY posts.post_parent ASC, posts.post_title ASC
-            "
+            ORDER BY posts.post_parent ASC, posts.post_title ASC"
         );
 
         $ids = wp_parse_id_list( $product_ids );
 
 		$product_objects = array_filter( array_map( 'wc_get_product', $ids ), 'wc_products_array_filter_editable' );
         $products        = array();
+        $supported_types = apply_filters( 'acfw_product_search_allowed_types' , array( 'simple' , 'variation' , 'subscription' , 'subscription_variation' ) );
 
         foreach ( $product_objects as $product_object ) {
-			if ( in_array( $product_object->get_type() , apply_filters( 'acfw_product_search_allowed_types' , array( 'simple' , 'variation' ) ) ) )
-			    $products[ $product_object->get_id() ] = rawurldecode( $product_object->get_formatted_name() );
+			if ( in_array( $product_object->get_type() , $supported_types ) )
+			    $products[ $product_object->get_id() ] = wc_clean( rawurldecode( $product_object->get_formatted_name() ) );
 		}
 
         wp_send_json( apply_filters( 'acfw_json_search_products_response', $products ) );
@@ -1271,7 +1397,8 @@ class Edit_Coupon implements Model_Interface , Initializable_Interface , Activat
     
         $this->_register_coupon_category_taxonomy();
         
-        add_action( 'wp_ajax_acfw_search_free_products' , array( $this , 'ajax_search_free_products' ) );
+        add_action( 'wp_ajax_acfw_search_free_products' , array( $this , 'ajax_search_products' ) );
+        add_action( 'wp_ajax_acfw_search_products' , array( $this , 'ajax_search_products' ) );
         add_action( 'wp_ajax_acfw_search_product_category' , array( $this , 'ajax_search_product_category' ) );
         add_action( 'wp_ajax_acfw_search_products' , array( $this , 'ajax_search_simple_variable_products' ) );
     }
@@ -1285,12 +1412,14 @@ class Edit_Coupon implements Model_Interface , Initializable_Interface , Activat
      */
     public function run() {
 
+        add_filter( 'parent_file' , array( $this , 'override_coupon_categories_parent_file' ), 20 );
+        add_action( 'admin_menu' , array( $this , 'add_coupon_admin_menus' ) , 20 );
+        add_action( 'admin_head' , array( $this , 'coupon_admin_menu_icon_css' ) );
         add_action( 'save_post' , array( $this , 'save_url_coupons_data' ) , 10 , 1 );
         add_filter( 'wp_insert_post_data' , array( $this , 'prevent_multiple_spaces_in_coupon_code' ) );
         add_filter( 'woocommerce_admin_order_preview_get_order_details' , array( $this , 'add_coupons_list_in_order_preview_popup' ) , 10 , 2 );
 
         // Coupon categories
-        add_action( 'admin_menu' , array( $this , 'coupon_category_admin_menu' ) );
         add_filter( Plugin_Constants::COUPON_CAT_TAXONOMY . '_row_actions' , array( $this , 'coupon_category_row_actions' ) , 10 , 2 );
         add_action( 'admin_footer' , array( $this , 'remove_bulk_checkbox_default_category' ) );
         add_action( 'user_has_cap' , array( $this , 'prevent_default_category_term_delete' ) , 10 , 3 );

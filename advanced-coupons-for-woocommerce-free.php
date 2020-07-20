@@ -3,13 +3,13 @@
  * Plugin Name: Advanced Coupons for WooCommerce Free
  * Plugin URI: https://advancedcouponsplugin.com
  * Description: Advanced Coupons for WooCommerce (Free Version) gives WooCommerce store owners extra coupon features so they can market their stores better.
- * Version: 1.1
+ * Version: 1.2
  * Author: Rymera Web Co
  * Author URI: https://rymera.com.au
  * Requires at least: 5.2
  * Tested up to: 5.4
  * WC requires at least: 3.6.0
- * WC tested up to:      4.1.1
+ * WC tested up to:      4.3
  *
  * Text Domain: advanced-coupons-for-woocommerce-free
  * Domain Path: /languages/
@@ -26,6 +26,7 @@ use ACFWF\Abstracts\Abstract_Main_Plugin_Class;
 use ACFWF\Interfaces\Model_Interface;
 
 use ACFWF\Models\Objects\Advanced_Coupon;
+use ACFWF\Models\Objects\ACFW_Settings;
 use ACFWF\Models\URL_Coupons;
 use ACFWF\Models\Role_Restrictions;
 use ACFWF\Models\Cart_Conditions;
@@ -34,12 +35,16 @@ use ACFWF\Models\BOGO_Deals;
 use ACFWF\Models\Edit_Coupon;
 use ACFWF\Models\Notices;
 use ACFWF\Models\Upsell;
-use ACFWF\Models\ACFW_Settings;
+use ACFWF\Models\Admin_App;
 use ACFWF\Models\Bootstrap;
 use ACFWF\Models\Script_Loader;
+use ACFWF\Models\WC_Admin_Notes;
 
 use ACFWF\Helpers\Plugin_Constants;
 use ACFWF\Helpers\Helper_Functions;
+
+// REST API
+use ACFWF\Models\REST_API\API_Settings;
 
 // Third party integrations
 use ACFWF\Models\Third_Party_Integrations\Aelia\Currency_Switcher;
@@ -396,21 +401,25 @@ class ACFWF extends Abstract_Main_Plugin_Class {
         $url_coupons      = URL_Coupons::get_instance( $this , $plugin_constants , $helper_functions );
         $role_restriction = Role_Restrictions::get_instance( $this , $plugin_constants , $helper_functions );
         $cart_conditions  = Cart_Conditions::get_instance( $this , $plugin_constants , $helper_functions );
+        $settings         = Admin_App::get_instance( $this , $plugin_constants , $helper_functions );
         $edit_coupon      = Edit_Coupon::get_instance( $this , $plugin_constants , $helper_functions , $cart_conditions );
         $bogo_deals       = BOGO_Deals::get_instance( $this , $plugin_constants , $helper_functions );
         $notices          = Notices::get_instance( $this , $plugin_constants , $helper_functions );
         $upsell           = Upsell::get_instance( $this , $plugin_constants , $helper_functions );
+        $admin_notes      = WC_Admin_Notes::get_instance( $this , $plugin_constants , $helper_functions );
 
         // third party integration
         $currency_switcher = Currency_Switcher::get_instance( $this , $plugin_constants , $helper_functions );
 
         // boostrap args
-        $initiables     = array( $cart_conditions , $edit_coupon , $bogo_deals , $notices, $upsell );
-        $activatables   = array( $edit_coupon , $notices );
+        $initiables     = array( $cart_conditions , $edit_coupon , $bogo_deals , $notices, $upsell , $admin_notes );
+        $activatables   = array( $edit_coupon , $notices , $admin_notes );
         $deactivatables = array();
 
         Bootstrap::get_instance( $this , $plugin_constants , $helper_functions , $activatables , $initiables , $deactivatables );
         Script_Loader::get_instance( $this , $plugin_constants , $helper_functions );
+
+        API_Settings::get_instance( $this , $plugin_constants , $helper_functions );
 
     }
 

@@ -59,6 +59,9 @@
 .acfw-admin-notice .action-wrap a {
     text-decoration: none;
 }
+.acfw-admin-notice .action-wrap .plugin-detected {
+    color: #00556b;
+}
 
 .acfw-admin-notice.acfwf-upgrade-premium p {
     font-size: 16px;
@@ -101,4 +104,20 @@
 .acfw-admin-notice.acfwf-promote-wws-notice .action-wrap .action-button {
     background: #32BA8F;
     color: #ffffff;
+}
+.vex.acfw-review-request .vex-content {
+    width: 502px;
+}
+.vex.acfw-review-request .vex-dialog-button-primary {
+    font-weight: bold;
+}
+.vex.acfw-review-request .vex-dialog-button-snooze,
+.vex.acfw-review-request .vex-dialog-dismiss {
+    background: transparent;
+}
+.vex.acfw-review-request .vex-dialog-message > p { 
+    font-size: 14px;
+}
+.vex.acfw-review-request .vex-dialog-message .acfw-logo {
+    text-align: center;
 }

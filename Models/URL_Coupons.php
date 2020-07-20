@@ -175,7 +175,7 @@ class URL_Coupons implements Model_Interface {
         add_filter( 'woocommerce_coupon_message' , function( $msg , $msg_code , $coupon ) {
 
             $success_message = get_post_meta( $coupon->get_id() , Plugin_Constants::META_PREFIX . 'success_message' , true );
-            return $success_message ? $success_message : $this->_helper_functions->get_option( Plugin_Constants::CUSTOM_SUCCESS_MESSAGE_GLOBAL , __( 'Coupon Applied Successfully' , 'advanced-coupons-for-woocommerce-free' ) );
+            return $success_message ? $success_message : $this->_helper_functions->get_option( Plugin_Constants::CUSTOM_SUCCESS_MESSAGE_GLOBAL , __( 'Coupon applied successfully' , 'advanced-coupons-for-woocommerce-free' ) );
         } , 10 , 3 );
 
         do_action( 'acfw_before_apply_coupon' , $coupon , $coupon_args );
@@ -300,6 +300,13 @@ class URL_Coupons implements Model_Interface {
             'pages' => false
         );
 
+        // flush rewrite rules when transient is set.
+        if ( 'true' == get_transient( Plugin_Constants::COUPON_ENDPOINT . '_flush_rules' ) ) {
+
+            flush_rewrite_rules( false );
+            delete_transient( Plugin_Constants::COUPON_ENDPOINT . '_flush_rules' );
+        }
+
         return $args;
     }
 
@@ -356,6 +363,16 @@ class URL_Coupons implements Model_Interface {
             return $notice ? $notice : '';
     }
 
+    /**
+     * Set transient to force flush rewrite rules when coupon endpoint value is changed.
+     * 
+     * @since 1.2
+     * @access public
+     */
+    public function flush_rewrite_rules_on_coupon_endpoint_change() {
+
+        set_transient( Plugin_Constants::COUPON_ENDPOINT . '_flush_rules' , 'true' , 5 * 60 );
+    }
 
 
 
@@ -380,6 +397,7 @@ class URL_Coupons implements Model_Interface {
         add_filter( 'woocommerce_register_post_type_shop_coupon' , array( $this , 'override_wc_coupon_registration' ) , 10 , 1 );
         add_filter( 'woocommerce_admin_settings_sanitize_option_' . Plugin_Constants::COUPON_ENDPOINT , array( $this , 'sanitize_coupon_endpoint_option_value' ) , 10 , 3 );
         add_filter( 'woocommerce_coupons_enabled' , array( $this , 'hide_coupon_fields' ) );
+        add_action( 'update_option_' . Plugin_Constants::COUPON_ENDPOINT , array( $this , 'flush_rewrite_rules_on_coupon_endpoint_change' ) );
 
         add_action( 'template_redirect' , array( $this , 'implement_url_coupon' ) );
 

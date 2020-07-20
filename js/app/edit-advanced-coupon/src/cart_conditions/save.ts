@@ -142,28 +142,38 @@ function ajax_save( data: any , callback: CallableFunction ) {
  */
 function validate_form_data( form_data: any[] ): boolean {
 
-    let group , field , data , products , condition , value, min;
+    let group , field , data , type , objects , condition , value, min;
 
     for ( group of form_data ) {
         
+        // skip validation for group logic fields.
         if ( group[ "type" ] === "group_logic" )
             continue;
 
+        // invalidate if no fields detected.
         if ( group[ "fields" ] === undefined || group[ "fields" ].length < 1 )
             return false;
 
         for ( field of group[ "fields" ] ) {
 
+            type = field[ "type" ];
             data = field[ "data" ];
 
+            // invalidate if atleast a single field has invalid data.
             if ( data === undefined || data === "" || data === null )
                 return false;
 
-            if ( typeof data == "object" && typeof data.length == "number" )
-                products = data;
-            else if ( typeof data == "object" && data.length === undefined ) {
+            if ( typeof data == "object" && typeof data.length == "number" ) // product quantities field validation
+                objects = data;
+            else if ( type === "product-category" ) { // product category validation
 
-                products  = data[ "products" ];
+                objects   = data[ "value" ];
+                condition = data[ "condition" ];
+                value     = data[ "quantity" ];
+
+            } else if ( typeof data == "object" && data.length === undefined ) { // has ordered before validation
+
+                objects   = data[ "products" ];
                 condition = data[ "condition" ];
                 value     = data[ "value" ];
 
@@ -172,7 +182,7 @@ function validate_form_data( form_data: any[] ): boolean {
 
             min = get_allowed_minimum_value( condition );
 
-            if ( ( products !== undefined && products.length < 1 )
+            if ( ( objects !== undefined && objects.length < 1 )
                 || ( condition !== undefined && ! condition )
                 || ( ! Number.isInteger( value ) && value !== undefined && ! value )
                 || ( Number.isInteger( value ) && value < min )

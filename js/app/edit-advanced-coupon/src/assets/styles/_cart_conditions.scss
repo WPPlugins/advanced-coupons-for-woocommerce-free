@@ -272,7 +272,8 @@
     .custom-taxonomy-field,
     .custom-user-meta-field,
     .custom-cart-item-meta-field,
-    .total-customer-spend-field {
+    .total-customer-spend-field,
+    .product-category-field {
 
         &:after {
             content: '';
@@ -388,6 +389,14 @@
                 width: calc(100% - 300px);
             }
         }
+    }
+
+    .product-category-field {
+
+        .field-control.categories {
+            width: 100%;
+        }
+        
     }
 
     a.remove-condition-group,

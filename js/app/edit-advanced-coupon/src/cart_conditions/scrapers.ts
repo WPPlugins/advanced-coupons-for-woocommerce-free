@@ -41,6 +41,12 @@ export function scrape_condition_field_data( condition_field: HTMLElement ): any
         break;
 
     case "product-category" :
+        temp            = condition_field.querySelector( ".condition-value" );
+        temp2           = condition_field.querySelector( ".condition-select" );
+        temp3           = condition_field.querySelector( ".condition-quantity" );
+        field_data.data = { condition: $( temp2 ).val() , value : $( temp ).val() , quantity : $( temp3 ).val() };
+        break;
+
     case "customer-logged-in-status" :
     case "customer-user-role" :
     case "disallowed-customer-user-role" :

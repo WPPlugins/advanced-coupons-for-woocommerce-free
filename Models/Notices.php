@@ -135,7 +135,8 @@ class Notices implements Model_Interface , Initializable_Interface , Activatable
 
         return apply_filters( 'acfw_admin_notice_option_names' , array(
             'getting_started' => Plugin_Constants::SHOW_GETTING_STARTED_NOTICE,
-            'promote_wws'     => Plugin_Constants::SHOW_PROMOTE_WWS_NOTICE
+            'promote_wws'     => Plugin_Constants::SHOW_PROMOTE_WWS_NOTICE,
+            'review_request'  => Plugin_Constants::SHOW_REVIEW_REQUEST_NOTICE
         ) );
     }
 
@@ -152,7 +153,7 @@ class Notices implements Model_Interface , Initializable_Interface , Activatable
 
         foreach ( $this->get_all_admin_notice_options() as $notice_key => $notice_option ) {
 
-            if ( ! $notice_option || get_option( $notice_option ) !== 'yes' ) continue;
+            if ( ! $notice_option || get_option( $notice_option ) !== 'yes' || $notice_key === 'review_request' ) continue;
 
             $screen    = get_current_screen();
             $post_type = get_post_type();
@@ -180,7 +181,7 @@ class Notices implements Model_Interface , Initializable_Interface , Activatable
 
         foreach ( $this->get_all_admin_notice_options() as $notice_key => $notice_option ) {
 
-            if ( ! $notice_option || get_option( $notice_option ) !== 'yes' ) return;
+            if ( ! $notice_option || get_option( $notice_option ) !== 'yes' || $notice_key === 'review_request' ) return;
 
             $this->print_admin_notice_content( $notice_key , $notice_option , true );
         }
@@ -203,6 +204,7 @@ class Notices implements Model_Interface , Initializable_Interface , Activatable
             'promote_wws'     => $this->_constants->VIEWS_ROOT_PATH() . 'notices/view-promote-wws-notice.php'
         ) );
         
+        $helper_funcs = $this->_helper_functions;
         $notice_class = $on_settings ? 'acfw-settings-notice' : 'notice';
         $acfw_logo    = $this->_constants->IMAGES_ROOT_URL() . '/acfw-logo.png';
         $wws_logo     = $this->_constants->IMAGES_ROOT_URL() . '/wws-logo.png';
@@ -236,6 +238,23 @@ class Notices implements Model_Interface , Initializable_Interface , Activatable
     }
 
     /**
+     * Get review request notice dialog content.
+     * 
+     * @since 1.2
+     * @access private
+     * 
+     * @return string Notice content.
+     */
+    private function _get_review_request_content() {
+
+        $img_logo = $this->_constants->IMAGES_ROOT_URL() . '/acfw-logo.png';
+
+        ob_start();
+        include $this->_constants->VIEWS_ROOT_PATH() . 'notices/view-acfw-review-request.php';
+        return ob_get_clean();
+    }
+
+    /**
      * Enqueue admin notice styles and scripts.
      * 
      * @since 1.1
@@ -248,15 +267,36 @@ class Notices implements Model_Interface , Initializable_Interface , Activatable
 
         if ( ! $this->is_acfw_screen( $screen , $post_type ) || ! current_user_can( 'manage_options' ) ) return;
 
+        $is_enqueued = false;
+
         foreach ( $this->get_all_admin_notice_options() as $notice_key => $notice_option ) {
 
-            if ( ! $check = get_option( $notice_option ) === 'yes' ) continue;
+            if ( get_option( $notice_option ) !== 'yes' ) continue;
 
             wp_enqueue_style( 'acfw-notices' );
             wp_enqueue_script( 'acfw-notices' );
-            
+            $is_enqueued = true;
+
             break;
         }
+
+        $acfw_notices = array( 'dummy' => true );
+
+        if ( $is_enqueued && get_option( Plugin_Constants::SHOW_REVIEW_REQUEST_NOTICE ) === 'yes' ) {
+
+            $acfw_notices = array(
+                'review_request_content' => $this->_get_review_request_content(),
+                'review_link'            => 'https://wordpress.org/support/plugin/advanced-coupons-for-woocommerce-free/reviews/#new-post',
+                'review_actions'         => array(
+                    'review'  => __( 'Review' , 'advanced-coupons-for-woocommerce-free' ),
+                    'snooze'  => __( 'Review later' , 'advanced-coupons-for-woocommerce-free' ),
+                    'dismiss' => __( "Don't show again" , 'advanced-coupons-for-woocommerce-free' )
+                )
+            );
+
+        };
+
+        wp_localize_script( 'acfw-notices', 'acfw_notices', $acfw_notices );
 
     }
 
@@ -270,29 +310,106 @@ class Notices implements Model_Interface , Initializable_Interface , Activatable
     */
 
     /**
-     * Schedule promote WWP plugin notice cron to run after 30 days after activation.
+     * Get notices that needs to be scheduled via cron.
      * 
-     * @since 1.1
+     * @since 1.2
      * @access private
      */
-    private function _schedule_promote_wwp_notice_cron() {
+    private function _get_cron_notices() {
+        
+        return apply_filters( 'acfwf_cron_notices' , array(
+            'promote_wws' => array(
+                'option' => Plugin_Constants::SHOW_PROMOTE_WWS_NOTICE,
+                'days'   => 30
+            ),
+            'review_request' => array(
+                'option' => Plugin_Constants::SHOW_REVIEW_REQUEST_NOTICE,
+                'days'   => 14
+            )
+        ) );
+    }
 
-        if ( wp_next_scheduled( Plugin_Constants::PROMOTE_WWS_NOTICE_CRON ) || get_option( Plugin_Constants::SHOW_PROMOTE_WWS_NOTICE ) ) return;
+    /**
+     * Schedule all notice crons.
+     * 
+     * @since 1.2
+     * @access private
+     */
+    private function _schedule_notice_crons() {
 
-        wp_schedule_single_event( time() + (DAY_IN_SECONDS * 30), Plugin_Constants::PROMOTE_WWS_NOTICE_CRON );
+        $notices = $this->_get_cron_notices();
+
+        foreach ( $notices as $key => $notice )
+            $this->_schedule_single_notice_cron( $key , $notice[ 'option' ] , $notice[ 'days' ] );
+    }
+
+    /**
+     * Schedule a single notice cron.
+     * 
+     * @since 1.2
+     * @access private
+     * 
+     * @param string $key    Notice key.
+     * @param string $option Notice option.
+     * @param int    $days   Number of days delay.
+     */
+    private function _schedule_single_notice_cron( $key , $option , $days ) {
+
+        if ( wp_next_scheduled( Plugin_Constants::NOTICES_CRON , array( $key ) ) || get_option( $option , 'snooze' ) !== 'snooze' ) return;
+
+        wp_schedule_single_event( time() + ( DAY_IN_SECONDS * $days ), Plugin_Constants::NOTICES_CRON , array( $key ) );
     }
 
     /**
      * Trigger to show promote WWP notice.
+     * 
+     * @deprecated 1.2
      * 
      * @since 1.1
      * @access public
      */
     public function trigger_show_promote_wwp_notice() {
 
-        if ( get_option( Plugin_Constants::SHOW_PROMOTE_WWS_NOTICE ) === 'dismissed' ) return;
+        $this->trigger_show_notice( 'promote_wws' );
+    }
 
-        update_option( Plugin_Constants::SHOW_PROMOTE_WWS_NOTICE , 'yes' );
+    /**
+     * Trigger to show a single notice.
+     * 
+     * @since 1.1
+     * @access public
+     */
+    public function trigger_show_notice( $key ) {
+
+        $notices = $this->_get_cron_notices();
+        $notice  = isset( $notices[ $key ] ) ? $notices[ $key ] : array();
+
+        if ( ! isset( $notice[ 'option' ] ) || get_option( $notice[ 'option' ] ) === 'dismissed' ) return;
+
+        update_option( $notice[ 'option' ] , 'yes' );
+    }
+
+    /**
+     * Reschedule a single notice cron based when snoozed.
+     * 
+     * @since 1.2
+     * @access public
+     * 
+     * @param string $key   Notice key.
+     * @param string $value Option value.
+     */
+    public function reschedule_notice_cron( $key , $value ) {
+
+        if ( 'snooze' !== $value ) return;
+
+        $notices = $this->_get_cron_notices();
+        $notice  = isset( $notices[ $key ] ) ? $notices[ $key ] : array();
+
+        // unschedule cron if present.
+        $timestamp = wp_next_scheduled( Plugin_Constants::NOTICES_CRON , array( $key ) );
+        if ( $timestamp ) wp_unschedule_event( $timestamp , Plugin_Constants::NOTICES_CRON , array( $key ) );
+
+        $this->_schedule_single_notice_cron( $key , $notice[ 'option' ] , $notice[ 'days' ] );
     }
 
 
@@ -315,7 +432,10 @@ class Notices implements Model_Interface , Initializable_Interface , Activatable
         if ( defined( 'DOING_AJAX' ) && DOING_AJAX && current_user_can( 'manage_options' ) ) {
 
             $notice_key = isset( $_REQUEST[ 'notice' ] ) ? sanitize_text_field( $_REQUEST[ 'notice' ] ) : '';
-            $this->update_notice_option( $notice_key , 'dismissed' );
+            $response   = isset( $_REQUEST[ 'response' ] ) ? sanitize_text_field( $_REQUEST[ 'response' ] ) : '';
+            $response   = $response == 'snooze' ? 'snooze' : 'dismissed';
+
+            $this->update_notice_option( $notice_key , $response );
         }
 
         wp_die();
@@ -373,11 +493,14 @@ class Notices implements Model_Interface , Initializable_Interface , Activatable
     public function update_notice_option( $notice_key , $value ) {
 
         $notice_options = $this->get_all_admin_notice_options();
+        $option         = isset( $notice_options[ $notice_key ] ) ? $notice_options[ $notice_key ] : null;
 
-        if ( ! isset( $notice_options[ $notice_key ] ) ) return;
+        if ( ! $option ) return;
 
-        update_option( $notice_options[ $notice_key ] , $value );
-    }
+        update_option( $option , $value );
+
+        do_action( 'acfw_notice_updated' , $notice_key , $value , $option );
+    }    
 
 
 
@@ -400,7 +523,7 @@ class Notices implements Model_Interface , Initializable_Interface , Activatable
         if ( get_option( Plugin_Constants::SHOW_GETTING_STARTED_NOTICE ) !== 'dismissed' )
             update_option( Plugin_Constants::SHOW_GETTING_STARTED_NOTICE , 'yes' );
 
-        $this->_schedule_promote_wwp_notice_cron();
+        $this->_schedule_notice_crons();
     }
 
     /**
@@ -430,6 +553,8 @@ class Notices implements Model_Interface , Initializable_Interface , Activatable
         add_filter( 'woocommerce_get_settings_acfw_settings' , array( $this , 'display_acfw_notice_in_settings' ) , 10 , 2 );
         add_action( 'woocommerce_admin_field_acfw_admin_notices_display' , array( $this , 'display_acfw_notices_on_settings' ) );
         add_action( Plugin_Constants::PROMOTE_WWS_NOTICE_CRON , array( $this , 'trigger_show_promote_wwp_notice' ) );
+        add_action( Plugin_Constants::NOTICES_CRON , array( $this , 'trigger_show_notice' ) );
+        add_action( 'acfw_notice_updated' , array( $this , 'reschedule_notice_cron' ) , 10 , 2 );
     }
 
 }

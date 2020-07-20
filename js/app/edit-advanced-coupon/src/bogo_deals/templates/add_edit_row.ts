@@ -27,7 +27,7 @@ export default function add_edit_row_template( type: string , exclude: number[],
             <div class="object-search-wrap">
                 <select class="${ type == "category" ? "product-category-in-cart" : "product-in-cart" } wc-product-search"
                     data-placeholder="${ type_to_search }"
-                    data-action="${ type == "category" ? "acfw_search_product_category" : "acfw_search_free_products" }"
+                    data-action="${ type == "category" ? "acfw_search_product_category" : "acfw_search_products" }"
                     data-exclude="${ esc_attr( JSON.stringify( exclude ) ) }">${ option }</select>
             </div>
         </td>

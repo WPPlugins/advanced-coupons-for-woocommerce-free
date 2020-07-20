@@ -29,7 +29,7 @@ export function update_input_minimum_value() {
     const $select: JQuery  = $(this),
         $field: JQuery     = $select.closest( ".condition-field,.condition-set" ),
         field_type: string = $field.data( "type" ),
-        selector: string   = field_type == "product-quantity" || field_type == "has-ordered-before" ? "input.condition-quantity" : "input.condition-value",
+        selector: string   = field_type == "product-quantity" || field_type == "has-ordered-before" || field_type == "product-category" ? "input.condition-quantity" : "input.condition-value",
         $input: JQuery     = $field.find( selector ),
         condition: string  = $select.val() + "";
 

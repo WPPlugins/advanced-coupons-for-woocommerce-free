@@ -120,6 +120,17 @@ export function add_edit_table_row() {
         return;
     }
 
+    // dont allow negative value for discount/price field.
+    if ( is_deals ) {
+
+        const discount_val = parseFloat( $row.find( "input.discount_value" ).val().toString() );
+
+        if ( discount_val < 0 || isNaN( discount_val ) ) {
+            vex.dialog.alert( acfw_edit_coupon.fill_form_propery_error_msg );
+            return;
+        }
+    }    
+
     const data: any = get_table_row_data( $row , type , is_deals );
     const { category_id , product_id } = data;
 
@@ -201,7 +212,7 @@ function get_table_row_data( $row: JQuery, type: string , is_deals : string ): a
 
     if ( is_deals ) {
         object.discount_type  = $row.find( "select.discount_type" ).val();
-        object.discount_value = $row.find( "input.discount_value" ).val();
+        object.discount_value = parseFloat( $row.find( "input.discount_value" ).val().toString() );
     }
 
     return object;

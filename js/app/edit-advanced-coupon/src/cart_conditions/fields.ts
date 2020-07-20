@@ -101,7 +101,12 @@ export function get_condition_field( condition_type: string , data: any = null, 
     switch( condition_type ) {
 
         case "product-category" :
-            data = data ? data : [];
+            data = data ? data : {};
+
+            // if data is an array (old format) then we build 
+            if ( data.length )
+                data = { condition: ">", value: data, quantity: 0 };
+
             markup += product_category_template( data );
             break;
 

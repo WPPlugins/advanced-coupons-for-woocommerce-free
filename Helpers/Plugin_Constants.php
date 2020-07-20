@@ -27,7 +27,7 @@ class Plugin_Constants {
     // Plugin configuration constants
     const TOKEN               = 'acfwf';
     const INSTALLED_VERSION   = 'acfwf_installed_version';
-    const VERSION             = '1.1';
+    const VERSION             = '1.2';
     const TEXT_DOMAIN         = 'advanced-coupons-for-woocommerce-free';
     const THEME_TEMPLATE_PATH = 'advanced-coupons-for-woocommerce-free';
     const META_PREFIX         = '_acfw_';
@@ -39,6 +39,12 @@ class Plugin_Constants {
     const SHOW_UPGRADE_NOTICE         = 'acfwf_show_upgrade_to_premium_notice';
     const PROMOTE_WWS_NOTICE_CRON     = 'acfwf_promote_wws_notice_cron';
     const SHOW_PROMOTE_WWS_NOTICE     = 'acfwf_show_promote_wws_notice';
+    const SHOW_REVIEW_REQUEST_NOTICE  = 'acfwf_show_review_request_notice';
+    const NOTICES_CRON                = 'acfwf_notices_cron';
+
+    // WC Admin
+    const REGISTER_WC_ADMIN_NOTE = 'acfwf_register_wc_admin_note';
+    const DISMISS_WC_ADMIN_NOTE  = 'acfwf_dismiss_wc_admin_note';
 
     // Coupon Meta Constants
     const COUPON_USER_ROLES_RESTRICTION   = 'acfw_coupon_user_roles_restriction';
@@ -56,6 +62,9 @@ class Plugin_Constants {
 
     // Order Meta
     const ORDER_BOGO_DISCOUNTS = 'acfw_order_bogo_discounts';
+
+    // REST API
+    const REST_API_NAMESPACE = 'coupons/v1';
 
     // Settings Constants
 
@@ -134,7 +143,8 @@ class Plugin_Constants {
         $this->_CSS_ROOT_URL          = $this->_PLUGIN_DIR_URL . 'css/';
         $this->_IMAGES_ROOT_URL       = $this->_PLUGIN_DIR_URL . 'images/';
         $this->_JS_ROOT_URL           = $this->_PLUGIN_DIR_URL . 'js/';
-
+        
+        $this->_JS_ROOT_PATH          = $this->_PLUGIN_DIR_PATH . 'js/';
         $this->_VIEWS_ROOT_PATH       = $this->_PLUGIN_DIR_PATH . 'views/';
         $this->_TEMPLATES_ROOT_PATH   = $this->_PLUGIN_DIR_PATH . 'templates/';
         $this->_LOGS_ROOT_PATH        = $this->_PLUGIN_DIR_PATH . 'logs/';
@@ -187,6 +197,10 @@ class Plugin_Constants {
 
     public function JS_ROOT_URL() {
         return $this->_JS_ROOT_URL;
+    }
+
+    public function JS_ROOT_PATH() {
+        return $this->_JS_ROOT_PATH;
     }
 
     public function VIEWS_ROOT_PATH() {

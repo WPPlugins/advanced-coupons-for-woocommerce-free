@@ -3,8 +3,8 @@ Contributors: jkohlbach, RymeraWebCo, Rymera01
 Donate link:
 Tags: woocommerce coupons, woocommerce bogo, advanced coupons, woocommerce url coupons, coupon roles, woocommerce coupons plugin
 Requires at least: 3.4
-Tested up to: 5.4.1
-Stable tag: 1.1
+Tested up to: 5.4.2
+Stable tag: 1.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -246,6 +246,14 @@ Thanks,
 Josh Kohlbach
 
 == Changelog ==
+
+= 1.2 =
+* Feature: Add Suggestions and actions to WC Inbox
+* Feature: WooCommerce Subscriptions Integration
+* Improvement: Allow quantity check for product categories cart condition
+* Improvement: Code improvements
+* Bug Fix: Able to set negative value in a BOGO specific product discounts
+* Bug Fix: Premium plugin upsell notice still showing when ACFWP added but not installed
 
 = 1.1 =
 * Improvement: Add getting started guide on activation

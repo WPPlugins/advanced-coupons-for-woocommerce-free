@@ -150,7 +150,7 @@ class Script_Loader implements Model_Interface {
             // ACFW Notices
             'acfw-notices' => array(
                 'src'   => $this->_constants->CSS_ROOT_URL() . 'acfw-notices.css',
-                'deps'  => array(),
+                'deps'  => array( 'vex' , 'vex-theme-plain' ),
                 'ver'   => Plugin_Constants::VERSION,
                 'media' => 'all'
             )
@@ -194,7 +194,7 @@ class Script_Loader implements Model_Interface {
             // ACFW Notices
             'acfw-notices' => array(
                 'src'    => $this->_constants->JS_ROOT_URL() . 'acfw-notices.js',
-                'deps'   => array( 'jquery' ),
+                'deps'   => array( 'jquery' , 'vex' ),
                 'ver'    => Plugin_Constants::VERSION,
                 'footer' => true
             )

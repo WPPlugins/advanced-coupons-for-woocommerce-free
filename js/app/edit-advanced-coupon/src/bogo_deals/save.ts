@@ -187,6 +187,7 @@ export function clear_bogo_deals() {
 export function update_combined_products_list() {
     
     const $table: JQuery   = $(this).closest( "table.combined-products-form" ),
+        current_data: any  = $table.data( "combined" ),
         $options: JQuery   = $table.find( ".wc-product-search option:selected" ),
         quantity: number   = parseInt( $table.find( "input.condition-quantity" ).val() + "" ),
         conditions: any    = { products : [] , quantity : quantity },
@@ -195,10 +196,21 @@ export function update_combined_products_list() {
     if ( is_deals ) {
 
         const $discount_type: JQuery = $table.find( "select.discount_type" ),
-            $discount_value: JQuery  = $table.find( "input.discount_value" );
+            $discount_value: JQuery  = $table.find( "input.discount_value" ),
+            discount_val: number      = parseFloat( $discount_value.val().toString() );
 
-        conditions.discount_type  = $discount_type.val();
-        conditions.discount_value = $discount_value.val();
+        if ( discount_val < 0 || isNaN( discount_val ) ) {
+
+            $discount_value.val( current_data ? current_data.discount_value : '' );
+            vex.dialog.alert( acfw_edit_coupon.fill_form_propery_error_msg );
+            return;
+
+        } else {
+
+            conditions.discount_type  = $discount_type.val();
+            conditions.discount_value = $discount_value.val();
+
+        }
     }
 
     let $temp , x;

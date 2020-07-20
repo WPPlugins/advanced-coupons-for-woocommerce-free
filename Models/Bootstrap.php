@@ -8,7 +8,7 @@ use ACFWF\Interfaces\Activatable_Interface;
 use ACFWF\Interfaces\Initializable_Interface;
 use ACFWF\Interfaces\Deactivatable_Interface;
 
-use ACFWF\Models\ACFW_Settings;
+use ACFWF\Models\Objects\ACFW_Settings;
 
 use ACFWF\Helpers\Plugin_Constants;
 use ACFWF\Helpers\Helper_Functions;
@@ -385,7 +385,12 @@ class Bootstrap implements Model_Interface {
      */
     public function plugin_settings_action_link( $links ) {
 
-            $settings_link = '<a href="admin.php?page=wc-settings&tab=acfw_settings">' . __( 'Settings' , 'advanced-coupons-for-woocommerce-free' ) . '</a>';
+            $href = admin_url( 'admin.php?page=acfw-settings' );
+
+            if ( $this->_helper_functions->is_plugin_active( Plugin_Constants::PREMIUM_PLUGIN ) && version_compare( ACFWP()->Plugin_Constants->VERSION , '2.2' , '<' ) )
+                $href = admin_url( 'admin.php?page=wc-settings&tab=acfw_settings' );
+
+            $settings_link = '<a href="' . $href . '">' . __( 'Settings' , 'advanced-coupons-for-woocommerce-free' ) . '</a>';
             array_unshift( $links , $settings_link );
 
         return $links;
@@ -418,6 +423,10 @@ class Bootstrap implements Model_Interface {
         // Register Settings Page
         // We half to do it this way due to how WooCommerce do its thing
         add_filter( "woocommerce_get_settings_pages" , function( $settings ) {
+
+            // hide ACFW settings in WC settings page if set to true.
+            if ( apply_filters( 'acfw_hide_wc_settings_tab' , false ) ) 
+                return $settings;
 
             $settings[] = new ACFW_Settings( $this->_constants , $this->_helper_functions );
             return $settings;

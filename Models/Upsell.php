@@ -872,6 +872,104 @@ class Upsell implements Model_Interface , Initializable_Interface {
 
 
 
+    
+    /*
+    |--------------------------------------------------------------------------
+    | Upsell admin app page.
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * Register upsell admin app page.
+     * 
+     * @since 1.2
+     * @access public
+     * 
+     * @param array $app_pages List of app pages.
+     * @return array Filtered list of app pages.
+     */
+    public function register_upsell_admin_app_page( $app_pages , $show_app ) {
+
+        $app_pages[ 'acfw-premium' ] = array(
+            'label' => __( 'Upgrade to Premium' , 'advanced-coupons-for-woocommerce-free' ),
+            'slug'  => $show_app ? 'acfw-premium' : 'wc-settings&tab=acfw_settings&section=acfw_premium',
+            'page'  => 'premium_upgrade'
+        );
+
+        return $app_pages;
+    }
+
+    /**
+     * Append upsell data for admin app page localized script.
+     * 
+     * @since 1.2
+     * @access public
+     * 
+     * @param array $data Localized data.
+     * @return array Filtered localized data.
+     */
+    public function upsell_localized_data_for_admin_app( $data ) {
+
+        $data[ 'coupon_nav' ][ 'premium' ] = __( 'Upgrade to Premium' , 'advanced-coupons-for-woocommerce-free' );
+
+        $data[ 'premium_page' ] = array(
+            'image'  => $this->_constants->IMAGES_ROOT_URL() . '/acfw-logo-alt.png',
+            'title'  => __( '<strong>Free</strong> vs <strong>Premium</strong>' , 'advanced-coupons-for-woocommerce-free' ),
+            'desc'   => __( 'If you are serious about growing your sales within your WooCommerce store then the Premium add-on to the free Advanced Coupons for WooCommerce plugin that you are currently using can help you.' , 'advanced-coupons-for-woocommerce-free' ),
+            'header' => array(
+                'feature' => __( 'Features' , 'advanced-coupons-for-woocommerce-free' ),
+                'free'    => __( 'Free Plugin' , 'advanced-coupons-for-woocommerce-free' ),
+                'premium' => __( 'Premium Add-on' , 'advanced-coupons-for-woocommerce-free' )
+            ),
+            'rows' => array(
+                array(
+                    'feature' => __( 'Restrict Applying Coupons Using Cart Conditions' , 'advanced-coupons-for-woocommerce-free' ),
+                    'free'    => __( 'Basic set of cart conditions only' , 'advanced-coupons-for-woocommerce-free' ),
+                    'premium' => __( 'Advanced cart conditions to let you control exactly when coupons should be allowed to apply.' , 'advanced-coupons-for-woocommerce-free' )
+                ),
+                array(
+                    'feature' => __( 'Run BOGO deals with coupons' , 'advanced-coupons-for-woocommerce-free' ),
+                    'free'    => __( 'Simple BOGO deals only' , 'advanced-coupons-for-woocommerce-free' ),
+                    'premium' => __( 'Run advanced BOGO deals with multiple products or across product categories.' , 'advanced-coupons-for-woocommerce-free' )
+                ),
+                array(
+                    'feature' => __( 'Schedule coupon start and end date' , 'advanced-coupons-for-woocommerce-free' ),
+                    'free'    => __( 'Only WordPress scheduled post' , 'advanced-coupons-for-woocommerce-free' ),
+                    'premium' => __( 'Show a nice message before and after specific start/end dates so you can recapture lost sales.' , 'advanced-coupons-for-woocommerce-free' )
+                ),
+                array(
+                    'feature' => __( 'One-click Apply Notifications' , 'advanced-coupons-for-woocommerce-free' ),
+                    'free'    => __( 'Not available' , 'advanced-coupons-for-woocommerce-free' ),
+                    'premium' => __( 'Show a message at the cart with a one-click apply button when the customer is eligible for a coupon.' , 'advanced-coupons-for-woocommerce-free' )
+                ),
+                array(
+                    'feature' => __( 'Auto Apply Coupons' , 'advanced-coupons-for-woocommerce-free' ),
+                    'free'    => __( 'Not available' , 'advanced-coupons-for-woocommerce-free' ),
+                    'premium' => __( 'Automatically apply a coupon to the cart when a customer becomes eligible.' , 'advanced-coupons-for-woocommerce-free' )
+                ),
+                array(
+                    'feature' => __( 'Shipping Override Coupons' , 'advanced-coupons-for-woocommerce-free' ),
+                    'free'    => __( 'Not available' , 'advanced-coupons-for-woocommerce-free' ),
+                    'premium' => __( "Run more creative discounts on your store's shipping methods." , 'advanced-coupons-for-woocommerce-free' )
+                ),
+                array(
+                    'feature' => __( 'Timed Usage Resets' , 'advanced-coupons-for-woocommerce-free' ),
+                    'free'    => __( 'Not available' , 'advanced-coupons-for-woocommerce-free' ),
+                    'premium' => __( "Give coupons with usage limits that reset after a time - great for influencer marketing or daily deals." , 'advanced-coupons-for-woocommerce-free' )
+                )
+            ),
+            'action' => array(
+                'title'    => __( "+ 100's of other premium features" , 'advanced-coupons-for-woocommerce-free' ),
+                'btn_text' => __( "See the full feature list →" , 'advanced-coupons-for-woocommerce-free' ),
+                'btn_link' => 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=upgradepage'
+            )
+        );
+
+        return $data;
+    }
+
+
+
 
     /*
     |--------------------------------------------------------------------------
@@ -925,6 +1023,10 @@ class Upsell implements Model_Interface , Initializable_Interface {
         add_action( Plugin_Constants::UPRADE_NOTICE_CRON , array( $this , 'trigger_show_upgrade_notice_for_later' ) );
         add_filter( 'acfw_admin_notice_option_names' , array( $this , 'register_upgrade_notice_option' ) );
         add_filter( 'acfw_admin_notice_view_paths' , array( $this , 'register_upgrade_notice_view_path' ) );
+
+        // admin app related
+        add_filter( 'acfw_admin_app_pages' , array( $this , 'register_upsell_admin_app_page' ) , 10 , 2 );
+        add_filter( 'acfwf_admin_app_localized' , array( $this , 'upsell_localized_data_for_admin_app' ) );
     }
 
 }

@@ -1,5 +1,5 @@
 <?php
-namespace ACFWF\Models;
+namespace ACFWF\Models\Objects;
 
 use ACFWF\Helpers\Plugin_Constants;
 use ACFWF\Helpers\Helper_Functions;
@@ -142,7 +142,6 @@ class ACFW_Settings extends \WC_Settings_Page {
      * Get settings array.
      *
      * @since 1.0
-     * @since 1.16  Hide settings fields for disabled module.
      * @access public
      *
      * @param  string $current_section Current settings section.
@@ -280,33 +279,36 @@ class ACFW_Settings extends \WC_Settings_Page {
         return array(
 
             array(
-                'title' => __( 'BOGO Deals Options', 'advanced-coupons-for-woocommerce-free' ),
+                'title' => __( 'BOGO Deals', 'advanced-coupons-for-woocommerce-free' ),
                 'type'  => 'title',
                 'desc'  => '',
                 'id'    => 'acfw_bogo_deals_main_title'
             ),
 
             array(
-                'title'    => __( 'Global notice message' , 'advanced-coupons-for-woocommerce-free' ),
-                'type'     => 'textarea',
-                'desc'     => __( "Message of the notice to show customer when they have triggered the BOGO deal but the \"Apply products\" are not present in the cart." , 'advanced-coupons-for-woocommerce-free' ),
-                'desc_tip' => __( "Custom variables available: {acfw_bogo_remaining_deals_quantity} to display the count of product deals that can be added to the cart, and {acfw_bogo_coupon_code} for displaying the coupon code that offered the deal." , 'advanced-coupons-for-woocommerce-free' ),
-                'id'       => Plugin_Constants::BOGO_DEALS_NOTICE_MESSAGE,
-                'css'      => 'width: 500px; display: block;',
+                'title'       => __( 'Global notice message' , 'advanced-coupons-for-woocommerce-free' ),
+                'type'        => 'textarea',
+                'desc'        => __( "Message of the notice to show customer when they have triggered the BOGO deal but the \"Apply products\" are not present in the cart." , 'advanced-coupons-for-woocommerce-free' ),
+                'desc_tip'    => __( "Custom variables available: {acfw_bogo_remaining_deals_quantity} to display the count of product deals that can be added to the cart, and {acfw_bogo_coupon_code} for displaying the coupon code that offered the deal." , 'advanced-coupons-for-woocommerce-free' ),
+                'id'          => Plugin_Constants::BOGO_DEALS_NOTICE_MESSAGE,
+                'placeholder' => __( "Your current cart is eligible to redeem deals" , 'advanced-coupons-for-woocommerce-free' ),
+                'css'         => 'width: 500px; display: block;',
             ),
 
             array(
-                'title' => __( 'Global notice button text' , 'advanced-coupons-for-woocommerce-free' ),
-                'type'  => 'text',
-                'id'    => Plugin_Constants::BOGO_DEALS_NOTICE_BTN_TEXT,
-                'css'   => 'width: 500px; display: block;',
+                'title'       => __( 'Global notice button text' , 'advanced-coupons-for-woocommerce-free' ),
+                'type'        => 'text',
+                'id'          => Plugin_Constants::BOGO_DEALS_NOTICE_BTN_TEXT,
+                'placeholder' => __( "View Deals" , 'advanced-coupons-for-woocommerce-free' ),
+                'css'         => 'width: 500px; display: block;',
             ),
 
             array(
-                'title' => __( 'Global Notice button URL' , 'advanced-coupons-for-woocommerce-free' ),
-                'type'  => 'url',
-                'id'    => Plugin_Constants::BOGO_DEALS_NOTICE_BTN_URL,
-                'css'   => 'width: 500px; display: block;',
+                'title'       => __( 'Global notice button URL' , 'advanced-coupons-for-woocommerce-free' ),
+                'type'        => 'url',
+                'id'          => Plugin_Constants::BOGO_DEALS_NOTICE_BTN_URL,
+                'placeholder' => get_permalink( wc_get_page_id( 'shop' ) ),
+                'css'         => 'width: 500px; display: block;',
             ),
 
             array(
@@ -346,20 +348,21 @@ class ACFW_Settings extends \WC_Settings_Page {
         return array(
 
             array(
-                'title' => __( 'General Options', 'advanced-coupons-for-woocommerce-free' ),
+                'title' => __( 'General', 'advanced-coupons-for-woocommerce-free' ),
                 'type'  => 'title',
                 'desc'  => '',
                 'id'    => 'acfw_general_main_title'
             ),
 
             array(
-                'title'       => __( 'Default Coupon Category' , 'advanced-coupons-for-woocommerce-free' ),
-                'type'        => 'acfw_taxonomy_term_options',
+                'title'       => __( 'Default coupon category' , 'advanced-coupons-for-woocommerce-free' ),
+                'type'        => 'select',
                 'desc_tip'    => __( 'If a coupon is saved without specifying a category, give it this default category. This is useful when third-party tools create coupons or for coupons created via API.' , 'advanced-coupons-for-woocommerce-free' ),
                 'id'          => Plugin_Constants::DEFAULT_COUPON_CATEGORY,
                 'class'       => 'wc-enhanced-select',
                 'placeholder' => __( 'Select a category' , 'advanced-coupons-for-woocommerce-free' ),
-                'taxonomy'    => Plugin_Constants::COUPON_CAT_TAXONOMY
+                'taxonomy'    => Plugin_Constants::COUPON_CAT_TAXONOMY,
+                'options'     => $this->_helper_functions->get_all_coupon_categories_as_options()
             ),
 
             array(
@@ -381,23 +384,24 @@ class ACFW_Settings extends \WC_Settings_Page {
     private function _get_url_coupons_section_options() {
 
         $url_prefix = get_option( Plugin_Constants::COUPON_ENDPOINT , 'coupon' );
+        $cart_url   = wc_get_cart_url();
 
         return array(
 
             array(
-                'title' => __( 'URL Coupons options', 'advanced-coupons-for-woocommerce-free' ),
+                'title' => __( 'URL Coupons', 'advanced-coupons-for-woocommerce-free' ),
                 'type'  => 'title',
                 'desc'  => '',
                 'id'    => 'acfw_url_coupons_main_title'
             ),
 
             array(
-                'title'    => __( 'URL prefix' , 'advanced-coupons-for-woocommerce-free' ),
-                'type'     => 'text',
-                'desc'     => sprintf( __( 'The prefix to be used before the coupon code. Eg. %s' , 'advanced-coupons-for-woocommerce-free' ) , home_url( $url_prefix . '/[coupon-name]' ) ),
-                'desc_tip' => true,
-                'id'       => Plugin_Constants::COUPON_ENDPOINT,
-                'default'  => 'coupon' // Don't translate, its an endpoint
+                'title'       => __( 'URL prefix' , 'advanced-coupons-for-woocommerce-free' ),
+                'type'        => 'text',
+                'desc'        => sprintf( __( 'The prefix to be used before the coupon code. Eg. %s' , 'advanced-coupons-for-woocommerce-free' ) , home_url( $url_prefix . '/[coupon-name]' ) ),
+                'id'          => Plugin_Constants::COUPON_ENDPOINT,
+                'default'     => 'coupon', // Don't translate, its an endpoint
+                'placeholder' => 'coupon'
             ),
 
             array(
@@ -405,7 +409,7 @@ class ACFW_Settings extends \WC_Settings_Page {
                 'type'        => 'text',
                 'desc'        => __( "Optional. This will redirect the user to the provided URL after the has been attempted to be applied. You can also pass query args to the URL for the following variables: {acfw_coupon_code}, {acfw_coupon_is_applied} or {acfw_coupon_error_message} and they will be replaced with proper data. Eg. ?foo={acfw_coupon_error_message}, then test the 'foo' query arg to get the message if there is one." , 'advanced-coupons-for-woocommerce-free' ),
                 'id'          => Plugin_Constants::AFTER_APPLY_COUPON_REDIRECT_URL_GLOBAL,
-                'placeholder' => 'http://',
+                'placeholder' => $cart_url,
                 'css'         => 'width: 500px; display: block;'
             ),
 
@@ -414,24 +418,26 @@ class ACFW_Settings extends \WC_Settings_Page {
                 'type'        => 'text',
                 'desc'        => __( "Optional. Will redirect the user to the provided URL when an invalid coupon has been attempted. You can also pass query args to the URL for the following variables {acfw_coupon_code} or {acfw_coupon_error_message} and it will be replaced with proper data. Eg. ?foo={acfw_coupon_error_message}, then test the 'foo' query arg to get the message if there is one." , 'advanced-coupons-for-woocommerce-free' ),
                 'id'          => Plugin_Constants::INVALID_COUPON_REDIRECT_URL,
-                'placeholder' => 'http://',
+                'placeholder' => $cart_url,
                 'css'         => 'width: 500px; display: block;'
             ),
 
             array(
-                'title' => __( 'Custom success message' , 'advanced-coupons-for-woocommerce-free' ),
-                'type'  => 'textarea',
-                'desc'  => __( 'Optional. Message that will be displayed when a coupon has been applied successfully. Leave blank to use the default message.' , 'advanced-coupons-for-woocommerce-free' ),
-                'id'    => Plugin_Constants::CUSTOM_SUCCESS_MESSAGE_GLOBAL,
-                'css'   => 'width: 500px; display: block;'
+                'title'       => __( 'Custom success message' , 'advanced-coupons-for-woocommerce-free' ),
+                'type'        => 'textarea',
+                'desc'        => __( 'Optional. Message that will be displayed when a coupon has been applied successfully. Leave blank to use the default message.' , 'advanced-coupons-for-woocommerce-free' ),
+                'id'          => Plugin_Constants::CUSTOM_SUCCESS_MESSAGE_GLOBAL,
+                'css'         => 'width: 500px; display: block;',
+                'placeholder' => __( 'Coupon applied successfully' , 'advanced-coupons-for-woocommerce-free' )
             ),
 
             array(
-                'title' => __( 'Custom disable message' , 'advanced-coupons-for-woocommerce-free' ),
-                'type'  => 'textarea',
-                'desc'  => __( 'Optional. Message that will be displayed when the coupon url functionality is disabled. Leave blank to use the default message.' , 'advanced-coupons-for-woocommerce-free' ),
-                'id'    => Plugin_Constants::CUSTOM_DISABLE_MESSAGE,
-                'css'   => 'width: 500px; display: block;'
+                'title'       => __( 'Custom disable message' , 'advanced-coupons-for-woocommerce-free' ),
+                'type'        => 'textarea',
+                'desc'        => __( 'Optional. Message that will be displayed when the coupon url functionality is disabled. Leave blank to use the default message.' , 'advanced-coupons-for-woocommerce-free' ),
+                'id'          => Plugin_Constants::CUSTOM_DISABLE_MESSAGE,
+                'css'         => 'width: 500px; display: block;',
+                'placeholder' => __( 'Inactive coupon url' , 'advanced-coupons-for-woocommerce-free' )
             ),
 
             array(
@@ -461,14 +467,14 @@ class ACFW_Settings extends \WC_Settings_Page {
         return array(
 
             array(
-                'title' => __( 'Role Restriction Options', 'advanced-coupons-for-woocommerce-free' ),
+                'title' => __( 'Role Restriction', 'advanced-coupons-for-woocommerce-free' ),
                 'type'  => 'title',
                 'desc'  => '',
                 'id'    => 'acfw_role_restrictions_main_title'
             ),
 
             array(
-                'title'       => __( 'Invalid User Role Error Message (global)' , 'advanced-coupons-for-woocommerce-free' ),
+                'title'       => __( 'Invalid user role error message (global)' , 'advanced-coupons-for-woocommerce-free' ),
                 'type'        => 'textarea',
                 'desc'        => __( "Optional. Message that will be displayed when the coupon being applied is not valid for the current user. Leave blank to use the default message." , 'advanced-coupons-for-woocommerce-free' ),
                 'id'          => Plugin_Constants::ROLE_RESTRICTIONS_ERROR_MESSAGE,

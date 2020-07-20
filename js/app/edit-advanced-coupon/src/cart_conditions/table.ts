@@ -224,7 +224,7 @@ function get_add_edit_form_row_markup( exclude: number[] = [] , data: any = fals
                 <div class="object-search-wrap">
                     <select class="product-in-cart wc-product-search"
                         data-placeholder="${ type_to_search }"
-                        data-action="acfw_search_free_products"
+                        data-action="acfw_search_products"
                         data-exclude="${ esc_attr( JSON.stringify( exclude ) ) }">${ prodOption }</select>
                 </div>
             </td>

@@ -453,6 +453,28 @@ class Helper_Functions {
     }
 
     /**
+     * Get all coupon categories as options
+     * 
+     * @since 1.2
+     * @access public
+     * 
+     * @return array Categories as options.
+     */
+    public function get_all_coupon_categories_as_options() {
+
+        $terms = get_terms( array(
+            'taxonomy' => Plugin_Constants::COUPON_CAT_TAXONOMY,
+            'hide_empty' => false,
+        ) );
+
+        $options = array();
+        foreach ( $terms as $term )
+            $options[ $term->term_id ] = $term->name;
+
+        return $options;
+    }
+
+    /**
      * Get all products under category
      * 
      * @since 1.0
@@ -662,5 +684,72 @@ class Helper_Functions {
         $key            = array_search( $value , $allowed_values );
 
         return $key > -1 && isset( $allowed_values[ $key ] ) ? $allowed_values[ $key ] : $default;
+    }
+
+    /**
+     * Prepare setting fields for API.
+     * 
+     * @since 1.2
+     * @access public
+     * 
+     * @param array $raw_field Raw setting fields.
+     * @param string $section Section slug.
+     * @return array Processed setting fields for API.
+     */
+    public function prepare_setting_fields_for_api( $raw_fields , $section ) {
+
+        $fields = array_map( function( $o ) {
+
+            // fetch current setting value for field
+            $o[ 'value' ] = $o[ 'type' ] !== 'title' || $o[ 'type' ] !== 'sectionend' ? get_option( $o[ 'id' ] ) : null;
+
+            // if field has options then propragate it.
+            if ( isset( $o[ 'options' ] ) ) {
+
+                $temp = array();
+                foreach ( $o[ 'options' ] as $key => $label )
+                    $temp[] = array( 'key' => $key , 'label' => $label );
+                
+                $o[ 'options' ] = $temp;
+            }
+
+            if ( isset( $o[ 'class' ] ) && strpos( $o[ 'class' ] , 'wc_input_price' ) !== false )
+                $o[ 'type' ] = 'price';
+
+            return $o;
+        } , $raw_fields );
+
+        $exclude_fields = apply_filters( 'acfw_api_exclude_setting_fields' , array( 'acfw_bogo_deals_custom_js' , 'acfw_admin_notices_display' , 'sectionend' ) );
+        $fields = array_filter( $fields , function( $f ) use ( $exclude_fields ) {
+            return ! in_array( $f[ 'type' ] , $exclude_fields );
+        } );
+
+        // change module fields type from checkbox to module.
+        if ( 'modules_section' === $section ) {
+            $fields = array_map( function( $f ) {
+                $f[ 'type' ] = $f[ 'type' ] === 'checkbox' ? 'module' : $f[ 'type' ];
+                return $f;
+            } , $fields );
+        }
+
+        return array_values( $fields );
+    }
+    
+    /**    
+     * Check if WC Admin is active
+     *
+     * @since 1.2
+     * @access public
+     *
+     * @return boolean True if active, false otherwise.
+     */
+    public function is_wc_admin_active() {
+            
+        $package_active = false;
+        if ( class_exists( '\Automattic\WooCommerce\Admin\Composer\Package' ) && defined( 'WC_ADMIN_APP' ) && WC_ADMIN_APP )
+            $package_active = \Automattic\WooCommerce\Admin\Composer\Package::is_package_active();
+        
+        return $package_active;
+
     }
 }

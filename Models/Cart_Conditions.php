@@ -239,6 +239,13 @@ class Cart_Conditions implements Model_Interface , Initializable_Interface {
                 break;
 
             case "product-category" :
+                $data = array(
+                    'condition' => isset( $condition_field[ 'data' ][ 'condition' ] ) ? $this->_helper_functions->sanitize_condition_select_value( $condition_field[ 'data' ][ 'condition' ] , '>' ) : '>',
+                    'value'     => isset( $condition_field[ 'data' ][ 'value' ] ) ? array_map( 'sanitize_text_field' , $condition_field[ 'data' ][ 'value' ] ) : array(),
+                    'quantity'  => isset( $condition_field[ 'data' ][ 'quantity' ] ) ? intval( $condition_field[ 'data' ][ 'quantity' ] ) : 0
+                );
+                break;
+
             case "customer-user-role" :
             case "disallowed-customer-user-role" :
                 $data = is_array( $condition_field[ 'data' ] ) ? array_map( 'sanitize_text_field' , $condition_field[ 'data' ] ) : array();
@@ -303,14 +310,23 @@ class Cart_Conditions implements Model_Interface , Initializable_Interface {
      * Get product category condition field value.
      *
      * @since 1.0
+     * @since 1.2 Add support for condition and quantity count.
      * @access private
      *
-     * @param array $product_conditions List of product condition data.
+     * @param array $data Condition field data.
      * @return bool Condition field value.
      */
-    private function _get_product_category_condition_field_value( $condition_cats ) {
+    private function _get_product_category_condition_field_value( $data ) {
+        
+        // if value prop is not available, then data is from old version before 1.2
+        $condition_cats = isset( $data[ 'value' ] ) ? $data[ 'value' ] : $data; 
+        
+        // make sure condition categories is a valid array.
+        $condition_cats = is_array( $condition_cats ) ? $condition_cats : array();
 
-        $cart_cats = array();
+        $quantity_cond  = isset( $data[ 'condition' ] ) ? $data[ 'condition' ] : '>';
+        $quantity_value = isset( $data[ 'quantity' ] ) ? (int) $data[ 'quantity' ] : 0;
+        $cart_quantity  = 0;
 
         foreach ( WC()->cart->get_cart_contents() as $cart_id => $cart_item ) {
             
@@ -321,13 +337,15 @@ class Cart_Conditions implements Model_Interface , Initializable_Interface {
 
             } else
                 $product_cats = $cart_item[ 'data' ]->get_category_ids();
+            
+            $intersect = array_intersect( $product_cats , $condition_cats );
 
-            $cart_cats = array_unique( array_merge( $cart_cats , $product_cats ) );
+            if ( ! empty( $intersect ) )
+                $cart_quantity += (int) $cart_item[ 'quantity' ];
+
         }
 
-        $intersect = array_intersect( $cart_cats , $condition_cats );
-
-        return ! empty( $intersect );
+        return $this->_helper_functions->compare_condition_values( $cart_quantity , $quantity_value , $quantity_cond );
     }
 
     /**
@@ -613,7 +631,8 @@ class Cart_Conditions implements Model_Interface , Initializable_Interface {
             'product_category' => array(
                 'title'       => __( 'Product Categories Exists In Cart' , 'advanced-coupons-for-woocommerce-free' ),
                 'placeholder' => __( 'Select product categories' , 'advanced-coupons-for-woocommerce-free' ),
-                'options'     => $this->get_product_category_options()
+                'options'     => $this->get_product_category_options(),
+                'field'       => __( 'Categories' , 'advanced-coupons-for-woocommerce-free' )
             ),
             'customer_logged_in_status' => array(
                 'title'   => __( 'Customer Logged In Status' , 'advanced-coupons-for-woocommerce-free' ),

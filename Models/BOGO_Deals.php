@@ -933,6 +933,20 @@ class BOGO_Deals implements Model_Interface , Initializable_Interface {
         return isset( $this->_price_display[ $key ] );
     }
 
+    /**
+     * Get price display prop base on provided key.
+     * 
+     * @since 1.2
+     * @access public
+     * 
+     * @param string $key Property key.
+     * @return mixed Property value.
+     */
+    public function get_price_display( $key ) {
+
+        return $this->_price_display[ $key ];
+    }
+
 
 
 
