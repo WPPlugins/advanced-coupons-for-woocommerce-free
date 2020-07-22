@@ -191,6 +191,9 @@ class Edit_Coupon implements Model_Interface , Initializable_Interface , Activat
 
         global $submenu;
 
+        // if woocommerce menu is present for current user then don't proceed.
+        if ( ! isset( $submenu[ 'woocommerce' ] ) || ! is_array( $submenu[ 'woocommerce' ] ) ) return;
+
         $toplevel_slug = 'acfw-admin';
 
         // filter out all coupon categories related menus under WooCommerce.
@@ -400,7 +403,7 @@ class Edit_Coupon implements Model_Interface , Initializable_Interface , Activat
                     'type'        => 'text',
                     'data_type'   => 'text',
                     'value'       => $coupon->get_advanced_prop( 'after_redirect_url' ),
-                    'placeholder' => $this->_helper_functions->get_option( Plugin_Constants::AFTER_APPLY_COUPON_REDIRECT_URL_GLOBAL , 'http://' )
+                    'placeholder' => $this->_helper_functions->get_option( Plugin_Constants::AFTER_APPLY_COUPON_REDIRECT_URL_GLOBAL , wc_get_cart_url() )
                 )
             ),
             array(
@@ -412,7 +415,7 @@ class Edit_Coupon implements Model_Interface , Initializable_Interface , Activat
                     'desc_tip'    => true,
                     'type'        => 'text',
                     'data_type'   => 'text',
-                    'placeholder' => $this->_helper_functions->get_option( Plugin_Constants::CUSTOM_SUCCESS_MESSAGE_GLOBAL ),
+                    'placeholder' => $this->_helper_functions->get_option( Plugin_Constants::CUSTOM_SUCCESS_MESSAGE_GLOBAL , __( 'Coupon applied successfully' , 'advanced-coupons-for-woocommerce-free' ) ),
                     'value'       => $coupon->get_advanced_prop( 'success_message' )
                 )
             )
@@ -648,11 +651,11 @@ class Edit_Coupon implements Model_Interface , Initializable_Interface , Activat
         );
 
         // global variables.
-        $global_notice_message   = get_option( Plugin_Constants::BOGO_DEALS_NOTICE_MESSAGE );
-        $global_notice_btn_text  = get_option( Plugin_Constants::BOGO_DEALS_NOTICE_BTN_TEXT );
-        $global_notice_btn_url   = get_option( Plugin_Constants::BOGO_DEALS_NOTICE_BTN_URL );
-        $global_notice_type      = get_option( Plugin_Constants::BOGO_DEALS_NOTICE_TYPE );
-        $globa_notice_type_label = $notice_types[ $global_notice_type ];
+        $global_notice_message   = $this->_helper_functions->get_option( Plugin_Constants::BOGO_DEALS_NOTICE_MESSAGE , __( "Your current cart is eligible to redeem deals" , 'advanced-coupons-for-woocommerce-free' ) );
+        $global_notice_btn_text  = $this->_helper_functions->get_option( Plugin_Constants::BOGO_DEALS_NOTICE_BTN_TEXT , __( "View Deals" , 'advanced-coupons-for-woocommerce-free' ) );
+        $global_notice_btn_url   = $this->_helper_functions->get_option( Plugin_Constants::BOGO_DEALS_NOTICE_BTN_URL , get_permalink( wc_get_page_id( 'shop' ) ) );
+        $global_notice_type      = $this->_helper_functions->get_option( Plugin_Constants::BOGO_DEALS_NOTICE_TYPE , 'notice' );
+        $globa_notice_type_label = $global_notice_type ? $notice_types[ $global_notice_type ] : '';
 
         $trigger_apply_type_descs = apply_filters( 'acfw_bogo_trigger_apply_type_descs' , array(
             'specific-products'  => __( 'Specific Product – good for straight forward deals where only one, non-variable product is involved' , 'advanced-coupons-for-woocommerce-free' )

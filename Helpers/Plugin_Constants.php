@@ -1,9 +1,10 @@
 <?php
+
 namespace ACFWF\Helpers;
 
 use ACFWF\Abstracts\Abstract_Main_Plugin_Class;
 
-if ( !defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
+if (!defined('ABSPATH')) exit; // Exit if accessed directly
 
 /**
  * Model that houses all the plugin constants.
@@ -14,7 +15,8 @@ if ( !defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
  *
  * @since 1.0
  */
-class Plugin_Constants {
+class Plugin_Constants
+{
 
     /*
     |--------------------------------------------------------------------------
@@ -27,7 +29,7 @@ class Plugin_Constants {
     // Plugin configuration constants
     const TOKEN               = 'acfwf';
     const INSTALLED_VERSION   = 'acfwf_installed_version';
-    const VERSION             = '1.2';
+    const VERSION             = '1.2.1';
     const TEXT_DOMAIN         = 'advanced-coupons-for-woocommerce-free';
     const THEME_TEMPLATE_PATH = 'advanced-coupons-for-woocommerce-free';
     const META_PREFIX         = '_acfw_';
@@ -131,19 +133,20 @@ class Plugin_Constants {
     |--------------------------------------------------------------------------
     */
 
-    public function __construct( Abstract_Main_Plugin_Class $main_plugin ) {
+    public function __construct(Abstract_Main_Plugin_Class $main_plugin)
+    {
 
         // Path constants
         $this->_MAIN_PLUGIN_FILE_PATH = WP_PLUGIN_DIR . DIRECTORY_SEPARATOR . 'advanced-coupons-for-woocommerce-free' . DIRECTORY_SEPARATOR . 'advanced-coupons-for-woocommerce-free.php';
-        $this->_PLUGIN_DIR_PATH       = plugin_dir_path( $this->_MAIN_PLUGIN_FILE_PATH );
-        $this->_PLUGIN_DIR_URL        = plugin_dir_url( $this->_MAIN_PLUGIN_FILE_PATH );
-        $this->_PLUGIN_DIRNAME        = plugin_basename( dirname( $this->_MAIN_PLUGIN_FILE_PATH ) );
-        $this->_PLUGIN_BASENAME       = plugin_basename( $this->_MAIN_PLUGIN_FILE_PATH );
+        $this->_PLUGIN_DIR_PATH       = plugin_dir_path($this->_MAIN_PLUGIN_FILE_PATH);
+        $this->_PLUGIN_DIR_URL        = plugin_dir_url($this->_MAIN_PLUGIN_FILE_PATH);
+        $this->_PLUGIN_DIRNAME        = plugin_basename(dirname($this->_MAIN_PLUGIN_FILE_PATH));
+        $this->_PLUGIN_BASENAME       = plugin_basename($this->_MAIN_PLUGIN_FILE_PATH);
 
         $this->_CSS_ROOT_URL          = $this->_PLUGIN_DIR_URL . 'css/';
         $this->_IMAGES_ROOT_URL       = $this->_PLUGIN_DIR_URL . 'images/';
         $this->_JS_ROOT_URL           = $this->_PLUGIN_DIR_URL . 'js/';
-        
+
         $this->_JS_ROOT_PATH          = $this->_PLUGIN_DIR_PATH . 'js/';
         $this->_VIEWS_ROOT_PATH       = $this->_PLUGIN_DIR_PATH . 'views/';
         $this->_TEMPLATES_ROOT_PATH   = $this->_PLUGIN_DIR_PATH . 'templates/';
@@ -154,80 +157,95 @@ class Plugin_Constants {
 
         $this->_PREMIUM_PLUGIN_BASENAME = 'advanced-coupons-for-woocommerce' . DIRECTORY_SEPARATOR . 'advanced-coupons-for-woocommerce.php';
 
-        $main_plugin->add_to_public_helpers( $this );
-
+        $main_plugin->add_to_public_helpers($this);
     }
 
-    public static function get_instance( Abstract_Main_Plugin_Class $main_plugin ) {
+    public static function get_instance(Abstract_Main_Plugin_Class $main_plugin)
+    {
 
-        if ( !self::$_instance instanceof self )
-            self::$_instance = new self( $main_plugin );
+        if (!self::$_instance instanceof self)
+            self::$_instance = new self($main_plugin);
 
         return self::$_instance;
-
     }
 
-    public function MAIN_PLUGIN_FILE_PATH() {
+    public function MAIN_PLUGIN_FILE_PATH()
+    {
         return $this->_MAIN_PLUGIN_FILE_PATH;
     }
 
-    public function PLUGIN_DIR_PATH() {
+    public function PLUGIN_DIR_PATH()
+    {
         return $this->_PLUGIN_DIR_PATH;
     }
 
-    public function PLUGIN_DIR_URL() {
+    public function PLUGIN_DIR_URL()
+    {
         return $this->_PLUGIN_DIR_URL;
     }
 
-    public function PLUGIN_DIRNAME() {
+    public function PLUGIN_DIRNAME()
+    {
         return $this->_PLUGIN_DIRNAME;
     }
 
-    public function PLUGIN_BASENAME() {
+    public function PLUGIN_BASENAME()
+    {
         return $this->_PLUGIN_BASENAME;
     }
 
-    public function CSS_ROOT_URL() {
+    public function CSS_ROOT_URL()
+    {
         return $this->_CSS_ROOT_URL;
     }
 
-    public function IMAGES_ROOT_URL() {
+    public function IMAGES_ROOT_URL()
+    {
         return $this->_IMAGES_ROOT_URL;
     }
 
-    public function JS_ROOT_URL() {
+    public function JS_ROOT_URL()
+    {
         return $this->_JS_ROOT_URL;
     }
 
-    public function JS_ROOT_PATH() {
+    public function JS_ROOT_PATH()
+    {
         return $this->_JS_ROOT_PATH;
     }
 
-    public function VIEWS_ROOT_PATH() {
+    public function VIEWS_ROOT_PATH()
+    {
         return $this->_VIEWS_ROOT_PATH;
     }
 
-    public function TEMPLATES_ROOT_PATH() {
+    public function TEMPLATES_ROOT_PATH()
+    {
         return $this->_TEMPLATES_ROOT_PATH;
     }
 
-    public function LOGS_ROOT_PATH() {
+    public function LOGS_ROOT_PATH()
+    {
         return $this->_LOGS_ROOT_PATH;
     }
 
-    public function THIRD_PARTY_PATH() {
+    public function THIRD_PARTY_PATH()
+    {
         return $this->_THIRD_PARTY_PATH;
     }
 
-    public function THIRD_PARTY_URL() {
+    public function THIRD_PARTY_URL()
+    {
         return $this->_THIRD_PARTY_URL;
     }
 
-    public function PREMIUM_PLUGIN_BASENAME() {
+    public function PREMIUM_PLUGIN_BASENAME()
+    {
         return $this->_PREMIUM_PLUGIN_BASENAME;
     }
 
-    public static function ALL_MODULES() {
+    public static function ALL_MODULES()
+    {
 
         return array(
             self::URL_COUPONS_MODULE,
@@ -237,7 +255,8 @@ class Plugin_Constants {
         );
     }
 
-    public static function DEFAULT_MODULES() {
+    public static function DEFAULT_MODULES()
+    {
 
         return array(
             self::URL_COUPONS_MODULE,
@@ -246,5 +265,4 @@ class Plugin_Constants {
             self::BOGO_DEALS_MODULE,
         );
     }
-
 }

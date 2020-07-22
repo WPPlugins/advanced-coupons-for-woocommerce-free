@@ -2,9 +2,9 @@
 Contributors: jkohlbach, RymeraWebCo, Rymera01
 Donate link:
 Tags: woocommerce coupons, woocommerce bogo, advanced coupons, woocommerce url coupons, coupon roles, woocommerce coupons plugin
-Requires at least: 3.4
+Requires at least: 5.0
 Tested up to: 5.4.2
-Stable tag: 1.2
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -246,6 +246,10 @@ Thanks,
 Josh Kohlbach
 
 == Changelog ==
+
+= 1.2.1 =
+* Bug Fix: Compatibility with User Switching plugin
+* Bug Fix: Add placeholder values for BOGO and URL coupon settings
 
 = 1.2 =
 * Feature: Add Suggestions and actions to WC Inbox
