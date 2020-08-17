@@ -1,50 +1,52 @@
-=== Smart WooCommerce Coupons by Advanced Coupons ===
+=== Advanced Coupons for WooCommerce Coupons ===
 Contributors: jkohlbach, RymeraWebCo, Rymera01
 Donate link:
-Tags: woocommerce coupons, woocommerce bogo, advanced coupons, woocommerce url coupons, coupon roles, woocommerce coupons plugin
+Tags: woocommerce coupons, woocommerce bogo, woocommerce url coupons, advanced coupons, woocommerce coupon plugin
 Requires at least: 5.0
 Tested up to: 5.4.2
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Make WooCommerce coupons smart with Advanced Coupons. Adds WooCommerce coupons features like WooCommerce BOGO, coupon rules, coupon categories & more.
+Smart WooCommerce coupons with Advanced Coupons for WooCommerce. Add extra WooCommerce coupon features like WooCommerce BOGO, url coupons & more.
 
 == DESCRIPTION ==
 
-Make your WooCommerce coupons smart by adding extra features with Advanced Coupons!
+Get extra smart WooCommerce coupons features with Advanced Coupons for WooCommerce! The free plugin that makes your WooCommerce coupons better.
 
-= The Best WooCommerce Coupons Plugin =
+= Best & Smartest WooCommerce Coupons Plugin =
 
-Every store owner deserves to have the best features on their WooCommerce coupons so they can market their store better. That's why we built the free Advanced Coupons WooCommerce coupon plugin.
+Every store owner deserves to have the best features on their WooCommerce coupons - it's the key to marketing your store better!
 
-**ADVANCED COUPONS FOR WOOCOMMERCE FREE VERSION**
+That's why we built this 100% free WooCommerce coupon plugin.
 
-***<a href="https://advancedcouponsplugin.com/?utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend">Advanced Coupons for WooCommerce</a> (Free Version)*** gives WooCommerce store owners extra features on their WooCommerce coupons so they can market their stores better.
+**WOOCOMMERCE ADVANCED COUPONS FREE VERSION**
+
+***<a href="https://advancedcouponsplugin.com/?utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend">Advanced Coupons for WooCommerce</a> (Free Version)*** gives you extra features on your WooCommerce coupons so they can market your store better.
 
 = ADVANCED COUPONS MAKES YOUR WOOCOMMERCE COUPONS BETTER =
 
 We've made WooCommerce coupons better so you can:
 
-1. Run WooCommerce BOGO deals
-1. Protect against accidental discounts with Cart Conditions (coupon rules)
-1. Get organized with coupon categories
+1. Run WooCommerce BOGO deals (amazing new coupon type)
+1. Protect against accidental discount usage with Cart Conditions (coupon rules)
+1. Organize your WooCommerce coupons with coupon categories
 1. Apply coupons with a URL easily (WooCommerce URL coupons)
 1. Restrict WooCommerce coupons by user role
 1. Show WooCommerce coupons on the quick order preview box
 
 > <strong>ADVANCED COUPONS PREMIUM ADD-ON</strong><br />
-> This plugin is the free version of the Advanced Coupons Premium plugin. The premium version of Advanced Coupons adds EVEN MORE WooCommerce coupon enhancements and features.<br /><br />Click here to compare features and purchase the <a href="https://advancedcouponsplugin.com/?utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend">Advanced Coupons for WooCommerce Premium Add-on</a>.
+> This plugin is the free version of the highly rated Advanced Coupons Premium plugin. The premium version adds EVEN MORE WooCommerce coupon enhancements and features.<br /><br />Click here to compare features and purchase the <a href="https://advancedcouponsplugin.com/?utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend">Advanced Coupons for WooCommerce Premium Add-on</a>.
 
 Here are some FREE VERSION features at a glance:
 
 = WooCommerce BOGO Deals =
 
-WooCommerce BOGO deal coupons, otherwise known as Buy One Get One deals, are VERY common in the offline world. So why can't you run those kinds of deals on your WooCommerce store as well?
+***WooCommerce BOGO coupons***, otherwise known as Buy One Get One deals, are VERY common in the offline world. So why can't you run those kinds of deals on your WooCommerce store as well?!
 
-Well now you can! With Advanced Coupons WooCommerce BOGO coupons you can easily run a BOGO (Buy One Get One) deal for your store.
+Now you can – Advanced Coupons WooCommerce BOGO coupons let you easily run a BOGO deal (Buy One Get One deal) on your store.
 
-It's a much more flexible WooCommerce coupon type compared to straight discounts that your customers will love!
+It's a much more flexible WooCommerce coupon type compared to straight discounts that your customers will love! It's also much more profitable for your store as well when compared to standard discount coupons (read on).
 
 = Protect Your Profits With Cart Conditions (Coupon Rules) =
 
@@ -58,6 +60,14 @@ For example:
 
 And there's dozens more! You can also combine and mix and match cart conditions to create more specific coupon rules.
 
+= WooCommerce URL Coupons (Apply WooCommerce Coupons With A Link) =
+
+***WooCommerce URL coupons*** let you give your customers a coupon link to apply a coupon.
+
+When they click the coupon URL it will apply the coupon to the cart so they don't have to type it.
+
+Use WooCommerce URL coupons on buttons, images and text. Show them on your sidebar, ads, email marketing, blog posts – basically wherever you can put a link you can put a URL coupon!
+
 = Smart Coupons Categories =
 
 If you've been running a store for a while chances are you have dozens, if not hundreds, of WooCommerce coupons!
@@ -65,14 +75,6 @@ If you've been running a store for a while chances are you have dozens, if not h
 WooCommerce Advanced Coupons lets you get smart about how you organise your WooCommerce coupons by giving you the ability to put them into coupon categories. 
 
 You can name categories anything, such as "Support Coupons", "Site wide coupon deals", "WooCommerce BOGO deals", "Affiliate Coupons", "Partner Offers" and more.
-
-= WooCommerce URL Coupons (Apply WooCommerce Coupons With A Link) =
-
-Have you ever wanted to just give your customers a coupon link to apply a coupon? Well now you can with URL coupons.
-
-When they click the coupon URL it will apply the coupon to the cart so they don't have to type it.
-
-Use URL coupons on buttons on your sidebar, ads, email marketing, blog posts, wherever you can put a link!
 
 = Restrict WooCommerce Coupons By Role =
 
@@ -246,6 +248,9 @@ Thanks,
 Josh Kohlbach
 
 == Changelog ==
+
+= 1.2.2 =
+* Bug Fix: Minor code issues with WC Admin.
 
 = 1.2.1 =
 * Bug Fix: Compatibility with User Switching plugin

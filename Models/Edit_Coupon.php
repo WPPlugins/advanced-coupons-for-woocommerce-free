@@ -240,15 +240,18 @@ class Edit_Coupon implements Model_Interface , Initializable_Interface , Activat
             'edit-tags.php?taxonomy=' . Plugin_Constants::COUPON_CAT_TAXONOMY . '&amp;post_type=shop_coupon'
         );
 
-        wc_admin_connect_page(
-            array(
-                'id'        => 'shop_coupon_cat',
-                'title'     => __( 'Advanced Coupons' , 'advanced-coupons-for-woocommerce-free' ),
-                'screen_id' => 'edit-shop_coupon_cat',
-                'path'      => 'edit-tags.php?post_type=shop_coupon&taxonomy=' . Plugin_Constants::COUPON_CAT_TAXONOMY,
-                'js_page'   => false
-            )
-        );
+        if ( $this->_helper_functions->is_wc_admin_active() && function_exists( 'wc_admin_connect_page' ) ) {
+
+            wc_admin_connect_page(
+                array(
+                    'id'        => 'shop_coupon_cat',
+                    'title'     => __( 'Advanced Coupons' , 'advanced-coupons-for-woocommerce-free' ),
+                    'screen_id' => 'edit-shop_coupon_cat',
+                    'path'      => 'edit-tags.php?post_type=shop_coupon&taxonomy=' . Plugin_Constants::COUPON_CAT_TAXONOMY,
+                    'js_page'   => false
+                )
+            );
+        }
 
         // unset the first submenu entry created by add_menu_page.
         unset( $submenu[ $toplevel_slug ][0] );

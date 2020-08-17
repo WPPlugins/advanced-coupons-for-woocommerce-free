@@ -748,6 +748,8 @@ class Helper_Functions {
         $package_active = false;
         if ( class_exists( '\Automattic\WooCommerce\Admin\Composer\Package' ) && defined( 'WC_ADMIN_APP' ) && WC_ADMIN_APP )
             $package_active = \Automattic\WooCommerce\Admin\Composer\Package::is_package_active();
+        elseif ( self::is_plugin_active( 'woocommerce-admin/woocommerce-admin.php' ) )
+            return true;
         
         return $package_active;
 

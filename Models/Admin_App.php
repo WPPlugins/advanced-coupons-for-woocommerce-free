@@ -170,16 +170,20 @@ class Admin_App implements Model_Interface , Initializable_Interface {
 
             // don't proceed if we're not showing the app.
             if ( ! $show_app ) continue;
+            
+            if ( $this->_helper_functions->is_wc_admin_active() && function_exists( 'wc_admin_connect_page' ) ) {
 
-            wc_admin_connect_page(
-                array(
-                    'id'        => $key,
-                    'title'     => __( 'Advanced Coupons' , 'advanced-coupons-for-woocommerce-free' ),
-                    'screen_id' => 'coupons_page_' . $key,
-                    'path'      => 'admin.php?page=' . $key,
-                    'js_page'   => false
-                )
-            );
+                wc_admin_connect_page(
+                    array(
+                        'id'        => $key,
+                        'title'     => __( 'Advanced Coupons' , 'advanced-coupons-for-woocommerce-free' ),
+                        'screen_id' => 'coupons_page_' . $key,
+                        'path'      => 'admin.php?page=' . $key,
+                        'js_page'   => false
+                    )
+                );
+            }
+            
         }
     }
 

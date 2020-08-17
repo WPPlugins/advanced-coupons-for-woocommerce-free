@@ -4,13 +4,13 @@
  * Plugin Name: Advanced Coupons for WooCommerce Free
  * Plugin URI: https://advancedcouponsplugin.com
  * Description: Advanced Coupons for WooCommerce (Free Version) gives WooCommerce store owners extra coupon features so they can market their stores better.
- * Version: 1.2.1
+ * Version: 1.2.2
  * Author: Rymera Web Co
  * Author URI: https://rymera.com.au
  * Requires at least: 5.0
  * Tested up to: 5.4
  * WC requires at least: 3.9
- * WC tested up to:      4.3
+ * WC tested up to:      4.3.1
  *
  * Text Domain: advanced-coupons-for-woocommerce-free
  * Domain Path: /languages/
