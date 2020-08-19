@@ -3,8 +3,8 @@ Contributors: jkohlbach, RymeraWebCo, Rymera01
 Donate link:
 Tags: woocommerce coupons, woocommerce bogo, woocommerce url coupons, advanced coupons, woocommerce coupon plugin
 Requires at least: 5.0
-Tested up to: 5.4.2
-Stable tag: 1.2.2
+Tested up to: 5.5
+Stable tag: 1.2.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -248,6 +248,11 @@ Thanks,
 Josh Kohlbach
 
 == Changelog ==
+
+= 1.2.3 =
+* Improvement: WC 4.4 compatibility
+* Improvement: WP 5.5 compatibility
+* Improvement: Code improvements
 
 = 1.2.2 =
 * Bug Fix: Minor code issues with WC Admin.

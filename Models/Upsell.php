@@ -779,7 +779,8 @@ class Upsell implements Model_Interface , Initializable_Interface {
                 'url'         => 'https://wholesalesuiteplugin.com/bundle/?utm_source=acfwf&utm_medium=wcmarketing&utm_campaign=wcmarketingwwsbundleupsell',
                 'icon'        =>  $this->_constants->IMAGES_ROOT_URL() . 'Wholesale-Suite-Icon-WC-Marketing.png',
                 'product'     => 'wholesale-suite',
-                'plugin'      => 'wholesale-suite'
+                'plugin'      => 'wholesale-suite',
+                'categories'  => array( "marketing" )
             ) );
         }
 
@@ -791,7 +792,8 @@ class Upsell implements Model_Interface , Initializable_Interface {
                 'url'         => 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=wcmarketing&utm_campaign=wcmarketingacfwpupsell',
                 'icon'        =>  $this->_constants->IMAGES_ROOT_URL() . 'Advanced-Coupons-Icon-WC-Marketing.png',
                 'product'     => 'advanced-coupons',
-                'plugin'      => 'advanced-coupons'
+                'plugin'      => 'advanced-coupons',
+                'categories'  => array( "coupons" , "marketing" )
             ) );
         }
 
@@ -803,7 +805,8 @@ class Upsell implements Model_Interface , Initializable_Interface {
                 'url'         => htmlspecialchars_decode( wp_nonce_url( 'update.php?action=install-plugin&plugin=woocommerce-wholesale-prices', 'install-plugin_woocommerce-wholesale-prices' ) ),
                 'icon'        =>  $this->_constants->IMAGES_ROOT_URL() . 'Wholesale-Suite-Icon-WC-Marketing.png',
                 'product'     => 'woocommerce-wholesale-prices',
-                'plugin'      => Plugin_Constants::WWP_PLUGIN_BASENAME
+                'plugin'      => Plugin_Constants::WWP_PLUGIN_BASENAME,
+                'categories'  => array( "marketing" )
             ) );
         }
             
@@ -815,29 +818,32 @@ class Upsell implements Model_Interface , Initializable_Interface {
      * Filter through the WC Marketing knowledgebase articles transient and prepend our own articles.
      * 
      * @since 1.1
+     * @since 1.2.3 Add transient parameter.
      * @access public
      * 
      * @param array $knowledge_base List of WC kb articles.
+     * @param array $transient      Current transient.
      * @param array Filtered list of WC kb articles.
      */
-    public function filter_wc_marketing_knowledge_base( $knowledge_base ) {
+    public function filter_wc_marketing_knowledge_base( $knowledge_base , $transient ) {
 
         // force fetch WC knowledge base data if its not yet avaiable or when transient has expired.
+        $category = strpos( $transient , 'coupon' ) !== false ? 'coupons' : 'marketing';
         if ( false === $knowledge_base ) {
-            remove_filter( 'transient_wc_marketing_knowledge_base' , array( $this , 'filter_wc_marketing_knowledge_base' ) );
+            remove_filter( 'transient_' . $transient , array( $this , 'filter_wc_marketing_knowledge_base' ) );
             $wcmarketing    = new \Automattic\WooCommerce\Admin\Features\Marketing();
-            $knowledge_base = $wcmarketing->get_knowledge_base_posts();
+            $knowledge_base = $wcmarketing->get_knowledge_base_posts( $category );
         }
 
-        $acfw_ebook_check = !empty( $knowledge_base ) ? array_filter( $knowledge_base, function( $kb ) {
-            return ( isset( $kb[ 'id' ] ) && $kb[ 'id' ] === 'acfwebook' );
+        $wws_ebook_check = !empty( $knowledge_base ) ? array_filter( $knowledge_base, function( $kb ) {
+            return ( isset( $kb[ 'id' ] ) && $kb[ 'id' ] === 'wwsebook' );
         }) : array();
 
-        if ( empty( $acfw_ebook_check ) ) {
+        if ( empty( $wws_ebook_check ) && $category !== 'coupons' ) {
             array_unshift(
                 $knowledge_base,
                 array(
-                    'id'            => 'acfwebook',
+                    'id'            => 'wwsebook',
                     'title'         => __( 'How To Setup Wholesale On Your WooCommerce Store' , 'advanced-coupons-for-woocommerce-free' ),
                     'date'          => date( 'Y-m-d\TH:i:s', time() ),
                     'link'          => 'https://wholesalesuiteplugin.com/free-guide/?utm_source=acfwf&utm_medium=wcmarketing&utm_campaign=knowledgebase',
@@ -848,15 +854,15 @@ class Upsell implements Model_Interface , Initializable_Interface {
             );
         }
 
-        $wws_ebook_check = !empty( $knowledge_base ) ? array_filter( $knowledge_base, function( $kb ) {
-            return ( isset( $kb[ 'id' ] ) && $kb[ 'id' ] === 'wwsebook' );
+        $acfw_ebook_check = !empty( $knowledge_base ) ? array_filter( $knowledge_base, function( $kb ) {
+            return ( isset( $kb[ 'id' ] ) && $kb[ 'id' ] === 'acfwebook' );
         }) : array();
 
-        if( empty( $wws_ebook_check ) ) {
+        if( empty( $acfw_ebook_check ) ) {
             array_unshift(
                 $knowledge_base,
                 array(
-                    'id'            => 'wwsebook',
+                    'id'            => 'acfwebook',
                     'title'         => __( 'How To Grow A WooCommerce Store Using Coupon Deals' , 'advanced-coupons-for-woocommerce-free' ),
                     'date'          => date( 'Y-m-d\TH:i:s', time() ),
                     'link'          => 'https://advancedcouponsplugin.com/how-to-grow-your-woocommerce-store-with-coupons/?utm_source=acfwf&utm_medium=wcmarketing&utm_campaign=knowledgebase',
@@ -997,7 +1003,8 @@ class Upsell implements Model_Interface , Initializable_Interface {
     public function run() {
 
         add_filter( 'transient_wc_marketing_recommended_plugins' , array( $this , 'filter_wc_marketing_recommended_plugins' ) );
-        add_filter( 'transient_wc_marketing_knowledge_base' , array( $this , 'filter_wc_marketing_knowledge_base' ) );
+        add_filter( 'transient_wc_marketing_knowledge_base_marketing' , array( $this , 'filter_wc_marketing_knowledge_base' ) , 10 , 2 );
+        add_filter( 'transient_wc_marketing_knowledge_base_coupons' , array( $this , 'filter_wc_marketing_knowledge_base' ) , 10 , 2 );
 
         if ( $this->_helper_functions->is_plugin_active( Plugin_Constants::PREMIUM_PLUGIN ) ) return;
 

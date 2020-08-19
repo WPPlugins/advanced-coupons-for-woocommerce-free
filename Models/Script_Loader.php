@@ -316,6 +316,14 @@ class Script_Loader implements Model_Interface {
 
         }
 
+        // enqueue script to replace icons in wc-admin marketing.
+        if ( $screen->id === 'woocommerce_page_wc-admin' || $screen->id === 'edit-shop_coupon' ) {
+            wp_enqueue_script( 'acfw-wc-admin-icons' , $this->_constants->JS_ROOT_URL() . 'acfw-wc-admin-icons.js' , array( 'jquery' ) , Plugin_Constants::VERSION , true );
+            wp_localize_script( 'acfw-wc-admin-icons' , 'acfwAdminIcons' , array(
+                'imgUrl' => $this->_constants->IMAGES_ROOT_URL()
+            ) );
+        }
+
         do_action( 'acfw_after_load_backend_scripts' , $screen , $post_type );
     }
 
