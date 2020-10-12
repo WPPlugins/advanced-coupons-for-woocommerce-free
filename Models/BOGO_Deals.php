@@ -246,10 +246,12 @@ class BOGO_Deals implements Model_Interface , Initializable_Interface {
         $cart_quantities = array();
 
         // get quantities of each product in the cart that is present in the condition.
-        foreach ( WC()->cart->get_cart_contents() as $cart_id => $cart_item ) {
+        foreach ( WC()->cart->get_cart_contents() as $cart_item ) {
 
-            $id  = $variation && isset( $cart_item[ 'variation_id' ] ) && $cart_item[ 'variation_id' ] ? $cart_item[ 'variation_id' ] : $cart_item[ 'product_id' ];
-            $key = array_search( $id , $product_ids );
+            $cart_id = $cart_item[ 'key' ];
+            $id      = $variation && isset( $cart_item[ 'variation_id' ] ) && $cart_item[ 'variation_id' ] ? $cart_item[ 'variation_id' ] : $cart_item[ 'product_id' ];
+            $id      = apply_filters( 'acfw_filter_cart_item_product_id' , $id );
+            $key     = array_search( $id , $product_ids );
 
             if ( $key === false || isset( $cart_item[ 'acfw_add_product' ] ) || isset( $cart_item[ 'acfw_bogo_deals' ] ) ) continue;
 
@@ -393,9 +395,11 @@ class BOGO_Deals implements Model_Interface , Initializable_Interface {
 
             case 'specific-products' :
 
-                foreach ( $cart_items as $key => $item ) {
+                foreach ( $cart_items as $item ) {
 
-                    $item_id  = $item[ 'variation_id' ] ? $item[ 'variation_id' ] : $item[ 'product_id' ];
+                    $key      = $item[ 'key' ];
+                    $item_id  = isset( $item[ 'variation_id' ] ) && $item[ 'variation_id' ] ? $item[ 'variation_id' ] : $item[ 'product_id' ];
+                    $item_id  = apply_filters( 'acfw_filter_cart_item_product_id' , $item_id );
                     $filtered = array_values( array_filter( $deals , function( $deal ) use ( $item_id ) {
                         return $deal[ 'product_id' ] == $item_id;
                     } ) );
@@ -616,6 +620,11 @@ class BOGO_Deals implements Model_Interface , Initializable_Interface {
 
         }
 
+        // if there are no confirmed condition items on cart, then don't proceed applying discounts.
+        if ( empty( $keys ) ) return;
+
+        do_action( 'acfw_bogo_before_apply_deal_discounts' , $keys , $matched_deals , $concurrence , $coupon );
+
         // sort cart items by lowest to highest in terms of price.
         usort( $cart_items , function( $a , $b ) {
             if ( $a['key'] == $b['key'] ) return 0;
@@ -717,8 +726,9 @@ class BOGO_Deals implements Model_Interface , Initializable_Interface {
      * @param string $key   Cart item key.
      * @return string Filtered item price.
      */
-    public function display_discounted_price( $price , $item , $key ) {
+    public function display_discounted_price( $price , $item ) {
 
+        $key = $item[ 'key' ];
         if ( isset( $this->_price_display[ $key ] ) ) {
             $data  = $this->_price_display[ $key ];
             $price = sprintf( '<del>%s</del> <span>%s</span>' , wc_price( $data[ 'price' ] ) , $price );
@@ -797,7 +807,7 @@ class BOGO_Deals implements Model_Interface , Initializable_Interface {
 
         if ( ! defined( 'DOING_AJAX' ) || ! DOING_AJAX )
             $response = array( 'status' => 'fail' , 'error_msg' => __( 'Invalid AJAX call' , 'advanced-coupons-for-woocommerce-free' ) );
-        elseif ( ! current_user_can( apply_filters( 'acfw_ajax_save_bogo_deals' , 'manage_options' ) ) )
+        elseif ( ! current_user_can( apply_filters( 'acfw_ajax_save_bogo_deals' , 'manage_woocommerce' ) ) )
             $response = array( 'status' => 'fail' , 'error_msg' => __( 'You are not allowed to do this' , 'advanced-coupons-for-woocommerce-free' ) );
         elseif ( ! isset( $_POST[ 'coupon_id' ] ) || ! isset( $_POST[ 'conditions' ] ) || ! isset( $_POST[ 'deals' ] ) || ! isset( $_POST[ 'type' ] ) )
             $response = array( 'status' => 'fail' , 'error_msg' => __( 'Missing required post data' , 'advanced-coupons-for-woocommerce-free' ) );
@@ -848,7 +858,7 @@ class BOGO_Deals implements Model_Interface , Initializable_Interface {
 
         if ( ! defined( 'DOING_AJAX' ) || ! DOING_AJAX )
             $response = array( 'status' => 'fail' , 'error_msg' => __( 'Invalid AJAX call' , 'advanced-coupons-for-woocommerce-free' ) );
-        elseif ( ! isset( $_POST[ '_wpnonce' ] ) || ! wp_verify_nonce( $_POST[ '_wpnonce' ] , 'acfw_clear_bogo_deals' ) || ! current_user_can( apply_filters( 'acfw_ajax_clear_bogo_deals' , 'manage_options' ) ) )
+        elseif ( ! isset( $_POST[ '_wpnonce' ] ) || ! wp_verify_nonce( $_POST[ '_wpnonce' ] , 'acfw_clear_bogo_deals' ) || ! current_user_can( apply_filters( 'acfw_ajax_clear_bogo_deals' , 'manage_woocommerce' ) ) )
             $response = array( 'status' => 'fail' , 'error_msg' => __( 'You are not allowed to do this' , 'advanced-coupons-for-woocommerce-free' ) );
         elseif ( ! isset( $_POST[ 'coupon_id' ] ) )
             $response = array( 'status' => 'fail' , 'error_msg' => __( 'Missing required post data' , 'advanced-coupons-for-woocommerce-free' ) );
@@ -988,7 +998,7 @@ class BOGO_Deals implements Model_Interface , Initializable_Interface {
 
         add_shortcode( 'acfw_bogo_deals' , array( $this , 'apply_deals_list_shortcode' ) );
         add_action( 'woocommerce_before_calculate_totals' , array( $this , 'implement_bogo_deals' ) , 11 );
-        add_filter( 'woocommerce_cart_item_price' , array( $this , 'display_discounted_price' ) , 10 , 3 );
+        add_filter( 'woocommerce_cart_item_price' , array( $this , 'display_discounted_price' ) , 10 , 2 );
         add_filter( 'woocommerce_cart_totals_coupon_html' , array( $this , 'display_bogo_discount_summary' ) , 10 , 3 );
         add_action( 'woocommerce_checkout_order_processed' , array( $this , 'save_bogo_discounts_to_order' ) );
     }

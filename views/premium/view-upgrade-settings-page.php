@@ -118,7 +118,7 @@
         <h3><?php _e( "+ 100's of other premium features" , 'advanced-coupons-for-woocommerce-free' ); ?></h3>
 
         <p>
-            <a class="acfw-upgrade-button" href="https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=upgradepage" target="_blank">
+            <a class="acfw-upgrade-button" href="<?php echo apply_filters( 'acfwp_upsell_link' , 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=upgradepage' ); ?>" target="_blank">
                 <?php _e( "See the full feature list &rarr;" , 'advanced-coupons-for-woocommerce-free' ); ?>
             </a>
         </p>

@@ -288,7 +288,7 @@ class Helper_Functions {
         $default_modules = class_exists( '\ACFWP\Helpers\Plugin_Constants' ) ? \ACFWP\Helpers\Plugin_Constants::DEFAULT_MODULES() : Plugin_Constants::DEFAULT_MODULES();
         $default         = in_array( $module , $default_modules ) ? 'yes' : '';
 
-        return get_option( $module , $default ) === 'yes';
+        return apply_filters( 'acfw_is_module_enabled' , get_option( $module , $default ) === 'yes' , $module , $default );
     }
 
     /**
@@ -753,5 +753,57 @@ class Helper_Functions {
         
         return $package_active;
 
+    }
+
+    /**
+     * Sanitize API request value.
+     * 
+     * @since 1.2
+     * @access public
+     * 
+     * @param mixed  $value Unsanitized value.
+     * @param string $type Value type.
+     * @return mixed $value Sanitized value.
+     */
+    public function api_sanitize_value( $value , $type = 'string' ) {
+        
+        switch ( $type ) {
+
+            case 'post' :
+                $sanitized = wp_kses( $value , 'post' );
+                break;
+
+            case 'arraystring' :
+                $sanitized = array_map( 'sanitize_text_field' , $value );
+                break;
+
+            case 'arrayint' :
+                $sanitized = array_map( 'intval' , $value );
+                break;
+
+            case 'url' :
+                $sanitized = esc_url_raw( $value );
+                break;
+
+            case 'price' :
+            case 'float' :
+                $sanitized = (float) sanitize_text_field( $value );
+                break;
+
+            case 'number' :
+                $sanitized = intval( $value );
+                break;
+
+            case 'switch' :
+            case 'text' :
+            case 'textarea' :
+                $sanitized = sanitize_text_field( $value );
+                break;
+
+            default :
+                $sanitized = apply_filters( 'acfw_sanitize_api_request_value' , $value , $type );
+        }
+
+        return $sanitized;
     }
 }

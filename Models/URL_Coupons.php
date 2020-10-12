@@ -172,11 +172,9 @@ class URL_Coupons implements Model_Interface {
         }
 
         // modify the success message by adding a filter before applying the coupon.
-        add_filter( 'woocommerce_coupon_message' , function( $msg , $msg_code , $coupon ) {
-
-            $success_message = get_post_meta( $coupon->get_id() , Plugin_Constants::META_PREFIX . 'success_message' , true );
-            return $success_message ? $success_message : $this->_helper_functions->get_option( Plugin_Constants::CUSTOM_SUCCESS_MESSAGE_GLOBAL , __( 'Coupon applied successfully' , 'advanced-coupons-for-woocommerce-free' ) );
-        } , 10 , 3 );
+        add_filter( 'woocommerce_coupon_message' , function( $msg , $msg_code ) use ( $coupon ) {
+            return $coupon->get_advanced_prop( 'success_message' , __( 'Coupon applied successfully' , 'advanced-coupons-for-woocommerce-free' ) , true );
+        } , 10 , 2 );
 
         do_action( 'acfw_before_apply_coupon' , $coupon , $coupon_args );
 
@@ -325,6 +323,7 @@ class URL_Coupons implements Model_Interface {
      * Hide coupon UI.
      * 
      * @since 1.0
+     * @since 2.2.3 Make sure at $wp_query global variable is availabe before running page conditional queries.
      * @access public
      * 
      * @param bool $return Filter return value.
@@ -332,11 +331,10 @@ class URL_Coupons implements Model_Interface {
      */
     public function hide_coupon_fields( $return ) {
 
-        if ( ! is_cart() && ! is_checkout() )
-            return $return;
+        global $wp_query;
 
-        if ( get_option( Plugin_Constants::HIDE_COUPON_UI_ON_CART_AND_CHECKOUT ) === 'yes' )
-            return;
+        if ( $wp_query && ( is_cart() || is_checkout() ) && get_option( Plugin_Constants::HIDE_COUPON_UI_ON_CART_AND_CHECKOUT ) === 'yes' )
+            return false;
 
         return $return;
     }

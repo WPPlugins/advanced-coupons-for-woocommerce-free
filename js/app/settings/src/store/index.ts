@@ -24,28 +24,28 @@ import rootSaga from "./sagas";
  * Comment this function out when releasing for production.
  */
 const bindMiddleware = (middlewares: any[]) => {
-    const { composeWithDevTools } = require("redux-devtools-extension");
-    return composeWithDevTools(applyMiddleware(...middlewares));
+  const { composeWithDevTools } = require("redux-devtools-extension");
+  return composeWithDevTools(applyMiddleware(...middlewares));
 };
 
 export default function initializeStore(
-    initialState: IStore | undefined = undefined
+  initialState: IStore | undefined = undefined
 ) {
-    const sagaMiddleware = createSagaMiddleware();
+  const sagaMiddleware = createSagaMiddleware();
 
-    const store = createStore(
-        combineReducers({
-            sections: sectionsReducer,
-            settingValues: settingsReducer,
-            page: pageReducer
-        }),
-        initialState,
-        bindMiddleware([sagaMiddleware])
-    );
+  const store = createStore(
+    combineReducers({
+      sections: sectionsReducer,
+      settingValues: settingsReducer,
+      page: pageReducer,
+    }),
+    initialState,
+    bindMiddleware([sagaMiddleware])
+  );
 
-    sagaMiddleware.run(rootSaga);
+  sagaMiddleware.run(rootSaga);
 
-    return store;
+  return store;
 }
 
 // #endregion [Store]

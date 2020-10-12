@@ -164,7 +164,8 @@ class Upsell implements Model_Interface , Initializable_Interface {
      */
     public function display_upsell_metabox( $post ) {
         
-        echo '<a href="https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=sidebar" target="_blank">
+        $link = apply_filters( 'acfwp_upsell_link' , 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=sidebar' );
+        echo '<a href="' . $link . '" target="_blank">
         <img style="margin-left: -12px;" src="' . $this->_constants->IMAGES_ROOT_URL() . '/premium-add-on-sidebar.png" alt="Advanced Coupons Premium" />
         </a>';
         
@@ -474,7 +475,7 @@ class Upsell implements Model_Interface , Initializable_Interface {
                 'type'      => 'acfw_upgrade_setting_field',
                 'desc'      => __( 'Advanced Coupons Premium adds even more advanced features to your coupons so you can market your store better.' , 'advanced-coupons-for-woocommerce-free' ),
                 'link_text' => __( 'Click here to read more and upgrade →' , 'advanced-coupons-for-woocommerce-free' ),
-                'link_url'  => 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=helppage'
+                'link_url'  => apply_filters( 'acfwp_upsell_link' , 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=helppage' )
             ),
 
         );
@@ -606,35 +607,35 @@ class Upsell implements Model_Interface , Initializable_Interface {
                 <p>This premium cart condition and more are available in the Premium add-on for Advanced Coupons</p>
                 <p><a href="%s" target="_blank">See all features & pricing &rarr;</a>' , 'advanced-coupons-for-woocommerce-free' ),
                 $this->_constants->IMAGES_ROOT_URL() . '/acfw-logo.png',
-                'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=cartcondition'
+                apply_filters( 'acfwp_upsell_link' , 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=cartcondition' )
             ),
             'bogo_deals_type' => sprintf(
                 __( 'You can do advanced BOGO deals in the <a href="%s" target="_blank">Premium add-on for Advanced Coupons</a>.' , 'advanced-coupons-for-woocommerce-free' ),
-                'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=bogo'
+                apply_filters( 'acfwp_upsell_link' , 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=bogo' )
             ),
             'usage_limits' => sprintf(
                 __( '<img src="%s" alt="Advanced Coupons Premium" />
                 <h3>Upgrade To Reset Coupon Usage On Timer</h3>
                 <p>In Advanced Coupons Premium you can reset the usage counts of a coupon on a timer. This is great for running recurring deals such as daily deals, giving coupons to influencers to redeem samples and more.</p>
-                <a href="%s" target="_blank">See all features & pricing &rarr;</a>' , 'advanced-coupon-for-woocommerce-free' ),
+                <a href="%s" target="_blank">See all features & pricing &rarr;</a>' , 'advanced-coupons-for-woocommerce-free' ),
                 $this->_constants->IMAGES_ROOT_URL() . '/acfw-logo.png',
-                'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=usagelimits'
+                apply_filters( 'acfwp_upsell_link' , 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=usagelimits' )
             ),
             'usage_restriction' => sprintf(
                 __( '<img src="%s" alt="Advanced Coupons Premium" />
                 <h3>Upgrade To Get Advanced Coupons Restrictions</h3>
                 <p>In Advanced Coupons Premium you can restrict the usage of this coupon more granularly with other specific coupons. This is great if you have a coupon that is allowed to work with some coupons but not others.</p>
-                <a href="%s" target="_blank">See all features & pricing &rarr;</a>' , 'advanced-coupon-for-woocommerce-free' ),
+                <a href="%s" target="_blank">See all features & pricing &rarr;</a>' , 'advanced-coupons-for-woocommerce-free' ),
                 $this->_constants->IMAGES_ROOT_URL() . '/acfw-logo.png',
-                'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=usagerestriction'
+                apply_filters( 'acfwp_upsell_link' , 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=usagerestriction' )
             ),
             'auto_apply' => sprintf(
                 __( '<img src="%s" alt="Advanced Coupons Premium" />
                 <h3>Upgrade To Apply Coupons Automatically</h3>
                 <p>In Advanced Coupons Premium you can have coupons automatically apply to a customer’s cart once the Cart Conditions match! Surprise and delight your customers with auto apply coupons.</p>
-                <a href="%s" target="_blank">See all features & pricing &rarr;</a>' , 'advanced-coupon-for-woocommerce-free' ),
+                <a href="%s" target="_blank">See all features & pricing &rarr;</a>' , 'advanced-coupons-for-woocommerce-free' ),
                 $this->_constants->IMAGES_ROOT_URL() . '/acfw-logo.png',
-                'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=autoapply'
+                apply_filters( 'acfwp_upsell_link' , 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=autoapply' )
             )
         );
 
@@ -663,7 +664,7 @@ class Upsell implements Model_Interface , Initializable_Interface {
 
         $upgrade_links = array( sprintf( 
             __( '<a href="%s" target="_blank"><b>Upgrade to Premium</b></a>' , 'advanced-coupons-for-woocommerce-free' ),
-            'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=pluginpage'
+            apply_filters( 'acfwp_upsell_link' , 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=pluginpage' )
         ) );
 
         return array_merge( $upgrade_links , $links );
@@ -789,7 +790,7 @@ class Upsell implements Model_Interface , Initializable_Interface {
             array_unshift( $recommended_plugins , array(
                 'title'       => __( 'Advanced Coupons (PREMIUM)' , 'advanced-coupons-for-woocommerce-free' ),
                 'description' => __( 'More advanced BOGO deals, premium cart conditions, auto-apply, free gifts & more.' , 'advanced-coupons-for-woocommerce-free' ),
-                'url'         => 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=wcmarketing&utm_campaign=wcmarketingacfwpupsell',
+                'url'         => apply_filters( 'acfwp_upsell_link' , 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=wcmarketing&utm_campaign=wcmarketingacfwpupsell' ),
                 'icon'        =>  $this->_constants->IMAGES_ROOT_URL() . 'Advanced-Coupons-Icon-WC-Marketing.png',
                 'product'     => 'advanced-coupons',
                 'plugin'      => 'advanced-coupons',
@@ -967,7 +968,7 @@ class Upsell implements Model_Interface , Initializable_Interface {
             'action' => array(
                 'title'    => __( "+ 100's of other premium features" , 'advanced-coupons-for-woocommerce-free' ),
                 'btn_text' => __( "See the full feature list →" , 'advanced-coupons-for-woocommerce-free' ),
-                'btn_link' => 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=upgradepage'
+                'btn_link' => apply_filters( 'acfwp_upsell_link' , 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=upgradepage' )
             )
         );
 

@@ -196,6 +196,8 @@ class Admin_App implements Model_Interface , Initializable_Interface {
     public function display_settings_app() {
 
         echo '<div id="acfw_admin_app"></div>';
+
+        do_action( 'acfw_admin_app' );
     }
 
     /**
@@ -256,12 +258,12 @@ class Admin_App implements Model_Interface , Initializable_Interface {
                     'title' => __( 'Advanced Coupons License Activation' , 'advanced-coupons-for-woocommerce-free' ),
                     'desc'  => __( 'Advanced Coupons comes in two versions - the free version (with feature limitations) and the Premium add-on.' , 'advanced-coupons-for-woocommerce-free' ),
                     'feature_comparison' => array(
-                        'link' => 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=licensefeaturecomparison',
+                        'link' => apply_filters( 'acfwp_upsell_link' , 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=licensefeaturecomparison' ),
                         'text' => __( 'See feature comparison ' , 'advanced-coupons-for-woocommerce-free' )
                     ),
                     'license_status' => array(
                         'label' => __( 'Your current license for Advanced Coupons:' , 'advanced-coupons-for-woocommerce-free' ),
-                        'link'  => 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=licenseupgradetopremium',
+                        'link'  => apply_filters( 'acfwp_upsell_link' , 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=licenseupgradetopremium' ),
                         'text'  => __( 'Upgrade To Premium' , 'advanced-coupons-for-woocommerce-free' )
                     ),
                     'content' => array(
@@ -361,7 +363,8 @@ class Admin_App implements Model_Interface , Initializable_Interface {
         ) );
 
         wp_localize_script( 'wp-api' , 'acfwpElements' , array(
-            'is_active'   => (int) $this->_helper_functions->is_plugin_active( Plugin_Constants::PREMIUM_PLUGIN ),
+            'is_acfwp_active'  => (int) $this->_helper_functions->is_plugin_active( Plugin_Constants::PREMIUM_PLUGIN ),
+            'is_lpfw_active'   => (int) $this->_helper_functions->is_plugin_active( Plugin_Constants::LOYALTY_PLUGIN ),
         ) );
 
         $settings_app_dev = false;
@@ -468,7 +471,7 @@ class Admin_App implements Model_Interface , Initializable_Interface {
 
         return array(
             'status'   => 'not_installed',
-            'link'     => 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=aboutpageupgradebutton',
+            'link'     => apply_filters( 'acfwp_upsell_link' , 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=aboutpageupgradebutton' ),
             'external' => true
         );
     }

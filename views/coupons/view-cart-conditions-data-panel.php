@@ -52,7 +52,7 @@
                 <?php if ( $is_premium_active ) : ?>
                     <div class="condition-settings-field">
                         <label><?php _e( 'Display notice when auto applied' , 'advanced-coupons-for-woocommerce-free' ); ?></label>
-                        <input type="checkbox" class="display-notice-auto-apply-field" value="yes" <?php checked( $coupon->get_advanced_prop( 'cart_condition_display_notice_auto_apply' ) , 'yes' ); ?>>
+                        <input type="checkbox" class="display-notice-auto-apply-field" value="yes" <?php checked( $coupon->get_advanced_prop_edit( 'cart_condition_display_notice_auto_apply' ) , 'yes' ); ?>>
                     </div>
                 <?php endif; ?>
             </div>

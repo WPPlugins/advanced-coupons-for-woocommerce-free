@@ -309,7 +309,7 @@ class WC_Admin_Notes implements Model_Interface , Initializable_Interface , Acti
 
             $actions[ 'acfwp-pricing' ] = array(
                 'text' => __( 'See features & pricing' , 'advanced-coupons-for-woocommerce-free' ),
-                'link' => 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=wcinbox&utm_campaign=wcinboxpremiumupsell',
+                'link' => apply_filters( 'acfwp_upsell_link' , 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=wcinbox&utm_campaign=wcinboxpremiumupsell' ),
                 'type'    => WC_Admin_Note::E_WC_ADMIN_NOTE_ACTIONED,
                 'primary' => true
             );

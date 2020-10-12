@@ -359,16 +359,17 @@ class Edit_Coupon implements Model_Interface , Initializable_Interface , Activat
      */
     public function url_coupons_admin_data_panel( $coupon_id ) {
 
-        $panel_id = 'acfw_url_coupon';
-        $coupon   = $this->get_shared_advanced_coupon( $coupon_id );
-        $fields   = apply_filters( 'acfw_url_coupons_admin_data_panel_fields' , array(
+        $panel_id    = 'acfw_url_coupon';
+        $coupon      = $this->get_shared_advanced_coupon( $coupon_id );
+        $url_warning = $this->_get_special_symbols_warning_text( $coupon );
+        $fields      = apply_filters( 'acfw_url_coupons_admin_data_panel_fields' , array(
             array(
                 'cb'   => 'woocommerce_wp_checkbox',
                 'args' => array(
                     'id'          => Plugin_Constants::META_PREFIX . 'disable_url_coupon',
                     'label'       => __( 'Disable Coupon URL' , 'advanced-coupons-for-woocommerce-free' ),
                     'description' => __( 'When checked, it disables the coupon url functionality for the current coupon.' , 'advanced-coupons-for-woocommerce-free' ),
-                    'value'       => $coupon->get_advanced_prop( 'disable_url_coupon' )
+                    'value'       => $coupon->get_advanced_prop_edit( 'disable_url_coupon' )
                 )
             ),
             array(
@@ -377,7 +378,7 @@ class Edit_Coupon implements Model_Interface , Initializable_Interface , Activat
                     'id'                => Plugin_Constants::META_PREFIX . 'coupon_url',
                     'style'             => 'width: 50%;box-shadow: 0 1px 0 #ccc;box-sizing: border-box;height: 26px;vertical-align: top;',
                     'label'             => __( 'Coupon URL' , 'advanced-coupons-for-woocommerce-free' ),
-                    'description'       => __( '<br>Visitors to this link will have the coupon code applied to their cart automatically.' , 'advanced-coupons-for-woocommerce-free' ),
+                    'description'       => $url_warning . __( '<br>Visitors to this link will have the coupon code applied to their cart automatically.' , 'advanced-coupons-for-woocommerce-free' ),
                     'type'              => 'url',
                     'data_type'         => 'url',
                     'value'             => $coupon->get_coupon_url(),
@@ -393,7 +394,7 @@ class Edit_Coupon implements Model_Interface , Initializable_Interface , Activat
                     'desc_tip'    => true,
                     'type'        => 'text',
                     'data_type'   => 'text',
-                    'value'       => $coupon->get_advanced_prop( 'code_url_override' )
+                    'value'       => $coupon->get_advanced_prop_edit( 'code_url_override' )
                 )
             ),
             array(
@@ -405,7 +406,7 @@ class Edit_Coupon implements Model_Interface , Initializable_Interface , Activat
                     'desc_tip'    => true,
                     'type'        => 'text',
                     'data_type'   => 'text',
-                    'value'       => $coupon->get_advanced_prop( 'after_redirect_url' ),
+                    'value'       => $coupon->get_advanced_prop_edit( 'after_redirect_url' ),
                     'placeholder' => $this->_helper_functions->get_option( Plugin_Constants::AFTER_APPLY_COUPON_REDIRECT_URL_GLOBAL , wc_get_cart_url() )
                 )
             ),
@@ -419,13 +420,32 @@ class Edit_Coupon implements Model_Interface , Initializable_Interface , Activat
                     'type'        => 'text',
                     'data_type'   => 'text',
                     'placeholder' => $this->_helper_functions->get_option( Plugin_Constants::CUSTOM_SUCCESS_MESSAGE_GLOBAL , __( 'Coupon applied successfully' , 'advanced-coupons-for-woocommerce-free' ) ),
-                    'value'       => $coupon->get_advanced_prop( 'success_message' )
+                    'value'       => $coupon->get_advanced_prop_edit( 'success_message' )
                 )
             )
         ) );
 
         include $this->_constants->VIEWS_ROOT_PATH() . 'coupons' . DIRECTORY_SEPARATOR . 'view-generic-admin-data-panel.php';
 
+    }
+    
+    /**
+     * Get the warning text when coupon code has special symbols that can't be supported in the URL.
+     * 
+     * @since 1.3
+     * @access private
+     * 
+     * @param Advanced_Coupon $coupon Coupon object.
+     * @return string Warning text when need to be showned or empty string.
+     */
+    private function _get_special_symbols_warning_text( $coupon ) {
+
+        if ( ! preg_match( '/[\'!^£$%&*()}{@#~?><>,|=_+¬]/' , $coupon->get_code() ) || $coupon->get_advanced_prop( 'code_url_override' ) ) return '';
+
+        return sprintf( 
+            '<span class="acfw-warn-url-coupon">%s</span>', 
+            __( "<strong>Warning:</strong> The URL for this coupon may not work as it contains special symbols. Please remove it from the coupon code or use the code override field below." , 'advanced-coupons-for-woocommerce-free' )
+        );
     }
 
 
@@ -479,7 +499,7 @@ class Edit_Coupon implements Model_Interface , Initializable_Interface , Activat
                     'class'       => 'toggle-trigger-field',
                     'label'       => __( 'Enable role restrictions' , 'advanced-coupons-for-woocommerce-free' ),
                     'description' => __( 'When checked, will enable role restrictions check when coupon is applied' , 'advanced-coupons-for-woocommerce-free' ),
-                    'value'       => $coupon->get_advanced_prop( 'enable_role_restriction' )
+                    'value'       => $coupon->get_advanced_prop_edit( 'enable_role_restriction' )
                 )
             ),
             array(
@@ -495,7 +515,7 @@ class Edit_Coupon implements Model_Interface , Initializable_Interface , Activat
                         'allowed'    => __( 'Allowed' , 'advanced-coupons-for-woocommerce-free' ),
                         'disallowed' => __( 'Disallowed' , 'advanced-coupons-for-woocommerce-free' )
                     ),
-                    'value'       => $coupon->get_advanced_prop( 'role_restrictions_type' )
+                    'value'       => $coupon->get_advanced_prop_edit( 'role_restrictions_type' )
                 )
             ),
             array(
@@ -509,7 +529,7 @@ class Edit_Coupon implements Model_Interface , Initializable_Interface , Activat
                     'desc_tip'    => true,
                     'type'        => 'text',
                     'options'     => $this->_helper_functions->get_default_allowed_user_roles(),
-                    'value'       => $coupon->get_advanced_prop( 'role_restrictions' )
+                    'value'       => $coupon->get_advanced_prop_edit( 'role_restrictions' )
                 )
 
             ),
@@ -522,7 +542,7 @@ class Edit_Coupon implements Model_Interface , Initializable_Interface , Activat
                     'desc_tip'    => true,
                     'type'        => 'text',
                     'placeholder' => $this->_helper_functions->get_option( Plugin_Constants::ROLE_RESTRICTIONS_ERROR_MESSAGE , __( 'You are not allowed to use this coupon.' , 'advanced-coupons-for-woocommerce-free' ) ),
-                    'value'       => $coupon->get_advanced_prop( 'role_restrictions_error_msg' )
+                    'value'       => $coupon->get_advanced_prop_edit( 'role_restrictions_error_msg' )
                 )
             ),
         ) );
@@ -577,7 +597,7 @@ class Edit_Coupon implements Model_Interface , Initializable_Interface , Activat
         $panel_id              = 'acfw_cart_conditions';
         $coupon                = $this->get_shared_advanced_coupon( $coupon_id );
         $spinner_img           = $this->_constants->IMAGES_ROOT_URL() . 'spinner-2x.gif';
-        $notice_settings       = $coupon->get_advanced_prop( 'cart_condition_notice' );
+        $notice_settings       = $coupon->get_advanced_prop_edit( 'cart_condition_notice' );
         $cart_conditions_model = $this->_cart_conditions;
         $cgroup_actions        = include $this->_constants->VIEWS_ROOT_PATH() . 'coupons' . DIRECTORY_SEPARATOR . 'view-cart-condition-group-actions.php';
         $is_premium_active     = $this->_helper_functions->is_plugin_active( $this->_constants->PREMIUM_PLUGIN_BASENAME() );
@@ -588,7 +608,7 @@ class Edit_Coupon implements Model_Interface , Initializable_Interface , Activat
         $notice_btn_url  = isset( $notice_settings['btn_url'] ) ? $notice_settings['btn_url'] : '';
 
         $panel_data_atts = apply_filters( 'acfw_cart_conditions_panel_data_atts' , array(
-            'cart_conditions' => $coupon->get_advanced_prop( 'cart_conditions' , array() )
+            'cart_conditions' => $coupon->get_advanced_prop_edit( 'cart_conditions' , array() )
         ) );
 
         include $this->_constants->VIEWS_ROOT_PATH() . 'coupons' . DIRECTORY_SEPARATOR . 'view-cart-conditions-data-panel.php';
@@ -636,7 +656,7 @@ class Edit_Coupon implements Model_Interface , Initializable_Interface , Activat
 
         $panel_id        = 'acfw_bogo_deals';
         $coupon          = $this->get_shared_advanced_coupon( $coupon_id );
-        $bogo_deals      = $coupon->get_advanced_prop( 'bogo_deals' );
+        $bogo_deals      = $coupon->get_advanced_prop_edit( 'bogo_deals' );
         $cond_type       = isset( $bogo_deals[ 'conditions_type' ] ) ? $bogo_deals[ 'conditions_type' ] : '';
         $deals_type      = isset( $bogo_deals[ 'deals_type' ] ) ? $bogo_deals[ 'deals_type' ] : '';
         $deals           = isset( $bogo_deals[ 'deals' ] ) ? $bogo_deals[ 'deals' ] : array();

@@ -56,6 +56,9 @@
 
     <div class="bogo-type-block additional-settings-block">
         <h2><?php _e( 'Additional Settings' , 'advanced-coupons-for-woocommerce-free' ); ?></h2>
+
+        <?php do_action( 'acfw_bogo_before_additional_settings' , $bogo_deals , $coupon ); ?>
+
         <div class="bogo-type-form bogo-settings-field">
             <label><?php _e( 'How should the BOGO deal be applied?' , 'advanced-coupons-for-woocommerce-free' ); ?></label>
             <div class="radio-group-wrap">
@@ -96,6 +99,8 @@
                 </select>
             </div>
         </div>
+
+        <?php do_action( 'acfw_bogo_after_additional_settings' , $bogo_deals , $coupon ); ?>
         
     </div>
 

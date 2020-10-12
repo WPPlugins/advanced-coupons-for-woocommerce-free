@@ -291,10 +291,12 @@ class API_Settings implements Model_Interface {
 	 */
     public function get_settings_sections( $request ) {
 
+        do_action( 'acfw_before_get_setting_fields' );
+
         $current_section = $request->get_header( 'section' );
         $response = \rest_ensure_response( $this->_get_settings_sections( $current_section ) );
 
-        return apply_filters( 'wpb_filter_get_settings_admin', $response );
+        return apply_filters( 'acfw_filter_get_settings_admin', $response );
     }
 
     /**
@@ -307,6 +309,8 @@ class API_Settings implements Model_Interface {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
     public function get_settings_section_options( $request ) {
+
+        do_action( 'acfw_before_get_setting_fields' );
 
         $section  = sanitize_text_field( $request[ 'section' ] );
         $response = \rest_ensure_response( array(
@@ -350,7 +354,7 @@ class API_Settings implements Model_Interface {
 
         $option = sanitize_text_field( $request[ 'id' ] );
         $type   = sanitize_text_field( $request->get_param( 'type' ) );
-        $value  = $this->_sanitize_value( $request->get_param( 'value' ), $type );
+        $value  = $this->_helper_functions->api_sanitize_value( $request->get_param( 'value' ), $type );
 
         if ( update_option( $option, $value ) )
             $value = get_option( $option );
@@ -520,58 +524,6 @@ class API_Settings implements Model_Interface {
 		);
 
 		return \apply_filters( "wpb_filter_settings_admin_collection_params" , $query_params );
-    }
-
-    /**
-     * Sanitize request value.
-     * 
-     * @since 1.2
-     * @access private
-     * 
-     * @param mixed  $value Unsanitized value.
-     * @param string $type Value type.
-     * @return mixed $value Sanitized value.
-     */
-    private function _sanitize_value( $value , $type = 'string' ) {
-        
-        switch ( $type ) {
-
-            case 'post' :
-                $sanitized = wp_kses( $value , 'post' );
-                break;
-
-            case 'arraystring' :
-                $sanitized = array_map( 'sanitize_text_field' , $value );
-                break;
-
-            case 'arrayint' :
-                $sanitized = array_map( 'intval' , $value );
-                break;
-
-            case 'url' :
-                $sanitized = esc_url_raw( $value );
-                break;
-
-            case 'price' :
-            case 'float' :
-                $sanitized = (float) sanitize_text_field( $value );
-                break;
-
-            case 'number' :
-                $sanitized = intval( $value );
-                break;
-
-            case 'switch' :
-            case 'text' :
-            case 'textarea' :
-                $sanitized = sanitize_text_field( $value );
-                break;
-
-            default :
-                $sanitized = apply_filters( 'acfw_sanitize_api_request_value' , $value , $type );
-        }
-
-        return $sanitized;
     }
 
 

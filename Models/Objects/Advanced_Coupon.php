@@ -277,7 +277,7 @@ class Advanced_Coupon extends \WC_Coupon {
             return;
 
         if ( array_key_exists( $prop , $this->advanced_data ) && $this->advanced_data[ $prop ] )
-            $return_value = $this->advanced_data[ $prop ];
+            $return_value = $this->get_string_meta( $this->advanced_data[ $prop ] , $prop );
         elseif ( $global )
             $return_value = $this->get_advanced_prop_global_value( $prop );
         else
@@ -285,6 +285,29 @@ class Advanced_Coupon extends \WC_Coupon {
 
         return $return_value ? $return_value : $default;
 
+    }
+
+    /**
+     * Return data property for edit context.
+     * 
+     * @since 1.3
+     * @access public
+     * 
+     * @param string $prop    Data property slug.
+     * @param mixed  $default Set property default value (optional).
+     * @return mixed Property data.
+     */
+    public function get_advanced_prop_edit( $prop , $default = '' ) {
+
+        if ( ! isset( $this->_default_advanced_data()[ $prop ] ) )
+            return;
+
+        if ( array_key_exists( $prop , $this->advanced_data ) && $this->advanced_data[ $prop ] )
+            $return_value = $this->advanced_data[ $prop ];
+        else
+            $return_value = $this->_default_advanced_data()[ $prop ];
+
+        return $return_value ? $return_value : $default;
     }
 
     /**
@@ -299,7 +322,7 @@ class Advanced_Coupon extends \WC_Coupon {
      */
     public function get_advanced_changed_prop( $prop , $default = '' ) {
 
-        return isset( $this->advanced_changes[ $prop ] ) ? $this->advanced_changes[ $prop ] : $this->get_advanced_prop( $prop , $default );
+        return isset( $this->advanced_changes[ $prop ] ) ? $this->advanced_changes[ $prop ] : $this->get_advanced_prop_edit( $prop , $default );
 
     }
 
@@ -335,7 +358,7 @@ class Advanced_Coupon extends \WC_Coupon {
                 break;
         }
 
-        return $option ? get_option( $option ) : $this->_default_advanced_data()[ $prop ];
+        return $option ? $this->get_string_option( $option ) : $this->_default_advanced_data()[ $prop ];
     }
 
     /**
@@ -389,7 +412,7 @@ class Advanced_Coupon extends \WC_Coupon {
      */
     public function get_valid_redirect_url() {
 
-        $global_redirect_url = get_option( Plugin_Constants::AFTER_APPLY_COUPON_REDIRECT_URL_GLOBAL , '' );
+        $global_redirect_url = $this->get_string_option( Plugin_Constants::AFTER_APPLY_COUPON_REDIRECT_URL_GLOBAL , '' );
         $redirect_url        = $this->get_advanced_prop( 'after_redirect_url' , $global_redirect_url );
 
         return filter_var( $redirect_url , FILTER_VALIDATE_URL );
@@ -411,7 +434,7 @@ class Advanced_Coupon extends \WC_Coupon {
         if ( $this->get_advanced_prop( 'disable_url_coupon' ) != 'yes' )
             return;
 
-        $custom_message = trim( get_option( Plugin_Constants::CUSTOM_DISABLE_MESSAGE , '' ) );
+        $custom_message = trim( $this->get_string_option( Plugin_Constants::CUSTOM_DISABLE_MESSAGE , '' ) );
         return $custom_message ? $custom_message : __( 'Inactive coupon url' , 'advanced-coupons-for-woocommerce-free' );
     }
 
@@ -431,11 +454,43 @@ class Advanced_Coupon extends \WC_Coupon {
         $temp = isset( $bogo_deals[ 'notice_settings' ] ) && is_array( $bogo_deals[ 'notice_settings' ] ) ? $bogo_deals[ 'notice_settings' ] : array();
         
         return array(
-            'message'     => isset( $temp[ 'message' ] ) && $temp[ 'message' ] ? $temp[ 'message' ] : get_option( Plugin_Constants::BOGO_DEALS_NOTICE_MESSAGE ),
-            'button_text' => isset( $temp[ 'button_text' ] ) && $temp[ 'button_text' ] ? $temp[ 'button_text' ] : get_option( Plugin_Constants::BOGO_DEALS_NOTICE_BTN_TEXT ),
-            'button_url'  => isset( $temp[ 'button_url' ] ) && $temp[ 'button_url' ] ? $temp[ 'button_url' ] : get_option( Plugin_Constants::BOGO_DEALS_NOTICE_BTN_URL ),
+            'message'     => isset( $temp[ 'message' ] ) && $temp[ 'message' ] ? $this->get_string_meta( $temp[ 'message' ] , 'bogo_deals_notice_message' ) : $this->get_string_option( Plugin_Constants::BOGO_DEALS_NOTICE_MESSAGE ),
+            'button_text' => isset( $temp[ 'button_text' ] ) && $temp[ 'button_text' ] ? $this->get_string_meta( $temp[ 'button_text' ] , 'bogo_deals_notice_button_text' ) : $this->get_string_option( Plugin_Constants::BOGO_DEALS_NOTICE_BTN_TEXT ),
+            'button_url'  => isset( $temp[ 'button_url' ] ) && $temp[ 'button_url' ] ? $this->get_string_meta( $temp[ 'button_url' ] , 'bogo_deals_notice_button_url' ) : $this->get_string_option( Plugin_Constants::BOGO_DEALS_NOTICE_BTN_URL ),
             'notice_type' => isset( $temp[ 'notice_type' ] ) && $temp[ 'notice_type' ] !== 'global' ? $temp[ 'notice_type' ] : get_option( Plugin_Constants::BOGO_DEALS_NOTICE_TYPE )
         );
+    }
+
+    /**
+     * Get string meta value.
+     * Add support for 3rd part translation plugins.
+     * 
+     * @since 1.3
+     * @access public
+     * 
+     * @param mixed  $value   Prop value.
+     * @param string $prop    Prop name.
+     * @return mixed Filtered prop value.
+     */
+    public function get_string_meta( $value , $prop ) {
+
+        return $value && gettype( $value ) === "string" ? apply_filters( 'acfw_string_meta' , $value , $prop , $this ) : $value;
+    }
+
+    /**
+     * Get string option value.
+     * Add support for 3rd party translation plugins.
+     * 
+     * @since 1.3
+     * @access public
+     * 
+     * @param string $option Option value.
+     * @return string Filtered option value.
+     */
+    public function get_string_option( $option ) {
+
+        $value = get_option( $option );
+        return $value && gettype( $value ) === "string" ? apply_filters( 'acfw_string_option' , $value , $option ) : $value;
     }
 
 

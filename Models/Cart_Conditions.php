@@ -148,7 +148,7 @@ class Cart_Conditions implements Model_Interface , Initializable_Interface {
         foreach ( $categories as $category )
             $cat_options[ $category->term_id ] = sprintf( __( '[Slug: %s] %s' , 'advanced-coupons-for-woocommerce-free' ) , $category->slug , $category->name );
 
-        return $cat_options;
+        return apply_filters( 'acfwf_cart_condition_category_option' , $cat_options );
     }
 
     /**
@@ -322,7 +322,7 @@ class Cart_Conditions implements Model_Interface , Initializable_Interface {
         $condition_cats = isset( $data[ 'value' ] ) ? $data[ 'value' ] : $data; 
         
         // make sure condition categories is a valid array.
-        $condition_cats = is_array( $condition_cats ) ? $condition_cats : array();
+        $condition_cats = is_array( $condition_cats ) ? apply_filters( 'acfw_filter_product_tax_terms' , $condition_cats , 'product_cat' ) : array();
 
         $quantity_cond  = isset( $data[ 'condition' ] ) ? $data[ 'condition' ] : '>';
         $quantity_value = isset( $data[ 'quantity' ] ) ? (int) $data[ 'quantity' ] : 0;
@@ -536,9 +536,9 @@ class Cart_Conditions implements Model_Interface , Initializable_Interface {
     private function _get_cart_condition_notice( $coupon ) {
 
         $settings = $coupon->get_advanced_prop( 'cart_condition_notice' );
-        $message  = isset( $settings[ 'message' ] ) ? $settings[ 'message' ] : '';
-        $btn_text = isset( $settings[ 'btn_text' ] ) ? $settings[ 'btn_text' ] : '';
-        $btn_url  = isset( $settings[ 'btn_url' ] ) ? $settings[ 'btn_url' ] : '';
+        $message  = isset( $settings[ 'message' ] ) ? apply_filters( 'acfw_string_meta' , $settings[ 'message' ] , 'cart_condition_notice_message' , $coupon ) : '';
+        $btn_text = isset( $settings[ 'btn_text' ] ) ? apply_filters( 'acfw_string_meta' , $settings[ 'btn_text' ] , 'cart_condition_notice_btn_text' , $coupon ) : '';
+        $btn_url  = isset( $settings[ 'btn_url' ] ) ? apply_filters( 'acfw_string_meta' , $settings[ 'btn_url' ] , 'cart_condition_notice_btn_url' , $coupon ) : '';
         
         if ( ! $message )
             return __( "Your current cart hasn't met the conditions set for this coupon." , 'advanced-coupons-for-woocommerce-free' );

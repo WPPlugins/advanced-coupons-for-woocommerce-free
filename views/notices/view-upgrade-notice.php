@@ -14,7 +14,7 @@ use ACFWF\Helpers\Plugin_Constants;
             </a>
             <span class="plugin-detected"><em><?php _e( 'Plugin detected' , 'advanced-coupons-for-woocommerce-free' ); ?></em></span>
         <?php else : ?>
-            <a class="acfw-upgrade-button" href="https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=adminnotice" target="_blank">
+            <a class="acfw-upgrade-button" href="<?php echo apply_filters( 'acfwp_upsell_link' , 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=adminnotice' ); ?>" target="_blank">
                 <?php _e( 'Click here to see pricing & features  &rarr;' , 'advanced-coupons-for-woocommerce-free' ); ?>
             </a>
         <?php endif; ?>

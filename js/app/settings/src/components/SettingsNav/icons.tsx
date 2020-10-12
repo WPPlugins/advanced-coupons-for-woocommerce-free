@@ -2,17 +2,17 @@
 
 // Libraries
 import React from "react";
-import { 
-    ControlOutlined, 
-    SettingOutlined, 
-    TagsOutlined, 
-    ScheduleOutlined, 
-    UserOutlined, 
-    LinkOutlined, 
-    MedicineBoxOutlined, 
-    ApiOutlined,
-    StarOutlined,
-    RocketOutlined
+import {
+  ControlOutlined,
+  SettingOutlined,
+  TagsOutlined,
+  ScheduleOutlined,
+  UserOutlined,
+  LinkOutlined,
+  MedicineBoxOutlined,
+  ApiOutlined,
+  StarOutlined,
+  RocketOutlined,
 } from "@ant-design/icons";
 
 // #endregion [Imports]
@@ -20,53 +20,51 @@ import {
 // #region [Interfaces] ================================================================================================
 
 interface IProps {
-    section: string;
+  section: string;
 }
 
 // #endregion [Interfaces]
 
 // #region [Component] =================================================================================================
 
-const MenuIcon = ( props: any ) => {
+const MenuIcon = (props: any) => {
+  const { section } = props;
 
-    const { section } = props;
-    
-    switch ( section ) {
+  switch (section) {
+    case "modules_section":
+      return <ControlOutlined />;
 
-        case "modules_section" :
-            return <ControlOutlined />;
+    case "general_section":
+      return <SettingOutlined />;
 
-        case "general_section" :
-            return <SettingOutlined />;
+    case "bogo_deals_section":
+      return <TagsOutlined />;
 
-        case "bogo_deals_section" :
-            return <TagsOutlined />;
+    case "scheduler_section":
+      return <ScheduleOutlined />;
 
-        case "scheduler_section" :
-            return <ScheduleOutlined />;
+    case "role_restrictions_section":
+      return <UserOutlined />;
 
-        case "role_restrictions_section" :
-            return <UserOutlined />;
+    case "url_coupons_section":
+      return <LinkOutlined />;
 
-        case "url_coupons_section" :
-            return <LinkOutlined />;
+    case "help_page":
+      return <MedicineBoxOutlined />;
 
-        case "help_page" :
-            return <MedicineBoxOutlined />;
+    case "license_page":
+      return <ApiOutlined />;
 
-        case "license_page" :
-            return <ApiOutlined />;
+    case "premium_upgrade":
+      return <StarOutlined />;
 
-        case "premium_upgrade" :
-            return <StarOutlined />;
+    case "loyalty_program_section":
+    case "loyalty_program":
+      return <RocketOutlined />;
+  }
 
-        case "loyalty_program_section" :
-            return <RocketOutlined />;
-            
-    }
-
-    return null;
-}
+  return null;
+};
 
 export default MenuIcon;
 

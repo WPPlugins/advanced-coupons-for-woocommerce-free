@@ -5,7 +5,9 @@
     <div class="overview">
         <h1><?php _e( 'Advanced Coupons License Activation' , 'advanced-coupons-for-woocommerce-free' ); ?></h1>
         <p><?php _e( 'Advanced Coupons comes in two versions - the free version (with feature limitations) and the Premium add-on.' , 'advanced-coupons-for-woocommerce-free' ); ?></p>
-        <a class="action-button feature-comparison" href="https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=licensefeaturecomparison" target="_blank"><?php _e( 'See feature comparison ' , 'advanced-coupons-for-woocommerce-free' ); ?></a>
+        <a class="action-button feature-comparison" href="<?php echo apply_filters( 'acfwp_upsell_link' , 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=licensefeaturecomparison' ); ?>" target="_blank">
+            <?php _e( 'See feature comparison ' , 'advanced-coupons-for-woocommerce-free' ); ?>
+        </a>
     </div>
 
     <div class="license-info">
@@ -15,7 +17,9 @@
                 <span><?php _e( 'Your current license for Advanced Coupons:' , 'advanced-coupons-for-woocommerce-free' ); ?></span>
             </div>
             <div class="right">
-                <a class="action-button upgrade-premium" href="https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=licenseupgradetopremium" target="_blank"><?php _e( 'Upgrade To Premium' , 'advanced-coupons-for-woocommerce-free' ); ?></a>
+                <a class="action-button upgrade-premium" href="<?php apply_filters( 'acfwp_upsell_link' , 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=licenseupgradetopremium' ); ?>" target="_blank">
+                    <?php _e( 'Upgrade To Premium' , 'advanced-coupons-for-woocommerce-free' ); ?>
+                </a>
             </div>
         </div>
 

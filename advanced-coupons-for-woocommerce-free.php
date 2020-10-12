@@ -4,13 +4,13 @@
  * Plugin Name: Advanced Coupons for WooCommerce Free
  * Plugin URI: https://advancedcouponsplugin.com
  * Description: Advanced Coupons for WooCommerce (Free Version) gives WooCommerce store owners extra coupon features so they can market their stores better.
- * Version: 1.2.3
+ * Version: 1.3
  * Author: Rymera Web Co
  * Author URI: https://rymera.com.au
  * Requires at least: 5.0
- * Tested up to: 5.4
+ * Tested up to: 5.5.1
  * WC requires at least: 3.9
- * WC tested up to:      4.4
+ * WC tested up to:      4.6
  *
  * Text Domain: advanced-coupons-for-woocommerce-free
  * Domain Path: /languages/
@@ -49,6 +49,7 @@ use ACFWF\Models\REST_API\API_Settings;
 
 // Third party integrations
 use ACFWF\Models\Third_Party_Integrations\Aelia\Currency_Switcher;
+use ACFWF\Models\Third_Party_Integrations\WPML_Support;
 
 /**
  * Register plugin autoloader.
@@ -402,6 +403,7 @@ class ACFWF extends Abstract_Main_Plugin_Class
 
         // third party integration
         $currency_switcher = Currency_Switcher::get_instance($this, $plugin_constants, $helper_functions);
+        WPML_Support::get_instance($this, $plugin_constants, $helper_functions);
 
         // boostrap args
         $initiables     = array($cart_conditions, $edit_coupon, $bogo_deals, $notices, $upsell, $admin_notes);

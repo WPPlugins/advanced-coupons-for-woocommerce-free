@@ -6,12 +6,12 @@
 
         <p><?php echo sprintf( 
             __( 'In the <a href="%s" target="_blank">Premium add-on of Advanced Coupons</a> you make coupons that automatically add products to the cart.' , 'advanced-coupons-for-woocommerce-free' ),
-            'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=addproducts'
+            apply_filters( 'acfwp_upsell_link' , 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=addproducts' )
         ); ?></p>
 
         <p><?php _e( "This can also be combined with other features like Cart Conditions and Auto Apply to make products appear in the customer's cart like magic once conditions are met." , 'advanced-coupons-for-woocommerce-free' ); ?></p>
 
-        <p><a class="button button-primary button-large" href="https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=addproducts" target="_blank">
+        <p><a class="button button-primary button-large" href="<?php echo apply_filters( 'acfwp_upsell_link' , 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=addproducts' ); ?>" target="_blank">
             <?php _e( 'See all features & pricing &rarr;' , 'advanced-coupons-for-woocommerce-free' ); ?>
         </a></p>
 
