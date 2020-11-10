@@ -248,6 +248,8 @@ class BOGO_Deals implements Model_Interface , Initializable_Interface {
         // get quantities of each product in the cart that is present in the condition.
         foreach ( WC()->cart->get_cart_contents() as $cart_item ) {
 
+            if ( ! $this->is_item_valid( $cart_item ) ) continue;
+
             $cart_id = $cart_item[ 'key' ];
             $id      = $variation && isset( $cart_item[ 'variation_id' ] ) && $cart_item[ 'variation_id' ] ? $cart_item[ 'variation_id' ] : $cart_item[ 'product_id' ];
             $id      = apply_filters( 'acfw_filter_cart_item_product_id' , $id );
@@ -396,6 +398,8 @@ class BOGO_Deals implements Model_Interface , Initializable_Interface {
             case 'specific-products' :
 
                 foreach ( $cart_items as $item ) {
+
+                    if ( ! $this->is_item_valid( $item ) ) continue;
 
                     $key      = $item[ 'key' ];
                     $item_id  = isset( $item[ 'variation_id' ] ) && $item[ 'variation_id' ] ? $item[ 'variation_id' ] : $item[ 'product_id' ];
@@ -600,6 +604,8 @@ class BOGO_Deals implements Model_Interface , Initializable_Interface {
         // loop through all cart items and count item quantities set for condition.
         foreach ( $cart_items as $item ) {
 
+            if ( ! $this->is_item_valid( $item ) ) continue;
+
             $key           = $item[ 'key' ];
             $item_quantity = $item[ 'quantity' ];
             $cond_id       = isset( $this->_cond_ids[ $key ] ) ? $this->_cond_ids[ $key ] : '';
@@ -623,7 +629,14 @@ class BOGO_Deals implements Model_Interface , Initializable_Interface {
         // if there are no confirmed condition items on cart, then don't proceed applying discounts.
         if ( empty( $keys ) ) return;
 
+        // run third party actions before applying discounts
         do_action( 'acfw_bogo_before_apply_deal_discounts' , $keys , $matched_deals , $concurrence , $coupon );
+
+        // filter matched deals data before applying discounts.
+        $matched_deals = apply_filters( 'acfw_filter_bogo_matched_deals' , $matched_deals , $keys , $concurrence , $coupon );
+
+        // get fresh list of cart items to make sure products added via hook are included.
+        $cart_items = WC()->cart->get_cart();
 
         // sort cart items by lowest to highest in terms of price.
         usort( $cart_items , function( $a , $b ) {
@@ -635,6 +648,8 @@ class BOGO_Deals implements Model_Interface , Initializable_Interface {
 
         // loop through all cart items again and applicable quantities as deal discount.
         foreach ( $cart_items as $item ) {
+
+            if ( ! $this->is_item_valid( $item ) ) continue;
 
             $key           = $item[ 'key' ];
             $in_condition  = isset( $keys[ $key ] ) ? $keys[ $key ] : 0;
@@ -955,6 +970,20 @@ class BOGO_Deals implements Model_Interface , Initializable_Interface {
     public function get_price_display( $key ) {
 
         return $this->_price_display[ $key ];
+    }
+
+    /**
+     * Check if the cart item is valid as a deal or trigger.
+     * 
+     * @since 1.3.1
+     * @access public
+     * 
+     * @param WC_Cart_item $item Cart item object.
+     * @return bool True if valid, false otherwise.
+     */
+    public function is_item_valid( $item ) {
+
+        return apply_filters( 'acfw_bogo_is_item_valid' , true , $item );
     }
 
 

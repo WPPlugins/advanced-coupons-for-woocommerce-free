@@ -3,8 +3,8 @@ Contributors: jkohlbach, RymeraWebCo, Rymera01
 Donate link:
 Tags: woocommerce coupons, woocommerce bogo, woocommerce url coupons, advanced coupons, woocommerce coupon plugin
 Requires at least: 5.0
-Tested up to: 5.5.1
-Stable tag: 1.3
+Tested up to: 5.5.3
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -248,6 +248,9 @@ Thanks,
 Josh Kohlbach
 
 == Changelog ==
+
+= 1.3.1 =
+* Bug Fix: Coupon with combination of BOGO and ADD PRODUCT with the same product name has incorrect discount
 
 = 1.3 =
 * Feature: Integration: WPML compatibility

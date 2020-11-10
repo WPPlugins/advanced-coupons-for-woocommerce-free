@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Advanced Coupons for WooCommerce\n"
-"POT-Creation-Date: 2020-10-12 08:30+0800\n"
+"POT-Creation-Date: 2020-11-10 08:46+0800\n"
 "PO-Revision-Date: 2016-11-11 14:38+0800\n"
 "Last-Translator: \n"
 "Language-Team: Rymera Web Co <support@advancedcouponsplugin.com>\n"
@@ -298,43 +298,43 @@ msgstr ""
 msgid "Activate Plugin"
 msgstr ""
 
-#: Models/BOGO_Deals.php:288 Models/Edit_Coupon.php:677
+#: Models/BOGO_Deals.php:290 Models/Edit_Coupon.php:677
 #: Models/Objects/ACFW_Settings.php:294
 msgid "Your current cart is eligible to redeem deals"
 msgstr ""
 
-#: Models/BOGO_Deals.php:291 Models/BOGO_Deals.php:712
+#: Models/BOGO_Deals.php:293 Models/BOGO_Deals.php:727
 #: Models/Edit_Coupon.php:678 Models/Objects/ACFW_Settings.php:302
 msgid "View Deals"
 msgstr ""
 
-#: Models/BOGO_Deals.php:708
+#: Models/BOGO_Deals.php:723
 msgid "Your current cart is eligible to redeem deals."
 msgstr ""
 
-#: Models/BOGO_Deals.php:809 Models/BOGO_Deals.php:860
+#: Models/BOGO_Deals.php:824 Models/BOGO_Deals.php:875
 #: Models/Cart_Conditions.php:586
 msgid "Invalid AJAX call"
 msgstr ""
 
-#: Models/BOGO_Deals.php:811 Models/BOGO_Deals.php:862
+#: Models/BOGO_Deals.php:826 Models/BOGO_Deals.php:877
 msgid "You are not allowed to do this"
 msgstr ""
 
-#: Models/BOGO_Deals.php:813 Models/BOGO_Deals.php:864
+#: Models/BOGO_Deals.php:828 Models/BOGO_Deals.php:879
 #: Models/Cart_Conditions.php:588
 msgid "Missing required post data"
 msgstr ""
 
-#: Models/BOGO_Deals.php:841
+#: Models/BOGO_Deals.php:856
 msgid "BOGO deals has been saved successfully!"
 msgstr ""
 
-#: Models/BOGO_Deals.php:873
+#: Models/BOGO_Deals.php:888
 msgid "BOGO deals has been cleared successfully!"
 msgstr ""
 
-#: Models/BOGO_Deals.php:875
+#: Models/BOGO_Deals.php:890
 msgid "Failed on clearing or there were no changes to save."
 msgstr ""
 
