@@ -518,6 +518,90 @@ class Advanced_Coupon extends \WC_Coupon
         return $value && gettype($value) === "string" ? apply_filters('acfw_string_option', $value, $option) : $value;
     }
 
+    /**
+     * Get cart condition data for editing context.
+     * NOTE: this only formats the subtotal field value to make sure it properly displayed based on local currency settings.
+     *
+     * @since 1.3.3
+     * @access public
+     *
+     * @return array Formatted cart conditions data.
+     */
+    public function get_formatted_cart_conditions_edit()
+    {
+
+        $cart_conditions = $this->get_advanced_prop_edit('cart_conditions', array());
+        $formatted       = array();
+
+        if (!is_array($cart_conditions) || empty($cart_conditions)) {
+            return array();
+        }
+
+        foreach ($cart_conditions as $condition_group) {
+            if ('group' === $condition_group['type']) {
+
+                $fields = array_map(function ($f) {
+
+                    switch ($f['type']) {
+
+                        case "cart-subtotal":
+                            $f['data']['value'] = wc_format_localized_price($f['data']['value']);
+                            break;
+
+                        default:
+                            $f = apply_filters('acfw_format_edit_cart_condition_field', $f, $this);
+                    }
+
+                    return $f;
+
+                }, $condition_group['fields']);
+
+                $formatted[] = array(
+                    'type'   => 'group',
+                    'fields' => $fields,
+                );
+            } else {
+                $formatted[] = $condition_group;
+            }
+        }
+
+        return $formatted;
+    }
+
+    /**
+     * Get BOGO deals data for editing context.
+     * NOTE: function only formats the discount value to make sure it properly displayed based on local currency settings.
+     *
+     * @since 1.3.3
+     * @access public
+     *
+     * @return array Formatted cart conditions data.
+     */
+    public function get_formatted_bogo_deals_edit()
+    {
+        $bogo_deals = $this->get_advanced_prop_edit('bogo_deals');
+
+        if (!is_array($bogo_deals) || !isset($bogo_deals['deals'])) {
+            return array();
+        }
+
+        $formatted_deals = array();
+
+        if ('specific-products' === $bogo_deals['deals_type']) {
+            $formatted_deals = array_map(function ($r) {
+                $r['discount_value'] = wc_format_localized_price($r['discount_value']);
+                return $r;
+            }, $bogo_deals['deals']);
+        } else {
+            $formatted_deals = apply_filters('acfw_format_bogo_apply_data', $formatted_deals, $bogo_deals, $this);
+        }
+
+        // overwrite apply data with formated version.
+        $bogo_deals['deals'] = $formatted_deals;
+
+        return apply_filters('acfw_format_bogo_deals_edit', $bogo_deals, $this);
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Data setters

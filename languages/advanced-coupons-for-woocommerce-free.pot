@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Advanced Coupons for WooCommerce\n"
-"POT-Creation-Date: 2020-11-19 11:38+0800\n"
+"POT-Creation-Date: 2020-11-26 12:55+0800\n"
 "PO-Revision-Date: 2016-11-11 14:38+0800\n"
 "Last-Translator: \n"
 "Language-Team: Rymera Web Co <support@advancedcouponsplugin.com>\n"
@@ -21,7 +21,7 @@ msgstr ""
 "X-Poedit-SearchPathExcluded-2: js/lib\n"
 "X-Poedit-SearchPathExcluded-3: js/app\n"
 
-#: Helpers/Helper_Functions.php:325 Models/Cart_Conditions.php:641
+#: Helpers/Helper_Functions.php:325 Models/Cart_Conditions.php:664
 msgid "Guest"
 msgstr ""
 
@@ -313,7 +313,7 @@ msgid "Your current cart is eligible to redeem deals."
 msgstr ""
 
 #: Models/BOGO_Deals.php:824 Models/BOGO_Deals.php:875
-#: Models/Cart_Conditions.php:586
+#: Models/Cart_Conditions.php:610
 msgid "Invalid AJAX call"
 msgstr ""
 
@@ -322,7 +322,7 @@ msgid "You are not allowed to do this"
 msgstr ""
 
 #: Models/BOGO_Deals.php:828 Models/BOGO_Deals.php:879
-#: Models/Cart_Conditions.php:588
+#: Models/Cart_Conditions.php:612
 msgid "Missing required post data"
 msgstr ""
 
@@ -338,73 +338,73 @@ msgstr ""
 msgid "Failed on clearing or there were no changes to save."
 msgstr ""
 
-#: Models/Cart_Conditions.php:149
+#: Models/Cart_Conditions.php:151
 #, php-format
 msgid "[Slug: %s] %s"
 msgstr ""
 
-#: Models/Cart_Conditions.php:544 Models/Edit_Coupon.php:633
+#: Models/Cart_Conditions.php:566 Models/Edit_Coupon.php:633
 msgid "Your current cart hasn't met the conditions set for this coupon."
 msgstr ""
 
-#: Models/Cart_Conditions.php:600
+#: Models/Cart_Conditions.php:623
 msgid "Cart conditions has been saved successfully!"
 msgstr ""
 
-#: Models/Cart_Conditions.php:632
+#: Models/Cart_Conditions.php:655
 msgid "Product Categories Exists In Cart"
 msgstr ""
 
-#: Models/Cart_Conditions.php:633
+#: Models/Cart_Conditions.php:656
 msgid "Select product categories"
 msgstr ""
 
-#: Models/Cart_Conditions.php:635 Models/Edit_Coupon.php:1096
+#: Models/Cart_Conditions.php:658 Models/Edit_Coupon.php:1096
 msgid "Categories"
 msgstr ""
 
-#: Models/Cart_Conditions.php:638
+#: Models/Cart_Conditions.php:661
 #: views/coupons/view-cart-condition-group-actions.php:5
 msgid "Customer Logged In Status"
 msgstr ""
 
-#: Models/Cart_Conditions.php:640
+#: Models/Cart_Conditions.php:663
 msgid "Logged In"
 msgstr ""
 
-#: Models/Cart_Conditions.php:645
+#: Models/Cart_Conditions.php:668
 #: views/coupons/view-cart-condition-group-actions.php:6
 msgid "Allowed Customer User Role"
 msgstr ""
 
-#: Models/Cart_Conditions.php:646 Models/Cart_Conditions.php:650
+#: Models/Cart_Conditions.php:669 Models/Cart_Conditions.php:673
 msgid "Select user roles"
 msgstr ""
 
-#: Models/Cart_Conditions.php:649
+#: Models/Cart_Conditions.php:672
 #: views/coupons/view-cart-condition-group-actions.php:7
 msgid "Disallowed Customer User Role"
 msgstr ""
 
-#: Models/Cart_Conditions.php:653 Models/Cart_Conditions.php:655
+#: Models/Cart_Conditions.php:676 Models/Cart_Conditions.php:678
 #: views/coupons/view-cart-condition-group-actions.php:8
 msgid "Cart Quantity"
 msgstr ""
 
-#: Models/Cart_Conditions.php:654
+#: Models/Cart_Conditions.php:677
 msgid "Total number of cart items"
 msgstr ""
 
-#: Models/Cart_Conditions.php:658
+#: Models/Cart_Conditions.php:681
 #: views/coupons/view-cart-condition-group-actions.php:9
 msgid "Cart Subtotal"
 msgstr ""
 
-#: Models/Cart_Conditions.php:659
+#: Models/Cart_Conditions.php:682
 msgid "After any price modifications or discounts"
 msgstr ""
 
-#: Models/Cart_Conditions.php:660
+#: Models/Cart_Conditions.php:683
 #, php-format
 msgid "Cart Subtotal (%s)"
 msgstr ""
@@ -1528,78 +1528,78 @@ msgstr ""
 msgid "See the full feature list →"
 msgstr ""
 
-#: Models/WC_Admin_Notes.php:144
+#: Models/WC_Admin_Notes.php:140
 msgid "Install Wholesale Prices (FREE PLUGIN)"
 msgstr ""
 
-#: Models/WC_Admin_Notes.php:145
+#: Models/WC_Admin_Notes.php:141
 msgid ""
 "This free plugin lets you easily add wholesale pricing to your existing "
 "WooCommerce products. Install the free plugin now."
 msgstr ""
 
-#: Models/WC_Admin_Notes.php:156
+#: Models/WC_Admin_Notes.php:152
 msgid "Get Advanced Coupons Premium"
 msgstr ""
 
-#: Models/WC_Admin_Notes.php:157
+#: Models/WC_Admin_Notes.php:153
 msgid ""
 "Get more advanced BOGO deals, premium cart conditions, auto-apply, 1-click "
 "coupons, free gifts & more with the best WooCommerce coupon plugin."
 msgstr ""
 
-#: Models/WC_Admin_Notes.php:168
+#: Models/WC_Admin_Notes.php:164
 msgid "Join Store Owner Tips Facebook Group"
 msgstr ""
 
-#: Models/WC_Admin_Notes.php:169
+#: Models/WC_Admin_Notes.php:165
 msgid ""
 "Want tips on how to grow your store? Come and join the Store Owner Tips "
 "Facebook group. Tips, articles and more, just for store owners."
 msgstr ""
 
-#: Models/WC_Admin_Notes.php:175
+#: Models/WC_Admin_Notes.php:171
 msgid "Join Store Owner Tips on Facebook"
 msgstr ""
 
-#: Models/WC_Admin_Notes.php:186
+#: Models/WC_Admin_Notes.php:182
 msgid "Follow Advanced Coupons on Youtube"
 msgstr ""
 
-#: Models/WC_Admin_Notes.php:187
+#: Models/WC_Admin_Notes.php:183
 msgid ""
 "Get all the WooCommerce coupon tips, store growth tips & more at the "
 "Advanced Coupons Youtube channel. Click here to join."
 msgstr ""
 
-#: Models/WC_Admin_Notes.php:193
+#: Models/WC_Admin_Notes.php:189
 msgid "Advanced Coupons Youtube Channel"
 msgstr ""
 
-#: Models/WC_Admin_Notes.php:204 Models/WC_Admin_Notes.php:211
+#: Models/WC_Admin_Notes.php:200 Models/WC_Admin_Notes.php:207
 msgid "Review Advanced Coupons"
 msgstr ""
 
-#: Models/WC_Admin_Notes.php:205
+#: Models/WC_Admin_Notes.php:201
 msgid ""
 "We notice you’ve been using Advanced Coupons for a couple of weeks now. We’d "
 "love to get your review on our plugin! Your review helps give others the "
 "confidence to try our plugin."
 msgstr ""
 
-#: Models/WC_Admin_Notes.php:255
+#: Models/WC_Admin_Notes.php:254
 msgid "Learn more"
 msgstr ""
 
-#: Models/WC_Admin_Notes.php:264 Models/WC_Admin_Notes.php:302
+#: Models/WC_Admin_Notes.php:263 Models/WC_Admin_Notes.php:303
 msgid "Activate plugin"
 msgstr ""
 
-#: Models/WC_Admin_Notes.php:273
+#: Models/WC_Admin_Notes.php:272
 msgid "Install now"
 msgstr ""
 
-#: Models/WC_Admin_Notes.php:311
+#: Models/WC_Admin_Notes.php:312
 msgid "See features & pricing"
 msgstr ""
 

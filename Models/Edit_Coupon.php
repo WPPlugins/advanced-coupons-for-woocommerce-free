@@ -636,7 +636,7 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
         $notice_btn_url  = isset($notice_settings['btn_url']) ? $notice_settings['btn_url'] : '';
 
         $panel_data_atts = apply_filters('acfw_cart_conditions_panel_data_atts', array(
-            'cart_conditions' => $coupon->get_advanced_prop_edit('cart_conditions', array()),
+            'cart_conditions' => $coupon->get_formatted_cart_conditions_edit(),
         ));
 
         include $this->_constants->VIEWS_ROOT_PATH() . 'coupons' . DIRECTORY_SEPARATOR . 'view-cart-conditions-data-panel.php';
@@ -683,7 +683,7 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
 
         $panel_id        = 'acfw_bogo_deals';
         $coupon          = $this->get_shared_advanced_coupon($coupon_id);
-        $bogo_deals      = $coupon->get_advanced_prop_edit('bogo_deals');
+        $bogo_deals      = $coupon->get_formatted_bogo_deals_edit();
         $cond_type       = isset($bogo_deals['conditions_type']) ? $bogo_deals['conditions_type'] : '';
         $deals_type      = isset($bogo_deals['deals_type']) ? $bogo_deals['deals_type'] : '';
         $deals           = isset($bogo_deals['deals']) ? $bogo_deals['deals'] : array();

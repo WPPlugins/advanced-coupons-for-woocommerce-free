@@ -4,7 +4,7 @@ Donate link:
 Tags: woocommerce coupons, woocommerce bogo, woocommerce url coupons, advanced coupons, woocommerce coupon plugin
 Requires at least: 5.0
 Tested up to: 5.5.3
-Stable tag: 1.3.2
+Stable tag: 1.3.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -248,6 +248,12 @@ Thanks,
 Josh Kohlbach
 
 == Changelog ==
+
+= 1.3.3 =
+* Improvement: WooCommerce 4.8 compatibility
+* Improvement: Add French Translation (props <a href="https://wordpress.org/support/users/madmax4ever/" rel="nofollow">@madmax4ever</a>)
+* Bug Fix: Fix deprecated error with WooCommerce Admin Note function due to changes in WooCommerce 4.8
+* Bug Fix: Can't save comma as decimal separator on cart Sub-total condition
 
 = 1.3.2 =
 * Improvement: Add method to force URL coupon even when excluded with an auto apply coupon

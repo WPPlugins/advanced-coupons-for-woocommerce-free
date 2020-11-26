@@ -242,7 +242,7 @@ class Script_Loader implements Model_Interface
         do_action('acfw_before_load_backend_scripts', $screen, $post_type);
 
         // edit coupon screen
-        if ($screen->base == 'post' && $screen->id == 'shop_coupon' && $post_type == 'shop_coupon') {
+        if ('post' == $screen->base && 'shop_coupon' == $screen->id && 'shop_coupon' == $post_type) {
 
             $decimal_separator = wc_get_price_decimal_separator();
             $decimal_separator = $decimal_separator ? $decimal_separator : $locale['decimal_point'];
@@ -308,6 +308,7 @@ class Script_Loader implements Model_Interface
                         'nodiscount' => __('No discount', 'advanced-coupons-for-woocommerce-free'),
                     ),
                     'decimal_separator'           => $decimal_separator,
+                    'price_decimals'              => wc_get_price_decimals(),
                     'post_status'                 => $post ? get_post_status($post) : '',
                     'user_role_options'           => $this->_helper_functions->get_default_allowed_user_roles(),
                     'cart_condition_fields'       => array(),
@@ -316,7 +317,7 @@ class Script_Loader implements Model_Interface
 
         }
 
-        if ($screen->base === 'woocommerce_page_wc-settings' && isset($_GET['tab']) && $_GET['tab'] == 'acfw_settings') {
+        if ('woocommerce_page_wc-settings' === $screen->base && isset($_GET['tab']) && 'acfw_settings' == $_GET['tab']) {
 
             wp_enqueue_style('acfw-settings');
             wp_enqueue_script('acfw-settings');
@@ -324,7 +325,7 @@ class Script_Loader implements Model_Interface
         }
 
         // enqueue script to replace icons in wc-admin marketing.
-        if ($screen->id === 'woocommerce_page_wc-admin' || $screen->id === 'edit-shop_coupon') {
+        if ('woocommerce_page_wc-admin' === $screen->id || 'edit-shop_coupon' === $screen->id) {
             wp_enqueue_script('acfw-wc-admin-icons', $this->_constants->JS_ROOT_URL() . 'acfw-wc-admin-icons.js', array('jquery'), Plugin_Constants::VERSION, true);
             wp_localize_script('acfw-wc-admin-icons', 'acfwAdminIcons', array(
                 'imgUrl' => $this->_constants->IMAGES_ROOT_URL(),

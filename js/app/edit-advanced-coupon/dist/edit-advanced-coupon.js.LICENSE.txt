@@ -84,7 +84,7 @@
 
 /*! exports provided: toggle_editing_mode, toggle_block_data_type */
 
-/*! exports provided: toggle_overlay, esc_attr, remove_leading_zeros, array_to_select_options, get_allowed_minimum_value, selected, selected_multiple, discount_type_options, condition_options, validate_url */
+/*! exports provided: toggle_overlay, esc_attr, remove_leading_zeros, array_to_select_options, get_allowed_minimum_value, selected, selected_multiple, discount_type_options, condition_options, validate_url, price_to_float */
 
 /*! exports provided: trigger_add_table_row_form, trigger_edit_table_row_form, add_edit_table_row, cancel_add_edit_table_row, product_table_remove_product */
 
