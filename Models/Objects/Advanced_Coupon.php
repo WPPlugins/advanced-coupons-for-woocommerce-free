@@ -585,7 +585,7 @@ class Advanced_Coupon extends \WC_Coupon
             return array();
         }
 
-        $formatted_deals = array();
+        $formatted_deals = $bogo_deals['deals'];
 
         if ('specific-products' === $bogo_deals['deals_type']) {
             $formatted_deals = array_map(function ($r) {

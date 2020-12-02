@@ -1375,7 +1375,7 @@ foreach ($field['options'] as $key => $value) {
 
         }
 
-        wp_send_json(apply_filters('acfw_json_search_products_response', $products));
+        wp_send_json(apply_filters('acfw_json_search_products_response', $products, $product_objects, $_GET));
     }
 
     /**

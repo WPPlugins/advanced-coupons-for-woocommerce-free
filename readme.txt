@@ -4,7 +4,7 @@ Donate link:
 Tags: woocommerce coupons, woocommerce bogo, woocommerce url coupons, advanced coupons, woocommerce coupon plugin
 Requires at least: 5.0
 Tested up to: 5.5.3
-Stable tag: 1.3.3
+Stable tag: 1.3.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -248,6 +248,9 @@ Thanks,
 Josh Kohlbach
 
 == Changelog ==
+
+= 1.3.4 =
+* Bug Fix: BOGO Deals apply table data is empty for combination products and product categories types after version 1.3.3
 
 = 1.3.3 =
 * Improvement: WooCommerce 4.8 compatibility
