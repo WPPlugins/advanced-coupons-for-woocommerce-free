@@ -628,7 +628,7 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
         $notice_settings       = $coupon->get_advanced_prop_edit('cart_condition_notice');
         $cart_conditions_model = $this->_cart_conditions;
         $cgroup_actions        = include $this->_constants->VIEWS_ROOT_PATH() . 'coupons' . DIRECTORY_SEPARATOR . 'view-cart-condition-group-actions.php';
-        $is_premium_active     = $this->_helper_functions->is_plugin_active($this->_constants->PREMIUM_PLUGIN_BASENAME());
+        $is_premium_active     = $this->_helper_functions->is_plugin_active(Plugin_Constants::PREMIUM_PLUGIN);
 
         $nqm_placeholder = __("Your current cart hasn't met the conditions set for this coupon.", 'advanced-coupons-for-woocommerce-free');
         $notice_message  = isset($notice_settings['message']) ? $notice_settings['message'] : '';

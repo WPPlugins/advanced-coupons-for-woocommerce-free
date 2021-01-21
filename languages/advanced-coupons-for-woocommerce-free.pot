@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Advanced Coupons for WooCommerce\n"
-"POT-Creation-Date: 2020-12-02 13:20+0800\n"
+"POT-Creation-Date: 2021-01-21 07:19+0800\n"
 "PO-Revision-Date: 2016-11-11 14:38+0800\n"
 "Last-Translator: \n"
 "Language-Team: Rymera Web Co <support@advancedcouponsplugin.com>\n"
@@ -21,7 +21,7 @@ msgstr ""
 "X-Poedit-SearchPathExcluded-2: js/lib\n"
 "X-Poedit-SearchPathExcluded-3: js/app\n"
 
-#: Helpers/Helper_Functions.php:325 Models/Cart_Conditions.php:664
+#: Helpers/Helper_Functions.php:368 Models/Cart_Conditions.php:664
 msgid "Guest"
 msgstr ""
 
@@ -298,44 +298,50 @@ msgstr ""
 msgid "Activate Plugin"
 msgstr ""
 
-#: Models/BOGO_Deals.php:290 Models/Edit_Coupon.php:704
+#: Models/BOGO_Deals.php:319 Models/Edit_Coupon.php:704
 #: Models/Objects/ACFW_Settings.php:303
 msgid "Your current cart is eligible to redeem deals"
 msgstr ""
 
-#: Models/BOGO_Deals.php:293 Models/BOGO_Deals.php:727
+#: Models/BOGO_Deals.php:323 Models/BOGO_Deals.php:918
 #: Models/Edit_Coupon.php:705 Models/Objects/ACFW_Settings.php:311
 msgid "View Deals"
 msgstr ""
 
-#: Models/BOGO_Deals.php:723
+#: Models/BOGO_Deals.php:914
 msgid "Your current cart is eligible to redeem deals."
 msgstr ""
 
-#: Models/BOGO_Deals.php:824 Models/BOGO_Deals.php:875
+#: Models/BOGO_Deals.php:1046 Models/BOGO_Deals.php:1100
 #: Models/Cart_Conditions.php:610
 msgid "Invalid AJAX call"
 msgstr ""
 
-#: Models/BOGO_Deals.php:826 Models/BOGO_Deals.php:877
+#: Models/BOGO_Deals.php:1048 Models/BOGO_Deals.php:1102
 msgid "You are not allowed to do this"
 msgstr ""
 
-#: Models/BOGO_Deals.php:828 Models/BOGO_Deals.php:879
+#: Models/BOGO_Deals.php:1050 Models/BOGO_Deals.php:1104
 #: Models/Cart_Conditions.php:612
 msgid "Missing required post data"
 msgstr ""
 
-#: Models/BOGO_Deals.php:856
+#: Models/BOGO_Deals.php:1078
 msgid "BOGO deals has been saved successfully!"
 msgstr ""
 
-#: Models/BOGO_Deals.php:888
+#: Models/BOGO_Deals.php:1113
 msgid "BOGO deals has been cleared successfully!"
 msgstr ""
 
-#: Models/BOGO_Deals.php:890
+#: Models/BOGO_Deals.php:1115
 msgid "Failed on clearing or there were no changes to save."
+msgstr ""
+
+#: Models/BOGO_Deals.php:1214
+msgid ""
+"BOGO_Deals::set_deals_prop method is now deprecated. Please use BOGO_Deals::"
+"create_apply_entry method instead."
 msgstr ""
 
 #: Models/Cart_Conditions.php:151
@@ -487,7 +493,7 @@ msgid ""
 msgstr ""
 
 #: Models/Edit_Coupon.php:442 Models/Objects/ACFW_Settings.php:443
-#: Models/URL_Coupons.php:175
+#: Models/URL_Coupons.php:184
 msgid "Coupon applied successfully"
 msgstr ""
 
@@ -1159,7 +1165,7 @@ msgstr ""
 msgid "URL Coupons: Redirect to URL if invalid coupon is visited"
 msgstr ""
 
-#: Models/URL_Coupons.php:168
+#: Models/URL_Coupons.php:177
 msgid "Invalid Coupon"
 msgstr ""
 
@@ -1619,97 +1625,101 @@ msgstr ""
 msgid "Click here to install from WordPress.org repo &rarr;"
 msgstr ""
 
-#: advanced-coupons-for-woocommerce-free.php:251
+#: advanced-coupons-for-woocommerce-free.php:252
 #, php-format
 msgid ""
 "<br/>Please ensure you have the <a href=\"%1$s\" target=\"_blank\">%2$s</a> "
 "plugin installed and activated.<br/>"
 msgstr ""
 
-#: advanced-coupons-for-woocommerce-free.php:257
+#: advanced-coupons-for-woocommerce-free.php:258
 msgid ""
 "<b>Advanced Coupons for WooCommerce Free</b> plugin missing dependency.<br/>"
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:6
+#: views/coupons/view-bogo-deals-data-panel.php:9
 msgid "Buy One Get One (BOGO)"
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:7
+#: views/coupons/view-bogo-deals-data-panel.php:10
 msgid ""
 "BOGO deals let you define a trigger which activates the deal and what should "
 "be applied in the deal. There are three kinds of triggers and three kinds of "
 "apply types."
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:8
+#: views/coupons/view-bogo-deals-data-panel.php:11
 msgid "Trigger & Apply Types:"
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:19
+#: views/coupons/view-bogo-deals-data-panel.php:22
 msgid "Select Trigger Type:"
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:28
+#: views/coupons/view-bogo-deals-data-panel.php:31
 msgid ""
 "When all of the following products and quantities are matched, trigger the "
 "deal."
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:40
+#: views/coupons/view-bogo-deals-data-panel.php:43
 msgid "Select Apply Type:"
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:49
+#: views/coupons/view-bogo-deals-data-panel.php:52
 msgid "Once the deal is triggered, apply the following products to the cart."
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:58
+#: views/coupons/view-bogo-deals-data-panel.php:54
+msgid "If multiple items are eligible, the cheapest will be given."
+msgstr ""
+
+#: views/coupons/view-bogo-deals-data-panel.php:64
 #: views/coupons/view-cart-conditions-data-panel.php:13
 #: views/coupons/view-cart-conditions-data-panel.php:38
 msgid "Additional Settings"
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:63
+#: views/coupons/view-bogo-deals-data-panel.php:69
 msgid "How should the BOGO deal be applied?"
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:67
+#: views/coupons/view-bogo-deals-data-panel.php:73
 msgid "Only once"
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:72
+#: views/coupons/view-bogo-deals-data-panel.php:78
 msgid "Repeatedly"
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:80
+#: views/coupons/view-bogo-deals-data-panel.php:86
 msgid ""
 "Notice to show customers when they have triggered the BOGO deal but the "
 "\"Apply products\" are not present in the cart:"
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:85
+#: views/coupons/view-bogo-deals-data-panel.php:91
 msgid "Button Text:"
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:89
+#: views/coupons/view-bogo-deals-data-panel.php:95
 msgid "Button URL:"
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:93
+#: views/coupons/view-bogo-deals-data-panel.php:99
 msgid "Notice Type:"
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:95
+#: views/coupons/view-bogo-deals-data-panel.php:101
 #, php-format
 msgid "Global setting (%s)"
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:108
+#: views/coupons/view-bogo-deals-data-panel.php:114
 msgid "Save BOGO Deals"
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:113
+#: views/coupons/view-bogo-deals-data-panel.php:119
 msgid "Clear BOGO Deals"
 msgstr ""
 

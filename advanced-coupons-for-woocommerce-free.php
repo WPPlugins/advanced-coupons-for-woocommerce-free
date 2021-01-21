@@ -4,13 +4,13 @@
  * Plugin Name: Advanced Coupons for WooCommerce Free
  * Plugin URI: https://advancedcouponsplugin.com
  * Description: Advanced Coupons for WooCommerce (Free Version) gives WooCommerce store owners extra coupon features so they can market their stores better.
- * Version: 1.3.4
+ * Version: 1.3.5
  * Author: Rymera Web Co
  * Author URI: https://rymera.com.au
  * Requires at least: 5.0
- * Tested up to: 5.5.3
+ * Tested up to: 5.6
  * WC requires at least: 3.9
- * WC tested up to: 4.8
+ * WC tested up to: 4.9.1
  *
  * Text Domain: advanced-coupons-for-woocommerce-free
  * Domain Path: /languages/
@@ -20,36 +20,33 @@
  * @author Rymera Web Co
  */
 
-if (!defined('ABSPATH')) exit; // Exit if accessed directly
+if (!defined('ABSPATH')) {
+    exit;
+}
+// Exit if accessed directly
 
 use ACFWF\Abstracts\Abstract_Main_Plugin_Class;
-
+use ACFWF\Helpers\Helper_Functions;
+use ACFWF\Helpers\Plugin_Constants;
 use ACFWF\Interfaces\Model_Interface;
-
-use ACFWF\Models\Objects\Advanced_Coupon;
-use ACFWF\Models\Objects\ACFW_Settings;
-use ACFWF\Models\URL_Coupons;
-use ACFWF\Models\Role_Restrictions;
-use ACFWF\Models\Cart_Conditions;
+use ACFWF\Models\Admin_App;
 use ACFWF\Models\BOGO_Deals;
-
+use ACFWF\Models\Bootstrap;
+use ACFWF\Models\Cart_Conditions;
 use ACFWF\Models\Edit_Coupon;
 use ACFWF\Models\Notices;
-use ACFWF\Models\Upsell;
-use ACFWF\Models\Admin_App;
-use ACFWF\Models\Bootstrap;
-use ACFWF\Models\Script_Loader;
-use ACFWF\Models\WC_Admin_Notes;
-
-use ACFWF\Helpers\Plugin_Constants;
-use ACFWF\Helpers\Helper_Functions;
-
-// REST API
 use ACFWF\Models\REST_API\API_Settings;
-
-// Third party integrations
+use ACFWF\Models\Role_Restrictions;
+use ACFWF\Models\Script_Loader;
 use ACFWF\Models\Third_Party_Integrations\Aelia\Currency_Switcher;
 use ACFWF\Models\Third_Party_Integrations\WPML_Support;
+
+// REST API
+use ACFWF\Models\Upsell;
+
+// Third party integrations
+use ACFWF\Models\URL_Coupons;
+use ACFWF\Models\WC_Admin_Notes;
 
 /**
  * Register plugin autoloader.
@@ -62,7 +59,7 @@ spl_autoload_register(function ($class_name) {
 
     if (strpos($class_name, 'ACFWF\\') === 0) { // Only do autoload for our plugin files
 
-        $class_file  = str_replace(array('\\', 'ACFWF' . DIRECTORY_SEPARATOR), array(DIRECTORY_SEPARATOR, ''), $class_name) . '.php';
+        $class_file = str_replace(array('\\', 'ACFWF' . DIRECTORY_SEPARATOR), array(DIRECTORY_SEPARATOR, ''), $class_name) . '.php';
 
         require_once plugin_dir_path(__FILE__) . $class_file;
     }
@@ -78,7 +75,7 @@ class ACFWF extends Abstract_Main_Plugin_Class
     |--------------------------------------------------------------------------
     | Class Properties
     |--------------------------------------------------------------------------
-    */
+     */
 
     /**
      * Single main instance of Plugin ACFWF plugin.
@@ -98,14 +95,11 @@ class ACFWF extends Abstract_Main_Plugin_Class
      */
     private $_failed_dependencies;
 
-
-
-
     /*
     |--------------------------------------------------------------------------
     | Class Methods
     |--------------------------------------------------------------------------
-    */
+     */
 
     /**
      * ACFWF constructor.
@@ -149,8 +143,9 @@ class ACFWF extends Abstract_Main_Plugin_Class
     public static function get_instance()
     {
 
-        if (!self::$_instance instanceof self)
+        if (!self::$_instance instanceof self) {
             self::$_instance = new self();
+        }
 
         return self::$_instance;
     }
@@ -167,8 +162,9 @@ class ACFWF extends Abstract_Main_Plugin_Class
     {
 
         // Makes sure the plugin is defined before trying to use it
-        if (!function_exists('is_plugin_active'))
-            include_once(ABSPATH . 'wp-admin/includes/plugin.php');
+        if (!function_exists('is_plugin_active')) {
+            include_once ABSPATH . 'wp-admin/includes/plugin.php';
+        }
 
         $this->failed_dependencies = array();
 
@@ -177,7 +173,7 @@ class ACFWF extends Abstract_Main_Plugin_Class
             $this->failed_dependencies[] = array(
                 'plugin-key'       => 'woocommerce',
                 'plugin-name'      => 'WooCommerce', // We don't translate this coz this is the plugin name
-                'plugin-base-name' => 'woocommerce/woocommerce.php'
+                'plugin-base-name' => 'woocommerce/woocommerce.php',
             );
         }
 
@@ -201,25 +197,29 @@ class ACFWF extends Abstract_Main_Plugin_Class
     /**
      * Validate ACFWP plugin version to make sure at least version 2 or higher is running.
      * When old ACFW plugin is running, modules added by ACFWF will not run at all.
-     * 
+     *
      * @since 1.0
      * @access private
-     * 
+     *
      * @return bool True if valid, false otherwise.
      */
     private function _validate_acfwp_plugin_version()
     {
 
-        if (!function_exists('is_plugin_active'))
-            include_once(ABSPATH . 'wp-admin/includes/plugin.php');
+        if (!function_exists('is_plugin_active')) {
+            include_once ABSPATH . 'wp-admin/includes/plugin.php';
+        }
 
         $acfwp_basename = 'advanced-coupons-for-woocommerce/advanced-coupons-for-woocommerce.php';
 
         // if ACFWP plugin is not active, then don't proceed validation.
-        if (!is_plugin_active($acfwp_basename)) return true;
+        if (!is_plugin_active($acfwp_basename)) {
+            return true;
+        }
 
-        if (!function_exists('get_plugin_data'))
-            require_once(ABSPATH . 'wp-admin/includes/plugin.php');
+        if (!function_exists('get_plugin_data')) {
+            require_once ABSPATH . 'wp-admin/includes/plugin.php';
+        }
 
         $acfwp_plugin_data = get_plugin_data(WP_PLUGIN_DIR . '/' . $acfwp_basename);
 
@@ -243,18 +243,19 @@ class ACFWF extends Abstract_Main_Plugin_Class
 
                 $failed_dep_plugin_file = trailingslashit(WP_PLUGIN_DIR) . plugin_basename($failed_dependency['plugin-base-name']);
 
-                if (file_exists($failed_dep_plugin_file))
+                if (file_exists($failed_dep_plugin_file)) {
                     $failed_dep_install_text = '<a href="' . wp_nonce_url('plugins.php?action=activate&amp;plugin=' . $failed_dependency['plugin-base-name'] . '&amp;plugin_status=all&amp;s', 'activate-plugin_' . $failed_dependency['plugin-base-name']) . '" title="' . __('Activate this plugin', 'advanced-coupons-for-woocommerce-free') . '" class="edit">' . __('Click here to activate &rarr;', 'advanced-coupons-for-woocommerce-free') . '</a>';
-                else
+                } else {
                     $failed_dep_install_text = '<a href="' . wp_nonce_url('update.php?action=install-plugin&amp;plugin=' . $failed_dependency['plugin-key'], 'install-plugin_' . $failed_dependency['plugin-key']) . '" title="' . __('Install this plugin', 'advanced-coupons-for-woocommerce-free') . '">' . __('Click here to install from WordPress.org repo &rarr;', 'advanced-coupons-for-woocommerce-free') . '</a>';
+                }
 
                 $admin_notice_msg .= sprintf(__('<br/>Please ensure you have the <a href="%1$s" target="_blank">%2$s</a> plugin installed and activated.<br/>', 'advanced-coupons-for-woocommerce-free'), 'http://wordpress.org/plugins/' . $failed_dependency['plugin-key'] . '/', $failed_dependency['plugin-name']);
                 $admin_notice_msg .= $failed_dep_install_text . '<br/>';
-            } ?>
+            }?>
 
             <div class="notice notice-error">
                 <p>
-                    <?php _e('<b>Advanced Coupons for WooCommerce Free</b> plugin missing dependency.<br/>', 'advanced-coupons-for-woocommerce-free'); ?>
+                    <?php _e('<b>Advanced Coupons for WooCommerce Free</b> plugin missing dependency.<br/>', 'advanced-coupons-for-woocommerce-free');?>
                     <?php echo $admin_notice_msg; ?>
                 </p>
             </div>
@@ -275,7 +276,7 @@ class ACFWF extends Abstract_Main_Plugin_Class
 
     /**
      * Add notice to notify users that they are still using the old version of ACFW plugin which is not yet compatible with ACFWF.
-     * 
+     *
      * @since 1.0
      * @access public
      */
@@ -285,7 +286,9 @@ class ACFWF extends Abstract_Main_Plugin_Class
         global $wp;
 
         // only show notice to administrator or equivalent roles.
-        if (!current_user_can('activate_plugins')) return;
+        if (!current_user_can('activate_plugins')) {
+            return;
+        }
 
         $plugin_constants = Plugin_Constants::get_instance($this);
         $plugin_basename  = 'advanced-coupons-for-woocommerce/advanced-coupons-for-woocommerce.php';
@@ -322,8 +325,10 @@ class ACFWF extends Abstract_Main_Plugin_Class
             set_site_transient('update_plugins', get_site_transient('update_plugins'));
 
             // force refresh if we got a new update data.
-            if (get_option('acfw_option_update_data') || (is_multisite() && get_site_option('acfw_option_update_data')))
+            if (get_option('acfw_option_update_data') || (is_multisite() && get_site_option('acfw_option_update_data'))) {
                 header("Refresh:0");
+            }
+
         }
 
         include $plugin_constants->VIEWS_ROOT_PATH() . 'notices/view-old-acfw-plugin-notice.php';
@@ -425,9 +430,12 @@ class ACFWF extends Abstract_Main_Plugin_Class
     private function _run_plugin()
     {
 
-        foreach ($this->_all_models as $model)
-            if ($model instanceof Model_Interface)
+        foreach ($this->_all_models as $model) {
+            if ($model instanceof Model_Interface) {
                 $model->run();
+            }
+        }
+
     }
 }
 

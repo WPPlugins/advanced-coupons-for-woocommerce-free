@@ -4,7 +4,10 @@ namespace ACFWF\Helpers;
 
 use ACFWF\Abstracts\Abstract_Main_Plugin_Class;
 
-if (!defined('ABSPATH')) exit; // Exit if accessed directly
+if (!defined('ABSPATH')) {
+    exit;
+}
+// Exit if accessed directly
 
 /**
  * Model that houses all the plugin constants.
@@ -22,14 +25,14 @@ class Plugin_Constants
     |--------------------------------------------------------------------------
     | Class Properties
     |--------------------------------------------------------------------------
-    */
+     */
 
     private static $_instance;
 
     // Plugin configuration constants
     const TOKEN               = 'acfwf';
     const INSTALLED_VERSION   = 'acfwf_installed_version';
-    const VERSION             = '1.3.4';
+    const VERSION             = '1.3.5';
     const TEXT_DOMAIN         = 'advanced-coupons-for-woocommerce-free';
     const THEME_TEMPLATE_PATH = 'advanced-coupons-for-woocommerce-free';
     const META_PREFIX         = '_acfw_';
@@ -75,11 +78,11 @@ class Plugin_Constants
 
     // Modules section
 
-    const URL_COUPONS_MODULE        = 'acfw_url_coupons_module';
-    const SCHEDULER_MODULE          = 'acfw_scheduler_module';
-    const ROLE_RESTRICT_MODULE      = 'acfw_role_restrict_module';
-    const CART_CONDITIONS_MODULE    = 'acfw_cart_conditions_module';
-    const BOGO_DEALS_MODULE         = 'acfw_bogo_deals_module';
+    const URL_COUPONS_MODULE     = 'acfw_url_coupons_module';
+    const SCHEDULER_MODULE       = 'acfw_scheduler_module';
+    const ROLE_RESTRICT_MODULE   = 'acfw_role_restrict_module';
+    const CART_CONDITIONS_MODULE = 'acfw_cart_conditions_module';
+    const BOGO_DEALS_MODULE      = 'acfw_bogo_deals_module';
 
     // URL Coupons section
 
@@ -127,12 +130,11 @@ class Plugin_Constants
     const WWLC_PLUGIN_BASENAME = 'woocommerce-wholesale-lead-capture/woocommerce-wholesale-lead-capture.bootstrap.php';
     const WWOF_PLUGIN_BASENAME = 'woocommerce-wholesale-order-form/woocommerce-wholesale-order-form.bootstrap.php';
 
-
     /*
     |--------------------------------------------------------------------------
     | Class Methods
     |--------------------------------------------------------------------------
-    */
+     */
 
     public function __construct(Abstract_Main_Plugin_Class $main_plugin)
     {
@@ -144,17 +146,17 @@ class Plugin_Constants
         $this->_PLUGIN_DIRNAME        = plugin_basename(dirname($this->_MAIN_PLUGIN_FILE_PATH));
         $this->_PLUGIN_BASENAME       = plugin_basename($this->_MAIN_PLUGIN_FILE_PATH);
 
-        $this->_CSS_ROOT_URL          = $this->_PLUGIN_DIR_URL . 'css/';
-        $this->_IMAGES_ROOT_URL       = $this->_PLUGIN_DIR_URL . 'images/';
-        $this->_JS_ROOT_URL           = $this->_PLUGIN_DIR_URL . 'js/';
+        $this->_CSS_ROOT_URL    = $this->_PLUGIN_DIR_URL . 'css/';
+        $this->_IMAGES_ROOT_URL = $this->_PLUGIN_DIR_URL . 'images/';
+        $this->_JS_ROOT_URL     = $this->_PLUGIN_DIR_URL . 'js/';
 
-        $this->_JS_ROOT_PATH          = $this->_PLUGIN_DIR_PATH . 'js/';
-        $this->_VIEWS_ROOT_PATH       = $this->_PLUGIN_DIR_PATH . 'views/';
-        $this->_TEMPLATES_ROOT_PATH   = $this->_PLUGIN_DIR_PATH . 'templates/';
-        $this->_LOGS_ROOT_PATH        = $this->_PLUGIN_DIR_PATH . 'logs/';
+        $this->_JS_ROOT_PATH        = $this->_PLUGIN_DIR_PATH . 'js/';
+        $this->_VIEWS_ROOT_PATH     = $this->_PLUGIN_DIR_PATH . 'views/';
+        $this->_TEMPLATES_ROOT_PATH = $this->_PLUGIN_DIR_PATH . 'templates/';
+        $this->_LOGS_ROOT_PATH      = $this->_PLUGIN_DIR_PATH . 'logs/';
 
-        $this->_THIRD_PARTY_PATH      = $this->_PLUGIN_DIR_PATH . 'Models/Third_Party_Integrations/';
-        $this->_THIRD_PARTY_URL       = $this->_PLUGIN_DIR_URL . 'Models/Third_Party_Integrations/';
+        $this->_THIRD_PARTY_PATH = $this->_PLUGIN_DIR_PATH . 'Models/Third_Party_Integrations/';
+        $this->_THIRD_PARTY_URL  = $this->_PLUGIN_DIR_URL . 'Models/Third_Party_Integrations/';
 
         $this->_PREMIUM_PLUGIN_BASENAME = 'advanced-coupons-for-woocommerce' . DIRECTORY_SEPARATOR . 'advanced-coupons-for-woocommerce.php';
 
@@ -164,8 +166,9 @@ class Plugin_Constants
     public static function get_instance(Abstract_Main_Plugin_Class $main_plugin)
     {
 
-        if (!self::$_instance instanceof self)
+        if (!self::$_instance instanceof self) {
             self::$_instance = new self($main_plugin);
+        }
 
         return self::$_instance;
     }

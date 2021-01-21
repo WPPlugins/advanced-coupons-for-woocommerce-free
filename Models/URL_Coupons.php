@@ -73,6 +73,15 @@ class URL_Coupons implements Model_Interface
      */
     private $_coupon_base_url;
 
+    /**
+     * List of removed forced applied coupons.
+     *
+     * @since 1.3.4
+     * @access private
+     * @var string[]
+     */
+    private $_rerun_removed_coupon = array();
+
     /*
     |--------------------------------------------------------------------------
     | Class Methods
@@ -163,7 +172,7 @@ class URL_Coupons implements Model_Interface
         \WC()->session->set_customer_session_cookie(true);
 
         // if coupon is invalid, then don't proceed.
-        if (!$coupon->get_id() || !$coupon->is_advanced_coupon_valid()) {
+        if (!$coupon->get_id() || !$coupon->is_coupon_url_valid()) {
 
             $error_message = __('Invalid Coupon', 'advanced-coupons-for-woocommerce-free');
             do_action('acfw_invalid_coupon', $coupon, $coupon_args, $error_message);
@@ -217,6 +226,8 @@ class URL_Coupons implements Model_Interface
     private function _remove_auto_applied_coupons_from_cart()
     {
 
+        remove_action('woocommerce_removed_coupon', array($this, 'rerun_autoapply_after_removing_force_apply_coupon'));
+
         $auto_coupons    = get_option(Plugin_Constants::AUTO_APPLY_COUPONS, array());
         $applied_coupons = \WC()->cart->get_applied_coupons();
 
@@ -242,9 +253,15 @@ class URL_Coupons implements Model_Interface
      */
     public function rerun_autoapply_after_removing_force_apply_coupon($coupon_code)
     {
+        // if auto apply already rerun, then skip.
+        if (in_array($coupon_code, $this->_rerun_removed_coupon)) {
+            return;
+        }
+
         $coupon = new Advanced_Coupon($coupon_code);
 
-        if ($this->_is_coupon_force_apply($coupon)) {
+        if ($this->_is_coupon_force_apply($coupon) && $coupon->get_advanced_prop('disable_url_coupon') === 'yes') {
+            $this->_rerun_removed_coupon[] = $coupon_code;
             \ACFWP()->Auto_Apply->implement_auto_apply_coupons();
         }
     }

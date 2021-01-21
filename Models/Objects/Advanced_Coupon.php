@@ -731,12 +731,31 @@ class Advanced_Coupon extends \WC_Coupon
      *
      * @since 1.0
      * @access public
+     * @deprecated 1.3.4
      *
      * @return boolean Flag that determines if coupon is valid or not.
      */
     public function is_advanced_coupon_valid()
     {
+        wc_deprecated_function(
+            "\ACFWF\Models\Objects\Advanced_Coupon::is_advanced_coupon_valid",
+            "1.3.4",
+            "\ACFWF\Models\Objects\Advanced_Coupon::is_coupon_url_valid"
+        );
 
+        return $this->is_coupon_url_valid();
+    }
+
+    /**
+     * Check if coupon URL is valid.
+     *
+     * @since 1.3.4
+     * @access public
+     *
+     * @return boolean Flag that determines if coupon is valid or not.
+     */
+    public function is_coupon_url_valid()
+    {
         global $wp_query;
 
         // check if code override is turned on, and make sure override value and the query name is the same.

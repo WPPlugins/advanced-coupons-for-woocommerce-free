@@ -619,7 +619,7 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
             $save_check         = $this->_save_cart_conditions($coupon_id, $cart_conditions);
             $notice_save        = $this->_save_cart_condition_notice_settings($coupon_id, $notice_settings, $auto_apply_display);
 
-            if ($save_check) {
+            if ($save_check || $notice_save) {
                 $response = array('status' => 'success', 'message' => __('Cart conditions has been saved successfully!', 'advanced-coupons-for-woocommerce-free'));
             } else {
                 $response = array('status' => 'fail');

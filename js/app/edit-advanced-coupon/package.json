@@ -10,19 +10,18 @@
   "author": "Rymera Web",
   "license": "ISC",
   "devDependencies": {
-    "cross-env": "^7.0.2",
-    "css-loader": "^3.6.0",
-    "mini-css-extract-plugin": "^0.8.2",
+    "cross-env": "^7.0.3",
+    "css-loader": "^5.0.1",
+    "mini-css-extract-plugin": "^1.3.4",
     "optimize-css-assets-webpack-plugin": "^5.0.4",
-    "sass": "^1.28.0",
-    "sass-loader": "^8.0.2",
-    "terser-webpack-plugin": "4.2.2",
-    "ts-loader": "^6.2.2",
-    "typescript": "^3.9.7",
-    "webpack": "^4.44.2",
-    "webpack-cli": "^3.3.12"
+    "sass": "^1.32.4",
+    "sass-loader": "^10.1.1",
+    "ts-loader": "^8.0.14",
+    "typescript": "^4.1.3",
+    "webpack": "^5.16.0",
+    "webpack-cli": "^4.4.0"
   },
   "dependencies": {
-    "@types/jquery": "^3.5.1"
+    "@types/jquery": "^3.5.5"
   }
 }
