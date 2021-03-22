@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Advanced Coupons for WooCommerce\n"
-"POT-Creation-Date: 2021-01-21 07:19+0800\n"
+"POT-Creation-Date: 2021-03-22 07:33+0800\n"
 "PO-Revision-Date: 2016-11-11 14:38+0800\n"
 "Last-Translator: \n"
 "Language-Team: Rymera Web Co <support@advancedcouponsplugin.com>\n"
@@ -10,7 +10,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Poedit 2.4.1\n"
+"X-Generator: Poedit 2.4.2\n"
 "X-Poedit-Basepath: ..\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Poedit-SourceCharset: UTF-8\n"
@@ -298,47 +298,47 @@ msgstr ""
 msgid "Activate Plugin"
 msgstr ""
 
-#: Models/BOGO_Deals.php:319 Models/Edit_Coupon.php:704
+#: Models/BOGO_Deals.php:322 Models/Edit_Coupon.php:704
 #: Models/Objects/ACFW_Settings.php:303
 msgid "Your current cart is eligible to redeem deals"
 msgstr ""
 
-#: Models/BOGO_Deals.php:323 Models/BOGO_Deals.php:918
+#: Models/BOGO_Deals.php:326 Models/BOGO_Deals.php:923
 #: Models/Edit_Coupon.php:705 Models/Objects/ACFW_Settings.php:311
 msgid "View Deals"
 msgstr ""
 
-#: Models/BOGO_Deals.php:914
+#: Models/BOGO_Deals.php:919
 msgid "Your current cart is eligible to redeem deals."
 msgstr ""
 
-#: Models/BOGO_Deals.php:1046 Models/BOGO_Deals.php:1100
+#: Models/BOGO_Deals.php:1051 Models/BOGO_Deals.php:1105
 #: Models/Cart_Conditions.php:610
 msgid "Invalid AJAX call"
 msgstr ""
 
-#: Models/BOGO_Deals.php:1048 Models/BOGO_Deals.php:1102
+#: Models/BOGO_Deals.php:1053 Models/BOGO_Deals.php:1107
 msgid "You are not allowed to do this"
 msgstr ""
 
-#: Models/BOGO_Deals.php:1050 Models/BOGO_Deals.php:1104
+#: Models/BOGO_Deals.php:1055 Models/BOGO_Deals.php:1109
 #: Models/Cart_Conditions.php:612
 msgid "Missing required post data"
 msgstr ""
 
-#: Models/BOGO_Deals.php:1078
+#: Models/BOGO_Deals.php:1083
 msgid "BOGO deals has been saved successfully!"
 msgstr ""
 
-#: Models/BOGO_Deals.php:1113
+#: Models/BOGO_Deals.php:1118
 msgid "BOGO deals has been cleared successfully!"
 msgstr ""
 
-#: Models/BOGO_Deals.php:1115
+#: Models/BOGO_Deals.php:1120
 msgid "Failed on clearing or there were no changes to save."
 msgstr ""
 
-#: Models/BOGO_Deals.php:1214
+#: Models/BOGO_Deals.php:1240
 msgid ""
 "BOGO_Deals::set_deals_prop method is now deprecated. Please use BOGO_Deals::"
 "create_apply_entry method instead."
@@ -560,7 +560,7 @@ msgid ""
 msgstr ""
 
 #: Models/Edit_Coupon.php:571 Models/Objects/ACFW_Settings.php:495
-#: Models/Role_Restrictions.php:153
+#: Models/Role_Restrictions.php:150
 msgid "You are not allowed to use this coupon."
 msgstr ""
 
@@ -837,7 +837,7 @@ msgid ""
 "is disabled. Leave blank to use the default message."
 msgstr ""
 
-#: Models/Objects/ACFW_Settings.php:452 Models/Objects/Advanced_Coupon.php:458
+#: Models/Objects/ACFW_Settings.php:452 Models/Objects/Advanced_Coupon.php:460
 msgid "Inactive coupon url"
 msgstr ""
 
@@ -902,7 +902,7 @@ msgstr ""
 msgid "Follow us on Linkedin"
 msgstr ""
 
-#: Models/Objects/Advanced_Coupon.php:450
+#: Models/Objects/Advanced_Coupon.php:452
 #, php-format
 msgid "Coupon \"%s\" is either incorrect, disabled or does not exist."
 msgstr ""

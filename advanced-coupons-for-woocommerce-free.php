@@ -4,13 +4,13 @@
  * Plugin Name: Advanced Coupons for WooCommerce Free
  * Plugin URI: https://advancedcouponsplugin.com
  * Description: Advanced Coupons for WooCommerce (Free Version) gives WooCommerce store owners extra coupon features so they can market their stores better.
- * Version: 1.3.5
+ * Version: 1.3.6
  * Author: Rymera Web Co
  * Author URI: https://rymera.com.au
  * Requires at least: 5.0
- * Tested up to: 5.6
- * WC requires at least: 3.9
- * WC tested up to: 4.9.1
+ * Tested up to: 5.7
+ * WC requires at least: 4.0
+ * WC tested up to: 5.1.0
  *
  * Text Domain: advanced-coupons-for-woocommerce-free
  * Domain Path: /languages/
@@ -251,11 +251,11 @@ class ACFWF extends Abstract_Main_Plugin_Class
 
                 $admin_notice_msg .= sprintf(__('<br/>Please ensure you have the <a href="%1$s" target="_blank">%2$s</a> plugin installed and activated.<br/>', 'advanced-coupons-for-woocommerce-free'), 'http://wordpress.org/plugins/' . $failed_dependency['plugin-key'] . '/', $failed_dependency['plugin-name']);
                 $admin_notice_msg .= $failed_dep_install_text . '<br/>';
-            }?>
+            } ?>
 
             <div class="notice notice-error">
                 <p>
-                    <?php _e('<b>Advanced Coupons for WooCommerce Free</b> plugin missing dependency.<br/>', 'advanced-coupons-for-woocommerce-free');?>
+                    <?php _e('<b>Advanced Coupons for WooCommerce Free</b> plugin missing dependency.<br/>', 'advanced-coupons-for-woocommerce-free'); ?>
                     <?php echo $admin_notice_msg; ?>
                 </p>
             </div>
@@ -328,7 +328,6 @@ class ACFWF extends Abstract_Main_Plugin_Class
             if (get_option('acfw_option_update_data') || (is_multisite() && get_site_option('acfw_option_update_data'))) {
                 header("Refresh:0");
             }
-
         }
 
         include $plugin_constants->VIEWS_ROOT_PATH() . 'notices/view-old-acfw-plugin-notice.php';
@@ -435,7 +434,6 @@ class ACFWF extends Abstract_Main_Plugin_Class
                 $model->run();
             }
         }
-
     }
 }
 

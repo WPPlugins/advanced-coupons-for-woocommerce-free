@@ -4,9 +4,8 @@
   "private": true,
   "dependencies": {
     "antd": "^4.0.0",
-    "axios": "^0.19.2",
+    "axios": "^0.21.1",
     "lodash": "^4.17.19",
-    "node-sass": "^4.13.1",
     "react": "^16.12.0",
     "react-dom": "^16.12.0",
     "react-redux": "^7.2.0",
@@ -15,7 +14,7 @@
     "redux": "^4.0.5",
     "redux-devtools-extension": "^2.13.8",
     "redux-saga": "^1.1.3",
-    "@ant-design/icons": "^1.3.3"
+    "@ant-design/icons": "^4.2.1"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^4.2.4",
@@ -24,11 +23,12 @@
     "@types/jest": "^24.0.0",
     "@types/node": "^12.0.0",
     "@types/lodash": "^4.14.149",
-    "@types/node-sass": "^4.11.0",
     "@types/react": "^16.9.0",
     "@types/react-dom": "^16.9.0",
     "@types/react-redux": "^7.1.7",
     "@types/react-router-dom": "^5.1.3",
+    "sass": "^1.32.4",
+    "sass-loader": "^10.1.1",
     "cross-fetch": "^3.0.4",
     "typescript": "~3.7.2"
   },

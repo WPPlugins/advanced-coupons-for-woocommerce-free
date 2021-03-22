@@ -95,25 +95,27 @@ class Advanced_Coupon extends \WC_Coupon
 
         // if provided value is int, then get the equivalent coupon code.
         if (is_int($code)) {
-            $this->set_id(absint($code));
-            $code = wc_get_coupon_code_by_id($code);
+            $code = absint($code);
+            $this->set_id($code);
         } elseif (is_string($code)) {
-            $this->update_code_from_override($code);
+
+            // check if code has a valid equivalent ID.
+            $temp = wc_get_coupon_id_by_code($code);
+
+            // if no ID detected, then check for overrides.
+            if (!$temp) {
+                $this->update_code_from_override($code);
+            }
         }
 
         // make sure that the provided parameter is valid.
-        if (!is_a($code, 'WC_Coupon') && !is_string($code)) {
-            trigger_error('Invalid parameter provided for Advanced_Coupon. It either needs a coupon code string or a WC_Coupon object.');
+        if (is_a($code, 'WC_Coupon') || is_string($code) || is_int($code)) {
+            // construct parent object and set the code.
+            parent::__construct($code);
+        } else {
+            trigger_error('Invalid parameter provided for Advanced_Coupon. It either needs a coupon code string, coupon ID, or a WC_Coupon object.');
             return;
         }
-
-        // NOTE: This is a temporary fix for this bug in WC https://github.com/woocommerce/woocommerce/issues/20192
-        if (is_a($code, 'WC_Coupon')) {
-            $code = $code->get_code();
-        }
-
-        // construct parent object and set the code.
-        parent::__construct($code);
 
         $this->advanced_read();
     }

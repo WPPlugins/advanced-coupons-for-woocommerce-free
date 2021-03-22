@@ -264,7 +264,7 @@ class BOGO_Deals implements Model_Interface, Initializable_Interface
      * @param bool   $variation   True if ids can be variation, false otherwise.
      * @return array Cart item quantities.
      */
-    public function get_quantities_of_condition_products_in_cart($product_ids, $cond_id, $variation = false)
+    public function get_quantities_of_condition_products_in_cart($product_ids, $cond_id = '', $variation = false)
     {
 
         $cart_quantities = array();
@@ -291,7 +291,10 @@ class BOGO_Deals implements Model_Interface, Initializable_Interface
 
             $cart_quantities[$id] += $this->calculate_cart_item_spare_quantity($cart_item);
 
-            $this->create_trigger_entry($cart_id, $cond_id);
+            if ($cond_id) {
+                $this->create_trigger_entry($cart_id, $cond_id);
+            }
+
         }
 
         return $cart_quantities;
@@ -489,7 +492,7 @@ class BOGO_Deals implements Model_Interface, Initializable_Interface
         }
 
         // calculate concurrence based on type.
-        $concurrence = 'once' === $type ? 1 : $data['concurrence'];
+        $concurrence = 'once' === $type ? 1 : min($data['concurrence'], $data['cond_concurrence']);
 
         // apply deals discount to cart.
         $this->_apply_deals_discount_to_cart($matched, $data['matched_conditions'], $concurrence, $coupon);
@@ -717,7 +720,7 @@ class BOGO_Deals implements Model_Interface, Initializable_Interface
 
         $cart_items          = WC()->cart->get_cart();
         $allowed             = array();
-        $needed              = array();
+        $needed              = $this->get_needed_trigger_quantities($matched_conditions, $concurrence);
         $condition_confirmed = false;
         $deal_confirmed      = false;
 
@@ -761,23 +764,24 @@ class BOGO_Deals implements Model_Interface, Initializable_Interface
                         continue;
                     }
 
-                    if (!isset($needed[$cond_id])) {
-                        $needed[$cond_id] = $condition['quantity'] * $concurrence;
+                    $temp             = $needed[$cond_id] - $item_quantity;
+                    $quantity         = $temp <= 0 ? $needed[$cond_id] : $item_quantity;
+                    $needed[$cond_id] = max(0, $temp);
+                    $item_quantity    = $item_quantity - $quantity; // deduct trigger quantity from current item quantity in the loop.
+
+                    if ($quantity) {
+                        $condition_confirmed = true;
+                        $this->add_item_quantities_entry($key, $coupon->get_code(), $cond_id, 'condition', $quantity);
                     }
 
-                    $temp                = $needed[$cond_id] - $item_quantity;
-                    $quantity            = $temp <= 0 ? $needed[$cond_id] : $item_quantity;
-                    $needed[$cond_id]    = max(0, $temp);
-                    $condition_confirmed = true;
-
-                    $this->add_item_quantities_entry($key, $coupon->get_code(), $cond_id, 'condition', $quantity);
                 }
             }
 
         }
 
-        // if there are no confirmed condition items on cart, then don't proceed applying discounts.
-        if (!$condition_confirmed) {
+        // if there are no confirmed condition items on cart or unfulfilled condition items,
+        // then don't proceed applying discounts.
+        if (!$condition_confirmed || 0 < array_sum($needed)) {
             return;
         }
 
@@ -824,10 +828,11 @@ class BOGO_Deals implements Model_Interface, Initializable_Interface
                         $allowed[$deal_id] = $deal['quantity'] * $concurrence;
                     }
 
-                    $temp     = $allowed[$deal_id] - $item_quantity;
-                    $quantity = $temp <= 0 ? $allowed[$deal_id] : $item_quantity;
-                    $price    = $this->_helper_functions->get_price($item['data']);
-                    $discount = $this->_helper_functions->calculate_discount_by_type($deal['type'], $deal['discount'], $price);
+                    $temp          = $allowed[$deal_id] - $item_quantity;
+                    $quantity      = $temp <= 0 ? $allowed[$deal_id] : $item_quantity;
+                    $price         = $this->_helper_functions->get_price($item['data']);
+                    $discount      = $this->_helper_functions->calculate_discount_by_type($deal['type'], $deal['discount'], $price);
+                    $item_quantity = $item_quantity - $quantity; // deduct deal quantity from current item quantity in the loop.
 
                     if ($quantity && $discount) {
                         $this->add_item_quantities_entry($key, $coupon->get_code(), $deal_id, 'deal', $quantity, $discount);
@@ -1161,6 +1166,27 @@ class BOGO_Deals implements Model_Interface, Initializable_Interface
         return array_filter($this->_conditions, function ($c) use ($cart_item_key, $coupon_code) {
             return $c['key'] === $cart_item_key && $c['coupon'] === $coupon_code;
         });
+    }
+
+    /**
+     * Generate needed trigger quantities for each matched conditions.
+     *
+     * @since 1.3.6
+     * @access public
+     *
+     * @param array $matched_conditions Matched triggers data.
+     * @param int   $concurrence        Concurrence value.
+     * @return array Needed trigger quantities.
+     */
+    public function get_needed_trigger_quantities($matched_conditions, $concurrence)
+    {
+        $needed = array();
+
+        foreach ($matched_conditions as $cond_id => $condition) {
+            $needed[$cond_id] = $condition['quantity'] * $concurrence;
+        }
+
+        return $needed;
     }
 
     /**

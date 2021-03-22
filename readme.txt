@@ -3,8 +3,8 @@ Contributors: jkohlbach, RymeraWebCo, Rymera01
 Donate link:
 Tags: woocommerce coupons, woocommerce bogo, woocommerce url coupons, advanced coupons, woocommerce coupon plugin
 Requires at least: 5.0
-Tested up to: 5.6
-Stable tag: 1.3.5
+Tested up to: 5.7
+Stable tag: 1.3.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -248,6 +248,11 @@ Thanks,
 Josh Kohlbach
 
 == Changelog ==
+
+= 1.3.6 =
+* Bug Fix: Critical error in Roles Restriction when loading guest session cleanup function on admin
+* Bug Fix: [Bogo Product Categories] Product counted twice as bogo trigger product, when product under more than 1 parent category
+* Bug Fix: The Advanced_Coupons object causes slow queries due to the wc_get_coupon_code_by_id function call
 
 = 1.3.5 =
 * Improvement: Code improvements
