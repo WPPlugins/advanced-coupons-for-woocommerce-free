@@ -316,6 +316,7 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
      *
      * @since 1.0
      * @since 1.2 Add support for condition and quantity count.
+     * @since 1.3.6 Add support for products under child categories.
      * @access private
      *
      * @param array $data Condition field data.
@@ -329,6 +330,23 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
 
         // make sure condition categories is a valid array.
         $condition_cats = is_array($condition_cats) ? apply_filters('acfw_filter_product_tax_terms', $condition_cats, 'product_cat') : array();
+
+        // get all children categories from all condition categories.
+        $children_cats = array_reduce($condition_cats, function ($c, $cat) {
+
+            $term_children = get_term_children($cat, 'product_cat');
+
+            if (is_wp_error($term_children) || empty($term_children)) {
+                return $c;
+            } else {
+                return array_merge($c, $term_children);
+            }
+        }, array());
+
+        // merge children categories to main condition categories array.
+        if (!empty($children_cats)) {
+            $condition_cats = array_merge($condition_cats, $children_cats);
+        }
 
         $quantity_cond  = isset($data['condition']) ? $data['condition'] : '>';
         $quantity_value = isset($data['quantity']) ? (int) $data['quantity'] : 0;

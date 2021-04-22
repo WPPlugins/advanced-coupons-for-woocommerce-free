@@ -666,8 +666,16 @@ class Helper_Functions
             case 'override':
             default:
                 // if set value is greater than the cost, then
-                $value    = apply_filters('acfw_filter_amount', $value);
-                $discount = $value < $cost ? $cost - $value : 0;
+                $value = apply_filters('acfw_filter_amount', $value);
+
+                // this filter when set to true allows to limit the discount price to the value of the cost to zero.
+                // As of version 1.4.1 we are defaulting to allow BOGO price override to be greater than the regular price of the product.
+                if (apply_filters('acfwf_filter_override_discount_price_max_limit', false, $type, $value, $cost)) {
+                    $discount = $value < $cost ? $cost - $value : 0;
+                } else {
+                    $discount = $cost - $value;
+                }
+
                 break;
         }
 

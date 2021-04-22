@@ -31,5 +31,15 @@
         .acfw_apply_notification_options a:before {
             content: "\f488" !important;
         }
+
+        .acfw_payment_methods_restrict_tab a:before {
+            content: '\e01e' !important;
+            font-family: WooCommerce!important;
+        }
+
+        .acfw_shipping_overrides_tab a:before {
+            content: '\e019' !important;
+            font-family: WooCommerce!important;
+        }
     }
 }

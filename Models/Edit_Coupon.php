@@ -287,14 +287,10 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
         <?php
 }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Order Preview Popup
-    |--------------------------------------------------------------------------
-     */
-
     /**
      * Add coupons list in order preview popup.
+     *
+     * @deprecated 1.4.1
      *
      * @since 1.3
      * @access public
@@ -304,30 +300,8 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
      */
     public function add_coupons_list_in_order_preview_popup($data, $order)
     {
-
-        $used_coupons = method_exists($order, 'get_coupon_codes') ? $order->get_coupon_codes() : $order->get_used_coupons();
-        $markup       = '<div class="acfw-order-used-coupons" style="padding: 0 1.5em 1.5em;">';
-        $markup .= __('<strong>Coupons</strong><br>', 'advanced-coupons-for-woocommerce-free');
-        $temp = array();
-
-        if (is_array($used_coupons) && !empty($used_coupons)) {
-
-            foreach ($used_coupons as $coupon) {
-                $coupon_id   = wc_get_coupon_id_by_code($coupon);
-                $edit_coupon = $coupon_id ? admin_url('post.php?post=' . $coupon_id . '&action=edit') : '';
-                $temp[]      = $edit_coupon ? sprintf('<a class="used-coupon" href="%s">%s</a>', $edit_coupon, $coupon) : sprintf('<span class="used-coupon">%s</span>', $coupon);
-            }
-
-            $markup .= implode(', ', $temp);
-        } else {
-            $markup .= '<span class="no-coupons">' . __('No coupons used', 'advanced-coupons-for-woocommerce-free') . '</span>';
-        }
-
-        $markup .= '</div>';
-
-        $data['item_html'] = $markup . $data['item_html'];
-
-        return $data;
+        wc_doing_it_wrong(__METHOD__, __('Edit_Coupon::add_coupons_list_in_order_preview_popup method is now deprecated. Please use Order_Details::add_coupons_list_in_order_preview_popup method instead.', 'advanced-coupons-for-woocommerce-free'), '1.4.1');
+        return \ACFWF()->Order_Details->add_coupons_list_in_order_preview_popup($data, $order);
     }
 
     /*
@@ -372,6 +346,7 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
         $coupon      = $this->get_shared_advanced_coupon($coupon_id);
         $url_warning = $this->_get_special_symbols_warning_text($coupon);
         $title       = __('URL Coupons', 'advanced-coupons-for-woocommerce-free');
+        $kb_link     = sprintf(__('<a href="%s" target="_blank">Learn more.</a>', 'advanced-coupons-for-woocommerce-free'), 'https://advancedcouponsplugin.com/knowledgebase/how-to-use-the-coupon-url/?utm_source=acfwf&utm_medium=help_modal&utm_campaign=kb_article&utm_term=how-to-use-the-coupon-url');
         $fields      = apply_filters('acfw_url_coupons_admin_data_panel_fields', array(
             array(
                 'cb'   => 'woocommerce_wp_checkbox',
@@ -388,7 +363,7 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
                     'id'                => Plugin_Constants::META_PREFIX . 'coupon_url',
                     'style'             => 'width: 50%;box-shadow: 0 1px 0 #ccc;box-sizing: border-box;height: 26px;vertical-align: top;',
                     'label'             => __('Coupon URL', 'advanced-coupons-for-woocommerce-free'),
-                    'description'       => $url_warning . __('<br>Visitors to this link will have the coupon code applied to their cart automatically.', 'advanced-coupons-for-woocommerce-free'),
+                    'description'       => $url_warning . __('<br>Visitors to this link will have the coupon code applied to their cart automatically.', 'advanced-coupons-for-woocommerce-free') . '<br/>' . $kb_link,
                     'type'              => 'url',
                     'data_type'         => 'url',
                     'value'             => $coupon->get_coupon_url(),
@@ -1513,7 +1488,6 @@ foreach ($field['options'] as $key => $value) {
         add_action('admin_head', array($this, 'coupon_admin_menu_icon_css'));
         add_action('save_post', array($this, 'save_url_coupons_data'), 10, 1);
         add_filter('wp_insert_post_data', array($this, 'prevent_multiple_spaces_in_coupon_code'));
-        add_filter('woocommerce_admin_order_preview_get_order_details', array($this, 'add_coupons_list_in_order_preview_popup'), 10, 2);
 
         // Coupon categories
         add_filter(Plugin_Constants::COUPON_CAT_TAXONOMY . '_row_actions', array($this, 'coupon_category_row_actions'), 10, 2);

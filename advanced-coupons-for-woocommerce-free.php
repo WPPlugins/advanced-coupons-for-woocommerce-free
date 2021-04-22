@@ -4,7 +4,7 @@
  * Plugin Name: Advanced Coupons for WooCommerce Free
  * Plugin URI: https://advancedcouponsplugin.com
  * Description: Advanced Coupons for WooCommerce (Free Version) gives WooCommerce store owners extra coupon features so they can market their stores better.
- * Version: 1.3.6
+ * Version: 1.3.7
  * Author: Rymera Web Co
  * Author URI: https://rymera.com.au
  * Requires at least: 5.0
@@ -35,6 +35,7 @@ use ACFWF\Models\Bootstrap;
 use ACFWF\Models\Cart_Conditions;
 use ACFWF\Models\Edit_Coupon;
 use ACFWF\Models\Notices;
+use ACFWF\Models\Order_Details;
 use ACFWF\Models\REST_API\API_Settings;
 use ACFWF\Models\Role_Restrictions;
 use ACFWF\Models\Script_Loader;
@@ -251,11 +252,11 @@ class ACFWF extends Abstract_Main_Plugin_Class
 
                 $admin_notice_msg .= sprintf(__('<br/>Please ensure you have the <a href="%1$s" target="_blank">%2$s</a> plugin installed and activated.<br/>', 'advanced-coupons-for-woocommerce-free'), 'http://wordpress.org/plugins/' . $failed_dependency['plugin-key'] . '/', $failed_dependency['plugin-name']);
                 $admin_notice_msg .= $failed_dep_install_text . '<br/>';
-            } ?>
+            }?>
 
             <div class="notice notice-error">
                 <p>
-                    <?php _e('<b>Advanced Coupons for WooCommerce Free</b> plugin missing dependency.<br/>', 'advanced-coupons-for-woocommerce-free'); ?>
+                    <?php _e('<b>Advanced Coupons for WooCommerce Free</b> plugin missing dependency.<br/>', 'advanced-coupons-for-woocommerce-free');?>
                     <?php echo $admin_notice_msg; ?>
                 </p>
             </div>
@@ -328,6 +329,7 @@ class ACFWF extends Abstract_Main_Plugin_Class
             if (get_option('acfw_option_update_data') || (is_multisite() && get_site_option('acfw_option_update_data'))) {
                 header("Refresh:0");
             }
+
         }
 
         include $plugin_constants->VIEWS_ROOT_PATH() . 'notices/view-old-acfw-plugin-notice.php';
@@ -404,6 +406,7 @@ class ACFWF extends Abstract_Main_Plugin_Class
         $notices          = Notices::get_instance($this, $plugin_constants, $helper_functions);
         $upsell           = Upsell::get_instance($this, $plugin_constants, $helper_functions);
         $admin_notes      = WC_Admin_Notes::get_instance($this, $plugin_constants, $helper_functions);
+        $order_details    = Order_Details::get_instance($this, $plugin_constants, $helper_functions);
 
         // third party integration
         $currency_switcher = Currency_Switcher::get_instance($this, $plugin_constants, $helper_functions);
@@ -434,6 +437,7 @@ class ACFWF extends Abstract_Main_Plugin_Class
                 $model->run();
             }
         }
+
     }
 }
 

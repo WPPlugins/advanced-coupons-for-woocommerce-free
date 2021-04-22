@@ -955,21 +955,24 @@ class BOGO_Deals implements Model_Interface, Initializable_Interface
      * @since 1.0
      * @access public
      *
-     * @param string $price Item price.
-     * @param array  $item  Cart item data.
-     * @param string $key   Cart item key.
+     * @param string $price_html Item price.
+     * @param array  $item       Cart item data.
+     * @param string $key        Cart item key.
      * @return string Filtered item price.
      */
-    public function display_discounted_price($price, $item)
+    public function display_discounted_price($price_html, $item)
     {
 
-        $key = $item['key'];
-        if (isset($this->_price_display[$key])) {
-            $data  = $this->_price_display[$key];
-            $price = sprintf('<del>%s</del> <span>%s</span>', wc_price($data['price']), $price);
+        $key  = $item['key'];
+        $data = isset($this->_price_display[$key]) ? $this->_price_display[$key] : null;
+
+        // show price difference if new price is less than discount.
+        if ($data && $data['new_price'] < $this->_helper_functions->get_price($item['data'])) {
+            $data       = $this->_price_display[$key];
+            $price_html = sprintf('<del>%s</del> <span>%s</span>', wc_price($data['price']), $price_html);
         }
 
-        return $price;
+        return $price_html;
     }
 
     /**
@@ -1001,10 +1004,19 @@ class BOGO_Deals implements Model_Interface, Initializable_Interface
         });
 
         foreach ($deals as $deal) {
-            $item     = WC()->cart->get_cart_item($deal['key']);
-            $template = '<li><span class="label">%s x %s:</span> <span class="discount">%s</span></li>';
-            $discount = wc_price($deal['discount'] * $deal['quantity'] * -1);
-            $summary .= sprintf($template, $item['data']->get_name(), $deal['quantity'], $discount);
+
+            $discount = $deal['discount'] * $deal['quantity'] * -1;
+
+            // if discount is not negative, then skip showing it in the summary.
+            if (0 < $discount) {
+                continue;
+            }
+
+            $discount_html = wc_price($discount);
+            $item          = WC()->cart->get_cart_item($deal['key']);
+            $template      = '<li><span class="label">%s x %s:</span> <span class="discount">%s</span></li>';
+
+            $summary .= sprintf($template, $item['data']->get_name(), $deal['quantity'], $discount_html);
         }
 
         if ($summary) {

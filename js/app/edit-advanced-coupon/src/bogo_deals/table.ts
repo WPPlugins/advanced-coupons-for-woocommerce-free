@@ -49,9 +49,9 @@ export function trigger_edit_table_row_form() {
 
   const { category_id, product_id } = data;
   const exclude: number[] = $table.data("exclude");
-  const index: number = type == "category" ? category_id : product_id;
+  const object_id: number = type == "category" ? category_id : product_id;
 
-  exclude.splice(exclude.indexOf(index), 1);
+  exclude.splice(exclude.indexOf(object_id), 1);
   $tbody.find("tr.no-result").remove();
   $row.replaceWith(add_edit_row_template(type, exclude, is_deals, data));
   $table.data("exclude", exclude);
@@ -76,9 +76,17 @@ export function cancel_add_edit_table_row() {
 
   const { category_id, product_id } = data;
   const exclude: number[] = $table.data("exclude");
+  const object_id = type == "category" ? category_id : product_id;
+
+  // don't proceed if product has already been added to the table.
+  // this happens when the same product/category has been added to a new row and trying to cancel the row that already has the same value.
+  if (exclude.includes(object_id)) {
+    vex.dialog.alert(acfw_edit_coupon.product_exists_in_table);
+    return;
+  }
 
   if (typeof data == "object") {
-    exclude.push(type == "category" ? category_id : product_id);
+    exclude.push(object_id);
     $row.replaceWith(table_row_template(data, type, is_deals));
     $table.data("exclude", exclude);
     $table.find(".wc-product-search").data("exclude", exclude);
@@ -108,6 +116,12 @@ export function add_edit_table_row() {
 
   if (!$search.val() || !$quantity.val() || $quantity.val() < 1) {
     vex.dialog.alert(acfw_edit_coupon.fill_form_propery_error_msg);
+    return;
+  }
+
+  // don't proceed if product has already been added to the table.
+  if (exclude.includes(parseInt($search.val().toString()))) {
+    vex.dialog.alert(acfw_edit_coupon.product_exists_in_table);
     return;
   }
 

@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Advanced Coupons for WooCommerce\n"
-"POT-Creation-Date: 2021-03-22 07:33+0800\n"
+"POT-Creation-Date: 2021-03-31 08:22+0800\n"
 "PO-Revision-Date: 2016-11-11 14:38+0800\n"
 "Last-Translator: \n"
 "Language-Team: Rymera Web Co <support@advancedcouponsplugin.com>\n"
@@ -21,7 +21,7 @@ msgstr ""
 "X-Poedit-SearchPathExcluded-2: js/lib\n"
 "X-Poedit-SearchPathExcluded-3: js/app\n"
 
-#: Helpers/Helper_Functions.php:368 Models/Cart_Conditions.php:664
+#: Helpers/Helper_Functions.php:368 Models/Cart_Conditions.php:682
 msgid "Guest"
 msgstr ""
 
@@ -29,7 +29,7 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: Models/Admin_App.php:141 Models/Upsell.php:394
+#: Models/Admin_App.php:141 Models/Upsell.php:405
 msgid "License"
 msgstr ""
 
@@ -53,6 +53,7 @@ msgid ""
 msgstr ""
 
 #: Models/Admin_App.php:242 Models/Edit_Coupon.php:221
+#: views/orders/order-preview-popup-coupons-list.php:7
 msgid "Coupons"
 msgstr ""
 
@@ -65,7 +66,7 @@ msgid "Add New"
 msgstr ""
 
 #: Models/Admin_App.php:254 Models/Edit_Coupon.php:248
-#: Models/Edit_Coupon.php:895 Models/Edit_Coupon.php:897
+#: Models/Edit_Coupon.php:870 Models/Edit_Coupon.php:872
 msgid "Coupon Categories"
 msgstr ""
 
@@ -298,13 +299,13 @@ msgstr ""
 msgid "Activate Plugin"
 msgstr ""
 
-#: Models/BOGO_Deals.php:322 Models/Edit_Coupon.php:704
+#: Models/BOGO_Deals.php:322 Models/Edit_Coupon.php:679
 #: Models/Objects/ACFW_Settings.php:303
 msgid "Your current cart is eligible to redeem deals"
 msgstr ""
 
 #: Models/BOGO_Deals.php:326 Models/BOGO_Deals.php:923
-#: Models/Edit_Coupon.php:705 Models/Objects/ACFW_Settings.php:311
+#: Models/Edit_Coupon.php:680 Models/Objects/ACFW_Settings.php:311
 msgid "View Deals"
 msgstr ""
 
@@ -312,33 +313,33 @@ msgstr ""
 msgid "Your current cart is eligible to redeem deals."
 msgstr ""
 
-#: Models/BOGO_Deals.php:1051 Models/BOGO_Deals.php:1105
-#: Models/Cart_Conditions.php:610
+#: Models/BOGO_Deals.php:1063 Models/BOGO_Deals.php:1117
+#: Models/Cart_Conditions.php:628
 msgid "Invalid AJAX call"
 msgstr ""
 
-#: Models/BOGO_Deals.php:1053 Models/BOGO_Deals.php:1107
+#: Models/BOGO_Deals.php:1065 Models/BOGO_Deals.php:1119
 msgid "You are not allowed to do this"
 msgstr ""
 
-#: Models/BOGO_Deals.php:1055 Models/BOGO_Deals.php:1109
-#: Models/Cart_Conditions.php:612
+#: Models/BOGO_Deals.php:1067 Models/BOGO_Deals.php:1121
+#: Models/Cart_Conditions.php:630
 msgid "Missing required post data"
 msgstr ""
 
-#: Models/BOGO_Deals.php:1083
+#: Models/BOGO_Deals.php:1095
 msgid "BOGO deals has been saved successfully!"
 msgstr ""
 
-#: Models/BOGO_Deals.php:1118
+#: Models/BOGO_Deals.php:1130
 msgid "BOGO deals has been cleared successfully!"
 msgstr ""
 
-#: Models/BOGO_Deals.php:1120
+#: Models/BOGO_Deals.php:1132
 msgid "Failed on clearing or there were no changes to save."
 msgstr ""
 
-#: Models/BOGO_Deals.php:1240
+#: Models/BOGO_Deals.php:1252
 msgid ""
 "BOGO_Deals::set_deals_prop method is now deprecated. Please use BOGO_Deals::"
 "create_apply_entry method instead."
@@ -349,130 +350,134 @@ msgstr ""
 msgid "[Slug: %s] %s"
 msgstr ""
 
-#: Models/Cart_Conditions.php:566 Models/Edit_Coupon.php:633
+#: Models/Cart_Conditions.php:584 Models/Edit_Coupon.php:608
 msgid "Your current cart hasn't met the conditions set for this coupon."
 msgstr ""
 
-#: Models/Cart_Conditions.php:623
+#: Models/Cart_Conditions.php:641
 msgid "Cart conditions has been saved successfully!"
 msgstr ""
 
-#: Models/Cart_Conditions.php:655
+#: Models/Cart_Conditions.php:673
 msgid "Product Categories Exists In Cart"
 msgstr ""
 
-#: Models/Cart_Conditions.php:656
+#: Models/Cart_Conditions.php:674
 msgid "Select product categories"
 msgstr ""
 
-#: Models/Cart_Conditions.php:658 Models/Edit_Coupon.php:1096
+#: Models/Cart_Conditions.php:676 Models/Edit_Coupon.php:1071
 msgid "Categories"
 msgstr ""
 
-#: Models/Cart_Conditions.php:661
+#: Models/Cart_Conditions.php:679
 #: views/coupons/view-cart-condition-group-actions.php:5
 msgid "Customer Logged In Status"
 msgstr ""
 
-#: Models/Cart_Conditions.php:663
+#: Models/Cart_Conditions.php:681
 msgid "Logged In"
 msgstr ""
 
-#: Models/Cart_Conditions.php:668
+#: Models/Cart_Conditions.php:686
 #: views/coupons/view-cart-condition-group-actions.php:6
 msgid "Allowed Customer User Role"
 msgstr ""
 
-#: Models/Cart_Conditions.php:669 Models/Cart_Conditions.php:673
+#: Models/Cart_Conditions.php:687 Models/Cart_Conditions.php:691
 msgid "Select user roles"
 msgstr ""
 
-#: Models/Cart_Conditions.php:672
+#: Models/Cart_Conditions.php:690
 #: views/coupons/view-cart-condition-group-actions.php:7
 msgid "Disallowed Customer User Role"
 msgstr ""
 
-#: Models/Cart_Conditions.php:676 Models/Cart_Conditions.php:678
+#: Models/Cart_Conditions.php:694 Models/Cart_Conditions.php:696
 #: views/coupons/view-cart-condition-group-actions.php:8
 msgid "Cart Quantity"
 msgstr ""
 
-#: Models/Cart_Conditions.php:677
+#: Models/Cart_Conditions.php:695
 msgid "Total number of cart items"
 msgstr ""
 
-#: Models/Cart_Conditions.php:681
+#: Models/Cart_Conditions.php:699
 #: views/coupons/view-cart-condition-group-actions.php:9
 msgid "Cart Subtotal"
 msgstr ""
 
-#: Models/Cart_Conditions.php:682
+#: Models/Cart_Conditions.php:700
 msgid "After any price modifications or discounts"
 msgstr ""
 
-#: Models/Cart_Conditions.php:683
+#: Models/Cart_Conditions.php:701
 #, php-format
 msgid "Cart Subtotal (%s)"
 msgstr ""
 
-#: Models/Edit_Coupon.php:310
-msgid "<strong>Coupons</strong><br>"
+#: Models/Edit_Coupon.php:303
+msgid ""
+"Edit_Coupon::add_coupons_list_in_order_preview_popup method is now "
+"deprecated. Please use Order_Details::"
+"add_coupons_list_in_order_preview_popup method instead."
 msgstr ""
 
-#: Models/Edit_Coupon.php:323
-msgid "No coupons used"
-msgstr ""
-
-#: Models/Edit_Coupon.php:352 Models/Edit_Coupon.php:374
+#: Models/Edit_Coupon.php:326 Models/Edit_Coupon.php:348
 #: Models/Objects/ACFW_Settings.php:103 Models/Objects/ACFW_Settings.php:223
 #: Models/Objects/ACFW_Settings.php:404 Models/REST_API/API_Settings.php:437
 msgid "URL Coupons"
 msgstr ""
 
-#: Models/Edit_Coupon.php:380
+#: Models/Edit_Coupon.php:349
+#, php-format
+msgid "<a href=\"%s\" target=\"_blank\">Learn more.</a>"
+msgstr ""
+
+#: Models/Edit_Coupon.php:355
 msgid "Disable Coupon URL"
 msgstr ""
 
-#: Models/Edit_Coupon.php:381
+#: Models/Edit_Coupon.php:356
 msgid ""
 "When checked, it disables the coupon url functionality for the current "
 "coupon."
 msgstr ""
 
-#: Models/Edit_Coupon.php:390
+#: Models/Edit_Coupon.php:365
 msgid "Coupon URL"
 msgstr ""
 
-#: Models/Edit_Coupon.php:391
+#: Models/Edit_Coupon.php:366
 msgid ""
 "<br>Visitors to this link will have the coupon code applied to their cart "
 "automatically."
 msgstr ""
 
-#: Models/Edit_Coupon.php:402
+#: Models/Edit_Coupon.php:377
 msgid "Code URL Override"
 msgstr ""
 
-#: Models/Edit_Coupon.php:403
+#: Models/Edit_Coupon.php:378
 msgid ""
 "Customize the coupon code on the coupon url. Leave blank to disable feature."
 msgstr ""
 
-#: Models/Edit_Coupon.php:414
+#: Models/Edit_Coupon.php:389
 msgid "Force Apply"
 msgstr ""
 
-#: Models/Edit_Coupon.php:415
+#: Models/Edit_Coupon.php:390
 msgid ""
 "When checked, the coupon will be forcefully applied by removing all auto-"
 "applied coupons that is set to be excluded with this coupon."
 msgstr ""
 
-#: Models/Edit_Coupon.php:424
+#: Models/Edit_Coupon.php:399
 msgid "Redirect To URL"
 msgstr ""
 
-#: Models/Edit_Coupon.php:425
+#: Models/Edit_Coupon.php:400
 msgid ""
 "This will redirect the user to the provided URL after it has been attempted "
 "to be applied. You can also pass query args to the URL for the following "
@@ -482,205 +487,205 @@ msgid ""
 "message if there is one."
 msgstr ""
 
-#: Models/Edit_Coupon.php:437
+#: Models/Edit_Coupon.php:412
 msgid "Custom Success Message"
 msgstr ""
 
-#: Models/Edit_Coupon.php:438
+#: Models/Edit_Coupon.php:413
 msgid ""
 "Message that will be displayed when a coupon has been applied successfully. "
 "Leave blank to use the default message."
 msgstr ""
 
-#: Models/Edit_Coupon.php:442 Models/Objects/ACFW_Settings.php:443
+#: Models/Edit_Coupon.php:417 Models/Objects/ACFW_Settings.php:443
 #: Models/URL_Coupons.php:184
 msgid "Coupon applied successfully"
 msgstr ""
 
-#: Models/Edit_Coupon.php:474
+#: Models/Edit_Coupon.php:449
 msgid ""
 "<strong>Warning:</strong> The URL for this coupon may not work as it "
 "contains special symbols. Please remove it from the coupon code or use the "
 "code override field below."
 msgstr ""
 
-#: Models/Edit_Coupon.php:497 Models/Edit_Coupon.php:519
+#: Models/Edit_Coupon.php:472 Models/Edit_Coupon.php:494
 #: Models/Objects/ACFW_Settings.php:99 Models/Objects/ACFW_Settings.php:231
 #: Models/REST_API/API_Settings.php:430
 msgid "Role Restrictions"
 msgstr ""
 
-#: Models/Edit_Coupon.php:527
+#: Models/Edit_Coupon.php:502
 msgid "Enable role restrictions"
 msgstr ""
 
-#: Models/Edit_Coupon.php:528
+#: Models/Edit_Coupon.php:503
 msgid ""
 "When checked, will enable role restrictions check when coupon is applied"
 msgstr ""
 
-#: Models/Edit_Coupon.php:537
+#: Models/Edit_Coupon.php:512
 msgid "Type"
 msgstr ""
 
-#: Models/Edit_Coupon.php:538
+#: Models/Edit_Coupon.php:513
 msgid ""
 "The type of implementation for this restriction. Select \"allowed\" to allow "
 "coupon only to users under the selected roles. Select \"disallowed\" to only "
 "allow coupon to users that don't fall under the selected roles."
 msgstr ""
 
-#: Models/Edit_Coupon.php:542
+#: Models/Edit_Coupon.php:517
 msgid "Allowed"
 msgstr ""
 
-#: Models/Edit_Coupon.php:543
+#: Models/Edit_Coupon.php:518
 msgid "Disallowed"
 msgstr ""
 
-#: Models/Edit_Coupon.php:554
+#: Models/Edit_Coupon.php:529
 msgid "User Roles"
 msgstr ""
 
-#: Models/Edit_Coupon.php:555
+#: Models/Edit_Coupon.php:530
 msgid ""
 "The user roles that should/shouldn't have access to this coupon. Make sure "
 "you include admin and shop manager roles if you want them to be able to test "
 "this coupon. Guests are defined as logged out users."
 msgstr ""
 
-#: Models/Edit_Coupon.php:567
+#: Models/Edit_Coupon.php:542
 msgid "Invalid role error message"
 msgstr ""
 
-#: Models/Edit_Coupon.php:568
+#: Models/Edit_Coupon.php:543
 msgid ""
 "The message that should be displayed to users if they are not allowed to "
 "apply this coupon."
 msgstr ""
 
-#: Models/Edit_Coupon.php:571 Models/Objects/ACFW_Settings.php:495
+#: Models/Edit_Coupon.php:546 Models/Objects/ACFW_Settings.php:495
 #: Models/Role_Restrictions.php:150
 msgid "You are not allowed to use this coupon."
 msgstr ""
 
-#: Models/Edit_Coupon.php:605 Models/Objects/ACFW_Settings.php:239
+#: Models/Edit_Coupon.php:580 Models/Objects/ACFW_Settings.php:239
 msgid "Cart Conditions"
 msgstr ""
 
-#: Models/Edit_Coupon.php:665 Models/Objects/ACFW_Settings.php:95
+#: Models/Edit_Coupon.php:640 Models/Objects/ACFW_Settings.php:95
 #: Models/Objects/ACFW_Settings.php:247 Models/Objects/ACFW_Settings.php:291
 #: Models/REST_API/API_Settings.php:423
 msgid "BOGO Deals"
 msgstr ""
 
-#: Models/Edit_Coupon.php:698 Models/Objects/ACFW_Settings.php:328
+#: Models/Edit_Coupon.php:673 Models/Objects/ACFW_Settings.php:328
 msgid "Info"
 msgstr ""
 
-#: Models/Edit_Coupon.php:699 Models/Objects/ACFW_Settings.php:329
+#: Models/Edit_Coupon.php:674 Models/Objects/ACFW_Settings.php:329
 msgid "Success"
 msgstr ""
 
-#: Models/Edit_Coupon.php:700 Models/Objects/ACFW_Settings.php:330
+#: Models/Edit_Coupon.php:675 Models/Objects/ACFW_Settings.php:330
 msgid "Error"
 msgstr ""
 
-#: Models/Edit_Coupon.php:711
+#: Models/Edit_Coupon.php:686
 msgid ""
 "Specific Product – good for straight forward deals where only one, non-"
 "variable product is involved"
 msgstr ""
 
-#: Models/Edit_Coupon.php:715
+#: Models/Edit_Coupon.php:690
 msgid "Specific Products"
 msgstr ""
 
-#: Models/Edit_Coupon.php:896
+#: Models/Edit_Coupon.php:871
 msgid "Coupon Category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:898
+#: Models/Edit_Coupon.php:873
 msgid "All Categories"
 msgstr ""
 
-#: Models/Edit_Coupon.php:899
+#: Models/Edit_Coupon.php:874
 msgid "Parent Category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:900
+#: Models/Edit_Coupon.php:875
 msgid "Parent Category:"
 msgstr ""
 
-#: Models/Edit_Coupon.php:901
+#: Models/Edit_Coupon.php:876
 msgid "New Category Name"
 msgstr ""
 
-#: Models/Edit_Coupon.php:902
+#: Models/Edit_Coupon.php:877
 msgid "Add New Category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:903
+#: Models/Edit_Coupon.php:878
 msgid "Edit Category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:904
+#: Models/Edit_Coupon.php:879
 msgid "Update Category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:905
+#: Models/Edit_Coupon.php:880
 msgid "View Category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:906
+#: Models/Edit_Coupon.php:881
 msgid "Separate categories with commas"
 msgstr ""
 
-#: Models/Edit_Coupon.php:907
+#: Models/Edit_Coupon.php:882
 msgid "Add or remove categories"
 msgstr ""
 
-#: Models/Edit_Coupon.php:908
+#: Models/Edit_Coupon.php:883
 msgid "Choose from the most used"
 msgstr ""
 
-#: Models/Edit_Coupon.php:909
+#: Models/Edit_Coupon.php:884
 msgid "Popular Categories"
 msgstr ""
 
-#: Models/Edit_Coupon.php:910
+#: Models/Edit_Coupon.php:885
 msgid "Search Categories"
 msgstr ""
 
-#: Models/Edit_Coupon.php:911
+#: Models/Edit_Coupon.php:886
 msgid "Not Found"
 msgstr ""
 
-#: Models/Edit_Coupon.php:912
+#: Models/Edit_Coupon.php:887
 msgid "No categories"
 msgstr ""
 
-#: Models/Edit_Coupon.php:913
+#: Models/Edit_Coupon.php:888
 msgid "Categories list"
 msgstr ""
 
-#: Models/Edit_Coupon.php:914
+#: Models/Edit_Coupon.php:889
 msgid "Categories list navigation"
 msgstr ""
 
-#: Models/Edit_Coupon.php:994 Models/Edit_Coupon.php:1187
+#: Models/Edit_Coupon.php:969 Models/Edit_Coupon.php:1162
 msgid "Uncategorized"
 msgstr ""
 
-#: Models/Edit_Coupon.php:1159 Models/Objects/ACFW_Settings.php:373
+#: Models/Edit_Coupon.php:1134 Models/Objects/ACFW_Settings.php:373
 msgid "Select a category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:1243 Models/Edit_Coupon.php:1248
+#: Models/Edit_Coupon.php:1218 Models/Edit_Coupon.php:1223
 msgid "Clone Coupon"
 msgstr ""
 
-#: Models/Edit_Coupon.php:1266
+#: Models/Edit_Coupon.php:1241
 msgid "Clone"
 msgstr ""
 
@@ -907,6 +912,10 @@ msgstr ""
 msgid "Coupon \"%s\" is either incorrect, disabled or does not exist."
 msgstr ""
 
+#: Models/Order_Details.php:160
+msgid "Coupons:"
+msgstr ""
+
 #: Models/REST_API/API_Settings.php:207
 msgid "Unique identified for the settings option"
 msgstr ""
@@ -955,145 +964,149 @@ msgid "Please fill the form properly"
 msgstr ""
 
 #: Models/Script_Loader.php:266
+msgid "Product has already been added to the table"
+msgstr ""
+
+#: Models/Script_Loader.php:267
 msgid ""
 "The set cart conditions data or part of it is invalid. Please fill the form "
 "properly."
 msgstr ""
 
-#: Models/Script_Loader.php:267
+#: Models/Script_Loader.php:268
 msgid "The value set in \"Non-qualifying button URL\" is not a valid url."
 msgstr ""
 
-#: Models/Script_Loader.php:268
+#: Models/Script_Loader.php:269
 msgid ""
 "You saved the data on an unpublished coupon. To make sure your changes won't "
 "be lost, the coupon will need to be saved. The page will now refresh."
 msgstr ""
 
-#: Models/Script_Loader.php:269
+#: Models/Script_Loader.php:270
 msgid ""
 "Error on saving. Please fill up the conditions, deals and type properly."
 msgstr ""
 
-#: Models/Script_Loader.php:270
+#: Models/Script_Loader.php:271
 msgid "Product selected have already been added."
 msgstr ""
 
-#: Models/Script_Loader.php:271
+#: Models/Script_Loader.php:272
 msgid "Category selected have already been added."
 msgstr ""
 
-#: Models/Script_Loader.php:272
+#: Models/Script_Loader.php:273
 msgid "No. of previous days"
 msgstr ""
 
-#: Models/Script_Loader.php:273
+#: Models/Script_Loader.php:274
 msgid "No. of orders"
 msgstr ""
 
-#: Models/Script_Loader.php:274
+#: Models/Script_Loader.php:275
 msgid "Add Product"
 msgstr ""
 
-#: Models/Script_Loader.php:275
+#: Models/Script_Loader.php:276
 msgid "Add Category"
 msgstr ""
 
-#: Models/Script_Loader.php:276
+#: Models/Script_Loader.php:277
 msgid "No shipping overrides added"
 msgstr ""
 
-#: Models/Script_Loader.php:277
+#: Models/Script_Loader.php:278
 msgid "No shipping overrides to save."
 msgstr ""
 
-#: Models/Script_Loader.php:278
+#: Models/Script_Loader.php:279
 msgid "Condition"
 msgstr ""
 
-#: Models/Script_Loader.php:279
+#: Models/Script_Loader.php:280
 msgid "Selected shipping zone is already added."
 msgstr ""
 
-#: Models/Script_Loader.php:280
+#: Models/Script_Loader.php:281
 msgid "Failed to add condition field."
 msgstr ""
 
-#: Models/Script_Loader.php:282
+#: Models/Script_Loader.php:283
 #: views/coupons/view-cart-condition-group-actions.php:22
 msgid "Add"
 msgstr ""
 
-#: Models/Script_Loader.php:283
+#: Models/Script_Loader.php:284
 msgid "Edit"
 msgstr ""
 
-#: Models/Script_Loader.php:284
+#: Models/Script_Loader.php:285
 #: views/coupons/view-cart-condition-group-actions.php:23
 msgid "Cancel"
 msgstr ""
 
-#: Models/Script_Loader.php:287
+#: Models/Script_Loader.php:288
 msgid "AND"
 msgstr ""
 
-#: Models/Script_Loader.php:288
+#: Models/Script_Loader.php:289
 msgid "OR"
 msgstr ""
 
-#: Models/Script_Loader.php:291
+#: Models/Script_Loader.php:292
 msgid "Product in cart"
 msgstr ""
 
-#: Models/Script_Loader.php:292
+#: Models/Script_Loader.php:293
 msgid "Product category in cart"
 msgstr ""
 
-#: Models/Script_Loader.php:293
+#: Models/Script_Loader.php:294
 msgid "Type to search"
 msgstr ""
 
-#: Models/Script_Loader.php:294
+#: Models/Script_Loader.php:295
 msgid "Quantity"
 msgstr ""
 
-#: Models/Script_Loader.php:295
+#: Models/Script_Loader.php:296
 msgid "Product"
 msgstr ""
 
-#: Models/Script_Loader.php:296
+#: Models/Script_Loader.php:297
 msgid "Product Category"
 msgstr ""
 
-#: Models/Script_Loader.php:299
+#: Models/Script_Loader.php:300
 msgid "EXACTLY"
 msgstr ""
 
-#: Models/Script_Loader.php:300
+#: Models/Script_Loader.php:301
 msgid "ANYTHING EXCEPT"
 msgstr ""
 
-#: Models/Script_Loader.php:301
+#: Models/Script_Loader.php:302
 msgid "MORE THAN"
 msgstr ""
 
-#: Models/Script_Loader.php:302
+#: Models/Script_Loader.php:303
 msgid "LESS THAN"
 msgstr ""
 
-#: Models/Script_Loader.php:305
+#: Models/Script_Loader.php:306
 msgid "Override price"
 msgstr ""
 
-#: Models/Script_Loader.php:306
+#: Models/Script_Loader.php:307
 msgid "Percentage discount"
 msgstr ""
 
-#: Models/Script_Loader.php:307
+#: Models/Script_Loader.php:308
 msgid "Fixed discount"
 msgstr ""
 
-#: Models/Script_Loader.php:308
+#: Models/Script_Loader.php:309
 msgid "No discount"
 msgstr ""
 
@@ -1177,7 +1190,7 @@ msgstr ""
 msgid "Upgrade to premium"
 msgstr ""
 
-#: Models/Upsell.php:186
+#: Models/Upsell.php:188
 msgid "Enable auto apply for this coupon."
 msgstr ""
 
@@ -1186,42 +1199,46 @@ msgid "Add Products (Premium)"
 msgstr ""
 
 #: Models/Upsell.php:219
-msgid "Scheduler (Premium)"
+msgid "Payment Methods Restriction (Premium)"
 msgstr ""
 
 #: Models/Upsell.php:225
-msgid "One Click Apply Notification (Premium)"
+msgid "Scheduler (Premium)"
 msgstr ""
 
 #: Models/Upsell.php:231
+msgid "One Click Apply Notification (Premium)"
+msgstr ""
+
+#: Models/Upsell.php:237
 msgid "Shipping Overrides (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:268
+#: Models/Upsell.php:277
 msgid "Reset usage count every:"
 msgstr ""
 
-#: Models/Upsell.php:270
+#: Models/Upsell.php:279
 msgid "Never reset"
 msgstr ""
 
-#: Models/Upsell.php:271
+#: Models/Upsell.php:280
 msgid "Every year (premium)"
 msgstr ""
 
-#: Models/Upsell.php:272
+#: Models/Upsell.php:281
 msgid "Every month (premium)"
 msgstr ""
 
-#: Models/Upsell.php:273
+#: Models/Upsell.php:282
 msgid "Every week (premium)"
 msgstr ""
 
-#: Models/Upsell.php:274
+#: Models/Upsell.php:283
 msgid "Every day (premium)"
 msgstr ""
 
-#: Models/Upsell.php:276
+#: Models/Upsell.php:285
 msgid ""
 "Set the time period to reset the usage limit count. <strong>Yearly:</strong> "
 "resets at start of the year. <strong>Monthly:</strong> resets at start of "
@@ -1231,96 +1248,96 @@ msgid ""
 "settings."
 msgstr ""
 
-#: Models/Upsell.php:297
+#: Models/Upsell.php:307
 msgid "Exclude coupons (premium)"
 msgstr ""
 
-#: Models/Upsell.php:298
+#: Models/Upsell.php:308
 msgid ""
 "This is the advanced version of the \"Individual use only\" field. Coupons "
 "listed here cannot be used in conjunction with this coupon."
 msgstr ""
 
-#: Models/Upsell.php:303
+#: Models/Upsell.php:313
 msgid "Search coupons&hellip;"
 msgstr ""
 
-#: Models/Upsell.php:320
+#: Models/Upsell.php:331
 msgid "Product Quantity In The Cart (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:321
+#: Models/Upsell.php:332
 msgid "Custom Taxonomy Exist In The Cart (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:322
+#: Models/Upsell.php:333
 msgid "Within Hours After Customer Registered (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:323
+#: Models/Upsell.php:334
 msgid "Within Hours After Customer Last Order (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:324
+#: Models/Upsell.php:335
 msgid "Custom User Meta (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:325 Models/Upsell.php:326
+#: Models/Upsell.php:336 Models/Upsell.php:337
 msgid "Custom Cart Item Meta (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:327
+#: Models/Upsell.php:338
 msgid "Total Customer Spend (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:328
+#: Models/Upsell.php:339
 msgid "Has Ordered Before (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:329
+#: Models/Upsell.php:340
 msgid "Shipping Zone And Region (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:347
+#: Models/Upsell.php:359
 msgid ""
 "Combination of Products (Premium) – good when dealing with variable products "
 "or multiple products"
 msgstr ""
 
-#: Models/Upsell.php:348
+#: Models/Upsell.php:360
 msgid ""
 "Product Categories (Premium) – good when you want to trigger or apply a "
 "range of products from a particular category or set of categories"
 msgstr ""
 
-#: Models/Upsell.php:366
+#: Models/Upsell.php:379
 msgid "Any Combination of Products (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:367
+#: Models/Upsell.php:380
 msgid "Product Categories (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:395 Models/Upsell.php:468
+#: Models/Upsell.php:406 Models/Upsell.php:483
 msgid "Upgrade"
 msgstr ""
 
-#: Models/Upsell.php:474 Models/Upsell.php:929
+#: Models/Upsell.php:489 Models/Upsell.php:949
 #: views/premium/view-upgrade-settings-page.php:20
 msgid "Premium Add-on"
 msgstr ""
 
-#: Models/Upsell.php:476
+#: Models/Upsell.php:491
 msgid ""
 "Advanced Coupons Premium adds even more advanced features to your coupons so "
 "you can market your store better."
 msgstr ""
 
-#: Models/Upsell.php:477
+#: Models/Upsell.php:492
 msgid "Click here to read more and upgrade →"
 msgstr ""
 
-#: Models/Upsell.php:605
+#: Models/Upsell.php:624
 #, php-format
 msgid ""
 "<img src=\"%s\" alt=\"Advanced Coupons Premium\" style=\"height: 50px;\" />\n"
@@ -1331,14 +1348,14 @@ msgid ""
 "pricing &rarr;</a>"
 msgstr ""
 
-#: Models/Upsell.php:613
+#: Models/Upsell.php:632
 #, php-format
 msgid ""
 "You can do advanced BOGO deals in the <a href=\"%s\" target=\"_blank"
 "\">Premium add-on for Advanced Coupons</a>."
 msgstr ""
 
-#: Models/Upsell.php:617
+#: Models/Upsell.php:636
 #, php-format
 msgid ""
 "<img src=\"%s\" alt=\"Advanced Coupons Premium\" />\n"
@@ -1351,7 +1368,7 @@ msgid ""
 "&rarr;</a>"
 msgstr ""
 
-#: Models/Upsell.php:625
+#: Models/Upsell.php:644
 #, php-format
 msgid ""
 "<img src=\"%s\" alt=\"Advanced Coupons Premium\" />\n"
@@ -1364,7 +1381,7 @@ msgid ""
 "&rarr;</a>"
 msgstr ""
 
-#: Models/Upsell.php:633
+#: Models/Upsell.php:652
 #, php-format
 msgid ""
 "<img src=\"%s\" alt=\"Advanced Coupons Premium\" />\n"
@@ -1376,116 +1393,116 @@ msgid ""
 "&rarr;</a>"
 msgstr ""
 
-#: Models/Upsell.php:666
+#: Models/Upsell.php:683
 #, php-format
 msgid "<a href=\"%s\" target=\"_blank\"><b>Upgrade to Premium</b></a>"
 msgstr ""
 
-#: Models/Upsell.php:778
+#: Models/Upsell.php:799
 msgid "Wholesale Suite for WooCommerce"
 msgstr ""
 
-#: Models/Upsell.php:779
+#: Models/Upsell.php:800
 msgid "Get the #1 rated wholesale solution for WooCommerce."
 msgstr ""
 
-#: Models/Upsell.php:791
+#: Models/Upsell.php:812
 msgid "Advanced Coupons (PREMIUM)"
 msgstr ""
 
-#: Models/Upsell.php:792
+#: Models/Upsell.php:813
 msgid ""
 "More advanced BOGO deals, premium cart conditions, auto-apply, free gifts & "
 "more."
 msgstr ""
 
-#: Models/Upsell.php:804
+#: Models/Upsell.php:825
 msgid "WooCommerce Wholesale Prices (Install Free Plugin)"
 msgstr ""
 
-#: Models/Upsell.php:805
+#: Models/Upsell.php:826
 msgid ""
 "Lets you easily add wholesale pricing to your existing WooCommerce products."
 msgstr ""
 
-#: Models/Upsell.php:848
+#: Models/Upsell.php:869
 msgid "How To Setup Wholesale On Your WooCommerce Store"
 msgstr ""
 
-#: Models/Upsell.php:867
+#: Models/Upsell.php:888
 msgid "How To Grow A WooCommerce Store Using Coupon Deals"
 msgstr ""
 
-#: Models/Upsell.php:901 Models/Upsell.php:920
+#: Models/Upsell.php:920 Models/Upsell.php:940
 msgid "Upgrade to Premium"
 msgstr ""
 
-#: Models/Upsell.php:924 views/premium/view-upgrade-settings-page.php:6
+#: Models/Upsell.php:944 views/premium/view-upgrade-settings-page.php:6
 msgid "<strong>Free</strong> vs <strong>Premium</strong>"
 msgstr ""
 
-#: Models/Upsell.php:925 views/premium/view-upgrade-settings-page.php:7
+#: Models/Upsell.php:945 views/premium/view-upgrade-settings-page.php:7
 msgid ""
 "If you are serious about growing your sales within your WooCommerce store "
 "then the Premium add-on to the free Advanced Coupons for WooCommerce plugin "
 "that you are currently using can help you."
 msgstr ""
 
-#: Models/Upsell.php:927 views/premium/view-upgrade-settings-page.php:14
+#: Models/Upsell.php:947 views/premium/view-upgrade-settings-page.php:14
 msgid "Features"
 msgstr ""
 
-#: Models/Upsell.php:928 views/premium/view-upgrade-settings-page.php:17
+#: Models/Upsell.php:948 views/premium/view-upgrade-settings-page.php:17
 msgid "Free Plugin"
 msgstr ""
 
-#: Models/Upsell.php:933 views/premium/view-upgrade-settings-page.php:27
+#: Models/Upsell.php:953 views/premium/view-upgrade-settings-page.php:27
 msgid "Restrict Applying Coupons Using Cart Conditions"
 msgstr ""
 
-#: Models/Upsell.php:934 views/premium/view-upgrade-settings-page.php:30
+#: Models/Upsell.php:954 views/premium/view-upgrade-settings-page.php:30
 msgid "Basic set of cart conditions only"
 msgstr ""
 
-#: Models/Upsell.php:935 views/premium/view-upgrade-settings-page.php:33
+#: Models/Upsell.php:955 views/premium/view-upgrade-settings-page.php:33
 msgid ""
 "Advanced cart conditions to let you control exactly when coupons should be "
 "allowed to apply."
 msgstr ""
 
-#: Models/Upsell.php:938 views/premium/view-upgrade-settings-page.php:38
+#: Models/Upsell.php:958 views/premium/view-upgrade-settings-page.php:38
 msgid "Run BOGO deals with coupons"
 msgstr ""
 
-#: Models/Upsell.php:939 views/premium/view-upgrade-settings-page.php:41
+#: Models/Upsell.php:959 views/premium/view-upgrade-settings-page.php:41
 msgid "Simple BOGO deals only"
 msgstr ""
 
-#: Models/Upsell.php:940 views/premium/view-upgrade-settings-page.php:44
+#: Models/Upsell.php:960 views/premium/view-upgrade-settings-page.php:44
 msgid ""
 "Run advanced BOGO deals with multiple products or across product categories."
 msgstr ""
 
-#: Models/Upsell.php:943 views/premium/view-upgrade-settings-page.php:60
+#: Models/Upsell.php:963 views/premium/view-upgrade-settings-page.php:60
 msgid "Schedule coupon start and end date"
 msgstr ""
 
-#: Models/Upsell.php:944 views/premium/view-upgrade-settings-page.php:63
+#: Models/Upsell.php:964 views/premium/view-upgrade-settings-page.php:63
 msgid "Only WordPress scheduled post"
 msgstr ""
 
-#: Models/Upsell.php:945 views/premium/view-upgrade-settings-page.php:66
+#: Models/Upsell.php:965 views/premium/view-upgrade-settings-page.php:66
 msgid ""
 "Show a nice message before and after specific start/end dates so you can "
 "recapture lost sales."
 msgstr ""
 
-#: Models/Upsell.php:948 views/premium/view-upgrade-settings-page.php:71
+#: Models/Upsell.php:968 views/premium/view-upgrade-settings-page.php:71
 msgid "One-click Apply Notifications"
 msgstr ""
 
-#: Models/Upsell.php:949 Models/Upsell.php:954 Models/Upsell.php:959
-#: Models/Upsell.php:964 views/premium/view-upgrade-settings-page.php:52
+#: Models/Upsell.php:969 Models/Upsell.php:974 Models/Upsell.php:979
+#: Models/Upsell.php:984 views/premium/view-upgrade-settings-page.php:52
 #: views/premium/view-upgrade-settings-page.php:74
 #: views/premium/view-upgrade-settings-page.php:85
 #: views/premium/view-upgrade-settings-page.php:96
@@ -1493,44 +1510,44 @@ msgstr ""
 msgid "Not available"
 msgstr ""
 
-#: Models/Upsell.php:950 views/premium/view-upgrade-settings-page.php:77
+#: Models/Upsell.php:970 views/premium/view-upgrade-settings-page.php:77
 msgid ""
 "Show a message at the cart with a one-click apply button when the customer "
 "is eligible for a coupon."
 msgstr ""
 
-#: Models/Upsell.php:953 views/premium/view-upgrade-settings-page.php:82
+#: Models/Upsell.php:973 views/premium/view-upgrade-settings-page.php:82
 msgid "Auto Apply Coupons"
 msgstr ""
 
-#: Models/Upsell.php:955 views/premium/view-upgrade-settings-page.php:88
+#: Models/Upsell.php:975 views/premium/view-upgrade-settings-page.php:88
 msgid ""
 "Automatically apply a coupon to the cart when a customer becomes eligible."
 msgstr ""
 
-#: Models/Upsell.php:958 views/premium/view-upgrade-settings-page.php:93
+#: Models/Upsell.php:978 views/premium/view-upgrade-settings-page.php:93
 msgid "Shipping Override Coupons"
 msgstr ""
 
-#: Models/Upsell.php:960 views/premium/view-upgrade-settings-page.php:99
+#: Models/Upsell.php:980 views/premium/view-upgrade-settings-page.php:99
 msgid "Run more creative discounts on your store's shipping methods."
 msgstr ""
 
-#: Models/Upsell.php:963 views/premium/view-upgrade-settings-page.php:104
+#: Models/Upsell.php:983 views/premium/view-upgrade-settings-page.php:104
 msgid "Timed Usage Resets"
 msgstr ""
 
-#: Models/Upsell.php:965 views/premium/view-upgrade-settings-page.php:110
+#: Models/Upsell.php:985 views/premium/view-upgrade-settings-page.php:110
 msgid ""
 "Give coupons with usage limits that reset after a time - great for "
 "influencer marketing or daily deals."
 msgstr ""
 
-#: Models/Upsell.php:969 views/premium/view-upgrade-settings-page.php:118
+#: Models/Upsell.php:989 views/premium/view-upgrade-settings-page.php:118
 msgid "+ 100's of other premium features"
 msgstr ""
 
-#: Models/Upsell.php:970
+#: Models/Upsell.php:990
 msgid "See the full feature list →"
 msgstr ""
 
@@ -1609,30 +1626,30 @@ msgstr ""
 msgid "See features & pricing"
 msgstr ""
 
-#: advanced-coupons-for-woocommerce-free.php:247
+#: advanced-coupons-for-woocommerce-free.php:248
 msgid "Activate this plugin"
 msgstr ""
 
-#: advanced-coupons-for-woocommerce-free.php:247
+#: advanced-coupons-for-woocommerce-free.php:248
 msgid "Click here to activate &rarr;"
 msgstr ""
 
-#: advanced-coupons-for-woocommerce-free.php:249
+#: advanced-coupons-for-woocommerce-free.php:250
 msgid "Install this plugin"
 msgstr ""
 
-#: advanced-coupons-for-woocommerce-free.php:249
+#: advanced-coupons-for-woocommerce-free.php:250
 msgid "Click here to install from WordPress.org repo &rarr;"
 msgstr ""
 
-#: advanced-coupons-for-woocommerce-free.php:252
+#: advanced-coupons-for-woocommerce-free.php:253
 #, php-format
 msgid ""
 "<br/>Please ensure you have the <a href=\"%1$s\" target=\"_blank\">%2$s</a> "
 "plugin installed and activated.<br/>"
 msgstr ""
 
-#: advanced-coupons-for-woocommerce-free.php:258
+#: advanced-coupons-for-woocommerce-free.php:259
 msgid ""
 "<b>Advanced Coupons for WooCommerce Free</b> plugin missing dependency.<br/>"
 msgstr ""
@@ -1922,6 +1939,10 @@ msgstr ""
 msgid "Dismiss this notice."
 msgstr ""
 
+#: views/orders/order-preview-popup-coupons-list.php:11
+msgid "No coupons used"
+msgstr ""
+
 #: views/premium/view-add-products-panel.php:8
 msgid "Add Products"
 msgstr ""
@@ -1942,6 +1963,7 @@ msgstr ""
 
 #: views/premium/view-add-products-panel.php:18
 #: views/premium/view-apply-notifications-panel.php:18
+#: views/premium/view-payment-methods-restriction-panel.php:18
 #: views/premium/view-scheduler-panel.php:18
 #: views/premium/view-shipping-overrides-panel.php:18
 msgid "See all features & pricing &rarr;"
@@ -1963,6 +1985,25 @@ msgstr ""
 msgid ""
 "You can also combine this feature with cart conditions to only show the "
 "message when customers qualify."
+msgstr ""
+
+#: views/premium/view-payment-methods-restriction-panel.php:8
+msgid "Payment Methods Restriction"
+msgstr ""
+
+#: views/premium/view-payment-methods-restriction-panel.php:11
+#, php-format
+msgid ""
+"In the <a href=\"%s\" target=\"_blank\">Premium add-on of Advanced Coupons</"
+"a> you can make coupons that automatically filter the available payment "
+"gateways visible on the checkout."
+msgstr ""
+
+#: views/premium/view-payment-methods-restriction-panel.php:15
+msgid ""
+"If the coupon is applied, the list of gateways is filtered, effectively "
+"restricting which payment options are allowed to be used when alongside this "
+"coupon."
 msgstr ""
 
 #: views/premium/view-scheduler-panel.php:8

@@ -30,13 +30,10 @@ module.exports = {
     path: path.resolve(__dirname, "dist"),
   },
   optimization: {
-    minimizer: [
-      new OptimizeCSSAssetsPlugin({}),
-      new TerserPlugin({ sourceMap: true }),
-    ],
+    minimizer: [new OptimizeCSSAssetsPlugin({}), new TerserPlugin()],
   },
   plugins: [
-    new TerserPlugin({ sourceMap: true }),
+    new TerserPlugin(),
     new MiniCssExtractPlugin({ filename: "edit-advanced-coupon.css" }),
   ],
 };

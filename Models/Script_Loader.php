@@ -263,6 +263,7 @@ class Script_Loader implements Model_Interface
                     'remove_cgroup_label'         => __('Remove condition group', 'advanced-coupons-for-woocommerce-free'),
                     'remove_cfield_label'         => __('Remove condition field', 'advanced-coupons-for-woocommerce-free'),
                     'fill_form_propery_error_msg' => __('Please fill the form properly', 'advanced-coupons-for-woocommerce-free'),
+                    'product_exists_in_table'     => __('Product has already been added to the table', 'advanced-coupons-for-woocommerce-free'),
                     'cart_conditions_invalid'     => __('The set cart conditions data or part of it is invalid. Please fill the form properly.', 'advanced-coupons-for-woocommerce-free'),
                     'cart_notice_url_invalid'     => __('The value set in "Non-qualifying button URL" is not a valid url.', 'advanced-coupons-for-woocommerce-free'),
                     'unpublished_coupon_save'     => __("You saved the data on an unpublished coupon. To make sure your changes won't be lost, the coupon will need to be saved. The page will now refresh.", 'advanced-coupons-for-woocommerce-free'),
