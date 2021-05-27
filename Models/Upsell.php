@@ -81,7 +81,6 @@ class Upsell implements Model_Interface, Initializable_Interface
      */
     public function __construct(Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions)
     {
-
         $this->_constants        = $constants;
         $this->_helper_functions = $helper_functions;
         $this->_coupon_endpoint  = $this->_helper_functions->get_coupon_url_endpoint();
@@ -104,7 +103,6 @@ class Upsell implements Model_Interface, Initializable_Interface
      */
     public static function get_instance(Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions)
     {
-
         if (!self::$_instance instanceof self) {
             self::$_instance = new self($main_plugin, $constants, $helper_functions);
         }
@@ -131,7 +129,6 @@ class Upsell implements Model_Interface, Initializable_Interface
      */
     public function register_upsell_metabox($post_type, $post)
     {
-
         if ('shop_coupon' !== $post_type) {
             return;
         }
@@ -164,7 +161,6 @@ class Upsell implements Model_Interface, Initializable_Interface
      */
     public function display_upsell_metabox($post)
     {
-
         $link = apply_filters('acfwp_upsell_link', 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=sidebar');
         echo '<a href="' . $link . '" target="_blank">
         <img style="margin-left: -12px;" src="' . $this->_constants->IMAGES_ROOT_URL() . '/premium-add-on-sidebar.png" alt="Advanced Coupons Premium" />
@@ -182,7 +178,6 @@ class Upsell implements Model_Interface, Initializable_Interface
      */
     public function display_auto_apply_upsell_metabox($post)
     {
-
         echo '<label>
             <input id="acfw_auto_apply_coupon_field" type="checkbox" value="yes">
             ' . __('Enable auto apply for this coupon.', 'advanced-coupons-for-woocommerce-free') . '
@@ -253,7 +248,6 @@ class Upsell implements Model_Interface, Initializable_Interface
      */
     public function display_upsell_panel_views($coupon_id)
     {
-
         include $this->_constants->VIEWS_ROOT_PATH() . 'premium' . DIRECTORY_SEPARATOR . 'view-add-products-panel.php';
         include $this->_constants->VIEWS_ROOT_PATH() . 'premium' . DIRECTORY_SEPARATOR . 'view-payment-methods-restriction-panel.php';
         include $this->_constants->VIEWS_ROOT_PATH() . 'premium' . DIRECTORY_SEPARATOR . 'view-scheduler-panel.php';
@@ -271,7 +265,6 @@ class Upsell implements Model_Interface, Initializable_Interface
      */
     public function upsell_advanced_usage_limits_fields($coupon_id)
     {
-
         woocommerce_wp_select(array(
             'id'          => 'reset_usage_limit_period',
             'label'       => __('Reset usage count every:', 'advanced-coupons-for-woocommerce-free'),
@@ -299,7 +292,6 @@ class Upsell implements Model_Interface, Initializable_Interface
      */
     public function uspell_exclude_coupons_restriction($coupon_id)
     {
-
         woocommerce_wp_select(array(
             'id'                => 'exclude_coupon_ids',
             'class'             => 'wc-product-search',
@@ -326,7 +318,6 @@ class Upsell implements Model_Interface, Initializable_Interface
      */
     public function cart_condition_premium_field_options($options)
     {
-
         $premium = array(
             'product-quantity'           => __('Product Quantity In The Cart (Premium)', 'advanced-coupons-for-woocommerce-free'),
             'custom-taxonomy'            => __('Custom Taxonomy Exist In The Cart (Premium)', 'advanced-coupons-for-woocommerce-free'),
@@ -354,17 +345,37 @@ class Upsell implements Model_Interface, Initializable_Interface
      */
     public function bogo_premium_trigger_apply_type_descs($descs)
     {
-
         $premium = array(
             'combination-products' => __('Combination of Products (Premium) – good when dealing with variable products or multiple products', 'advanced-coupons-for-woocommerce-free'),
             'product-categories'   => __('Product Categories (Premium) – good when you want to trigger or apply a range of products from a particular category or set of categories', 'advanced-coupons-for-woocommerce-free'),
+            'any-products'         => __('Any Products (Premium) – good when you want to trigger or apply all of the products present in the cart', 'advanced-coupons-for-woocommerce-free'),
         );
 
         return array_merge($descs, $premium);
     }
 
     /**
-     * BOGO Deals premium trigger and apply type options.
+     * Get trigger and apply options.
+     *
+     * @since 2.6
+     * @access private
+     *
+     * @param bool $is_apply Is apply flag.
+     * @return array List of options.
+     */
+    private function _get_trigger_apply_options($is_apply = false)
+    {
+        $options = array(
+            'combination-products' => __('Any Combination of Products (Premium)', 'advanced-coupons-for-woocommerce-free'),
+            'product-categories'   => __('Product Categories (Premium)', 'advanced-coupons-for-woocommerce-free'),
+            'any-products'         => __('Any Products (Premium)', 'advanced-coupons-for-woocommerce-free'),
+        );
+
+        return $options;
+    }
+
+    /**
+     * BOGO Deals premium trigger type options.
      *
      * @since 1.0
      * @access public
@@ -372,15 +383,23 @@ class Upsell implements Model_Interface, Initializable_Interface
      * @param array $options Field options list.
      * @return array Filtered field options list.
      */
-    public function bogo_premium_trigger_apply_type_options($options)
+    public function bogo_premium_trigger_type_options($options)
     {
+        return array_merge($options, $this->_get_trigger_apply_options());
+    }
 
-        $premium = array(
-            'combination-products' => __('Any Combination of Products (Premium)', 'advanced-coupons-for-woocommerce-free'),
-            'product-categories'   => __('Product Categories (Premium)', 'advanced-coupons-for-woocommerce-free'),
-        );
-
-        return array_merge($options, $premium);
+    /**
+     * BOGO Deals premium trigger type options.
+     *
+     * @since 1.0
+     * @access public
+     *
+     * @param array $options Field options list.
+     * @return array Filtered field options list.
+     */
+    public function bogo_premium_apply_type_options($options)
+    {
+        return array_merge($options, $this->_get_trigger_apply_options(true));
     }
 
     /*
@@ -401,7 +420,6 @@ class Upsell implements Model_Interface, Initializable_Interface
      */
     public function register_upsell_settings_section($sections)
     {
-
         $sections['acfw_slmw_settings_section'] = __('License', 'advanced-coupons-for-woocommerce-free');
         $sections['acfw_premium']               = __('Upgrade', 'advanced-coupons-for-woocommerce-free');
 
@@ -420,7 +438,6 @@ class Upsell implements Model_Interface, Initializable_Interface
      */
     public function get_upsell_settings_section_fields($settings, $current_section)
     {
-
         if (!in_array($current_section, array('acfw_premium', 'acfw_slmw_settings_section'))) {
             return $settings;
         }
@@ -472,7 +489,6 @@ class Upsell implements Model_Interface, Initializable_Interface
      */
     public function help_settings_upgrade_section($settings)
     {
-
         $section_start = array($settings[0]);
 
         unset($settings[0]);
@@ -508,7 +524,6 @@ class Upsell implements Model_Interface, Initializable_Interface
      */
     public function render_acfw_premium_settings_content($value)
     {
-
         $img_logo = $this->_constants->IMAGES_ROOT_URL() . '/acfw-logo-alt.png';?>
         <tr valign="top" class="<?php echo esc_attr($value['id']) . '-row'; ?>">
             <td colspan="2">
@@ -530,7 +545,6 @@ class Upsell implements Model_Interface, Initializable_Interface
      */
     public function render_acfw_license_placeholder_content($value)
     {
-
         $plugin_version = Plugin_Constants::VERSION;?>
         <tr valign="top" class="<?php echo esc_attr($value['id']) . '-row'; ?>">
             <td colspan="2">
@@ -553,7 +567,6 @@ class Upsell implements Model_Interface, Initializable_Interface
      */
     public function enqueue_upgrade_settings_scripts($screen, $post_type)
     {
-
         $section = isset($_GET['section']) ? $_GET['section'] : '';
         if ('woocommerce_page_wc-settings' !== $screen->id || !in_array($section, array('acfw_premium', 'acfw_slmw_settings_section'))) {
             return;
@@ -606,7 +619,6 @@ class Upsell implements Model_Interface, Initializable_Interface
      */
     public function add_upsell_localized_script_data_on_edit_advanced_coupon_js($data)
     {
-
         $data['premium_cart_condition_fields'] = array(
             'product-quantity',
             'custom-taxonomy',
@@ -678,7 +690,6 @@ class Upsell implements Model_Interface, Initializable_Interface
      */
     public function plugin_upgrade_action_link($links)
     {
-
         $upgrade_links = array(sprintf(
             __('<a href="%s" target="_blank"><b>Upgrade to Premium</b></a>', 'advanced-coupons-for-woocommerce-free'),
             apply_filters('acfwp_upsell_link', 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=pluginpage')
@@ -701,7 +712,6 @@ class Upsell implements Model_Interface, Initializable_Interface
      */
     public function schedule_upgrade_notice_for_later()
     {
-
         if (wp_next_scheduled(Plugin_Constants::UPRADE_NOTICE_CRON) || get_option(Plugin_Constants::SHOW_UPGRADE_NOTICE)) {
             return;
         }
@@ -717,7 +727,6 @@ class Upsell implements Model_Interface, Initializable_Interface
      */
     public function trigger_show_upgrade_notice_for_later()
     {
-
         if (get_option(Plugin_Constants::SHOW_UPGRADE_NOTICE) === 'dismissed') {
             return;
         }
@@ -737,7 +746,6 @@ class Upsell implements Model_Interface, Initializable_Interface
      */
     public function register_upgrade_notice_option($notice_options)
     {
-
         $tab     = isset($_GET['tab']) ? $_GET['tab'] : '';
         $section = isset($_GET['section']) ? $_GET['section'] : '';
 
@@ -759,7 +767,6 @@ class Upsell implements Model_Interface, Initializable_Interface
      */
     public function register_upgrade_notice_view_path($notice_paths)
     {
-
         $notice_paths['upgrade'] = $this->_constants->VIEWS_ROOT_PATH() . 'notices/view-upgrade-notice.php';
 
         return $notice_paths;
@@ -782,7 +789,6 @@ class Upsell implements Model_Interface, Initializable_Interface
      */
     public function filter_wc_marketing_recommended_plugins($recommended_plugins)
     {
-
         // force fetch WC recommended plugins data if its not yet avaiable or when transient has expired.
         if (false === $recommended_plugins) {
             remove_filter('transient_wc_marketing_recommended_plugins', array($this, 'filter_wc_marketing_recommended_plugins'));
@@ -848,7 +854,6 @@ class Upsell implements Model_Interface, Initializable_Interface
      */
     public function filter_wc_marketing_knowledge_base($knowledge_base, $transient)
     {
-
         // force fetch WC knowledge base data if its not yet avaiable or when transient has expired.
         $category = strpos($transient, 'coupon') !== false ? 'coupons' : 'marketing';
         if (false === $knowledge_base) {
@@ -915,7 +920,6 @@ class Upsell implements Model_Interface, Initializable_Interface
      */
     public function register_upsell_admin_app_page($app_pages, $show_app)
     {
-
         $app_pages['acfw-premium'] = array(
             'label' => __('Upgrade to Premium', 'advanced-coupons-for-woocommerce-free'),
             'slug'  => $show_app ? 'acfw-premium' : 'wc-settings&tab=acfw_settings&section=acfw_premium',
@@ -936,7 +940,6 @@ class Upsell implements Model_Interface, Initializable_Interface
      */
     public function upsell_localized_data_for_admin_app($data)
     {
-
         $data['coupon_nav']['premium'] = __('Upgrade to Premium', 'advanced-coupons-for-woocommerce-free');
 
         $data['premium_page'] = array(
@@ -1021,7 +1024,6 @@ class Upsell implements Model_Interface, Initializable_Interface
      */
     public function run()
     {
-
         add_filter('transient_wc_marketing_recommended_plugins', array($this, 'filter_wc_marketing_recommended_plugins'));
         add_filter('transient_wc_marketing_knowledge_base_marketing', array($this, 'filter_wc_marketing_knowledge_base'), 10, 2);
         add_filter('transient_wc_marketing_knowledge_base_coupons', array($this, 'filter_wc_marketing_knowledge_base'), 10, 2);
@@ -1034,7 +1036,8 @@ class Upsell implements Model_Interface, Initializable_Interface
         add_filter('woocommerce_coupon_data_tabs', array($this, 'register_upsell_panels'), 99, 1);
         add_filter('acfw_cart_condition_field_options', array($this, 'cart_condition_premium_field_options'));
         add_filter('acfw_bogo_trigger_apply_type_descs', array($this, 'bogo_premium_trigger_apply_type_descs'));
-        add_filter('acfw_bogo_trigger_apply_type_options', array($this, 'bogo_premium_trigger_apply_type_options'));
+        add_filter('acfw_bogo_trigger_type_options', array($this, 'bogo_premium_trigger_type_options'));
+        add_filter('acfw_bogo_apply_type_options', array($this, 'bogo_premium_apply_type_options'));
         add_filter('woocommerce_get_sections_acfw_settings', array($this, 'register_upsell_settings_section'));
         add_filter('woocommerce_get_settings_acfw_settings', array($this, 'get_upsell_settings_section_fields'), 10, 2);
         add_action('acfw_settings_help_section_options', array($this, 'help_settings_upgrade_section'));

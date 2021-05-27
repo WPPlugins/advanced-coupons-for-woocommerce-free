@@ -603,11 +603,11 @@ class Helper_Functions
      */
     public function is_checkout_fragments()
     {
-        if (!isset($_GET['wc-ajax'])) {
+        if (!isset($_REQUEST['wc-ajax'])) {
             return false;
         }
 
-        if ('update_order_review' !== $_REQUEST['wc-ajax']) {
+        if (!in_array($_REQUEST['wc-ajax'], array('update_order_review', 'checkout'))) {
             return false;
         }
 
@@ -629,7 +629,7 @@ class Helper_Functions
      */
     public function is_apply_coupon()
     {
-        if (!isset($_GET['wc-ajax']) || 'apply_coupon' !== $_REQUEST['wc-ajax']) {
+        if (!isset($_REQUEST['wc-ajax']) || 'apply_coupon' !== $_REQUEST['wc-ajax']) {
             return false;
         }
 
@@ -640,7 +640,7 @@ class Helper_Functions
         return true;
     }
 
-    /*
+    /**
      * Calculate discount by type.
      *
      * @since 1.0
@@ -882,5 +882,65 @@ class Helper_Functions
         }
 
         return $sanitized;
+    }
+
+    /**
+     * Format BOGO trigger/deal entry.
+     *
+     * @since 1.4
+     * @access public
+     *
+     * @param array $args Entry arguments.
+     * @param boolean $is_deal Check if for deal or not.
+     * @return array Formatted BOGO trigger/deal entry.
+     */
+    public function format_bogo_trigger_deal_entry($args, $is_deal = false)
+    {
+        // outputs: $ids, $quantity, $discount, $type
+        extract($args);
+
+        $id_prefix = $is_deal ? 'deal_' : 'trigger_';
+        $formatted = array(
+            'entry_id' => uniqid($id_prefix), // create a unique ID for the entry.
+            'ids'      => !is_array($ids) ? array($ids) : $ids,
+            'quantity' => (int) $quantity,
+        );
+
+        if ($is_deal) {
+            $formatted['discount'] = (float) $discount;
+            $formatted['type']     = $type;
+        }
+
+        return $formatted;
+    }
+
+    /**
+     * Sort cart items list by price.
+     *
+     * @since 1.4
+     * @access public
+     *
+     * @param array  $cart_items Cart items array.
+     * @param string $sort_order 'desc' for descending or 'asc' for ascending.
+     * @return array Sorted cart items.
+     */
+    public function sort_cart_items_by_price($cart_items, $sort_order = 'desc')
+    {
+        usort($cart_items, function ($a, $b) use ($sort_order) {
+            if ($a['key'] == $b['key']) {
+                return 0;
+            }
+
+            $a_price = $this->get_price($a['data']);
+            $b_price = $this->get_price($b['data']);
+
+            if ('desc' === $sort_order) {
+                return ($a_price > $b_price) ? -1 : 1;
+            } else {
+                return ($a_price < $b_price) ? -1 : 1;
+            }
+        });
+
+        return $cart_items;
     }
 }

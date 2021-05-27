@@ -1,20 +1,20 @@
 === Advanced Coupons for WooCommerce Coupons ===
-Contributors: jkohlbach, RymeraWebCo, Rymera01, advancedcoupons
+Contributors: jkohlbach, RymeraWebCo, Rymera01
 Donate link:
-Tags: woocommerce coupons, woocommerce bogo, woocommerce url coupons, advanced coupons, smart coupons, coupon plugin
+Tags: woocommerce coupons, woocommerce bogo, woocommerce url coupons, advanced coupons, woocommerce coupon plugin
 Requires at least: 5.0
 Tested up to: 5.7
-Stable tag: 1.3.7
+Stable tag: 1.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Smart WooCommerce coupons with Advanced Coupons. WooCommerce coupon features like coupon restrictions, BOGO coupons, url coupons & more.
+Smart WooCommerce coupons with Advanced Coupons for WooCommerce. Add extra WooCommerce coupon features like WooCommerce BOGO, url coupons & more.
 
 == DESCRIPTION ==
 
-Get extra smart WooCommerce coupons features with Advanced Coupons for WooCommerce! The free plugin that makes your WooCommerce coupon codes better.
+Get extra smart WooCommerce coupons features with Advanced Coupons for WooCommerce! The free plugin that makes your WooCommerce coupons better.
 
-= Advanced & Smart WooCommerce Coupons Plugin =
+= Best & Smartest WooCommerce Coupons Plugin =
 
 Every store owner deserves to have the best features on their WooCommerce coupons - it's the key to marketing your store better!
 
@@ -88,7 +88,7 @@ The new quick order preview button on the Orders List in WooCommerce is great, b
 
 Advanced Coupons will add a list of the WooCommerce coupons that were used on an order so you can quickly see without having to go into the Order edit screen. 
 
-These small but smart enhancements speed up your processes dramatically. We're always looking for ways to improve people's workflow.
+These small but helpful enhancements speed up your processes dramatically. We're always looking for ways to improve people's workflow.
 
 = Advanced Coupons Is Compatible With Other Plugins =
 
@@ -96,13 +96,13 @@ WooCommerce Advanced Coupons is compatible with lots of complementary plugins. H
 
 If you want WooCommerce coupons that are advanced AND compatible with all the existing tools you are using then Advanced Coupons is the tool for you.
 
-= Best WooCommerce Coupons Plugin (3 Reasons) =
+= The Best WooCommerce Coupons Plugin (3 Reasons) =
 
 When it comes to marketing your store, standard WooCommerce coupons are too underpowered to be useful. That why you need extra WooCommerce coupons features.
 
 The mission of Advanced Coupons is to be the undisputed BEST WooCommerce coupons features extender on the market. Here are 3 top reasons you need Advanced Coupons:
 
-**Reason #1: WooCommerce BOGO coupons are SMART because they are more PROFITABLE (It's simple math!)**
+**Reason #1: WooCommerce BOGO coupons are more PROFITABLE (It's simple math!)**
 
 Let me illustrate why WooCommerce BOGO coupons make more profit by comparing a “30% off deal” offer vs. a “Buy 2 get 1 free” offer.
 
@@ -113,7 +113,7 @@ Let me illustrate why WooCommerce BOGO coupons make more profit by comparing a �
 
 Standard WooCommerce coupons for a “30% off deal” would take 30% off the revenue meaning its $70 profit margin would get reduced to $40 profit margin.
 
-*WooCommerce BOGO coupon (Buy 2 get 1 free) deal*
+*WooCommerce BOGO (Buy 2 get 1 free) deal*
 - 3x pairs of Jeans is $300
 - Minus $90 cost price ($30 cost price each)
 - Minus $100 as 1x product is free for the deal
@@ -248,6 +248,12 @@ Thanks,
 Josh Kohlbach
 
 == Changelog ==
+
+= 1.4 =
+* Feature: BOGO Deals: Necessary changes to support new 'Any Products' trigger and apply type (premium) 
+* Improvement: Improve BOGO Deals implementation logic (code optimization)
+* Improvement: Improve BOGO discount display in cart table row
+* Bug Fix: Change new cloned coupon date with current date, not using the original coupon date
 
 = 1.3.7 =
 * Feature: Add coupons used list to Admin New Order admin email

@@ -1,4 +1,12 @@
-<?php if ( !defined( 'ABSPATH' ) ) exit; // Exit if accessed directly ?>
+<?php if (!defined('ABSPATH')) {
+    exit;
+} // Exit if accessed directly
+
+if (is_multisite()) {
+    $license_settings_url = $current_url . "wp-admin/network/admin.php?page=acfw-ms-license-settings";
+} else {
+    $license_settings_url = admin_url() . 'admin.php?page=wc-settings&tab=acfw_settings&section=acfw_slmw_settings_section';
+}?>
 
 <style type="text/css">
     .acfw-old-version-notice p {
@@ -50,32 +58,32 @@
 </style>
 <div class="notice notice-error acfw-old-version-notice">
     <p class="heading">
-        <img src="<?php echo $plugin_constants->IMAGES_ROOT_URL() . 'acfw-logo.png'; ?>">
-        <span><?php _e( 'Action required' , 'advanced-coupons-for-woocommerce-free' ); ?></span>
+        <img src="<?php echo $images_url . 'acfw-logo.png'; ?>">
+        <span><?php _e('Action required', 'advanced-coupons-for-woocommerce-free');?></span>
     </p>
-    <p><?php _e( 'Hey there! Welcome to Advanced Coupons (Free Version). We noticed you already have the old Advanced Coupons premium plugin installed. The Premium version is now an add-on to the free version so you’ll need to make sure you have the latest version of both installed and active.' , 'advanced-coupons-for-woocommerce-free' ); ?></p>
-    <?php if ( $is_license_active && $license_key ) : ?>
-        <p><strong><?php _e( 'You need to update your old copy of Advanced Coupons for WooCommerce now to access all the new features.' , 'advanced-coupons-for-woocommerce-free' ); ?></strong></p>
+    <p><?php _e('Hey there! Welcome to Advanced Coupons (Free Version). We noticed you already have the old Advanced Coupons premium plugin installed. The Premium version is now an add-on to the free version so you’ll need to make sure you have the latest version of both installed and active.', 'advanced-coupons-for-woocommerce-free');?></p>
+    <?php if ($is_license_active && $license_key): ?>
+        <p><strong><?php _e('You need to update your old copy of Advanced Coupons for WooCommerce now to access all the new features.', 'advanced-coupons-for-woocommerce-free');?></strong></p>
         <p class="action-wrap">
-            <?php if ( $update_data ) : ?>
+            <?php if ($update_data): ?>
                 <a class="action-button" href="<?php echo $update_url; ?>">
-                    <?php _e( 'Update Plugin' , 'advanced-coupons-for-woocommerce-free' ); ?>
+                    <?php _e('Update Plugin', 'advanced-coupons-for-woocommerce-free');?>
                 </a>
-                <span><?php _e( 'License detected. Update ready to proceed.' , 'advanced-coupons-for-woocommerce-free' ); ?></span>
-            <?php else : ?>
+                <span><?php _e('License detected. Update ready to proceed.', 'advanced-coupons-for-woocommerce-free');?></span>
+            <?php else: ?>
                 <a class="action-button disabled" href="#">
-                    <?php _e( 'Update Plugin' , 'advanced-coupons-for-woocommerce-free' ); ?>
+                    <?php _e('Update Plugin', 'advanced-coupons-for-woocommerce-free');?>
                 </a>
-                <span><?php _e( 'License detected, but update data was not yet fetched. Please try refreshing the page.' , 'advanced-coupons-for-woocommerce-free' ); ?></span>
-            <?php endif; ?>
+                <span><?php _e('License detected, but update data was not yet fetched. Please try refreshing the page.', 'advanced-coupons-for-woocommerce-free');?></span>
+            <?php endif;?>
         </p>
-    <?php else : ?>
-        <p><strong><?php _e( 'Please install a license so you can update, or deactivate this old plugin.' , 'advanced-coupons-for-woocommerce-free' ); ?></strong></p>
+    <?php else: ?>
+        <p><strong><?php _e('Please install a license so you can update, or deactivate this old plugin.', 'advanced-coupons-for-woocommerce-free');?></strong></p>
         <p class="action-wrap">
-            <a class="action-button" href="<?php echo $license_settings_url; ?>"><?php _e( 'Install License' , 'advanced-coupons-for-woocommerce-free' ); ?></a>
-            <a class="action-button gray" href="<?php echo $deactivate_url; ?>"><?php _e( 'Deactivate' , 'advanced-coupons-for-woocommerce-free' ); ?></a>
-            <span><?php _e( 'A valid license is required to update.' , 'advanced-coupons-for-woocommerce-free' ); ?></span>
+            <a class="action-button" href="<?php echo $license_settings_url; ?>"><?php _e('Install License', 'advanced-coupons-for-woocommerce-free');?></a>
+            <a class="action-button gray" href="<?php echo $deactivate_url; ?>"><?php _e('Deactivate', 'advanced-coupons-for-woocommerce-free');?></a>
+            <span><?php _e('A valid license is required to update.', 'advanced-coupons-for-woocommerce-free');?></span>
         </p>
-    <?php endif; ?>
-    
+    <?php endif;?>
+
 </div>

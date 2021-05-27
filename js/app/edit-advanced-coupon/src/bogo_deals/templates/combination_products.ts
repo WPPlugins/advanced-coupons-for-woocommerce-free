@@ -13,47 +13,54 @@ export default function combination_products_template(
   is_deals = false
 ) {
   const { products, quantity, discount_type, discount_value } = data;
+  const { bogo_form_fields, bogo_instructions } = acfw_edit_coupon;
   const {
     quantity: quantityLabel,
+    products: productsLabel,
+    price_discount: priceDiscountLabel,
     type_to_search,
-  } = acfw_edit_coupon.bogo_form_fields;
+  } = bogo_form_fields;
 
   const priceType: string = discount_type ? data.discount_type : "override";
   const priceCol: string = is_deals
     ? get_price_column(priceType, discount_value)
     : "";
   const priceTh: string = is_deals
-    ? `<th class="price">Price/Discount</th>`
+    ? `<th class="price">${priceDiscountLabel}</th>`
     : "";
   const options: string = get_options(products);
+  const instructions: string = is_deals
+    ? `${bogo_instructions.apply_default} ${bogo_instructions.multiple_items}`
+    : bogo_instructions.trigger_default;
 
   const markup = `
-        <table class="acfw-styled-table combined-products-form" 
-            data-combined="${esc_attr(JSON.stringify(data))}"
-            data-isdeals="${is_deals}">
-            <thead>
-                <tr>
-                    <th class="products-list">Products</th>
-                    <th class="quantity">${quantityLabel}</th>
-                    ${priceTh}
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td class="products-list object">
-                        <select class="combined-products-list wc-product-search"
-                        data-placeholder="${type_to_search}"
-                        data-action="acfw_search_products"
-                        data-exclude="" multiple>${options}</select>
-                    </td>
-                    <td class="quantity">
-                        <input type="number" class="condition-quantity" value="${quantity}" min="1">
-                    </td>
-                    ${priceCol}
-                </tr>
-            </tbody>
-        </table>
-        ${upsell_template()}
+      <p class="instructions">${instructions}</p>
+      <table class="acfw-styled-table combined-products-form" 
+          data-combined="${esc_attr(JSON.stringify(data))}"
+          data-isdeals="${is_deals}">
+          <thead>
+              <tr>
+                  <th class="products-list">${productsLabel}</th>
+                  <th class="quantity">${quantityLabel}</th>
+                  ${priceTh}
+              </tr>
+          </thead>
+          <tbody>
+              <tr>
+                  <td class="products-list object">
+                      <select class="combined-products-list wc-product-search"
+                      data-placeholder="${type_to_search}"
+                      data-action="acfw_search_products"
+                      data-exclude="" multiple>${options}</select>
+                  </td>
+                  <td class="quantity">
+                      <input type="number" class="condition-quantity" value="${quantity}" min="1">
+                  </td>
+                  ${priceCol}
+              </tr>
+          </tbody>
+      </table>
+      ${upsell_template()}
     `;
 
   return markup;

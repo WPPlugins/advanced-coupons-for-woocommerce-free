@@ -30,6 +30,8 @@
 
 /*! ./templates/add_edit_row */
 
+/*! ./templates/any_products */
+
 /*! ./templates/cart_quantity */
 
 /*! ./templates/cart_subtotal */
@@ -53,6 +55,8 @@
 /*! ./templates/product_categories */
 
 /*! ./templates/product_category */
+
+/*! ./templates/same_products */
 
 /*! ./templates/specific_products */
 
@@ -151,6 +155,14 @@
 /*!**************************************************!*\
   !*** ./src/bogo_deals/templates/add_edit_row.ts ***!
   \**************************************************/
+
+/*!**************************************************!*\
+  !*** ./src/bogo_deals/templates/any_products.ts ***!
+  \**************************************************/
+
+/*!***************************************************!*\
+  !*** ./src/bogo_deals/templates/same_products.ts ***!
+  \***************************************************/
 
 /*!*****************************************************!*\
   !*** ./src/bogo_deals/templates/placeholder_row.ts ***!

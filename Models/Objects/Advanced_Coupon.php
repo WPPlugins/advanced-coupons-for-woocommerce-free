@@ -89,7 +89,6 @@ class Advanced_Coupon extends \WC_Coupon
      */
     public function __construct($code)
     {
-
         $this->_constants        = \ACFWF()->Plugin_Constants;
         $this->_helper_functions = \ACFWF()->Helper_Functions;
 
@@ -128,7 +127,6 @@ class Advanced_Coupon extends \WC_Coupon
      */
     private function update_code_from_override(&$code)
     {
-
         global $wpdb;
 
         $meta  = Plugin_Constants::META_PREFIX . "code_url_override";
@@ -152,19 +150,26 @@ class Advanced_Coupon extends \WC_Coupon
      */
     private function advanced_read()
     {
-
         if ($this->advanced_read || get_post_type($this->id) !== 'shop_coupon') {
             return;
         }
 
-        $this->advanced_data = $this->_default_advanced_data();
+        $default_data        = $this->_default_advanced_data();
+        $this->advanced_data = $default_data;
         $meta_data           = get_metadata('post', $this->id);
 
-        foreach ($this->_default_advanced_data() as $prop => $value) {
+        foreach ($default_data as $prop => $value) {
+
+            // if meta doesn't exist yet, then set value to null.
+            if (!isset($meta_data[Plugin_Constants::META_PREFIX . $prop])) {
+                $this->advanced_data[$prop] = $this->handle_read_empty_value($prop, $meta_data);
+                continue;
+            }
 
             // fetch raw meta data if present.
-            $raw_data = isset($meta_data[Plugin_Constants::META_PREFIX . $prop]) ? maybe_unserialize($meta_data[Plugin_Constants::META_PREFIX . $prop][0]) : '';
+            $raw_data = maybe_unserialize(current($meta_data[Plugin_Constants::META_PREFIX . $prop]));
 
+            // make sure fetched data has the correct type.
             switch ($prop) {
 
                 case 'disable_url_coupon':
@@ -175,19 +180,19 @@ class Advanced_Coupon extends \WC_Coupon
                 case 'success_message':
                 case 'after_redirect_url':
                 case 'role_restrictions_error_msg':
-                    $this->advanced_data[$prop] = !empty($raw_data) ? $raw_data : $this->_default_advanced_data()[$prop];
+                    $this->advanced_data[$prop] = 'string' === gettype($raw_data) ? $raw_data : $default_data[$prop];
                     break;
 
                 case 'cart_conditions':
                 case 'cart_condition_notice':
                 case 'role_restrictions':
                 case 'bogo_deals':
-                    $this->advanced_data[$prop] = (is_array($raw_data) && !empty($raw_data)) ? $raw_data : $this->_default_advanced_data()[$prop];
+                    $this->advanced_data[$prop] = is_array($raw_data) ? $raw_data : $default_data[$prop];
                     break;
 
                 default:
-                    $prop_value                 = $this->advanced_read_property($raw_data, $prop, $this->_default_advanced_data()[$prop], $meta_data);
-                    $this->advanced_data[$prop] = apply_filters('acfw_read_advanced_coupon_property', $prop_value, $prop, $this->_default_advanced_data(), $this->id, $meta_data);
+                    $prop_value                 = $this->advanced_read_property($raw_data, $prop, $default_data[$prop], $meta_data);
+                    $this->advanced_data[$prop] = apply_filters('acfw_read_advanced_coupon_property', $prop_value, $prop, $default_data, $this->id, $meta_data);
                     break;
             }
         }
@@ -210,8 +215,22 @@ class Advanced_Coupon extends \WC_Coupon
      */
     protected function advanced_read_property($raw_data, $prop, $default_data, $meta_data)
     {
-
         return $raw_data;
+    }
+
+    /**
+     * Handle when propert meta value is empty.
+     *
+     * @since 1.4
+     * @access protected
+     *
+     * @param string $prop Property name.
+     * @param array  $meta_data Coupon meta data.
+     * @return mixed Property value.
+     */
+    protected function handle_read_empty_value($prop, $meta_data)
+    {
+        return null;
     }
 
     /**
@@ -224,7 +243,6 @@ class Advanced_Coupon extends \WC_Coupon
      */
     private function _default_advanced_data()
     {
-
         $default_advanced_data = array(
             'disable_url_coupon'          => '',
             'force_apply_url_coupon'      => '',
@@ -257,7 +275,6 @@ class Advanced_Coupon extends \WC_Coupon
      */
     protected function extra_default_advanced_data()
     {
-
         return array();
     }
 
@@ -278,23 +295,31 @@ class Advanced_Coupon extends \WC_Coupon
      * @param bool   $global  Toggle check for getting global option value.
      * @return mixed Property data.
      */
-    public function get_advanced_prop($prop, $default = '', $global = false)
+    public function get_advanced_prop($prop, $default = null, $global = false)
     {
-
         if (!isset($this->_default_advanced_data()[$prop])) {
             return;
         }
 
-        if (array_key_exists($prop, $this->advanced_data) && $this->advanced_data[$prop]) {
-            $return_value = $this->get_string_meta($this->advanced_data[$prop], $prop);
-        } elseif ($global) {
-            $return_value = $this->get_advanced_prop_global_value($prop);
-        } else {
-            $return_value = $this->_default_advanced_data()[$prop];
+        // try to return saved value.
+        $value = isset($this->advanced_data[$prop]) ? $this->advanced_data[$prop] : null;
+        if ($this->is_advanced_value_valid($value, $prop)) {
+            return $this->get_string_meta($value, $prop);
         }
 
-        return $return_value ? $return_value : $default;
+        // try to return global value if available.
+        $value = $global ? $this->get_advanced_prop_global_value($prop) : null;
+        if (!is_null($value)) {
+            return $value;
+        }
 
+        // return default argument value.
+        if (!is_null($default)) {
+            return $default;
+        }
+
+        // return default prop value.
+        return $this->_default_advanced_data()[$prop];
     }
 
     /**
@@ -307,20 +332,25 @@ class Advanced_Coupon extends \WC_Coupon
      * @param mixed  $default Set property default value (optional).
      * @return mixed Property data.
      */
-    public function get_advanced_prop_edit($prop, $default = '')
+    public function get_advanced_prop_edit($prop, $default = null)
     {
-
         if (!isset($this->_default_advanced_data()[$prop])) {
             return;
         }
 
-        if (array_key_exists($prop, $this->advanced_data) && $this->advanced_data[$prop]) {
-            $return_value = $this->advanced_data[$prop];
-        } else {
-            $return_value = $this->_default_advanced_data()[$prop];
+        // try to return saved value.
+        $value = isset($this->advanced_data[$prop]) ? $this->advanced_data[$prop] : null;
+        if ($this->is_advanced_value_valid($value, $prop)) {
+            return $value;
         }
 
-        return $return_value ? $return_value : $default;
+        // return default argument value.
+        if (!is_null($default)) {
+            return $default;
+        }
+
+        // return default prop value.
+        return $this->_default_advanced_data()[$prop];
     }
 
     /**
@@ -333,9 +363,8 @@ class Advanced_Coupon extends \WC_Coupon
      * @param mixed  $default Set property default value (optional).
      * @return mixed Property data.
      */
-    public function get_advanced_changed_prop($prop, $default = '')
+    public function get_advanced_changed_prop($prop, $default = null)
     {
-
         return isset($this->advanced_changes[$prop]) ? $this->advanced_changes[$prop] : $this->get_advanced_prop_edit($prop, $default);
 
     }
@@ -347,33 +376,28 @@ class Advanced_Coupon extends \WC_Coupon
      * @access public
      *
      * @param string $prop Name of property.
-     * @return string Global option value.
+     * @return string|null Global option value.
      */
     public function get_advanced_prop_global_value($prop)
     {
-
         $option = '';
-
         switch ($prop) {
-
             case 'success_message':
                 $option = Plugin_Constants::CUSTOM_SUCCESS_MESSAGE_GLOBAL;
                 break;
-
             case 'after_redirect_url':
                 $option = Plugin_Constants::AFTER_APPLY_COUPON_REDIRECT_URL_GLOBAL;
                 break;
-
             case 'role_restrictions_error_msg':
                 $option = Plugin_Constants::ROLE_RESTRICTIONS_ERROR_MESSAGE;
                 break;
-
             default:
                 $option = $this->get_extra_advanced_prop_global_value($prop);
                 break;
         }
 
-        return $option ? $this->get_string_option($option) : $this->_default_advanced_data()[$prop];
+        $value = $option ? $this->get_string_option($option) : null;
+        return $this->is_advanced_value_valid($value, $prop) ? $value : null;
     }
 
     /**
@@ -387,7 +411,6 @@ class Advanced_Coupon extends \WC_Coupon
      */
     protected function get_extra_advanced_prop_global_value($prop)
     {
-
         return '';
     }
 
@@ -401,7 +424,6 @@ class Advanced_Coupon extends \WC_Coupon
      */
     public function get_coupon_url()
     {
-
         if (get_post_status($this->id) == 'auto-draft') {
             return;
         }
@@ -430,7 +452,6 @@ class Advanced_Coupon extends \WC_Coupon
      */
     public function get_valid_redirect_url()
     {
-
         $global_redirect_url = $this->get_string_option(Plugin_Constants::AFTER_APPLY_COUPON_REDIRECT_URL_GLOBAL, '');
         $redirect_url        = $this->get_advanced_prop('after_redirect_url', $global_redirect_url);
 
@@ -447,7 +468,6 @@ class Advanced_Coupon extends \WC_Coupon
      */
     public function get_advanced_error_message()
     {
-
         if (!$this->id) {
             return sprintf(__('Coupon "%s" is either incorrect, disabled or does not exist.', 'advanced-coupons-for-woocommerce-free'), $this->data['code']);
         }
@@ -470,7 +490,6 @@ class Advanced_Coupon extends \WC_Coupon
      */
     public function get_bogo_notice_settings()
     {
-
         $bogo_deals = $this->get_advanced_prop('bogo_deals', array());
         if (!is_array($bogo_deals) || empty($bogo_deals)) {
             return;
@@ -499,7 +518,6 @@ class Advanced_Coupon extends \WC_Coupon
      */
     public function get_string_meta($value, $prop)
     {
-
         return $value && gettype($value) === "string" ? apply_filters('acfw_string_meta', $value, $prop, $this) : $value;
     }
 
@@ -515,7 +533,6 @@ class Advanced_Coupon extends \WC_Coupon
      */
     public function get_string_option($option)
     {
-
         $value = get_option($option);
         return $value && gettype($value) === "string" ? apply_filters('acfw_string_option', $value, $option) : $value;
     }
@@ -531,7 +548,6 @@ class Advanced_Coupon extends \WC_Coupon
      */
     public function get_formatted_cart_conditions_edit()
     {
-
         $cart_conditions = $this->get_advanced_prop_edit('cart_conditions', array());
         $formatted       = array();
 
@@ -589,13 +605,17 @@ class Advanced_Coupon extends \WC_Coupon
 
         $formatted_deals = $bogo_deals['deals'];
 
-        if ('specific-products' === $bogo_deals['deals_type']) {
-            $formatted_deals = array_map(function ($r) {
-                $r['discount_value'] = wc_format_localized_price($r['discount_value']);
-                return $r;
-            }, $bogo_deals['deals']);
-        } else {
-            $formatted_deals = apply_filters('acfw_format_bogo_apply_data', $formatted_deals, $bogo_deals, $this);
+        switch ($bogo_deals['deals_type']) {
+            case "specific-products":
+                $formatted_deals = array_map(function ($r) {
+                    $r['discount_value'] = wc_format_localized_price($r['discount_value']);
+                    return $r;
+                }, $bogo_deals['deals']);
+                break;
+
+            default:
+                $formatted_deals = apply_filters('acfw_format_bogo_apply_data', $formatted_deals, $bogo_deals, $this);
+                break;
         }
 
         // overwrite apply data with formated version.
@@ -622,7 +642,6 @@ class Advanced_Coupon extends \WC_Coupon
      */
     public function set_advanced_prop($prop, $value)
     {
-
         if (array_key_exists($prop, $this->advanced_data)) {
 
             if ('schedule_expire' === $prop) {
@@ -661,7 +680,6 @@ class Advanced_Coupon extends \WC_Coupon
      */
     public function advanced_save()
     {
-
         if (empty($this->advanced_changes)) {
             return new \WP_Error('acfw_advanced_coupon_no_changes', 'Unable to save advanced coupon as there are no changes registered on the object yet.', array('changes' => $this->advanced_changes, 'coupon' => $this));
         }
@@ -694,7 +712,6 @@ class Advanced_Coupon extends \WC_Coupon
      */
     protected function is_skip_save_advanced_prop($value, $prop)
     {
-
         return false;
     }
 
@@ -706,7 +723,6 @@ class Advanced_Coupon extends \WC_Coupon
      */
     protected function save_prop_to_global_option_cache($option_name, $value)
     {
-
         $global_option = $this->_helper_functions->get_option($option_name, array());
 
         if ($value) {
@@ -727,6 +743,30 @@ class Advanced_Coupon extends \WC_Coupon
     | Utility Functions.
     |--------------------------------------------------------------------------
      */
+
+    /**
+     * Is advanced value valid
+     *
+     * @since 1.4
+     * @access public
+     *
+     * @param mixed $value Value to check.
+     * @param string $prop Property name.
+     * @return boolean True if valid, false otherwise.
+     */
+    public function is_advanced_value_valid($value, $prop)
+    {
+        $type = gettype($this->_default_advanced_data()[$prop]);
+
+        switch ($type) {
+            case 'string':
+                return !is_null($value) && !empty($value);
+            case 'array':
+                return is_array($value) && !empty($value);
+            default:
+                return !is_null($value);
+        }
+    }
 
     /**
      * Check if coupon is valid.
@@ -781,7 +821,6 @@ class Advanced_Coupon extends \WC_Coupon
      */
     public function advanced_clone()
     {
-
         global $wpdb;
 
         $orig_metas = get_post_meta($this->get_id());
@@ -798,7 +837,9 @@ class Advanced_Coupon extends \WC_Coupon
         $this->set_code($code);
         $this->set_usage_count(0); // make sure usage count is set to 0.
         $this->set_used_by(array()); // make sure usage count per user is set to 0.
-        $this->set_id($this->save());
+        $this->set_date_created(time()); // set date created to current time.
+        $this->set_date_modified(time()); // set date modified to current time.
+        $this->set_id($this->save()); // save new coupon.
         $this->save_meta_data();
 
         // save advanced meta data.

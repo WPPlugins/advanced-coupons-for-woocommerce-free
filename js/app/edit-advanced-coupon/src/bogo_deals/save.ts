@@ -26,7 +26,7 @@ export function save_bogo_deals() {
   const { post_status, upsell } = acfw_edit_coupon;
 
   const condition_rows: NodeList = module_block.querySelectorAll(
-      ".bogo-conditions-block table.acfw-styled-table tbody td.object"
+      ".bogo-conditions-block table.acfw-styled-table tbody td.object,.bogo-conditions-block .any-products-trigger-form"
     ),
     deal_rows: NodeList = module_block.querySelectorAll(
       ".bogo-product-deals-block table.acfw-styled-table tbody td.object"
@@ -45,7 +45,42 @@ export function save_bogo_deals() {
   const deals: any = get_data(deal_rows, deals_type);
   const type: string = type_field ? type_field.value : null;
 
-  if (conditions.length < 1 || deals.length < 1 || !type) {
+  // error flag variables.
+  let isTriggerError: boolean = false;
+  let isApplyError: boolean = false;
+
+  // validate any products trigger data.
+  if ("any-products" === conditions_type) {
+    isTriggerError = conditions?.quantity < 1;
+  }
+
+  // validate any products apply data.
+  if ("any-products" === deals_type) {
+    isApplyError =
+      !deals?.discount_type || !deals?.discount_value || deals?.quantity < 1;
+  }
+
+  // validate combination products trigger data.
+  if ("combination-products" === conditions_type) {
+    isTriggerError = !conditions?.products?.length || conditions?.quantity < 1;
+  }
+
+  // validate combination products apply data.
+  if ("combination-products" === deals_type) {
+    isApplyError =
+      !deals?.products?.length ||
+      !deals?.discount_type ||
+      !deals?.discount_value ||
+      deals?.quantity < 1;
+  }
+
+  if (
+    conditions?.length < 1 ||
+    deals?.length < 1 ||
+    !type ||
+    isTriggerError ||
+    isApplyError
+  ) {
     vex.dialog.alert(acfw_edit_coupon.bogo_deals_save_error_msg);
 
     // Add save error flag class in #acfw_bogo_deals
@@ -84,20 +119,27 @@ export function save_bogo_deals() {
 
   $(module_block).trigger("save_bogo_deals");
 
+  const dataToSave = {
+    conditions: conditions,
+    deals: deals,
+    conditions_type: conditions_type,
+    deals_type: deals_type,
+    type: type,
+    notice_settings: notice_settings,
+  };
+
   $.post(
     ajaxurl,
     {
       action: "acfw_save_bogo_deals",
       coupon_id: post_id,
-      conditions: conditions,
-      deals: deals,
-      conditions_type: conditions_type,
-      deals_type: deals_type,
-      type: type,
-      notice_settings: notice_settings,
+      ...dataToSave,
     },
     (response: any) => {
       if (response.status == "success") {
+        // replace data in state with latest one.
+        $(module_block).data("bogo_deals", dataToSave);
+
         // if coupon is not published yet, then save it as draft.
         if (post_status !== "publish") {
           if (!$("input[name='post_title']").val())
@@ -114,7 +156,6 @@ export function save_bogo_deals() {
         }
       } else {
         if (response.error_msg) vex.dialog.alert(response.error_msg);
-        console.log(response);
       }
 
       $(module_block).find("#clear-bogo-deals").prop("disabled", false);
@@ -137,16 +178,29 @@ function get_data(rows: NodeList, type: string): any {
   let data = [],
     temp;
 
-  if (type == "combination-products")
-    data = $(rows).closest("table.combined-products-form").data("combined");
-  else {
-    rows.forEach((row: HTMLElement) => {
-      temp =
-        type == "product-categories"
-          ? jQuery(row).data("category")
-          : jQuery(row).data("product");
-      if (temp) data.push(temp);
-    });
+  switch (type) {
+    case "any-products":
+      data = $(rows).closest(".any-products-form").data("anyproducts");
+      break;
+
+    case "combination-products":
+      data = $(rows).closest("table.combined-products-form").data("combined");
+      break;
+
+    case "product-categories":
+      rows.forEach((row: HTMLElement) => {
+        temp = jQuery(row).data("category");
+        if (temp) data.push(temp);
+      });
+      break;
+
+    case "specific-products":
+    default:
+      rows.forEach((row: HTMLElement) => {
+        temp = jQuery(row).data("product");
+        if (temp) data.push(temp);
+      });
+      break;
   }
 
   return data;
@@ -200,7 +254,6 @@ export function clear_bogo_deals() {
         }
       } else {
         if (response.error_msg) vex.dialog.alert(response.error_msg);
-        console.log(response);
       }
 
       toggle_overlay(overlay, "hide");
@@ -274,4 +327,51 @@ export function save_on_coupon_publish(e: Event) {
       $(module_block).removeClass("save-error");
     else $("form#post").submit();
   }, 1000);
+}
+
+/**
+ * Update any products trigger data when an input in the block's value is changed.
+ *
+ * @since 1.4
+ */
+export function update_any_products_trigger_data(e: JQuery.Event) {
+  const $block = $(this).closest(".any-products-trigger-form");
+  const quantity: number = parseInt(
+    $block.find("input#any_products_trigger_qty").val()
+  );
+  const data = {
+    quantity: quantity && !isNaN(quantity) ? quantity : 0,
+  };
+
+  $block.data("anyproducts", data);
+  if (e.type === "change") toggle_editing_mode(true);
+}
+
+/**
+ * Update any products apply data when an input in the block's value is changed.
+ *
+ * @since 1.4
+ */
+export function update_any_products_apply_data(e: JQuery.Event) {
+  const $block = $(this).closest(".any-products-apply-form");
+  const quantity: number = parseInt(
+    $block.find("input.condition-quantity").val()
+  );
+  const discountType: string = $block
+    .find("select.discount_type")
+    .val()
+    .toString();
+  const discountValue: string = $block
+    .find("input.discount_value")
+    .val()
+    .toString();
+
+  const data = {
+    quantity: quantity && !isNaN(quantity) ? quantity : 0,
+    discount_type: discountType ?? "",
+    discount_value: discountValue ?? "",
+  };
+
+  $block.data("anyproducts", data);
+  if (e.type === "change") toggle_editing_mode(true);
 }

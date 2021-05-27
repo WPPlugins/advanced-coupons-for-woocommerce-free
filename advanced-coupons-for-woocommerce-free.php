@@ -4,13 +4,13 @@
  * Plugin Name: Advanced Coupons for WooCommerce Free
  * Plugin URI: https://advancedcouponsplugin.com
  * Description: Advanced Coupons for WooCommerce (Free Version) gives WooCommerce store owners extra coupon features so they can market their stores better.
- * Version: 1.3.7
+ * Version: 1.4
  * Author: Rymera Web Co
  * Author URI: https://rymera.com.au
- * Requires at least: 5.0
- * Tested up to: 5.7
+ * Requires at least: 5.2
+ * Tested up to: 5.7.2
  * WC requires at least: 4.0
- * WC tested up to: 5.1.0
+ * WC tested up to: 5.3.0
  *
  * Text Domain: advanced-coupons-for-woocommerce-free
  * Domain Path: /languages/
@@ -30,7 +30,9 @@ use ACFWF\Helpers\Helper_Functions;
 use ACFWF\Helpers\Plugin_Constants;
 use ACFWF\Interfaces\Model_Interface;
 use ACFWF\Models\Admin_App;
-use ACFWF\Models\BOGO_Deals;
+use ACFWF\Models\BOGO\Admin as BOGO_Admin;
+use ACFWF\Models\BOGO\Frontend as BOGO_Frontend;
+use ACFWF\Models\BOGO_Deals; // deprecated
 use ACFWF\Models\Bootstrap;
 use ACFWF\Models\Cart_Conditions;
 use ACFWF\Models\Edit_Coupon;
@@ -110,8 +112,9 @@ class ACFWF extends Abstract_Main_Plugin_Class
      */
     public function __construct()
     {
-
         register_deactivation_hook(__FILE__, array($this, 'general_deactivation_code'));
+
+        $this->_initialize_helpers();
 
         if ($this->_check_plugin_dependencies() !== true) {
 
@@ -121,11 +124,16 @@ class ACFWF extends Abstract_Main_Plugin_Class
 
             // Display notice that some dependent plugin did not meet the required version.
             add_action('admin_notices', array($this, 'invalid_plugin_dependency_version_notice'));
-        } elseif (!$this->_validate_acfwp_plugin_version()) {
+        } elseif (!$this->_validate_acfwp_plugin_version()) { // When old ACFW plugin is running, modules added by ACFWF will not run at all.
 
             // Display notice if old ACFW plugin is the one active instead of ACFWP.
             add_action('admin_notices', array($this, 'old_acfw_plugin_is_active_notice'));
         } else {
+
+            // show update ACFWP notice if it's version is lower than required version.
+            if (!$this->_validate_acfwp_plugin_version('2.6')) {
+                add_action('admin_notices', array($this, 'unsupported_acfwp_version_notice'));
+            }
 
             // Lock 'n Load
             $this->_initialize_plugin_components();
@@ -143,7 +151,6 @@ class ACFWF extends Abstract_Main_Plugin_Class
      */
     public static function get_instance()
     {
-
         if (!self::$_instance instanceof self) {
             self::$_instance = new self();
         }
@@ -161,7 +168,6 @@ class ACFWF extends Abstract_Main_Plugin_Class
      */
     private function _check_plugin_dependencies()
     {
-
         // Makes sure the plugin is defined before trying to use it
         if (!function_exists('is_plugin_active')) {
             include_once ABSPATH . 'wp-admin/includes/plugin.php';
@@ -172,8 +178,8 @@ class ACFWF extends Abstract_Main_Plugin_Class
         if (!is_plugin_active('woocommerce/woocommerce.php')) {
 
             $this->failed_dependencies[] = array(
-                'plugin-key'       => 'woocommerce',
-                'plugin-name'      => 'WooCommerce', // We don't translate this coz this is the plugin name
+                'plugin-key' => 'woocommerce',
+                'plugin-name' => 'WooCommerce', // We don't translate this coz this is the plugin name
                 'plugin-base-name' => 'woocommerce/woocommerce.php',
             );
         }
@@ -191,22 +197,19 @@ class ACFWF extends Abstract_Main_Plugin_Class
      */
     private function _check_plugin_dependency_version_requirements()
     {
-
         return true;
     }
 
     /**
      * Validate ACFWP plugin version to make sure at least version 2 or higher is running.
-     * When old ACFW plugin is running, modules added by ACFWF will not run at all.
      *
      * @since 1.0
      * @access private
      *
      * @return bool True if valid, false otherwise.
      */
-    private function _validate_acfwp_plugin_version()
+    private function _validate_acfwp_plugin_version($acfwp_version = '2.0')
     {
-
         if (!function_exists('is_plugin_active')) {
             include_once ABSPATH . 'wp-admin/includes/plugin.php';
         }
@@ -224,7 +227,7 @@ class ACFWF extends Abstract_Main_Plugin_Class
 
         $acfwp_plugin_data = get_plugin_data(WP_PLUGIN_DIR . '/' . $acfwp_basename);
 
-        return version_compare($acfwp_plugin_data['Version'], '2.0', ">=");
+        return version_compare($acfwp_plugin_data['Version'], $acfwp_version, ">=");
     }
 
     /**
@@ -235,7 +238,6 @@ class ACFWF extends Abstract_Main_Plugin_Class
      */
     public function missing_plugin_dependencies_notice()
     {
-
         if (!empty($this->failed_dependencies)) {
 
             $admin_notice_msg = '';
@@ -276,14 +278,13 @@ class ACFWF extends Abstract_Main_Plugin_Class
     }
 
     /**
-     * Add notice to notify users that they are still using the old version of ACFW plugin which is not yet compatible with ACFWF.
+     * Add notice to notify administrator that they are still using the old version of ACFW plugin (version 1) which is not yet compatible with ACFWF.
      *
      * @since 1.0
      * @access public
      */
     public function old_acfw_plugin_is_active_notice()
     {
-
         global $wp;
 
         // only show notice to administrator or equivalent roles.
@@ -291,26 +292,54 @@ class ACFWF extends Abstract_Main_Plugin_Class
             return;
         }
 
-        $plugin_constants = Plugin_Constants::get_instance($this);
-        $plugin_basename  = 'advanced-coupons-for-woocommerce/advanced-coupons-for-woocommerce.php';
-        $deactivate_url   = wp_nonce_url('plugins.php?action=deactivate&amp;plugin=' . $plugin_basename . '&amp;plugin_status=all&amp;s', 'deactivate-plugin_' . $plugin_basename);
+        $this->_display_acfwp_update_notice('view-old-acfw-plugin-notice.php');
+    }
+
+    /**
+     * Add notice to notify administrator that their current ACFWP version will not work properly with latest version of ACFWF.
+     *
+     * @since 1.4
+     * @access public
+     */
+    public function unsupported_acfwp_version_notice()
+    {
+        // only show notice to administrator or equivalent roles.
+        if (!current_user_can('activate_plugins')) {
+            return;
+        }
+
+        $this->_display_acfwp_update_notice('view-unsupported-acfwp-version-notice.php');
+    }
+
+    /**
+     * Display notice to inform administrator to update ACFWP plugin.
+     *
+     * @since 1.4
+     * @access public
+     *
+     * @param string $notice_filename Filename of the notice located in view/notices/ directory.
+     */
+    private function _display_acfwp_update_notice($notice_filename)
+    {
+        global $wp;
+
+        $images_url = $this->Plugin_Constants->IMAGES_ROOT_URL();
+        $deactivate_url = wp_nonce_url('plugins.php?action=deactivate&amp;plugin=' . Plugin_Constants::PREMIUM_PLUGIN . '&amp;plugin_status=all&amp;s', 'deactivate-plugin_' . Plugin_Constants::PREMIUM_PLUGIN);
 
         if (is_multisite()) {
 
-            $current_url          = add_query_arg($wp->query_string, '?', network_home_url($wp->request));
-            $update_url           = wp_nonce_url($current_url . 'wp-admin/network/update.php?action=upgrade-plugin&plugin=' . $plugin_basename, 'upgrade-plugin_' . $plugin_basename);
-            $license_settings_url = $current_url . "wp-admin/network/admin.php?page=acfw-ms-license-settings";
-            $update_data          = get_site_option('acfw_option_update_data');
-            $license_key          = get_site_option('acfw_slmw_license_key');
-            $is_license_active    = get_site_option('acfw_license_activated') === 'yes';
-            $deactivate_url       = is_plugin_active_for_network($plugin_basename) ? wp_nonce_url($current_url . 'wp-admin/network/plugins.php?action=deactivate&amp;plugin=' . $plugin_basename . '&amp;plugin_status=all&amp;s', 'deactivate-plugin_' . $plugin_basename) : $deactivate_url;
+            $current_url = add_query_arg($wp->query_string, '?', network_home_url($wp->request));
+            $update_url = wp_nonce_url($current_url . 'wp-admin/network/update.php?action=upgrade-plugin&plugin=' . Plugin_Constants::PREMIUM_PLUGIN, 'upgrade-plugin_' . Plugin_Constants::PREMIUM_PLUGIN);
+            $update_data = get_site_option('acfw_option_update_data');
+            $license_key = get_site_option('acfw_slmw_license_key');
+            $is_license_active = get_site_option('acfw_license_activated') === 'yes';
+            $deactivate_url = is_plugin_active_for_network(Plugin_Constants::PREMIUM_PLUGIN) ? wp_nonce_url($current_url . 'wp-admin/network/plugins.php?action=deactivate&amp;plugin=' . Plugin_Constants::PREMIUM_PLUGIN . '&amp;plugin_status=all&amp;s', 'deactivate-plugin_' . $plugin_basename) : $deactivate_url;
         } else {
 
-            $update_url           = wp_nonce_url('update.php?action=upgrade-plugin&plugin=' . $plugin_basename, 'upgrade-plugin_' . $plugin_basename);
-            $license_settings_url = admin_url() . 'admin.php?page=wc-settings&tab=acfw_settings&section=acfw_slmw_settings_section';
-            $update_data          = get_option('acfw_option_update_data');
-            $license_key          = get_option('acfw_slmw_license_key');
-            $is_license_active    = get_option('acfw_license_activated') === 'yes';
+            $update_url = wp_nonce_url('update.php?action=upgrade-plugin&plugin=' . Plugin_Constants::PREMIUM_PLUGIN, 'upgrade-plugin_' . Plugin_Constants::PREMIUM_PLUGIN);
+            $update_data = get_option('acfw_option_update_data');
+            $license_key = get_option('acfw_slmw_license_key');
+            $is_license_active = get_option('acfw_license_activated') === 'yes';
         }
 
         /**
@@ -332,7 +361,7 @@ class ACFWF extends Abstract_Main_Plugin_Class
 
         }
 
-        include $plugin_constants->VIEWS_ROOT_PATH() . 'notices/view-old-acfw-plugin-notice.php';
+        include $this->Plugin_Constants->VIEWS_ROOT_PATH() . 'notices/' . $notice_filename;
     }
 
     /**
@@ -350,7 +379,6 @@ class ACFWF extends Abstract_Main_Plugin_Class
      */
     public function general_deactivation_code($network_wide)
     {
-
         // Delete the flag that determines if plugin activation code is triggered
         global $wpdb;
 
@@ -384,6 +412,18 @@ class ACFWF extends Abstract_Main_Plugin_Class
     }
 
     /**
+     * Initialize helper class instances.
+     *
+     * @since 1.4
+     * @access private
+     */
+    private function _initialize_helpers()
+    {
+        Plugin_Constants::get_instance($this);
+        Helper_Functions::get_instance($this, $this->Plugin_Constants);
+    }
+
+    /**
      * Initialize plugin components.
      *
      * @since 1.0
@@ -391,36 +431,35 @@ class ACFWF extends Abstract_Main_Plugin_Class
      */
     private function _initialize_plugin_components()
     {
-
-        // helpers
-        $plugin_constants = Plugin_Constants::get_instance($this);
-        $helper_functions = Helper_Functions::get_instance($this, $plugin_constants);
-
         // modules
-        $url_coupons      = URL_Coupons::get_instance($this, $plugin_constants, $helper_functions);
-        $role_restriction = Role_Restrictions::get_instance($this, $plugin_constants, $helper_functions);
-        $cart_conditions  = Cart_Conditions::get_instance($this, $plugin_constants, $helper_functions);
-        $settings         = Admin_App::get_instance($this, $plugin_constants, $helper_functions);
-        $edit_coupon      = Edit_Coupon::get_instance($this, $plugin_constants, $helper_functions, $cart_conditions);
-        $bogo_deals       = BOGO_Deals::get_instance($this, $plugin_constants, $helper_functions);
-        $notices          = Notices::get_instance($this, $plugin_constants, $helper_functions);
-        $upsell           = Upsell::get_instance($this, $plugin_constants, $helper_functions);
-        $admin_notes      = WC_Admin_Notes::get_instance($this, $plugin_constants, $helper_functions);
-        $order_details    = Order_Details::get_instance($this, $plugin_constants, $helper_functions);
+        $url_coupons = URL_Coupons::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
+        $role_restriction = Role_Restrictions::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
+        $cart_conditions = Cart_Conditions::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
+        $settings = Admin_App::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
+        $edit_coupon = Edit_Coupon::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions, $cart_conditions);
+        $bogo_admin = BOGO_Admin::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
+        $bogo_frontend = BOGO_Frontend::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
+        $notices = Notices::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
+        $upsell = Upsell::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
+        $admin_notes = WC_Admin_Notes::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
+        $order_details = Order_Details::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
 
         // third party integration
-        $currency_switcher = Currency_Switcher::get_instance($this, $plugin_constants, $helper_functions);
-        WPML_Support::get_instance($this, $plugin_constants, $helper_functions);
+        $currency_switcher = Currency_Switcher::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
+        WPML_Support::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
 
         // boostrap args
-        $initiables     = array($cart_conditions, $edit_coupon, $bogo_deals, $notices, $upsell, $admin_notes);
-        $activatables   = array($edit_coupon, $notices, $admin_notes);
+        $initiables = array($cart_conditions, $edit_coupon, $bogo_admin, $notices, $upsell, $admin_notes);
+        $activatables = array($edit_coupon, $notices, $admin_notes);
         $deactivatables = array();
 
-        Bootstrap::get_instance($this, $plugin_constants, $helper_functions, $activatables, $initiables, $deactivatables);
-        Script_Loader::get_instance($this, $plugin_constants, $helper_functions);
+        Bootstrap::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions, $activatables, $initiables, $deactivatables);
+        Script_Loader::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
 
-        API_Settings::get_instance($this, $plugin_constants, $helper_functions);
+        API_Settings::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
+
+        //deprecated
+        BOGO_Deals::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
     }
 
     /**
@@ -431,7 +470,6 @@ class ACFWF extends Abstract_Main_Plugin_Class
      */
     private function _run_plugin()
     {
-
         foreach ($this->_all_models as $model) {
             if ($model instanceof Model_Interface) {
                 $model->run();
@@ -449,7 +487,6 @@ class ACFWF extends Abstract_Main_Plugin_Class
  */
 function ACFWF()
 {
-
     return ACFWF::get_instance();
 }
 

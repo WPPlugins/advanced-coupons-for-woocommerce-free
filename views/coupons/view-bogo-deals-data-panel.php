@@ -21,15 +21,12 @@
         <div class="bogo-type-selector">
             <label for="bogo-condition-type"><?php _e('Select Trigger Type:', 'advanced-coupons-for-woocommerce-free');?></label>
             <select id="bogo-condition-type" data-block="conditions">
-                <?php foreach ($trigger_apply_type_options as $option => $label): ?>
+                <?php foreach ($trigger_type_options as $option => $label): ?>
                     <option value="<?php echo $option; ?>" <?php selected($cond_type, $option);?>>
                         <?php echo $label; ?>
                     </option>
                 <?php endforeach;?>
             </select>
-            <p class="instruction">
-                <?php _e('When all of the following products and quantities are matched, trigger the deal.', 'advanced-coupons-for-woocommerce-free');?>
-            </p>
         </div>
 
         <div class="bogo-conditions-block bogo-block">
@@ -42,18 +39,12 @@
         <div class="bogo-type-selector">
             <label for="bogo-deals-type"><?php _e('Select Apply Type:', 'advanced-coupons-for-woocommerce-free');?></label>
             <select id="bogo-deals-type" data-block="deals">
-                <?php foreach ($trigger_apply_type_options as $option => $label): ?>
+                <?php foreach ($apply_type_options as $option => $label): ?>
                     <option value="<?php echo $option; ?>" <?php selected($deals_type, $option);?>>
                         <?php echo $label; ?>
                     </option>
                 <?php endforeach;?>
             </select>
-            <p class="instruction">
-                <?php _e('Once the deal is triggered, apply the following products to the cart.', 'advanced-coupons-for-woocommerce-free');?>
-                <span class="multiple-items-desc">
-                    <?php _e('If multiple items are eligible, the cheapest will be given.', 'advanced-coupons-for-woocommerce-free');?>
-                </span>
-            </p>
         </div>
 
         <div class="bogo-product-deals-block bogo-block">

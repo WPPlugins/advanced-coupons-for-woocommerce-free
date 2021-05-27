@@ -683,12 +683,16 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
         $globa_notice_type_label = $global_notice_type ? $notice_types[$global_notice_type] : '';
 
         $trigger_apply_type_descs = apply_filters('acfw_bogo_trigger_apply_type_descs', array(
-            'specific-products' => __('Specific Product – good for straight forward deals where only one, non-variable product is involved', 'advanced-coupons-for-woocommerce-free'),
+            'specific-products' => __('Specific Product/s – good for straight forward deals where only one, non-variable product is involved', 'advanced-coupons-for-woocommerce-free'),
         ));
 
-        $trigger_apply_type_options = apply_filters('acfw_bogo_trigger_apply_type_options', array(
-            'specific-products' => __('Specific Products', 'advanced-coupons-for-woocommerce-free'),
+        $trigger_type_options = apply_filters('acfw_bogo_trigger_type_options', array(
+            'specific-products' => __('Specific Product/s', 'advanced-coupons-for-woocommerce-free'),
         ));
+
+        $apply_type_options = apply_filters('acfw_bogo_apply_type_options', array(
+            'specific-products' => __('Specific Product/s', 'advanced-coupons-for-woocommerce-free'),
+        ), true);
 
         include $this->_constants->VIEWS_ROOT_PATH() . 'coupons' . DIRECTORY_SEPARATOR . 'view-bogo-deals-data-panel.php';
     }

@@ -45,8 +45,8 @@
 
         .bogo-conditions-wrap,
         .bogo-product-deals-wrap {
-            margin: 0 15px 10px;
-            padding: 10px;
+            margin: 0 15px 20px;
+            padding: 10px 10px 15px;
             border: 2px dashed #1287b7;
             border-radius: 7px;
 
@@ -66,11 +66,11 @@
                     float: none;
                     width: 300px;
                 }
+            }
 
-                .instruction {
-                    margin: 10px 0 0;
-                    padding: 0;
-                }
+            p.instructions {
+                margin: 0;
+                padding: 0;
             }
         }
 
@@ -190,7 +190,7 @@
         }
 
         .additional-settings-block {
-            margin: 0 20px 60px;
+            margin: 0 20px 70px;
 
             > h2 {
                 padding: 10px 0;
@@ -267,6 +267,7 @@
         }
 
         .acfw-styled-table {
+            margin-top: 10px;
 
             .actions {
 
@@ -331,6 +332,52 @@
             }
         }
 
+    }
+
+    .any-products-trigger-form {
+        margin-top: 10px;
+
+        .trigger-field-row {
+            margin-bottom: 10px; 
+            
+            &:after {
+                content: '';
+                display: table;
+                clear: both;
+            }
+
+            label {
+                margin: 0;
+            }
+
+            input {
+                max-width: 300px;
+            }
+
+            .radio-options {
+                float: left;
+
+                label {
+                    display: block;
+                    width: 100%;
+                    margin-bottom: 10px;
+                }
+            }
+        }
+    }
+
+    .any-products-apply-form.acfw-styled-table {
+        margin-top: 10px;
+
+        .quantity,
+        .type,
+        .price {
+            width: 33.33% !important;
+
+            input, select {
+                width: 100% !important;
+            }
+        }
     }
 
 }

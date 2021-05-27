@@ -4,6 +4,8 @@ import {
   save_bogo_deals,
   clear_bogo_deals,
   update_combined_products_list,
+  update_any_products_trigger_data,
+  update_any_products_apply_data,
   save_on_coupon_publish,
 } from "./save";
 import {
@@ -62,14 +64,24 @@ export default function bogo_deals_module_events(): void {
   $(module_block).on("click", "button#save-bogo-deals", save_bogo_deals);
   $(module_block).on("click", "button#clear-bogo-deals", clear_bogo_deals);
   $(module_block).on(
-    "change",
+    "change acfw_load",
     "select#bogo-condition-type,select#bogo-deals-type",
     toggle_block_data_type
   );
   $(module_block).on(
-    "change",
+    "change acfw_fetch_data",
     ".combined-products-form select,.combined-products-form input",
     update_combined_products_list
+  );
+  $(module_block).on(
+    "change acfw_fetch_data",
+    ".any-products-trigger-form input",
+    update_any_products_trigger_data
+  );
+  $(module_block).on(
+    "change acfw_fetch_data",
+    ".any-products-apply-form input,.any-products-apply-form select",
+    update_any_products_apply_data
   );
   $(module_block).on("change", ".condition-quantity", restrict_quantity_value);
   $(module_block).on("blur", ".wc_input_price", remove_leading_zeros);
@@ -83,10 +95,11 @@ export default function bogo_deals_module_events(): void {
   $(module_block)
     .find(".notice-option")
     .on("change", "input,textarea,select", trigger_toggle);
+  $("form#post").on("submit", save_on_coupon_publish);
+
   $(module_block)
     .find("select#bogo-condition-type,select#bogo-deals-type")
-    .trigger("change");
-  $("form#post").on("submit", save_on_coupon_publish);
+    .trigger("acfw_load");
 }
 
 /**
