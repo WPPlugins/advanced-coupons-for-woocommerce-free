@@ -739,7 +739,7 @@ class Helper_Functions
 
         }
 
-        return $product->is_on_sale() ? $product->get_sale_price() : $product->get_regular_price();
+        return $product->is_on_sale() ? (float) $product->get_sale_price() : (float) $product->get_regular_price();
     }
 
     /**

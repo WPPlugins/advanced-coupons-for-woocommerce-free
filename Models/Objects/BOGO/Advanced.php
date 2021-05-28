@@ -82,7 +82,7 @@ class Advanced extends Abstract_BOGO_Deal
                         array(
                             'ids'      => $product_id,
                             'quantity' => $raw_trigger['quantity'],
-                        ),
+                        )
                     );
                 }
                 break;

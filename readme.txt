@@ -4,7 +4,7 @@ Donate link:
 Tags: woocommerce coupons, woocommerce bogo, woocommerce url coupons, advanced coupons, woocommerce coupon plugin
 Requires at least: 5.0
 Tested up to: 5.7
-Stable tag: 1.4
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -248,6 +248,9 @@ Thanks,
 Josh Kohlbach
 
 == Changelog ==
+
+= 1.4.1 =
+* Bug Fix: PHP 7.2 & lower: Issue with second param not present on function calls causing PHP fatal error
 
 = 1.4 =
 * Feature: BOGO Deals: Necessary changes to support new 'Any Products' trigger and apply type (premium) 
