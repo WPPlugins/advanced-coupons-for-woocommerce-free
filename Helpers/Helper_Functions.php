@@ -581,14 +581,14 @@ class Helper_Functions
     public function is_cart()
     {
         // if the default is_cart function works and request is not wc-ajax related, then don't proceed.
-        if (is_cart() && !isset($_REQUEST['cart']) && !isset($_REQUEST['wc-ajax'])) {
+        if (is_cart() && !isset($_REQUEST['wc-ajax'])) {
             return true;
         }
 
         $protocol = ((!empty($_SERVER['HTTPS']) && 'off' != $_SERVER['HTTPS']) || 443 == $_SERVER['SERVER_PORT']) ? "https://" : "http://";
         $url      = $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
 
-        return wc_get_cart_url() === $url && !isset($_REQUEST['cart']);
+        return wc_get_cart_url() === $url;
     }
 
     /**
@@ -942,5 +942,31 @@ class Helper_Functions
         });
 
         return $cart_items;
+    }
+
+    /**
+     * Get cart item data with the provided cart key.
+     *
+     * @since 1.4.2
+     * @access public
+     *
+     * @param string $cart_key Cart key.
+     * @return array Cart item data.
+     */
+    public function get_cart_item($cart_key)
+    {
+        $item = \WC()->cart->get_cart_item($cart_key);
+
+        // WPML support. Needed to properly detect products via cart key.
+        if (empty($item)) {
+            $item = current(array_filter(
+                \WC()->cart->get_cart(),
+                function ($i) use ($cart_key) {
+                    return $i['key'] === $cart_key;
+                }
+            ));
+        }
+
+        return $item;
     }
 }

@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Advanced Coupons for WooCommerce\n"
-"POT-Creation-Date: 2021-05-28 10:24+0800\n"
+"POT-Creation-Date: 2021-06-09 08:20+0800\n"
 "PO-Revision-Date: 2016-11-11 14:38+0800\n"
 "Last-Translator: \n"
 "Language-Team: Rymera Web Co <support@advancedcouponsplugin.com>\n"
@@ -10,7 +10,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Poedit 2.4.3\n"
+"X-Generator: Poedit 3.0\n"
 "X-Poedit-Basepath: ..\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Poedit-SourceCharset: UTF-8\n"
@@ -21,7 +21,7 @@ msgstr ""
 "X-Poedit-SearchPathExcluded-2: js/lib\n"
 "X-Poedit-SearchPathExcluded-3: js/app\n"
 
-#: Helpers/Helper_Functions.php:368 Models/Cart_Conditions.php:682
+#: Helpers/Helper_Functions.php:368 Models/Cart_Conditions.php:716
 msgid "Guest"
 msgstr ""
 
@@ -66,7 +66,7 @@ msgid "Add New"
 msgstr ""
 
 #: Models/Admin_App.php:254 Models/Edit_Coupon.php:248
-#: Models/Edit_Coupon.php:874 Models/Edit_Coupon.php:876
+#: Models/Edit_Coupon.php:896 Models/Edit_Coupon.php:898
 msgid "Coupon Categories"
 msgstr ""
 
@@ -310,7 +310,7 @@ msgid "View Deals"
 msgstr ""
 
 #: Models/BOGO/Admin.php:227 Models/BOGO/Admin.php:280
-#: Models/Cart_Conditions.php:628
+#: Models/Cart_Conditions.php:639
 msgid "Invalid AJAX call"
 msgstr ""
 
@@ -319,7 +319,7 @@ msgid "You are not allowed to do this"
 msgstr ""
 
 #: Models/BOGO/Admin.php:231 Models/BOGO/Admin.php:284
-#: Models/Cart_Conditions.php:630
+#: Models/Cart_Conditions.php:641
 msgid "Missing required post data"
 msgstr ""
 
@@ -344,68 +344,68 @@ msgstr ""
 msgid "[Slug: %s] %s"
 msgstr ""
 
-#: Models/Cart_Conditions.php:584 Models/Edit_Coupon.php:608
+#: Models/Cart_Conditions.php:595 Models/Edit_Coupon.php:608
 msgid "Your current cart hasn't met the conditions set for this coupon."
 msgstr ""
 
-#: Models/Cart_Conditions.php:641
+#: Models/Cart_Conditions.php:652
 msgid "Cart conditions has been saved successfully!"
 msgstr ""
 
-#: Models/Cart_Conditions.php:673
+#: Models/Cart_Conditions.php:707
 msgid "Product Categories Exists In Cart"
 msgstr ""
 
-#: Models/Cart_Conditions.php:674
+#: Models/Cart_Conditions.php:708
 msgid "Select product categories"
 msgstr ""
 
-#: Models/Cart_Conditions.php:676 Models/Edit_Coupon.php:1075
+#: Models/Cart_Conditions.php:710 Models/Edit_Coupon.php:1097
 msgid "Categories"
 msgstr ""
 
-#: Models/Cart_Conditions.php:679
+#: Models/Cart_Conditions.php:713
 #: views/coupons/view-cart-condition-group-actions.php:5
 msgid "Customer Logged In Status"
 msgstr ""
 
-#: Models/Cart_Conditions.php:681
+#: Models/Cart_Conditions.php:715
 msgid "Logged In"
 msgstr ""
 
-#: Models/Cart_Conditions.php:686
+#: Models/Cart_Conditions.php:720
 #: views/coupons/view-cart-condition-group-actions.php:6
 msgid "Allowed Customer User Role"
 msgstr ""
 
-#: Models/Cart_Conditions.php:687 Models/Cart_Conditions.php:691
+#: Models/Cart_Conditions.php:721 Models/Cart_Conditions.php:725
 msgid "Select user roles"
 msgstr ""
 
-#: Models/Cart_Conditions.php:690
+#: Models/Cart_Conditions.php:724
 #: views/coupons/view-cart-condition-group-actions.php:7
 msgid "Disallowed Customer User Role"
 msgstr ""
 
-#: Models/Cart_Conditions.php:694 Models/Cart_Conditions.php:696
+#: Models/Cart_Conditions.php:728 Models/Cart_Conditions.php:730
 #: views/coupons/view-cart-condition-group-actions.php:8
 msgid "Cart Quantity"
 msgstr ""
 
-#: Models/Cart_Conditions.php:695
+#: Models/Cart_Conditions.php:729
 msgid "Total number of cart items"
 msgstr ""
 
-#: Models/Cart_Conditions.php:699
+#: Models/Cart_Conditions.php:733
 #: views/coupons/view-cart-condition-group-actions.php:9
 msgid "Cart Subtotal"
 msgstr ""
 
-#: Models/Cart_Conditions.php:700
+#: Models/Cart_Conditions.php:734
 msgid "After any price modifications or discounts"
 msgstr ""
 
-#: Models/Cart_Conditions.php:701
+#: Models/Cart_Conditions.php:735
 #, php-format
 msgid "Cart Subtotal (%s)"
 msgstr ""
@@ -492,7 +492,7 @@ msgid ""
 msgstr ""
 
 #: Models/Edit_Coupon.php:417 Models/Objects/ACFW_Settings.php:443
-#: Models/URL_Coupons.php:184
+#: Models/URL_Coupons.php:185
 msgid "Coupon applied successfully"
 msgstr ""
 
@@ -595,91 +595,91 @@ msgstr ""
 msgid "Specific Product/s"
 msgstr ""
 
-#: Models/Edit_Coupon.php:875
+#: Models/Edit_Coupon.php:897
 msgid "Coupon Category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:877
+#: Models/Edit_Coupon.php:899
 msgid "All Categories"
 msgstr ""
 
-#: Models/Edit_Coupon.php:878
+#: Models/Edit_Coupon.php:900
 msgid "Parent Category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:879
+#: Models/Edit_Coupon.php:901
 msgid "Parent Category:"
 msgstr ""
 
-#: Models/Edit_Coupon.php:880
+#: Models/Edit_Coupon.php:902
 msgid "New Category Name"
 msgstr ""
 
-#: Models/Edit_Coupon.php:881
+#: Models/Edit_Coupon.php:903
 msgid "Add New Category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:882
+#: Models/Edit_Coupon.php:904
 msgid "Edit Category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:883
+#: Models/Edit_Coupon.php:905
 msgid "Update Category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:884
+#: Models/Edit_Coupon.php:906
 msgid "View Category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:885
+#: Models/Edit_Coupon.php:907
 msgid "Separate categories with commas"
 msgstr ""
 
-#: Models/Edit_Coupon.php:886
+#: Models/Edit_Coupon.php:908
 msgid "Add or remove categories"
 msgstr ""
 
-#: Models/Edit_Coupon.php:887
+#: Models/Edit_Coupon.php:909
 msgid "Choose from the most used"
 msgstr ""
 
-#: Models/Edit_Coupon.php:888
+#: Models/Edit_Coupon.php:910
 msgid "Popular Categories"
 msgstr ""
 
-#: Models/Edit_Coupon.php:889
+#: Models/Edit_Coupon.php:911
 msgid "Search Categories"
 msgstr ""
 
-#: Models/Edit_Coupon.php:890
+#: Models/Edit_Coupon.php:912
 msgid "Not Found"
 msgstr ""
 
-#: Models/Edit_Coupon.php:891
+#: Models/Edit_Coupon.php:913
 msgid "No categories"
 msgstr ""
 
-#: Models/Edit_Coupon.php:892
+#: Models/Edit_Coupon.php:914
 msgid "Categories list"
 msgstr ""
 
-#: Models/Edit_Coupon.php:893
+#: Models/Edit_Coupon.php:915
 msgid "Categories list navigation"
 msgstr ""
 
-#: Models/Edit_Coupon.php:973 Models/Edit_Coupon.php:1166
+#: Models/Edit_Coupon.php:995 Models/Edit_Coupon.php:1188
 msgid "Uncategorized"
 msgstr ""
 
-#: Models/Edit_Coupon.php:1138 Models/Objects/ACFW_Settings.php:373
+#: Models/Edit_Coupon.php:1160 Models/Objects/ACFW_Settings.php:373
 msgid "Select a category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:1222 Models/Edit_Coupon.php:1227
+#: Models/Edit_Coupon.php:1244 Models/Edit_Coupon.php:1249
 msgid "Clone Coupon"
 msgstr ""
 
-#: Models/Edit_Coupon.php:1245
+#: Models/Edit_Coupon.php:1267
 msgid "Clone"
 msgstr ""
 
@@ -836,7 +836,7 @@ msgid ""
 "is disabled. Leave blank to use the default message."
 msgstr ""
 
-#: Models/Objects/ACFW_Settings.php:452 Models/Objects/Advanced_Coupon.php:480
+#: Models/Objects/ACFW_Settings.php:452 Models/Objects/Advanced_Coupon.php:456
 msgid "Inactive coupon url"
 msgstr ""
 
@@ -901,7 +901,7 @@ msgstr ""
 msgid "Follow us on Linkedin"
 msgstr ""
 
-#: Models/Objects/Advanced_Coupon.php:472
+#: Models/Objects/Advanced_Coupon.php:448
 #, php-format
 msgid "Coupon \"%s\" is either incorrect, disabled or does not exist."
 msgstr ""
@@ -1026,79 +1026,77 @@ msgstr ""
 msgid "Failed to add condition field."
 msgstr ""
 
-#: Models/Script_Loader.php:282
-msgid ""
-"Any products trigger type based on each product's quantity can only work "
-"with <em>Same Products</em> apply type."
-msgstr ""
-
-#: Models/Script_Loader.php:284
+#: Models/Script_Loader.php:283
 #: views/coupons/view-cart-condition-group-actions.php:22
 msgid "Add"
 msgstr ""
 
-#: Models/Script_Loader.php:285
+#: Models/Script_Loader.php:284
 msgid "Edit"
 msgstr ""
 
-#: Models/Script_Loader.php:286
+#: Models/Script_Loader.php:285
 #: views/coupons/view-cart-condition-group-actions.php:23
 msgid "Cancel"
 msgstr ""
 
-#: Models/Script_Loader.php:289
+#: Models/Script_Loader.php:288
 msgid "AND"
 msgstr ""
 
-#: Models/Script_Loader.php:290
+#: Models/Script_Loader.php:289
 msgid "OR"
 msgstr ""
 
-#: Models/Script_Loader.php:293
+#: Models/Script_Loader.php:292
 msgid ""
 "When all of the following products and quantities are matched, trigger the "
 "deal."
 msgstr ""
 
-#: Models/Script_Loader.php:294
+#: Models/Script_Loader.php:293
 msgid "Once the deal is triggered, apply the following products to the cart."
 msgstr ""
 
-#: Models/Script_Loader.php:295
+#: Models/Script_Loader.php:294
 msgid "If multiple items are eligible, the cheapest will be given."
 msgstr ""
 
-#: Models/Script_Loader.php:296
+#: Models/Script_Loader.php:295
 msgid "The BOGO deal will trigger when the products are detected in the cart."
 msgstr ""
 
-#: Models/Script_Loader.php:297
+#: Models/Script_Loader.php:296
 msgid ""
 "When the deal is triggered, the customer can add the following quantity of "
 "any items in the store and they will be discounted. The cheapest eligible "
 "items will be the ones discounted."
 msgstr ""
 
-#: Models/Script_Loader.php:298
+#: Models/Script_Loader.php:297
 msgid ""
 "Once the deal is triggered, get the same items listed on trigger table/block "
 "on per product basis."
 msgstr ""
 
-#: Models/Script_Loader.php:301
+#: Models/Script_Loader.php:300
 msgid "Product in cart"
 msgstr ""
 
-#: Models/Script_Loader.php:302
+#: Models/Script_Loader.php:301
 msgid "Product category in cart"
 msgstr ""
 
-#: Models/Script_Loader.php:303
+#: Models/Script_Loader.php:302
 msgid "Type to search"
 msgstr ""
 
-#: Models/Script_Loader.php:304
+#: Models/Script_Loader.php:303
 msgid "Quantity"
+msgstr ""
+
+#: Models/Script_Loader.php:304
+msgid "Trigger Quantity"
 msgstr ""
 
 #: Models/Script_Loader.php:305
@@ -1153,75 +1151,75 @@ msgstr ""
 msgid "No discount"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:165
+#: Models/Third_Party_Integrations/WPML_Support.php:168
 msgid "URL Coupon: success message"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:175
+#: Models/Third_Party_Integrations/WPML_Support.php:178
 msgid "URL Coupon: Redirect To URL"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:185
+#: Models/Third_Party_Integrations/WPML_Support.php:188
 msgid "Role restrictions error message"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:198
+#: Models/Third_Party_Integrations/WPML_Support.php:201
 msgid "Cart Conditions: Non-qualifying message"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:207
+#: Models/Third_Party_Integrations/WPML_Support.php:210
 msgid "Cart Conditions: Non-qualifying button text"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:216
+#: Models/Third_Party_Integrations/WPML_Support.php:219
 msgid "Cart Conditions: Non-qualifying button URL"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:231
+#: Models/Third_Party_Integrations/WPML_Support.php:234
 msgid "BOGO Deals: Notice message"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:240
+#: Models/Third_Party_Integrations/WPML_Support.php:243
 msgid "BOGO Deals: Notice button text"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:249
+#: Models/Third_Party_Integrations/WPML_Support.php:252
 msgid "BOGO Deals: Notice button url"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:305
+#: Models/Third_Party_Integrations/WPML_Support.php:312
 msgid "BOGO Deals: Global notice message"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:311
+#: Models/Third_Party_Integrations/WPML_Support.php:318
 msgid "BOGO Deals: Global notice button text"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:317
+#: Models/Third_Party_Integrations/WPML_Support.php:324
 msgid "BOGO Deals: Global notice button URL"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:323
+#: Models/Third_Party_Integrations/WPML_Support.php:330
 msgid "Role Restrictions: Invalid user role error message (global)"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:329
+#: Models/Third_Party_Integrations/WPML_Support.php:336
 msgid "URL Coupons: Custom success message"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:335
+#: Models/Third_Party_Integrations/WPML_Support.php:342
 msgid "URL Coupons: Custom disable message"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:341
+#: Models/Third_Party_Integrations/WPML_Support.php:348
 msgid "URL Coupons: Redirect to URL after applying coupon"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:347
+#: Models/Third_Party_Integrations/WPML_Support.php:354
 msgid "URL Coupons: Redirect to URL if invalid coupon is visited"
 msgstr ""
 
-#: Models/URL_Coupons.php:177
+#: Models/URL_Coupons.php:178
 msgid "Invalid Coupon"
 msgstr ""
 

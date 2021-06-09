@@ -737,6 +737,8 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
             $coupon->set_advanced_prop('code_url_override', $code_url_override);
             $coupon->set_advanced_prop('success_message', $success_message);
             $coupon->set_advanced_prop('after_redirect_url', $after_redirect_url);
+
+            $this->_force_update_coupon_post_slug($coupon->get_id());
         }
 
         // Role restriction module
@@ -761,6 +763,26 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
         $this->_save_with_default_coupon_category($coupon_id);
 
         do_action('acfw_save_coupon', $coupon->get_id(), $coupon);
+    }
+
+    /**
+     * Force update coupon slug (post name) when a coupon is saved.
+     *
+     * @since 1.4.2
+     * @access private
+     *
+     * @param int $coupon_id Coupon ID
+     */
+    private function _force_update_coupon_post_slug($coupon_id)
+    {
+        remove_action('save_post', array($this, 'save_url_coupons_data'), 10, 1);
+
+        wp_update_post(array(
+            'ID'        => $coupon_id,
+            'post_name' => '',
+        ));
+
+        add_action('save_post', array($this, 'save_url_coupons_data'), 10, 1);
     }
 
     /**

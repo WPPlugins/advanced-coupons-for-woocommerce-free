@@ -154,19 +154,20 @@ class URL_Coupons implements Model_Interface
             return;
         }
 
-        // Coupon codes are just post titles. So we pass it through 'sanitize_title'
-        $coupon_code = isset($wp_query->query['name']) ? urldecode(sanitize_title($wp_query->query['name'])) : '';
+        // Coupon codes are just post titles. So we pass it through 'sanitize_title' to get the slug and then fetch the title using it.
+        $coupon_slug = isset($wp_query->query['name']) ? sanitize_title($wp_query->query['name']) : '';
+        $coupon_id   = $this->_get_coupon_id_by_slug($coupon_slug);
 
         // If coupon is not present, then we just redirect normally to the cart.
-        if (!$coupon_code || !apply_filters('acfw_check_additional_coupon_endpoint_args', true)) {
+        if (!$coupon_id || !apply_filters('acfw_check_additional_coupon_endpoint_args', true)) {
 
             do_action('acfw_incomplete_coupon_endpoint_args');
             wp_redirect(wc_get_cart_url());
             exit();
         }
 
-        $coupon_args = apply_filters('acfw_extract_coupon_endpoint_args', array('code' => $coupon_code));
-        $coupon      = new Advanced_Coupon($coupon_code);
+        $coupon_args = apply_filters('acfw_extract_coupon_endpoint_args', array('code' => $coupon_slug, 'id' => $coupon_id));
+        $coupon      = new Advanced_Coupon($coupon_id);
 
         // Initialize cart session
         \WC()->session->set_customer_session_cookie(true);
@@ -465,6 +466,54 @@ class URL_Coupons implements Model_Interface
     {
 
         set_transient(Plugin_Constants::COUPON_ENDPOINT . '_flush_rules', 'true', 5 * 60);
+    }
+
+    /**
+     * Get page by path.
+     *
+     * @since 1.4.2
+     * @access private
+     *
+     * @param string $coupon_slug Coupon post slug.
+     * @return int Coupon ID.
+     */
+    private function _get_coupon_id_by_slug($coupon_slug)
+    {
+        $post      = $coupon_slug ? get_page_by_path($coupon_slug, OBJECT, 'shop_coupon') : null;
+        $coupon_id = $post ? $post->ID : 0;
+
+        // check for coupon override value if coupon ID was not detected.
+        if ($coupon_slug && !$coupon_id) {
+            $coupon_id = $this->_get_coupon_id_from_override($coupon_slug);
+        }
+
+        return $coupon_id;
+    }
+
+    /**
+     * Get the actual coupon code from the given override code.
+     *
+     * @since 1.4.2
+     * @access private
+     */
+    private function _get_coupon_id_from_override($coupon_slug)
+    {
+        global $wpdb;
+
+        $meta  = Plugin_Constants::META_PREFIX . "code_url_override";
+        $query = $wpdb->prepare(
+            "SELECT ID FROM {$wpdb->posts} AS posts_table
+            INNER JOIN {$wpdb->postmeta} AS post_meta_table
+            ON posts_table.ID = post_meta_table.post_id
+            WHERE posts_table.post_type = 'shop_coupon'
+                AND post_meta_table.meta_key = %s
+                AND post_meta_table.meta_value = %s
+            LIMIT 1",
+            $meta,
+            $coupon_slug
+        );
+
+        return absint($wpdb->get_var($query));
     }
 
     /*

@@ -100,11 +100,6 @@ class Advanced_Coupon extends \WC_Coupon
 
             // check if code has a valid equivalent ID.
             $temp = wc_get_coupon_id_by_code($code);
-
-            // if no ID detected, then check for overrides.
-            if (!$temp) {
-                $this->update_code_from_override($code);
-            }
         }
 
         // make sure that the provided parameter is valid.
@@ -117,29 +112,6 @@ class Advanced_Coupon extends \WC_Coupon
         }
 
         $this->advanced_read();
-    }
-
-    /**
-     * Get the actual coupon code from the given override code.
-     *
-     * @since 1.0
-     * @access private
-     */
-    private function update_code_from_override(&$code)
-    {
-        global $wpdb;
-
-        $meta  = Plugin_Constants::META_PREFIX . "code_url_override";
-        $query = "SELECT ID FROM $wpdb->posts AS posts_table
-                  INNER JOIN $wpdb->postmeta AS post_meta_table
-                  ON posts_table.ID = post_meta_table.post_id
-                  WHERE posts_table.post_type = 'shop_coupon'
-                  AND post_meta_table.meta_key = '" . $meta . "'
-                  AND post_meta_table.meta_value = '" . esc_sql($code) . "'
-                  LIMIT 1";
-
-        $coupon_id = $wpdb->get_var($query);
-        $code      = $coupon_id ? get_the_title($coupon_id) : $code;
     }
 
     /**
@@ -176,11 +148,15 @@ class Advanced_Coupon extends \WC_Coupon
                 case 'force_apply_url_coupon':
                 case 'enable_role_restriction':
                 case 'role_restrictions_type':
-                case 'code_url_override':
                 case 'success_message':
                 case 'after_redirect_url':
                 case 'role_restrictions_error_msg':
                     $this->advanced_data[$prop] = 'string' === gettype($raw_data) ? $raw_data : $default_data[$prop];
+                    break;
+
+                // always return the editable slug version for override value.
+                case 'code_url_override':
+                    $this->advanced_data[$prop] = 'string' === gettype($raw_data) ? apply_filters('editable_slug', $raw_data) : $default_data[$prop];
                     break;
 
                 case 'cart_conditions':
@@ -642,7 +618,7 @@ class Advanced_Coupon extends \WC_Coupon
      */
     public function set_advanced_prop($prop, $value)
     {
-        if (array_key_exists($prop, $this->advanced_data)) {
+        if ($this->_validate_advanced_change($prop, $value)) {
 
             if ('schedule_expire' === $prop) {
                 return;
@@ -662,6 +638,41 @@ class Advanced_Coupon extends \WC_Coupon
             $this->advanced_data[$prop] = $value;
         }
 
+    }
+
+    /**
+     * Validate advanced change property value.
+     *
+     * @since 1.4.2
+     * @access protected
+     *
+     * @param string $prop Data property slug.
+     * @param string $value New property value.
+     * @return bool True if valid, false otherwise
+     */
+    protected function _validate_advanced_change($prop, $value)
+    {
+        if (array_key_exists($prop, $this->_default_advanced_data()) && !is_null($value)) {
+
+            $type = gettype($this->_default_advanced_data()[$prop]);
+
+            switch ($type) {
+
+                case 'boolean':
+                    return is_bool($value);
+
+                case 'array':
+                    return is_array($value);
+
+                case 'integer':
+                case 'double':
+                case 'string':
+                default:
+                    return !is_null($value);
+            }
+        }
+
+        return false;
     }
 
     /*
@@ -801,8 +812,10 @@ class Advanced_Coupon extends \WC_Coupon
         global $wp_query;
 
         // check if code override is turned on, and make sure override value and the query name is the same.
-        $override = $this->get_advanced_prop('code_url_override');
-        if ($override && $override !== $wp_query->query['name']) {
+        // we sanitize the override value again cause query name will always have a sanitized equivalent value.
+        // we also need to transform query name to all lowercase value here, cause sanitize_title replaces accents with small characters.
+        $override = sanitize_title($this->get_advanced_prop('code_url_override'));
+        if ($override && strtolower($wp_query->query['name']) !== $override) {
             return;
         }
 

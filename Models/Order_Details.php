@@ -202,6 +202,52 @@ class Order_Details implements Model_Interface
 
     /*
     |--------------------------------------------------------------------------
+    | WC REST API Overrides.
+    |--------------------------------------------------------------------------
+     */
+
+    /**
+     * Remove empty meta data for advanced coupon fields.
+     *
+     * @since 1.4.2
+     * @access public
+     *
+     * @param array $metadata Meta data list.
+     * @param mixed $coupon   Object passed in filter.
+     * @return array Filtered meta data list.
+     */
+    public function remove_empty_advanced_coupon_meta_data($metadata, $coupon)
+    {
+        // handle requests for standalone coupon meta data.
+        if ($coupon instanceof \WC_Coupon) {
+            $metadata = array_filter($metadata, function ($m) {
+                return !$this->_is_advanced_coupon_meta_data_empty($m->meta_key, $m->meta_value);
+            });
+        }
+
+        // handle requests for coupon meta data inside orders.
+        if ($coupon instanceof \WC_Order_Item_Coupon) {
+            $metadata = array_map(function ($m) {
+
+                if ('coupon_data' === $m->meta_key) {
+                    $data = maybe_unserialize($m->meta_value);
+
+                    $data['meta_data'] = array_filter($data['meta_data'], function ($m) {
+                        return !$this->_is_advanced_coupon_meta_data_empty($m->key, $m->value);
+                    });
+
+                    $m->meta_value = maybe_serialize($data);
+                }
+
+                return $m;
+            }, $metadata);
+        }
+
+        return $metadata;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
     | Utilities
     |--------------------------------------------------------------------------
      */
@@ -246,6 +292,31 @@ class Order_Details implements Model_Interface
         }, '');
     }
 
+    /**
+     * Check if a given meta key is for ACFW and if the value is empty or not.
+     *
+     * @since 1.4.2
+     * @access private
+     *
+     * @param string $key   Meta key
+     * @param mixed  $value Meta value.
+     * @return bool True if empty, false otherwise.
+     */
+    private function _is_advanced_coupon_meta_data_empty($key, $value)
+    {
+        if (strpos($key, '_acfw_') !== false) {
+            $value = maybe_unserialize($value);
+
+            if (is_array($value)) {
+                return empty($value);
+            } else {
+                return '' === $value;
+            }
+        }
+
+        return false;
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Fulfill implemented interface contracts
@@ -265,6 +336,8 @@ class Order_Details implements Model_Interface
 
         add_action('woocommerce_email_before_order_table', array($this, 'coupons_list_email_register_hook'), 10, 2);
         add_action('woocommerce_email_after_order_table', array($this, 'coupons_list_email_unregister_hook'), 10, 2);
+        add_filter('woocommerce_data_store_wp_post_read_meta', array($this, 'remove_empty_advanced_coupon_meta_data'), 10, 2);
+        add_filter('woocommerce_data_store_wp_order_item_read_meta', array($this, 'remove_empty_advanced_coupon_meta_data'), 10, 2);
     }
 
 }

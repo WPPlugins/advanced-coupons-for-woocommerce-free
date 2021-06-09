@@ -375,7 +375,7 @@ class Frontend implements Model_Interface
      */
     private function _display_eligible_deal_notices()
     {
-        if (!is_cart() && !$this->_helper_functions->is_checkout_fragments()) {
+        if (!$this->_is_display_notice()) {
             return;
         }
 
@@ -479,7 +479,7 @@ class Frontend implements Model_Interface
                 continue;
             }
 
-            $item = \WC()->cart->get_cart_item($deal['key']);
+            $item = $this->_helper_functions->get_cart_item($deal['key']);
             $summary .= sprintf($template, $item['data']->get_name(), $deal['quantity'], wc_price($discount));
         }
 
@@ -540,7 +540,12 @@ class Frontend implements Model_Interface
      */
     private function _is_display_notice()
     {
-        return is_cart() || $this->_helper_functions->is_checkout_fragments();
+        // don't display notice on stripe cart details check.
+        if (isset($_REQUEST['wc-ajax']) && 'wc_stripe_get_cart_details' === $_REQUEST['wc-ajax']) {
+            return false;
+        }
+
+        return $this->_helper_functions->is_cart() || $this->_helper_functions->is_checkout_fragments();
     }
 
     /*

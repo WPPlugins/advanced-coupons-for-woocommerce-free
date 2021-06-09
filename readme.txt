@@ -4,7 +4,7 @@ Donate link:
 Tags: woocommerce coupons, woocommerce bogo, woocommerce url coupons, advanced coupons, woocommerce coupon plugin
 Requires at least: 5.0
 Tested up to: 5.7
-Stable tag: 1.4.1
+Stable tag: 1.4.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -248,6 +248,15 @@ Thanks,
 Josh Kohlbach
 
 == Changelog ==
+
+= 1.4.2 =
+* Bug Fix: Multiple BOGO notification messages when WooCommerce Stripe Gateway enabled
+* Bug Fix: Ensure WC API response don't include empty meta data
+* Bug Fix: Make all text translatable
+* Bug Fix: The product from Add Products is not removed when a Cart Condition of Product Categories Exists In Cart MORE THAN 0 is no longer fulfilled
+* Bug Fix: User can add duplicate products in Cart Condition
+* Bug Fix: Coupon URL: Support special characters, e.g ziaodangjia/小当家
+* Bug Fix: PHP Log critical error on website when updating WPML Multilingual to 4.11.5
 
 = 1.4.1 =
 * Bug Fix: PHP 7.2 & lower: Issue with second param not present on function calls causing PHP fatal error

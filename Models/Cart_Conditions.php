@@ -354,6 +354,10 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
 
         foreach (WC()->cart->get_cart_contents() as $cart_id => $cart_item) {
 
+            if (!$this->is_cart_item_valid($cart_item)) {
+                continue;
+            }
+
             if (is_a($cart_item['data'], 'WC_Product_Variation')) {
 
                 $parent_prod  = wc_get_product($cart_item['data']->get_parent_id());
@@ -449,11 +453,18 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
      */
     private function _get_cart_quantity_condition_field_value($condition_data)
     {
-
         // outputs $condition and $value.
         extract($condition_data);
 
-        return $this->_helper_functions->compare_condition_values(WC()->cart->get_cart_contents_count(), $value, $condition);
+        $count = array_reduce(\WC()->cart->get_cart_contents(), function ($carry, $item) {
+            if (!$this->is_cart_item_valid($item)) {
+                return $carry;
+            }
+
+            return $carry + $item['quantity'];
+        }, 0);
+
+        return $this->_helper_functions->compare_condition_values($count, $value, $condition);
     }
 
     /**
@@ -648,6 +659,29 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
         @header('Content-Type: application/json; charset=' . get_option('blog_charset'));
         echo wp_json_encode($response);
         wp_die();
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Utilities.
+    |--------------------------------------------------------------------------
+     */
+
+    /**
+     * Check if a cart item is valid or not.
+     *
+     * @since 1.4.2
+     * @access public
+     *
+     * @param array $item Cart item data.
+     * @return bool True if valid, false otherwise.
+     */
+    public function is_cart_item_valid($item)
+    {
+        // invalidate if item is discounted via add products feature in ACFWP.
+        $is_valid = !isset($item['acfw_add_product']);
+
+        return apply_filters('acfw_cart_conditions_is_item_valid', $is_valid, $item);
     }
 
     /*

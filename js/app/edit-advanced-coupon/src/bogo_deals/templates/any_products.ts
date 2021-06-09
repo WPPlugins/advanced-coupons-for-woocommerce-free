@@ -20,7 +20,7 @@ export default function any_products_template(data: any, isDeals = false) {
  */
 function trigger_template(data: any) {
   const { quantity } = data;
-  const { bogo_instructions } = acfw_edit_coupon;
+  const { bogo_instructions, bogo_form_fields } = acfw_edit_coupon;
 
   return `
     <p class="instructions">${bogo_instructions.anyproducts_trigger}</p>
@@ -28,7 +28,9 @@ function trigger_template(data: any) {
       JSON.stringify(data)
     )}">
       <div class="trigger-field-row trigger-quantity-field-row">
-        <label for="any_products_trigger_qty">Trigger Quantity</label>
+        <label for="any_products_trigger_qty">${
+          bogo_form_fields.trigger_quantity
+        }</label>
         <input type="number" id="any_products_trigger_qty" class="condition-quantity" value="${
           quantity ?? "1"
         }" min="1" />

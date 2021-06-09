@@ -56,8 +56,6 @@
 
 /*! ./templates/product_category */
 
-/*! ./templates/same_products */
-
 /*! ./templates/specific_products */
 
 /*! ./templates/table_row */
@@ -159,10 +157,6 @@
 /*!**************************************************!*\
   !*** ./src/bogo_deals/templates/any_products.ts ***!
   \**************************************************/
-
-/*!***************************************************!*\
-  !*** ./src/bogo_deals/templates/same_products.ts ***!
-  \***************************************************/
 
 /*!*****************************************************!*\
   !*** ./src/bogo_deals/templates/placeholder_row.ts ***!
