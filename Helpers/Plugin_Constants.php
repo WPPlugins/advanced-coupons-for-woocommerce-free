@@ -30,40 +30,40 @@ class Plugin_Constants
     private static $_instance;
 
     // Plugin configuration constants
-    const TOKEN = 'acfwf';
-    const INSTALLED_VERSION = 'acfwf_installed_version';
-    const VERSION = '1.4.2';
-    const TEXT_DOMAIN = 'advanced-coupons-for-woocommerce-free';
+    const TOKEN               = 'acfwf';
+    const INSTALLED_VERSION   = 'acfwf_installed_version';
+    const VERSION             = '1.4.3';
+    const TEXT_DOMAIN         = 'advanced-coupons-for-woocommerce-free';
     const THEME_TEMPLATE_PATH = 'advanced-coupons-for-woocommerce-free';
-    const META_PREFIX = '_acfw_';
-    const PREMIUM_PLUGIN = 'advanced-coupons-for-woocommerce/advanced-coupons-for-woocommerce.php';
-    const LOYALTY_PLUGIN = 'loyalty-program-for-woocommerce/loyalty-program-for-woocommerce.php';
+    const META_PREFIX         = '_acfw_';
+    const PREMIUM_PLUGIN      = 'advanced-coupons-for-woocommerce/advanced-coupons-for-woocommerce.php';
+    const LOYALTY_PLUGIN      = 'loyalty-program-for-woocommerce/loyalty-program-for-woocommerce.php';
 
     // Notices
     const SHOW_GETTING_STARTED_NOTICE = 'acfwf_show_getting_started_notice';
-    const UPRADE_NOTICE_CRON = 'acfwf_upgrade_to_premium_cron';
-    const SHOW_UPGRADE_NOTICE = 'acfwf_show_upgrade_to_premium_notice';
-    const PROMOTE_WWS_NOTICE_CRON = 'acfwf_promote_wws_notice_cron';
-    const SHOW_PROMOTE_WWS_NOTICE = 'acfwf_show_promote_wws_notice';
-    const SHOW_REVIEW_REQUEST_NOTICE = 'acfwf_show_review_request_notice';
-    const NOTICES_CRON = 'acfwf_notices_cron';
+    const UPRADE_NOTICE_CRON          = 'acfwf_upgrade_to_premium_cron';
+    const SHOW_UPGRADE_NOTICE         = 'acfwf_show_upgrade_to_premium_notice';
+    const PROMOTE_WWS_NOTICE_CRON     = 'acfwf_promote_wws_notice_cron';
+    const SHOW_PROMOTE_WWS_NOTICE     = 'acfwf_show_promote_wws_notice';
+    const SHOW_REVIEW_REQUEST_NOTICE  = 'acfwf_show_review_request_notice';
+    const NOTICES_CRON                = 'acfwf_notices_cron';
 
     // WC Admin
     const REGISTER_WC_ADMIN_NOTE = 'acfwf_register_wc_admin_note';
-    const DISMISS_WC_ADMIN_NOTE = 'acfwf_dismiss_wc_admin_note';
+    const DISMISS_WC_ADMIN_NOTE  = 'acfwf_dismiss_wc_admin_note';
 
     // Coupon Meta Constants
-    const COUPON_USER_ROLES_RESTRICTION = 'acfw_coupon_user_roles_restriction';
-    const DISABLE_COUPON_URL = 'acfw_disable_coupon_url';
-    const COUPON_URL = 'acfw_coupon_url';
-    const COUPON_CODE_URL_OVERRIDE = 'acfw_coupon_code_url_override';
-    const CUSTOM_SUCCESS_MESSAGE = 'acfw_custom_success_message';
-    const ADD_FREE_PRODUCT_ON_COUPON_USE = 'acfw_add_free_product_on_coupon_use';
+    const COUPON_USER_ROLES_RESTRICTION   = 'acfw_coupon_user_roles_restriction';
+    const DISABLE_COUPON_URL              = 'acfw_disable_coupon_url';
+    const COUPON_URL                      = 'acfw_coupon_url';
+    const COUPON_CODE_URL_OVERRIDE        = 'acfw_coupon_code_url_override';
+    const CUSTOM_SUCCESS_MESSAGE          = 'acfw_custom_success_message';
+    const ADD_FREE_PRODUCT_ON_COUPON_USE  = 'acfw_add_free_product_on_coupon_use';
     const AFTER_APPLY_COUPON_REDIRECT_URL = 'ucfw_after_apply_coupon_redirect_url';
 
     // Coupon Categories Constants
-    const COUPON_CAT_TAXONOMY = 'shop_coupon_cat';
-    const DEFAULT_COUPON_CATEGORY = 'acfw_default_coupon_category';
+    const COUPON_CAT_TAXONOMY       = 'shop_coupon_cat';
+    const DEFAULT_COUPON_CATEGORY   = 'acfw_default_coupon_category';
     const DEFAULT_REDEEM_COUPON_CAT = 'acfw_default_redeemed_coupon_category';
 
     // Order Meta
@@ -78,44 +78,44 @@ class Plugin_Constants
 
     // Modules section
 
-    const URL_COUPONS_MODULE = 'acfw_url_coupons_module';
-    const SCHEDULER_MODULE = 'acfw_scheduler_module';
-    const ROLE_RESTRICT_MODULE = 'acfw_role_restrict_module';
+    const URL_COUPONS_MODULE     = 'acfw_url_coupons_module';
+    const SCHEDULER_MODULE       = 'acfw_scheduler_module';
+    const ROLE_RESTRICT_MODULE   = 'acfw_role_restrict_module';
     const CART_CONDITIONS_MODULE = 'acfw_cart_conditions_module';
-    const BOGO_DEALS_MODULE = 'acfw_bogo_deals_module';
+    const BOGO_DEALS_MODULE      = 'acfw_bogo_deals_module';
 
     // URL Coupons section
 
-    const COUPON_ENDPOINT = 'acfw_coupon_endpoint';
+    const COUPON_ENDPOINT                        = 'acfw_coupon_endpoint';
     const AFTER_APPLY_COUPON_REDIRECT_URL_GLOBAL = 'acfw_after_apply_coupon_redirect_url_global';
-    const INVALID_COUPON_REDIRECT_URL = 'acfw_invalid_coupon_redirect_url';
-    const HIDE_COUPON_UI_ON_CART_AND_CHECKOUT = 'acfw_hide_coupon_ui_on_cart_and_checkout';
-    const CUSTOM_SUCCESS_MESSAGE_GLOBAL = 'acfw_custom_success_message_global';
-    const CUSTOM_DISABLE_MESSAGE = 'acfw_custom_disable_message';
+    const INVALID_COUPON_REDIRECT_URL            = 'acfw_invalid_coupon_redirect_url';
+    const HIDE_COUPON_UI_ON_CART_AND_CHECKOUT    = 'acfw_hide_coupon_ui_on_cart_and_checkout';
+    const CUSTOM_SUCCESS_MESSAGE_GLOBAL          = 'acfw_custom_success_message_global';
+    const CUSTOM_DISABLE_MESSAGE                 = 'acfw_custom_disable_message';
 
     // Scheduler section
-    const SCHEDULER_START_ERROR_MESSAGE = 'acfw_scheduler_start_error_message';
+    const SCHEDULER_START_ERROR_MESSAGE  = 'acfw_scheduler_start_error_message';
     const SCHEDULER_EXPIRE_ERROR_MESSAGE = 'acfw_scheduler_expire_error_message';
 
     // Role restrictions section
     const ROLE_RESTRICTIONS_ERROR_MESSAGE = 'acfw_role_restrictions_error_message';
 
     // BOGO Deals section
-    const ADD_AS_DEAL_BTN_TEXT = 'acfw_add_as_deal_button_text';
-    const ADD_AS_DEAL_BTN_ALT = 'acfw_add_as_deal_button_alt';
+    const ADD_AS_DEAL_BTN_TEXT       = 'acfw_add_as_deal_button_text';
+    const ADD_AS_DEAL_BTN_ALT        = 'acfw_add_as_deal_button_alt';
     const HIDE_ADD_TO_CART_WHEN_DEAL = 'acfw_hide_add_to_cart_when_product_is_deal';
-    const BOGO_DEALS_NOTICE_MESSAGE = 'acfw_bogo_deals_notice_message';
+    const BOGO_DEALS_NOTICE_MESSAGE  = 'acfw_bogo_deals_notice_message';
     const BOGO_DEALS_NOTICE_BTN_TEXT = 'acfw_bogo_deals_notice_button_text';
-    const BOGO_DEALS_NOTICE_BTN_URL = 'acfw_bogo_deals_notice_button_url';
-    const BOGO_DEALS_NOTICE_TYPE = 'acfw_bogo_deals_notice_type';
-    const BOGO_DEALS_DEFAULT_VALUES = 'acfw_bogo_deals_default_values_set';
-    const BOGO_SELECT_DEALS_PAGE = 'acfw_bogo_create_select_deals_page';
+    const BOGO_DEALS_NOTICE_BTN_URL  = 'acfw_bogo_deals_notice_button_url';
+    const BOGO_DEALS_NOTICE_TYPE     = 'acfw_bogo_deals_notice_type';
+    const BOGO_DEALS_DEFAULT_VALUES  = 'acfw_bogo_deals_default_values_set';
+    const BOGO_SELECT_DEALS_PAGE     = 'acfw_bogo_create_select_deals_page';
 
     // Advance Usage Limits
     const USAGE_LIMITS_CRON = 'acfw_advanced_usage_limits_cron';
 
     // Cache options
-    const AUTO_APPLY_COUPONS = 'acfw_auto_apply_coupons';
+    const AUTO_APPLY_COUPONS       = 'acfw_auto_apply_coupons';
     const APPLY_NOTIFICATION_CACHE = 'acfw_apply_notifcation_cache';
 
     // Help Section
@@ -125,7 +125,7 @@ class Plugin_Constants
     const ACFW_REPORTS_TAB = 'acfw_reports';
 
     // Marketing
-    const WWP_PLUGIN_BASENAME = 'woocommerce-wholesale-prices/woocommerce-wholesale-prices.bootstrap.php';
+    const WWP_PLUGIN_BASENAME  = 'woocommerce-wholesale-prices/woocommerce-wholesale-prices.bootstrap.php';
     const WWPP_PLUGIN_BASENAME = 'woocommerce-wholesale-prices-premium/woocommerce-wholesale-prices-premium.bootstrap.php';
     const WWLC_PLUGIN_BASENAME = 'woocommerce-wholesale-lead-capture/woocommerce-wholesale-lead-capture.bootstrap.php';
     const WWOF_PLUGIN_BASENAME = 'woocommerce-wholesale-order-form/woocommerce-wholesale-order-form.bootstrap.php';
@@ -141,22 +141,22 @@ class Plugin_Constants
 
         // Path constants
         $this->_MAIN_PLUGIN_FILE_PATH = WP_PLUGIN_DIR . DIRECTORY_SEPARATOR . 'advanced-coupons-for-woocommerce-free' . DIRECTORY_SEPARATOR . 'advanced-coupons-for-woocommerce-free.php';
-        $this->_PLUGIN_DIR_PATH = plugin_dir_path($this->_MAIN_PLUGIN_FILE_PATH);
-        $this->_PLUGIN_DIR_URL = plugin_dir_url($this->_MAIN_PLUGIN_FILE_PATH);
-        $this->_PLUGIN_DIRNAME = plugin_basename(dirname($this->_MAIN_PLUGIN_FILE_PATH));
-        $this->_PLUGIN_BASENAME = plugin_basename($this->_MAIN_PLUGIN_FILE_PATH);
+        $this->_PLUGIN_DIR_PATH       = plugin_dir_path($this->_MAIN_PLUGIN_FILE_PATH);
+        $this->_PLUGIN_DIR_URL        = plugin_dir_url($this->_MAIN_PLUGIN_FILE_PATH);
+        $this->_PLUGIN_DIRNAME        = plugin_basename(dirname($this->_MAIN_PLUGIN_FILE_PATH));
+        $this->_PLUGIN_BASENAME       = plugin_basename($this->_MAIN_PLUGIN_FILE_PATH);
 
-        $this->_CSS_ROOT_URL = $this->_PLUGIN_DIR_URL . 'css/';
+        $this->_CSS_ROOT_URL    = $this->_PLUGIN_DIR_URL . 'css/';
         $this->_IMAGES_ROOT_URL = $this->_PLUGIN_DIR_URL . 'images/';
-        $this->_JS_ROOT_URL = $this->_PLUGIN_DIR_URL . 'js/';
+        $this->_JS_ROOT_URL     = $this->_PLUGIN_DIR_URL . 'js/';
 
-        $this->_JS_ROOT_PATH = $this->_PLUGIN_DIR_PATH . 'js/';
-        $this->_VIEWS_ROOT_PATH = $this->_PLUGIN_DIR_PATH . 'views/';
+        $this->_JS_ROOT_PATH        = $this->_PLUGIN_DIR_PATH . 'js/';
+        $this->_VIEWS_ROOT_PATH     = $this->_PLUGIN_DIR_PATH . 'views/';
         $this->_TEMPLATES_ROOT_PATH = $this->_PLUGIN_DIR_PATH . 'templates/';
-        $this->_LOGS_ROOT_PATH = $this->_PLUGIN_DIR_PATH . 'logs/';
+        $this->_LOGS_ROOT_PATH      = $this->_PLUGIN_DIR_PATH . 'logs/';
 
         $this->_THIRD_PARTY_PATH = $this->_PLUGIN_DIR_PATH . 'Models/Third_Party_Integrations/';
-        $this->_THIRD_PARTY_URL = $this->_PLUGIN_DIR_URL . 'Models/Third_Party_Integrations/';
+        $this->_THIRD_PARTY_URL  = $this->_PLUGIN_DIR_URL . 'Models/Third_Party_Integrations/';
 
         $this->_PREMIUM_PLUGIN_BASENAME = 'advanced-coupons-for-woocommerce' . DIRECTORY_SEPARATOR . 'advanced-coupons-for-woocommerce.php';
 

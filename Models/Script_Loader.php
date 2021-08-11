@@ -135,7 +135,7 @@ class Script_Loader implements Model_Interface
             ),
 
             // jQuery timepicker
-            'jquery-timepicker'         => array(
+            'acfw-jquery-timepicker'    => array(
                 'src'   => $this->_constants->JS_ROOT_URL() . 'lib/timepicker/jquery.timepicker.min.css',
                 'deps'  => array(),
                 'ver'   => Plugin_Constants::VERSION,
@@ -145,7 +145,7 @@ class Script_Loader implements Model_Interface
             // ACFW reports CSS
             'acfw-settings'             => array(
                 'src'   => $this->_constants->CSS_ROOT_URL() . 'acfw-settings.css',
-                'deps'  => array('jquery-timepicker'),
+                'deps'  => array('acfw-jquery-timepicker'),
                 'ver'   => Plugin_Constants::VERSION,
                 'media' => 'all',
             ),
@@ -179,7 +179,7 @@ class Script_Loader implements Model_Interface
             ),
 
             // jQuery timepicker
-            'jquery-timepicker'         => array(
+            'acfw-jquery-timepicker'    => array(
                 'src'    => $this->_constants->JS_ROOT_URL() . 'lib/timepicker/jquery.timepicker.min.js',
                 'deps'   => array('jquery'),
                 'ver'    => Plugin_Constants::VERSION,
@@ -189,7 +189,7 @@ class Script_Loader implements Model_Interface
             // ACFW Settings JS
             'acfw-settings'             => array(
                 'src'    => $this->_constants->JS_ROOT_URL() . 'acfw-settings.js',
-                'deps'   => array('jquery', 'jquery-ui-datepicker', 'jquery-timepicker'),
+                'deps'   => array('jquery', 'jquery-ui-datepicker', 'acfw-jquery-timepicker'),
                 'ver'    => Plugin_Constants::VERSION,
                 'footer' => true,
             ),

@@ -386,27 +386,35 @@ class WC_Admin_Notes implements Model_Interface, Initializable_Interface, Activa
      */
     private function _schedule_admin_notes()
     {
-
         // only run if WC Admin is active.
         if (!$this->_helper_functions->is_wc_admin_active()) {
             return;
         }
 
-        $data_store = \WC_Data_Store::load('admin-note');
+        /**
+         * We are wrapping this code with a try/catch block as some stores disable the admin notes WC feature.
+         * This is needed to prevent uncaught exception errors when the data store is invalid.
+         */
+        try {
+            $data_store = \WC_Data_Store::load('admin-note');
 
-        foreach ($this->_notes_data() as $name => $data) {
+            foreach ($this->_notes_data() as $name => $data) {
 
-            // if already scheduled, then skip.
-            if (wp_next_scheduled(Plugin_Constants::REGISTER_WC_ADMIN_NOTE, array($name))) {
-                continue;
+                // if already scheduled, then skip.
+                if (wp_next_scheduled(Plugin_Constants::REGISTER_WC_ADMIN_NOTE, array($name))) {
+                    continue;
+                }
+
+                $note_ids = $data_store->get_notes_with_name($name);
+
+                if (empty($note_ids) && $data['condition']) {
+                    wp_schedule_single_event(strtotime('+' . $data['days'] . " days"), Plugin_Constants::REGISTER_WC_ADMIN_NOTE, array($name));
+                }
+
             }
 
-            $note_ids = $data_store->get_notes_with_name($name);
-
-            if (empty($note_ids) && $data['condition']) {
-                wp_schedule_single_event(strtotime('+' . $data['days'] . " days"), Plugin_Constants::REGISTER_WC_ADMIN_NOTE, array($name));
-            }
-
+        } catch (\Exception $e) {
+            // do nothing.
         }
     }
 

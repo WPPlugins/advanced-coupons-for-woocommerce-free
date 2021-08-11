@@ -3,8 +3,8 @@ Contributors: jkohlbach, RymeraWebCo, Rymera01
 Donate link:
 Tags: woocommerce coupons, woocommerce bogo, woocommerce url coupons, advanced coupons, woocommerce coupon plugin
 Requires at least: 5.0
-Tested up to: 5.7
-Stable tag: 1.4.2
+Tested up to: 5.8
+Stable tag: 1.4.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -248,6 +248,13 @@ Thanks,
 Josh Kohlbach
 
 == Changelog ==
+
+= 1.4.3 =
+* Improvement: Make WC install link more obvious on plugin missing dependency notice
+* Bug Fix: Rename jQuery timepicker javascript handle to prevent conflicts
+* Bug Fix: Site Crashing when updating ACFWF for stores that have disabled WC admin notes
+* Bug Fix: PHP Log occurs when multilpe bogo deals added with discounted and no discount
+* Bug Fix: Set the in_array to strict mode for the code for preventing default coupon category deletion
 
 = 1.4.2 =
 * Bug Fix: Multiple BOGO notification messages when WooCommerce Stripe Gateway enabled

@@ -487,22 +487,18 @@ class API_Settings implements Model_Interface
      */
     public function check_if_valid_request($request)
     {
-
         $headers = $request->get_headers();
 
-        // Make sure headers are set and necessary data are present
-        if (!isset($headers) || !is_array($headers) || !isset($headers['referer']) || !isset($headers['x_wp_nonce'])) {
-            return new \WP_Error('rest_forbidden_context', __('Sorry, you are not allowed to access this api endpoint', 'advanced-coupons-for-woocommerce-free'), array('status' => \rest_authorization_required_code()));
-        }
+        if (isset($headers['x_wp_nonce']) || apply_filters('acfwf_restrict_api_access_to_site_only', false, $headers, $request)) {
 
-        // We only allow requests originating from our own site
-        if (strpos($headers['referer'][0], \get_site_url()) !== 0) {
-            return new \WP_Error('rest_forbidden_context', __('Sorry, you are not allowed to access this api endpoint', 'advanced-coupons-for-woocommerce-free'), array('status' => \rest_authorization_required_code()));
-        }
+            if (
+                !is_array($headers) || !isset($headers['referer']) || // Make sure headers are set and necessary data are present
+                strpos($headers['referer'][0], \get_site_url()) !== 0 || // We only allow requests originating from our own site
+                !\wp_verify_nonce($headers['x_wp_nonce'][0], 'wp_rest') // We verify the REST API nonce
+            ) {
+                return new \WP_Error('rest_forbidden_context', __('Sorry, you are not allowed to access this api endpoint', 'advanced-coupons-for-woocommerce-free'), array('status' => \rest_authorization_required_code()));
+            }
 
-        // We verify the REST API nonce
-        if (!\wp_verify_nonce($headers['x_wp_nonce'][0], 'wp_rest')) {
-            return new \WP_Error('rest_forbidden_context', __('Sorry, you are not allowed to access this api endpoint', 'advanced-coupons-for-woocommerce-free'), array('status' => \rest_authorization_required_code()));
         }
 
         return true;

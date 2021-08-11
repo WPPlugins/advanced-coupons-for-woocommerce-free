@@ -4,13 +4,13 @@
  * Plugin Name: Advanced Coupons for WooCommerce Free
  * Plugin URI: https://advancedcouponsplugin.com
  * Description: Advanced Coupons for WooCommerce (Free Version) gives WooCommerce store owners extra coupon features so they can market their stores better.
- * Version: 1.4.2
+ * Version: 1.4.3
  * Author: Rymera Web Co
  * Author URI: https://rymera.com.au
  * Requires at least: 5.2
  * Tested up to: 5.7.2
  * WC requires at least: 4.0
- * WC tested up to: 5.4
+ * WC tested up to: 5.5
  *
  * Text Domain: advanced-coupons-for-woocommerce-free
  * Domain Path: /languages/
@@ -178,8 +178,8 @@ class ACFWF extends Abstract_Main_Plugin_Class
         if (!is_plugin_active('woocommerce/woocommerce.php')) {
 
             $this->failed_dependencies[] = array(
-                'plugin-key' => 'woocommerce',
-                'plugin-name' => 'WooCommerce', // We don't translate this coz this is the plugin name
+                'plugin-key'       => 'woocommerce',
+                'plugin-name'      => 'WooCommerce', // We don't translate this coz this is the plugin name
                 'plugin-base-name' => 'woocommerce/woocommerce.php',
             );
         }
@@ -247,23 +247,20 @@ class ACFWF extends Abstract_Main_Plugin_Class
                 $failed_dep_plugin_file = trailingslashit(WP_PLUGIN_DIR) . plugin_basename($failed_dependency['plugin-base-name']);
 
                 if (file_exists($failed_dep_plugin_file)) {
-                    $failed_dep_install_text = '<a href="' . wp_nonce_url('plugins.php?action=activate&amp;plugin=' . $failed_dependency['plugin-base-name'] . '&amp;plugin_status=all&amp;s', 'activate-plugin_' . $failed_dependency['plugin-base-name']) . '" title="' . __('Activate this plugin', 'advanced-coupons-for-woocommerce-free') . '" class="edit">' . __('Click here to activate &rarr;', 'advanced-coupons-for-woocommerce-free') . '</a>';
+                    $failed_dep_install_text = '<a class="action-button" href="' . wp_nonce_url('plugins.php?action=activate&amp;plugin=' . $failed_dependency['plugin-base-name'] . '&amp;plugin_status=all&amp;s', 'activate-plugin_' . $failed_dependency['plugin-base-name']) . '" title="' . __('Activate this plugin', 'advanced-coupons-for-woocommerce-free') . '" class="edit">' . __('Click here to activate &rarr;', 'advanced-coupons-for-woocommerce-free') . '</a>';
+                    $failed_dep_install_text .= '<span class="plugin-detected"><em>' . __('Plugin detected', 'advanced-coupons-for-woocommerce-free') . '</em></span>';
                 } else {
-                    $failed_dep_install_text = '<a href="' . wp_nonce_url('update.php?action=install-plugin&amp;plugin=' . $failed_dependency['plugin-key'], 'install-plugin_' . $failed_dependency['plugin-key']) . '" title="' . __('Install this plugin', 'advanced-coupons-for-woocommerce-free') . '">' . __('Click here to install from WordPress.org repo &rarr;', 'advanced-coupons-for-woocommerce-free') . '</a>';
+                    $failed_dep_install_text = '<a class="action-button" href="' . wp_nonce_url('update.php?action=install-plugin&amp;plugin=' . $failed_dependency['plugin-key'], 'install-plugin_' . $failed_dependency['plugin-key']) . '" title="' . __('Install this plugin', 'advanced-coupons-for-woocommerce-free') . '">' . __('Click here to install from WordPress.org repo &rarr;', 'advanced-coupons-for-woocommerce-free') . '</a>';
                 }
 
-                $admin_notice_msg .= sprintf(__('<br/>Please ensure you have the <a href="%1$s" target="_blank">%2$s</a> plugin installed and activated.<br/>', 'advanced-coupons-for-woocommerce-free'), 'http://wordpress.org/plugins/' . $failed_dependency['plugin-key'] . '/', $failed_dependency['plugin-name']);
-                $admin_notice_msg .= $failed_dep_install_text . '<br/>';
-            }?>
+                $admin_notice_msg .= sprintf(__('<p>Please ensure you have the <a href="%1$s" target="_blank">%2$s</a> plugin installed and activated.<br/></p>', 'advanced-coupons-for-woocommerce-free'), 'http://wordpress.org/plugins/' . $failed_dependency['plugin-key'] . '/', $failed_dependency['plugin-name']);
+                $admin_notice_msg .= sprintf('<p class="action-wrap">%s</p>', $failed_dep_install_text);
+            }
 
-            <div class="notice notice-error">
-                <p>
-                    <?php _e('<b>Advanced Coupons for WooCommerce Free</b> plugin missing dependency.<br/>', 'advanced-coupons-for-woocommerce-free');?>
-                    <?php echo $admin_notice_msg; ?>
-                </p>
-            </div>
+            $acfw_logo = $this->Plugin_Constants->IMAGES_ROOT_URL() . 'acfw-logo.png';
 
-<?php }
+            include $this->Plugin_Constants->VIEWS_ROOT_PATH() . 'notices/view-acfwp-failed-dependancy-notice.php';
+        }
     }
 
     /**
@@ -323,22 +320,22 @@ class ACFWF extends Abstract_Main_Plugin_Class
     {
         global $wp;
 
-        $images_url = $this->Plugin_Constants->IMAGES_ROOT_URL();
+        $images_url     = $this->Plugin_Constants->IMAGES_ROOT_URL();
         $deactivate_url = wp_nonce_url('plugins.php?action=deactivate&amp;plugin=' . Plugin_Constants::PREMIUM_PLUGIN . '&amp;plugin_status=all&amp;s', 'deactivate-plugin_' . Plugin_Constants::PREMIUM_PLUGIN);
 
         if (is_multisite()) {
 
-            $current_url = add_query_arg($wp->query_string, '?', network_home_url($wp->request));
-            $update_url = wp_nonce_url($current_url . 'wp-admin/network/update.php?action=upgrade-plugin&plugin=' . Plugin_Constants::PREMIUM_PLUGIN, 'upgrade-plugin_' . Plugin_Constants::PREMIUM_PLUGIN);
-            $update_data = get_site_option('acfw_option_update_data');
-            $license_key = get_site_option('acfw_slmw_license_key');
+            $current_url       = add_query_arg($wp->query_string, '?', network_home_url($wp->request));
+            $update_url        = wp_nonce_url($current_url . 'wp-admin/network/update.php?action=upgrade-plugin&plugin=' . Plugin_Constants::PREMIUM_PLUGIN, 'upgrade-plugin_' . Plugin_Constants::PREMIUM_PLUGIN);
+            $update_data       = get_site_option('acfw_option_update_data');
+            $license_key       = get_site_option('acfw_slmw_license_key');
             $is_license_active = get_site_option('acfw_license_activated') === 'yes';
-            $deactivate_url = is_plugin_active_for_network(Plugin_Constants::PREMIUM_PLUGIN) ? wp_nonce_url($current_url . 'wp-admin/network/plugins.php?action=deactivate&amp;plugin=' . Plugin_Constants::PREMIUM_PLUGIN . '&amp;plugin_status=all&amp;s', 'deactivate-plugin_' . $plugin_basename) : $deactivate_url;
+            $deactivate_url    = is_plugin_active_for_network(Plugin_Constants::PREMIUM_PLUGIN) ? wp_nonce_url($current_url . 'wp-admin/network/plugins.php?action=deactivate&amp;plugin=' . Plugin_Constants::PREMIUM_PLUGIN . '&amp;plugin_status=all&amp;s', 'deactivate-plugin_' . $plugin_basename) : $deactivate_url;
         } else {
 
-            $update_url = wp_nonce_url('update.php?action=upgrade-plugin&plugin=' . Plugin_Constants::PREMIUM_PLUGIN, 'upgrade-plugin_' . Plugin_Constants::PREMIUM_PLUGIN);
-            $update_data = get_option('acfw_option_update_data');
-            $license_key = get_option('acfw_slmw_license_key');
+            $update_url        = wp_nonce_url('update.php?action=upgrade-plugin&plugin=' . Plugin_Constants::PREMIUM_PLUGIN, 'upgrade-plugin_' . Plugin_Constants::PREMIUM_PLUGIN);
+            $update_data       = get_option('acfw_option_update_data');
+            $license_key       = get_option('acfw_slmw_license_key');
             $is_license_active = get_option('acfw_license_activated') === 'yes';
         }
 
@@ -432,25 +429,25 @@ class ACFWF extends Abstract_Main_Plugin_Class
     private function _initialize_plugin_components()
     {
         // modules
-        $url_coupons = URL_Coupons::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
+        $url_coupons      = URL_Coupons::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
         $role_restriction = Role_Restrictions::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
-        $cart_conditions = Cart_Conditions::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
-        $settings = Admin_App::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
-        $edit_coupon = Edit_Coupon::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions, $cart_conditions);
-        $bogo_admin = BOGO_Admin::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
-        $bogo_frontend = BOGO_Frontend::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
-        $notices = Notices::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
-        $upsell = Upsell::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
-        $admin_notes = WC_Admin_Notes::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
-        $order_details = Order_Details::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
+        $cart_conditions  = Cart_Conditions::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
+        $settings         = Admin_App::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
+        $edit_coupon      = Edit_Coupon::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions, $cart_conditions);
+        $bogo_admin       = BOGO_Admin::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
+        $bogo_frontend    = BOGO_Frontend::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
+        $notices          = Notices::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
+        $upsell           = Upsell::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
+        $admin_notes      = WC_Admin_Notes::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
+        $order_details    = Order_Details::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
 
         // third party integration
         $currency_switcher = Currency_Switcher::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
         WPML_Support::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
 
         // boostrap args
-        $initiables = array($cart_conditions, $edit_coupon, $bogo_admin, $notices, $upsell, $admin_notes);
-        $activatables = array($edit_coupon, $notices, $admin_notes);
+        $initiables     = array($cart_conditions, $edit_coupon, $bogo_admin, $notices, $upsell, $admin_notes);
+        $activatables   = array($edit_coupon, $notices, $admin_notes);
         $deactivatables = array();
 
         Bootstrap::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions, $activatables, $initiables, $deactivatables);

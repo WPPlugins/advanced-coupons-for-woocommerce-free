@@ -101,7 +101,6 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
      */
     public function __construct(Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions, Cart_Conditions $cart_conditions)
     {
-
         $this->_constants        = $constants;
         $this->_helper_functions = $helper_functions;
         $this->_cart_conditions  = $cart_conditions;
@@ -126,7 +125,6 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
      */
     public static function get_instance(Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions, Cart_Conditions $cart_conditions)
     {
-
         if (!self::$_instance instanceof self) {
             self::$_instance = new self($main_plugin, $constants, $helper_functions, $cart_conditions);
         }
@@ -146,7 +144,6 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
      */
     public function get_shared_advanced_coupon($coupon_id)
     {
-
         if (is_object($this->_advanced_coupon) && $this->_advanced_coupon->get_id() == $coupon_id) {
             return $this->_advanced_coupon;
         }
@@ -171,7 +168,6 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
      */
     public function override_coupon_categories_parent_file($parent_file)
     {
-
         $screen = get_current_screen();
 
         $post_type = $screen->post_type;
@@ -196,7 +192,6 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
      */
     public function add_coupon_admin_menus()
     {
-
         global $submenu;
 
         // if woocommerce menu is present for current user then don't proceed.
@@ -321,7 +316,6 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
      */
     public function url_coupons_admin_data_tab($coupon_data_tabs)
     {
-
         $coupon_data_tabs['acfw_url_coupon'] = array(
             'label'  => __('URL Coupons', 'advanced-coupons-for-woocommerce-free'),
             'target' => 'acfw_url_coupon',
@@ -341,7 +335,6 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
      */
     public function url_coupons_admin_data_panel($coupon_id)
     {
-
         $panel_id    = 'acfw_url_coupon';
         $coupon      = $this->get_shared_advanced_coupon($coupon_id);
         $url_warning = $this->_get_special_symbols_warning_text($coupon);
@@ -439,7 +432,6 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
      */
     private function _get_special_symbols_warning_text($coupon)
     {
-
         if (!preg_match('/[\'!^£$%&*()}{@#~?><>,|=_+¬]/', $coupon->get_code()) || $coupon->get_advanced_prop('code_url_override')) {
             return '';
         }
@@ -467,7 +459,6 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
      */
     public function role_restriction_admin_data_tab($coupon_data_tabs)
     {
-
         $coupon_data_tabs['acfw_role_restrictions'] = array(
             'label'  => __('Role Restrictions', 'advanced-coupons-for-woocommerce-free'),
             'target' => 'acfw_role_restrictions',
@@ -487,7 +478,6 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
      */
     public function role_restriction_admin_data_panel($coupon_id)
     {
-
         $panel_id           = 'acfw_role_restrictions';
         $coupon             = $this->get_shared_advanced_coupon($coupon_id);
         $additional_classes = 'toggle-enable-fields';
@@ -570,7 +560,6 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
      */
     public function register_cart_conditions_metabox($post_type, $post)
     {
-
         if ('shop_coupon' !== $post_type) {
             return;
         }
@@ -595,7 +584,6 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
      */
     public function cart_conditions_admin_data_panel($post)
     {
-
         $coupon_id             = $post->ID;
         $panel_id              = 'acfw_cart_conditions';
         $coupon                = $this->get_shared_advanced_coupon($coupon_id);
@@ -635,7 +623,6 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
      */
     public function bogo_deals_admin_data_tab($coupon_data_tabs)
     {
-
         $coupon_data_tabs['acfw_bogo_deals'] = array(
             'label'  => __('BOGO Deals', 'advanced-coupons-for-woocommerce-free'),
             'target' => 'acfw_bogo_deals',
@@ -655,7 +642,6 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
      */
     public function bogo_deals_admin_data_panel($coupon_id)
     {
-
         $panel_id        = 'acfw_bogo_deals';
         $coupon          = $this->get_shared_advanced_coupon($coupon_id);
         $bogo_deals      = $coupon->get_formatted_bogo_deals_edit();
@@ -713,7 +699,6 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
      */
     public function save_url_coupons_data($coupon_id)
     {
-
         if (!$this->_helper_functions->check_if_valid_save_post_action($coupon_id, 'shop_coupon')) {
             return;
         }
@@ -821,7 +806,6 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
      */
     public function acfw_multiselect_field($args)
     {
-
         global $thepostid, $post;
 
         $thepostid = empty($thepostid) ? $post->ID : $thepostid;
@@ -891,7 +875,6 @@ foreach ($field['options'] as $key => $value) {
      */
     private function _register_coupon_category_taxonomy()
     {
-
         $labels = array(
             'name'                       => _x('Coupon Categories', 'Taxonomy General Name', 'advanced-coupons-for-woocommerce-free'),
             'singular_name'              => _x('Coupon Category', 'Taxonomy Singular Name', 'advanced-coupons-for-woocommerce-free'),
@@ -962,7 +945,6 @@ foreach ($field['options'] as $key => $value) {
      */
     private function _get_default_category()
     {
-
         if (!$this->_default_category || !is_a($this->_default_category, 'WP_Term')) {
 
             $category                = (int) get_option(Plugin_Constants::DEFAULT_COUPON_CATEGORY);
@@ -982,7 +964,6 @@ foreach ($field['options'] as $key => $value) {
      */
     private function _save_with_default_coupon_category($coupon_id)
     {
-
         if (get_the_terms($coupon_id, Plugin_Constants::COUPON_CAT_TAXONOMY)) {
             return;
         }
@@ -1016,7 +997,6 @@ foreach ($field['options'] as $key => $value) {
      */
     public function coupon_category_row_actions($actions, $term)
     {
-
         $default_term_id = (int) get_option(Plugin_Constants::DEFAULT_COUPON_CATEGORY);
 
         if ($default_term_id === $term->term_id) {
@@ -1034,7 +1014,6 @@ foreach ($field['options'] as $key => $value) {
      */
     public function remove_bulk_checkbox_default_category()
     {
-
         $screen = get_current_screen();
         if ('edit-shop_coupon_cat' !== $screen->id) {
             return;
@@ -1066,12 +1045,11 @@ foreach ($field['options'] as $key => $value) {
      */
     public function prevent_default_category_term_delete($capabilities, $caps, $args)
     {
-
-        if (in_array('delete_term', $args)) {
+        if (in_array('delete_term', $args, true)) {
 
             $default_cat = (int) get_option(Plugin_Constants::DEFAULT_COUPON_CATEGORY);
 
-            if (in_array($default_cat, $args)) {
+            if (in_array($default_cat, $args, true)) {
                 foreach ((array) $caps as $cap) {
                     unset($capabilities[$cap]);
                 }
@@ -1093,7 +1071,6 @@ foreach ($field['options'] as $key => $value) {
      */
     public function add_coupon_list_category_column($columns)
     {
-
         $columns['coupon_categories'] = __('Categories', 'advanced-coupons-for-woocommerce-free');
 
         return $columns;

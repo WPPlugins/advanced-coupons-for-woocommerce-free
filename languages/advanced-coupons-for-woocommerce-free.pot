@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Advanced Coupons for WooCommerce\n"
-"POT-Creation-Date: 2021-06-09 08:20+0800\n"
+"POT-Creation-Date: 2021-07-15 12:02+0800\n"
 "PO-Revision-Date: 2016-11-11 14:38+0800\n"
 "Last-Translator: \n"
 "Language-Team: Rymera Web Co <support@advancedcouponsplugin.com>\n"
@@ -42,7 +42,7 @@ msgstr ""
 msgid "About"
 msgstr ""
 
-#: Models/Admin_App.php:181 Models/Admin_App.php:236 Models/Edit_Coupon.php:258
+#: Models/Admin_App.php:181 Models/Admin_App.php:236 Models/Edit_Coupon.php:253
 #: Models/Objects/ACFW_Settings.php:60
 msgid "Advanced Coupons"
 msgstr ""
@@ -52,21 +52,21 @@ msgid ""
 "Adjust the global settings options for Advanced Coupons for WooCommerce."
 msgstr ""
 
-#: Models/Admin_App.php:242 Models/Edit_Coupon.php:221
+#: Models/Admin_App.php:242 Models/Edit_Coupon.php:216
 #: views/orders/order-preview-popup-coupons-list.php:7
 msgid "Coupons"
 msgstr ""
 
-#: Models/Admin_App.php:246 Models/Edit_Coupon.php:232
+#: Models/Admin_App.php:246 Models/Edit_Coupon.php:227
 msgid "All Coupons"
 msgstr ""
 
-#: Models/Admin_App.php:250 Models/Edit_Coupon.php:240
+#: Models/Admin_App.php:250 Models/Edit_Coupon.php:235
 msgid "Add New"
 msgstr ""
 
-#: Models/Admin_App.php:254 Models/Edit_Coupon.php:248
-#: Models/Edit_Coupon.php:896 Models/Edit_Coupon.php:898
+#: Models/Admin_App.php:254 Models/Edit_Coupon.php:243
+#: Models/Edit_Coupon.php:879 Models/Edit_Coupon.php:881
 msgid "Coupon Categories"
 msgstr ""
 
@@ -299,13 +299,13 @@ msgstr ""
 msgid "Activate Plugin"
 msgstr ""
 
-#: Models/BOGO/Admin.php:198 Models/Edit_Coupon.php:679
+#: Models/BOGO/Admin.php:198 Models/Edit_Coupon.php:665
 #: Models/Objects/ACFW_Settings.php:303
 msgid "Your current cart is eligible to redeem deals"
 msgstr ""
 
 #: Models/BOGO/Admin.php:202 Models/BOGO/Frontend.php:362
-#: Models/Edit_Coupon.php:680 Models/Objects/ACFW_Settings.php:311
+#: Models/Edit_Coupon.php:666 Models/Objects/ACFW_Settings.php:311
 msgid "View Deals"
 msgstr ""
 
@@ -344,7 +344,7 @@ msgstr ""
 msgid "[Slug: %s] %s"
 msgstr ""
 
-#: Models/Cart_Conditions.php:595 Models/Edit_Coupon.php:608
+#: Models/Cart_Conditions.php:595 Models/Edit_Coupon.php:596
 msgid "Your current cart hasn't met the conditions set for this coupon."
 msgstr ""
 
@@ -360,7 +360,7 @@ msgstr ""
 msgid "Select product categories"
 msgstr ""
 
-#: Models/Cart_Conditions.php:710 Models/Edit_Coupon.php:1097
+#: Models/Cart_Conditions.php:710 Models/Edit_Coupon.php:1074
 msgid "Categories"
 msgstr ""
 
@@ -410,68 +410,68 @@ msgstr ""
 msgid "Cart Subtotal (%s)"
 msgstr ""
 
-#: Models/Edit_Coupon.php:303
+#: Models/Edit_Coupon.php:298
 msgid ""
 "Edit_Coupon::add_coupons_list_in_order_preview_popup method is now "
 "deprecated. Please use Order_Details::"
 "add_coupons_list_in_order_preview_popup method instead."
 msgstr ""
 
-#: Models/Edit_Coupon.php:326 Models/Edit_Coupon.php:348
+#: Models/Edit_Coupon.php:320 Models/Edit_Coupon.php:341
 #: Models/Objects/ACFW_Settings.php:103 Models/Objects/ACFW_Settings.php:223
 #: Models/Objects/ACFW_Settings.php:404 Models/REST_API/API_Settings.php:437
 msgid "URL Coupons"
 msgstr ""
 
-#: Models/Edit_Coupon.php:349
+#: Models/Edit_Coupon.php:342
 #, php-format
 msgid "<a href=\"%s\" target=\"_blank\">Learn more.</a>"
 msgstr ""
 
-#: Models/Edit_Coupon.php:355
+#: Models/Edit_Coupon.php:348
 msgid "Disable Coupon URL"
 msgstr ""
 
-#: Models/Edit_Coupon.php:356
+#: Models/Edit_Coupon.php:349
 msgid ""
 "When checked, it disables the coupon url functionality for the current "
 "coupon."
 msgstr ""
 
-#: Models/Edit_Coupon.php:365
+#: Models/Edit_Coupon.php:358
 msgid "Coupon URL"
 msgstr ""
 
-#: Models/Edit_Coupon.php:366
+#: Models/Edit_Coupon.php:359
 msgid ""
 "<br>Visitors to this link will have the coupon code applied to their cart "
 "automatically."
 msgstr ""
 
-#: Models/Edit_Coupon.php:377
+#: Models/Edit_Coupon.php:370
 msgid "Code URL Override"
 msgstr ""
 
-#: Models/Edit_Coupon.php:378
+#: Models/Edit_Coupon.php:371
 msgid ""
 "Customize the coupon code on the coupon url. Leave blank to disable feature."
 msgstr ""
 
-#: Models/Edit_Coupon.php:389
+#: Models/Edit_Coupon.php:382
 msgid "Force Apply"
 msgstr ""
 
-#: Models/Edit_Coupon.php:390
+#: Models/Edit_Coupon.php:383
 msgid ""
 "When checked, the coupon will be forcefully applied by removing all auto-"
 "applied coupons that is set to be excluded with this coupon."
 msgstr ""
 
-#: Models/Edit_Coupon.php:399
+#: Models/Edit_Coupon.php:392
 msgid "Redirect To URL"
 msgstr ""
 
-#: Models/Edit_Coupon.php:400
+#: Models/Edit_Coupon.php:393
 msgid ""
 "This will redirect the user to the provided URL after it has been attempted "
 "to be applied. You can also pass query args to the URL for the following "
@@ -481,205 +481,205 @@ msgid ""
 "message if there is one."
 msgstr ""
 
-#: Models/Edit_Coupon.php:412
+#: Models/Edit_Coupon.php:405
 msgid "Custom Success Message"
 msgstr ""
 
-#: Models/Edit_Coupon.php:413
+#: Models/Edit_Coupon.php:406
 msgid ""
 "Message that will be displayed when a coupon has been applied successfully. "
 "Leave blank to use the default message."
 msgstr ""
 
-#: Models/Edit_Coupon.php:417 Models/Objects/ACFW_Settings.php:443
+#: Models/Edit_Coupon.php:410 Models/Objects/ACFW_Settings.php:443
 #: Models/URL_Coupons.php:185
 msgid "Coupon applied successfully"
 msgstr ""
 
-#: Models/Edit_Coupon.php:449
+#: Models/Edit_Coupon.php:441
 msgid ""
 "<strong>Warning:</strong> The URL for this coupon may not work as it "
 "contains special symbols. Please remove it from the coupon code or use the "
 "code override field below."
 msgstr ""
 
-#: Models/Edit_Coupon.php:472 Models/Edit_Coupon.php:494
+#: Models/Edit_Coupon.php:463 Models/Edit_Coupon.php:484
 #: Models/Objects/ACFW_Settings.php:99 Models/Objects/ACFW_Settings.php:231
 #: Models/REST_API/API_Settings.php:430
 msgid "Role Restrictions"
 msgstr ""
 
-#: Models/Edit_Coupon.php:502
+#: Models/Edit_Coupon.php:492
 msgid "Enable role restrictions"
 msgstr ""
 
-#: Models/Edit_Coupon.php:503
+#: Models/Edit_Coupon.php:493
 msgid ""
 "When checked, will enable role restrictions check when coupon is applied"
 msgstr ""
 
-#: Models/Edit_Coupon.php:512
+#: Models/Edit_Coupon.php:502
 msgid "Type"
 msgstr ""
 
-#: Models/Edit_Coupon.php:513
+#: Models/Edit_Coupon.php:503
 msgid ""
 "The type of implementation for this restriction. Select \"allowed\" to allow "
 "coupon only to users under the selected roles. Select \"disallowed\" to only "
 "allow coupon to users that don't fall under the selected roles."
 msgstr ""
 
-#: Models/Edit_Coupon.php:517
+#: Models/Edit_Coupon.php:507
 msgid "Allowed"
 msgstr ""
 
-#: Models/Edit_Coupon.php:518
+#: Models/Edit_Coupon.php:508
 msgid "Disallowed"
 msgstr ""
 
-#: Models/Edit_Coupon.php:529
+#: Models/Edit_Coupon.php:519
 msgid "User Roles"
 msgstr ""
 
-#: Models/Edit_Coupon.php:530
+#: Models/Edit_Coupon.php:520
 msgid ""
 "The user roles that should/shouldn't have access to this coupon. Make sure "
 "you include admin and shop manager roles if you want them to be able to test "
 "this coupon. Guests are defined as logged out users."
 msgstr ""
 
-#: Models/Edit_Coupon.php:542
+#: Models/Edit_Coupon.php:532
 msgid "Invalid role error message"
 msgstr ""
 
-#: Models/Edit_Coupon.php:543
+#: Models/Edit_Coupon.php:533
 msgid ""
 "The message that should be displayed to users if they are not allowed to "
 "apply this coupon."
 msgstr ""
 
-#: Models/Edit_Coupon.php:546 Models/Objects/ACFW_Settings.php:495
+#: Models/Edit_Coupon.php:536 Models/Objects/ACFW_Settings.php:495
 #: Models/Role_Restrictions.php:150
 msgid "You are not allowed to use this coupon."
 msgstr ""
 
-#: Models/Edit_Coupon.php:580 Models/Objects/ACFW_Settings.php:239
+#: Models/Edit_Coupon.php:569 Models/Objects/ACFW_Settings.php:239
 msgid "Cart Conditions"
 msgstr ""
 
-#: Models/Edit_Coupon.php:640 Models/Objects/ACFW_Settings.php:95
+#: Models/Edit_Coupon.php:627 Models/Objects/ACFW_Settings.php:95
 #: Models/Objects/ACFW_Settings.php:247 Models/Objects/ACFW_Settings.php:291
 #: Models/REST_API/API_Settings.php:423
 msgid "BOGO Deals"
 msgstr ""
 
-#: Models/Edit_Coupon.php:673 Models/Objects/ACFW_Settings.php:328
+#: Models/Edit_Coupon.php:659 Models/Objects/ACFW_Settings.php:328
 msgid "Info"
 msgstr ""
 
-#: Models/Edit_Coupon.php:674 Models/Objects/ACFW_Settings.php:329
+#: Models/Edit_Coupon.php:660 Models/Objects/ACFW_Settings.php:329
 msgid "Success"
 msgstr ""
 
-#: Models/Edit_Coupon.php:675 Models/Objects/ACFW_Settings.php:330
+#: Models/Edit_Coupon.php:661 Models/Objects/ACFW_Settings.php:330
 msgid "Error"
 msgstr ""
 
-#: Models/Edit_Coupon.php:686
+#: Models/Edit_Coupon.php:672
 msgid ""
 "Specific Product/s – good for straight forward deals where only one, non-"
 "variable product is involved"
 msgstr ""
 
-#: Models/Edit_Coupon.php:690 Models/Edit_Coupon.php:694
+#: Models/Edit_Coupon.php:676 Models/Edit_Coupon.php:680
 msgid "Specific Product/s"
 msgstr ""
 
-#: Models/Edit_Coupon.php:897
+#: Models/Edit_Coupon.php:880
 msgid "Coupon Category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:899
+#: Models/Edit_Coupon.php:882
 msgid "All Categories"
 msgstr ""
 
-#: Models/Edit_Coupon.php:900
+#: Models/Edit_Coupon.php:883
 msgid "Parent Category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:901
+#: Models/Edit_Coupon.php:884
 msgid "Parent Category:"
 msgstr ""
 
-#: Models/Edit_Coupon.php:902
+#: Models/Edit_Coupon.php:885
 msgid "New Category Name"
 msgstr ""
 
-#: Models/Edit_Coupon.php:903
+#: Models/Edit_Coupon.php:886
 msgid "Add New Category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:904
+#: Models/Edit_Coupon.php:887
 msgid "Edit Category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:905
+#: Models/Edit_Coupon.php:888
 msgid "Update Category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:906
+#: Models/Edit_Coupon.php:889
 msgid "View Category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:907
+#: Models/Edit_Coupon.php:890
 msgid "Separate categories with commas"
 msgstr ""
 
-#: Models/Edit_Coupon.php:908
+#: Models/Edit_Coupon.php:891
 msgid "Add or remove categories"
 msgstr ""
 
-#: Models/Edit_Coupon.php:909
+#: Models/Edit_Coupon.php:892
 msgid "Choose from the most used"
 msgstr ""
 
-#: Models/Edit_Coupon.php:910
+#: Models/Edit_Coupon.php:893
 msgid "Popular Categories"
 msgstr ""
 
-#: Models/Edit_Coupon.php:911
+#: Models/Edit_Coupon.php:894
 msgid "Search Categories"
 msgstr ""
 
-#: Models/Edit_Coupon.php:912
+#: Models/Edit_Coupon.php:895
 msgid "Not Found"
 msgstr ""
 
-#: Models/Edit_Coupon.php:913
+#: Models/Edit_Coupon.php:896
 msgid "No categories"
 msgstr ""
 
-#: Models/Edit_Coupon.php:914
+#: Models/Edit_Coupon.php:897
 msgid "Categories list"
 msgstr ""
 
-#: Models/Edit_Coupon.php:915
+#: Models/Edit_Coupon.php:898
 msgid "Categories list navigation"
 msgstr ""
 
-#: Models/Edit_Coupon.php:995 Models/Edit_Coupon.php:1188
+#: Models/Edit_Coupon.php:976 Models/Edit_Coupon.php:1165
 msgid "Uncategorized"
 msgstr ""
 
-#: Models/Edit_Coupon.php:1160 Models/Objects/ACFW_Settings.php:373
+#: Models/Edit_Coupon.php:1137 Models/Objects/ACFW_Settings.php:373
 msgid "Select a category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:1244 Models/Edit_Coupon.php:1249
+#: Models/Edit_Coupon.php:1221 Models/Edit_Coupon.php:1226
 msgid "Clone Coupon"
 msgstr ""
 
-#: Models/Edit_Coupon.php:1267
+#: Models/Edit_Coupon.php:1244
 msgid "Clone"
 msgstr ""
 
@@ -918,12 +918,11 @@ msgstr ""
 msgid "Sorry, you are not allowed to edit settings options."
 msgstr ""
 
-#: Models/REST_API/API_Settings.php:495 Models/REST_API/API_Settings.php:500
-#: Models/REST_API/API_Settings.php:505
+#: Models/REST_API/API_Settings.php:499
 msgid "Sorry, you are not allowed to access this api endpoint"
 msgstr ""
 
-#: Models/REST_API/API_Settings.php:525
+#: Models/REST_API/API_Settings.php:521
 msgid "Order sort attribute ascending or descending."
 msgstr ""
 
@@ -1685,24 +1684,24 @@ msgstr ""
 msgid "Click here to activate &rarr;"
 msgstr ""
 
-#: advanced-coupons-for-woocommerce-free.php:252
+#: advanced-coupons-for-woocommerce-free.php:251
+#: views/notices/view-upgrade-notice.php:15
+msgid "Plugin detected"
+msgstr ""
+
+#: advanced-coupons-for-woocommerce-free.php:253
 msgid "Install this plugin"
 msgstr ""
 
-#: advanced-coupons-for-woocommerce-free.php:252
+#: advanced-coupons-for-woocommerce-free.php:253
 msgid "Click here to install from WordPress.org repo &rarr;"
 msgstr ""
 
-#: advanced-coupons-for-woocommerce-free.php:255
+#: advanced-coupons-for-woocommerce-free.php:256
 #, php-format
 msgid ""
-"<br/>Please ensure you have the <a href=\"%1$s\" target=\"_blank\">%2$s</a> "
-"plugin installed and activated.<br/>"
-msgstr ""
-
-#: advanced-coupons-for-woocommerce-free.php:261
-msgid ""
-"<b>Advanced Coupons for WooCommerce Free</b> plugin missing dependency.<br/>"
+"<p>Please ensure you have the <a href=\"%1$s\" target=\"_blank\">%2$s</a> "
+"plugin installed and activated.<br/></p>"
 msgstr ""
 
 #: views/coupons/view-bogo-deals-data-panel.php:9
@@ -1852,6 +1851,17 @@ msgid ""
 "\">get in touch here</a>."
 msgstr ""
 
+#: views/notices/view-acfwp-failed-dependancy-notice.php:60
+#: views/notices/view-old-acfw-plugin-notice.php:62
+#: views/notices/view-unsupported-acfwp-version-notice.php:62
+msgid "Action required"
+msgstr ""
+
+#: views/notices/view-acfwp-failed-dependancy-notice.php:62
+msgid ""
+"<b>Advanced Coupons for WooCommerce Free</b> plugin missing dependency.<br/>"
+msgstr ""
+
 #: views/notices/view-getting-started-notice.php:6
 msgid "IMPORTANT INFORMATION"
 msgstr ""
@@ -1879,11 +1889,6 @@ msgstr ""
 #: views/notices/view-getting-started-notice.php:16
 #: views/notices/view-promote-wws-notice.php:36
 msgid "Dismiss this notice.."
-msgstr ""
-
-#: views/notices/view-old-acfw-plugin-notice.php:62
-#: views/notices/view-unsupported-acfwp-version-notice.php:62
-msgid "Action required"
 msgstr ""
 
 #: views/notices/view-old-acfw-plugin-notice.php:64
@@ -1981,10 +1986,6 @@ msgstr ""
 
 #: views/notices/view-upgrade-notice.php:13
 msgid "Click here to activate  &rarr;"
-msgstr ""
-
-#: views/notices/view-upgrade-notice.php:15
-msgid "Plugin detected"
 msgstr ""
 
 #: views/notices/view-upgrade-notice.php:18

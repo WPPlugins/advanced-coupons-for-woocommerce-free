@@ -475,7 +475,8 @@ class Frontend implements Model_Interface
             $data     = isset($this->_price_display[$deal['key']]) ? $this->_price_display[$deal['key']] : null;
 
             // if discount is not negative, then skip showing it in the summary.
-            if (0 < $discount || $data['new_price'] >= $data['price']) {
+            // also skip if $data is null.
+            if (!$data || 0 < $discount || $data['new_price'] >= $data['price']) {
                 continue;
             }
 
