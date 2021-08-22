@@ -487,7 +487,7 @@ class WPML_Support implements Model_Interface
     /**
      * Convert amount to from base currency to user selected currency (or reverse).
      *
-     * @since 1.14
+     * @since 1.4
      * @access public
      *
      * @param float $amount Amount to convert.
@@ -524,7 +524,7 @@ class WPML_Support implements Model_Interface
     /**
      * Add additional instruction for coupon URL field (URL Coupons module).
      *
-     * @since 1.14
+     * @since 1.4
      * @access public
      *
      * @param array $fields List of fields.

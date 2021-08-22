@@ -4,6 +4,7 @@
 // Exit if accessed directly ?>
 
 <div id="acfw_shipping_overrides" class="panel woocommerce_options_panel acfw_premium_panel">
+    <div class="acfw-help-link" data-module="shipping-overrides"></div>
     <div class="shipping-overrides-info">
         <h3><?php _e('Shipping Overrides', 'advanced-coupons-for-woocommerce-free');?></h3>
 

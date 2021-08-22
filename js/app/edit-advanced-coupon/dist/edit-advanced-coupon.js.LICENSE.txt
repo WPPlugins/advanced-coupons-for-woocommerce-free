@@ -10,9 +10,19 @@
 
 /*! ./category_first_column */
 
+/*! ./condition_field_options */
+
 /*! ./fields */
 
 /*! ./groups */
+
+/*! ./help_modal/index */
+
+/*! ./links_list_template */
+
+/*! ./modal */
+
+/*! ./permission */
 
 /*! ./placeholder_row */
 
@@ -23,6 +33,10 @@
 /*! ./save */
 
 /*! ./scrapers */
+
+/*! ./search */
+
+/*! ./search_widget_template */
 
 /*! ./table */
 
@@ -38,6 +52,8 @@
 
 /*! ./templates/combination_products */
 
+/*! ./templates/condition_field_options */
+
 /*! ./templates/condition_group */
 
 /*! ./templates/condition_logic */
@@ -48,23 +64,37 @@
 
 /*! ./templates/disallowed_customer_user_role */
 
+/*! ./templates/error_template */
+
 /*! ./templates/logic */
 
+/*! ./templates/modal_template */
+
+/*! ./templates/permission_template */
+
 /*! ./templates/placeholder_row */
+
+/*! ./templates/placeholder_template */
 
 /*! ./templates/product_categories */
 
 /*! ./templates/product_category */
 
+/*! ./templates/search_widget_template */
+
 /*! ./templates/specific_products */
 
 /*! ./templates/table_row */
+
+/*! ./templates/video_gallery_template */
 
 /*! ./toggle_fields */
 
 /*! ./toggles */
 
 /*! ./upsell */
+
+/*! ./videos */
 
 /*!**********************!*\
   !*** ./src/index.ts ***!
@@ -94,6 +124,22 @@
   !*** ./src/bogo_deals/table.ts ***!
   \*********************************/
 
+/*!*********************************!*\
+  !*** ./src/help_modal/index.ts ***!
+  \*********************************/
+
+/*!*********************************!*\
+  !*** ./src/help_modal/modal.ts ***!
+  \*********************************/
+
+/*!**********************************!*\
+  !*** ./src/help_modal/search.ts ***!
+  \**********************************/
+
+/*!**********************************!*\
+  !*** ./src/help_modal/videos.ts ***!
+  \**********************************/
+
 /*!***********************************!*\
   !*** ./src/bogo_deals/toggles.ts ***!
   \***********************************/
@@ -116,6 +162,10 @@
 
 /*!**************************************!*\
   !*** ./src/cart_conditions/table.ts ***!
+  \**************************************/
+
+/*!**************************************!*\
+  !*** ./src/help_modal/permission.ts ***!
   \**************************************/
 
 /*!***************************************!*\
@@ -158,6 +208,14 @@
   !*** ./src/bogo_deals/templates/any_products.ts ***!
   \**************************************************/
 
+/*!****************************************************!*\
+  !*** ./src/help_modal/templates/error_template.ts ***!
+  \****************************************************/
+
+/*!****************************************************!*\
+  !*** ./src/help_modal/templates/modal_template.ts ***!
+  \****************************************************/
+
 /*!*****************************************************!*\
   !*** ./src/bogo_deals/templates/placeholder_row.ts ***!
   \*****************************************************/
@@ -178,6 +236,14 @@
   !*** ./src/cart_conditions/templates/cart_subtotal.ts ***!
   \********************************************************/
 
+/*!*********************************************************!*\
+  !*** ./src/help_modal/templates/links_list_template.ts ***!
+  \*********************************************************/
+
+/*!*********************************************************!*\
+  !*** ./src/help_modal/templates/permission_template.ts ***!
+  \*********************************************************/
+
 /*!**********************************************************!*\
   !*** ./src/bogo_deals/templates/combination_products.ts ***!
   \**********************************************************/
@@ -194,6 +260,10 @@
   !*** ./src/cart_conditions/templates/condition_logic.ts ***!
   \**********************************************************/
 
+/*!**********************************************************!*\
+  !*** ./src/help_modal/templates/placeholder_template.ts ***!
+  \**********************************************************/
+
 /*!***********************************************************!*\
   !*** ./src/bogo_deals/templates/category_first_column.ts ***!
   \***********************************************************/
@@ -202,9 +272,21 @@
   !*** ./src/cart_conditions/templates/product_category.ts ***!
   \***********************************************************/
 
+/*!************************************************************!*\
+  !*** ./src/help_modal/templates/search_widget_template.ts ***!
+  \************************************************************/
+
+/*!************************************************************!*\
+  !*** ./src/help_modal/templates/video_gallery_template.ts ***!
+  \************************************************************/
+
 /*!*************************************************************!*\
   !*** ./src/cart_conditions/templates/customer_user_role.ts ***!
   \*************************************************************/
+
+/*!******************************************************************!*\
+  !*** ./src/cart_conditions/templates/condition_field_options.ts ***!
+  \******************************************************************/
 
 /*!********************************************************************!*\
   !*** ./src/cart_conditions/templates/customer_logged_in_status.ts ***!

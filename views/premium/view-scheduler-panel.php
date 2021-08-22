@@ -4,6 +4,7 @@
 // Exit if accessed directly ?>
 
 <div id="acfw_scheduler" class="panel woocommerce_options_panel acfw_premium_panel">
+    <div class="acfw-help-link" data-module="scheduler"></div>
     <div class="scheduler-info">
         <h3><?php _e('Scheduler', 'advanced-coupons-for-woocommerce-free');?></h3>
 

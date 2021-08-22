@@ -30,6 +30,10 @@
         padding-bottom: 55px;
         min-height: 350px;
 
+        .acfw-tab-info {
+            margin: 0;
+        }
+
         > h2 {
             padding: 20px 20px;
             text-align: center;
@@ -59,8 +63,8 @@
 
             .condition-group {
                 position: relative;
-                border: 2px dashed #1287b7;
-                border-radius: 5px;
+                border: 1px dashed #1287b7;
+                border-radius: 1px;
                 padding-top: 30px;
 
                 .condition-group-fields {
@@ -70,7 +74,7 @@
 
                 .condition-field {
                     position: relative;
-                    padding: 25px 10px 10px 10px;
+                    padding: 10px 12px 15px 12px;
 
                     label {
                         display: block;
@@ -91,9 +95,9 @@
                 }
 
                 .condition-field, .condition-set {
-                    border: 2px dashed #464646;
-                    border-radius: 5px;
-                    background: #f1f1f1;
+                    border: 1px dashed #c7c7c7;
+                    border-radius: 0;
+                    background: #f5f5f5;
                 }
                 
                 .condition-field-title {
@@ -242,6 +246,19 @@
             .add-condition-form {
                 background: #fff;
                 padding: 5px 0;
+
+                select.condition-types {
+                    width: 300px;
+                }
+
+                .select2 {
+                    margin-top: -5px;
+                    text-align: left;
+
+                    .select2-selection__arrow {
+                        position: absolute;
+                    }
+                }
             }
 
             .add-condition-trigger {
@@ -405,7 +422,7 @@
         position: absolute;
         top:  8px;
         right: 5px;
-        color: #aa0200;
+        color: #b3b3b3;
         text-decoration: none;
 
         &:hover {
@@ -425,6 +442,10 @@
         display: none;
         padding: 0 20px 80px;
         margin: 0 -15px;
+
+        .acfw-tab-info {
+            margin: 0 0 25px;
+        }
 
         > h2 {
             padding: 10px 0;

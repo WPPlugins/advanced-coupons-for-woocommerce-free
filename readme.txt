@@ -1,10 +1,10 @@
 === Advanced Coupons for WooCommerce Coupons ===
 Contributors: jkohlbach, RymeraWebCo, Rymera01
 Donate link:
-Tags: woocommerce coupons, woocommerce bogo, woocommerce url coupons, advanced coupons, woocommerce coupon plugin
+Tags: coupons, woocommerce coupons, coupon plugin, bogo, url coupons, advanced coupons
 Requires at least: 5.0
 Tested up to: 5.8
-Stable tag: 1.4.3
+Stable tag: 1.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,7 +20,7 @@ Every store owner deserves to have the best features on their WooCommerce coupon
 
 That's why we built this 100% free WooCommerce coupon plugin.
 
-**WOOCOMMERCE ADVANCED COUPONS FREE VERSION**
+**WOOCOMMERCE ADVANCED COUPONS – FREE COUPON PLUGIN**
 
 ***<a href="https://advancedcouponsplugin.com/?utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend">Advanced Coupons for WooCommerce</a> (Free Version)*** gives you extra features on your WooCommerce coupons so they can market your store better.
 
@@ -28,7 +28,7 @@ That's why we built this 100% free WooCommerce coupon plugin.
 
 We've made WooCommerce coupons better so you can:
 
-1. Run WooCommerce BOGO deals (amazing new coupon type)
+1. Run WooCommerce BOGO deals (new BOGO coupon type)
 1. Protect against accidental discount usage with Cart Conditions (coupon rules)
 1. Organize your WooCommerce coupons with coupon categories
 1. Apply coupons with a URL easily (WooCommerce URL coupons)
@@ -40,7 +40,7 @@ We've made WooCommerce coupons better so you can:
 
 Here are some FREE VERSION features at a glance:
 
-= WooCommerce BOGO Deals =
+= Make WooCommerce BOGO Deal Coupons Easily =
 
 ***WooCommerce BOGO coupons***, otherwise known as Buy One Get One deals, are VERY common in the offline world. So why can't you run those kinds of deals on your WooCommerce store as well?!
 
@@ -92,11 +92,11 @@ These small but helpful enhancements speed up your processes dramatically. We're
 
 = Advanced Coupons Is Compatible With Other Plugins =
 
-WooCommerce Advanced Coupons is compatible with lots of complementary plugins. Hundreds of shipping and payment gateways, WooCommerce Currency Switcher by Aelia (even with our free Advanced Coupons plugin!), Wholesale Suite, plus loads more.
+Not only is Advanced Coupons compatible with standard WooCommerce coupons, it's also compatible with lots of complementary plugins. Hundreds of shipping and payment gateways, WooCommerce Currency Switcher by Aelia (even with our free Advanced Coupons plugin!), Wholesale Suite, WPML, WooCommerce Subscriptions coupons, plus loads more.
 
 If you want WooCommerce coupons that are advanced AND compatible with all the existing tools you are using then Advanced Coupons is the tool for you.
 
-= The Best WooCommerce Coupons Plugin (3 Reasons) =
+= The Best WooCommerce Coupon Plugin (3 Reasons) =
 
 When it comes to marketing your store, standard WooCommerce coupons are too underpowered to be useful. That why you need extra WooCommerce coupons features.
 
@@ -249,11 +249,20 @@ Josh Kohlbach
 
 == Changelog ==
 
+= 1.5 =
+* Feature: Add help links for each Advanced Coupons module (top right of tab content panel)
+* Improvement: Group cart condition select options and make select field searchable
+* Improvement: URL Coupons: Reverse condition to enable/disable to match other modules and update description
+* Improvement: Cart Conditions: make condition field borders less aggressive on the eyes
+* Improvement: Clone Coupon: Put clone button/link above "move to trash" in Publish metabox and remove sidebar metabox
+* Improvement: Add descriptions to Cart Conditions, Role Restrictions and URL Coupons
+* Bug Fix: Show all the coupon edit screen tabs that are in the Premium version with information describing their function
+
 = 1.4.3 =
 * Improvement: Make WC install link more obvious on plugin missing dependency notice
 * Bug Fix: Rename jQuery timepicker javascript handle to prevent conflicts
 * Bug Fix: Site Crashing when updating ACFWF for stores that have disabled WC admin notes
-* Bug Fix: PHP Log occurs when multilpe bogo deals added with discounted and no discount
+* Bug Fix: PHP Log occurs when multiple bogo deals added with discounted and no discount
 * Bug Fix: Set the in_array to strict mode for the code for preventing default coupon category deletion
 
 = 1.4.2 =

@@ -4,6 +4,7 @@
 // Exit if accessed directly ?>
 
 <div id="acfw_apply_notification" class="panel woocommerce_options_panel acfw_premium_panel">
+    <div class="acfw-help-link" data-module="one-click-apply"></div>
     <div class="apply-notifications-info">
         <h3><?php _e('One-Click Apply Notifications', 'advanced-coupons-for-woocommerce-free');?></h3>
 

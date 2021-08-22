@@ -4,7 +4,7 @@
 // Exit if accessed directly ?>
 
 <div id="<?php echo esc_attr($panel_id); ?>" class="panel woocommerce_options_panel" data-bogo_deals="<?php echo esc_attr(json_encode($bogo_deals)); ?>">
-
+    <div class="acfw-help-link" data-module="bogo-deals"></div>
     <div class="bogo-info">
         <h3><?php _e('Buy One Get One (BOGO)', 'advanced-coupons-for-woocommerce-free');?></h3>
         <p><?php _e('BOGO deals let you define a trigger which activates the deal and what should be applied in the deal. There are three kinds of triggers and three kinds of apply types.', 'advanced-coupons-for-woocommerce-free');?></p>

@@ -335,19 +335,24 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
      */
     public function url_coupons_admin_data_panel($coupon_id)
     {
-        $panel_id    = 'acfw_url_coupon';
-        $coupon      = $this->get_shared_advanced_coupon($coupon_id);
-        $url_warning = $this->_get_special_symbols_warning_text($coupon);
-        $title       = __('URL Coupons', 'advanced-coupons-for-woocommerce-free');
-        $kb_link     = sprintf(__('<a href="%s" target="_blank">Learn more.</a>', 'advanced-coupons-for-woocommerce-free'), 'https://advancedcouponsplugin.com/knowledgebase/how-to-use-the-coupon-url/?utm_source=acfwf&utm_medium=help_modal&utm_campaign=kb_article&utm_term=how-to-use-the-coupon-url');
-        $fields      = apply_filters('acfw_url_coupons_admin_data_panel_fields', array(
+
+        $panel_id           = 'acfw_url_coupon';
+        $help_slug          = 'url-coupons';
+        $descriptions       = array(__("Allow your customers to apply this coupon by visiting a URL. This coupon will generate a unique coupon URL which can be used in all sorts of scenarios (eg. email marketing, blog links, live chat support).", 'advanced-coupons-for-woocommerce-free'));
+        $coupon             = $this->get_shared_advanced_coupon($coupon_id);
+        $url_warning        = $this->_get_special_symbols_warning_text($coupon);
+        $additional_classes = 'toggle-enable-fields';
+        $title              = __('URL Coupons', 'advanced-coupons-for-woocommerce-free');
+        $kb_link            = sprintf(__('<a href="%s" target="_blank">Learn more.</a>', 'advanced-coupons-for-woocommerce-free'), 'https://advancedcouponsplugin.com/knowledgebase/how-to-use-the-coupon-url/?utm_source=acfwf&utm_medium=help_modal&utm_campaign=kb_article&utm_term=how-to-use-the-coupon-url');
+        $fields             = apply_filters('acfw_url_coupons_admin_data_panel_fields', array(
             array(
                 'cb'   => 'woocommerce_wp_checkbox',
                 'args' => array(
-                    'id'          => Plugin_Constants::META_PREFIX . 'disable_url_coupon',
-                    'label'       => __('Disable Coupon URL', 'advanced-coupons-for-woocommerce-free'),
-                    'description' => __('When checked, it disables the coupon url functionality for the current coupon.', 'advanced-coupons-for-woocommerce-free'),
-                    'value'       => $coupon->get_advanced_prop_edit('disable_url_coupon'),
+                    'id'          => Plugin_Constants::META_PREFIX . 'enable_coupon_url',
+                    'label'       => __('Enable Coupon URL', 'advanced-coupons-for-woocommerce-free'),
+                    'class'       => 'toggle-trigger-field',
+                    'description' => __('When checked, it enables the coupon url functionality for the current coupon.', 'advanced-coupons-for-woocommerce-free'),
+                    'value'       => $coupon->get_advanced_prop_edit('disable_url_coupon', 'no') === 'yes' ? 'no' : 'yes',
                 ),
             ),
             array(
@@ -479,6 +484,8 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
     public function role_restriction_admin_data_panel($coupon_id)
     {
         $panel_id           = 'acfw_role_restrictions';
+        $help_slug          = 'role-restrictions';
+        $descriptions       = array(__("Role restrictions are tested prior to a coupon being applied and will stop customers using this coupon if they don’t satisfy the user role rules below.", 'advanced-coupons-for-woocommerce-free'));
         $coupon             = $this->get_shared_advanced_coupon($coupon_id);
         $additional_classes = 'toggle-enable-fields';
         $title              = __('Role Restrictions', 'advanced-coupons-for-woocommerce-free');
@@ -590,7 +597,6 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
         $spinner_img           = $this->_constants->IMAGES_ROOT_URL() . 'spinner-2x.gif';
         $notice_settings       = $coupon->get_advanced_prop_edit('cart_condition_notice');
         $cart_conditions_model = $this->_cart_conditions;
-        $cgroup_actions        = include $this->_constants->VIEWS_ROOT_PATH() . 'coupons' . DIRECTORY_SEPARATOR . 'view-cart-condition-group-actions.php';
         $is_premium_active     = $this->_helper_functions->is_plugin_active(Plugin_Constants::PREMIUM_PLUGIN);
 
         $nqm_placeholder = __("Your current cart hasn't met the conditions set for this coupon.", 'advanced-coupons-for-woocommerce-free');
@@ -711,17 +717,20 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
         // URL Coupons meta
         if ($this->_helper_functions->is_module(Plugin_Constants::URL_COUPONS_MODULE)) {
 
-            $disable_coupon_url = isset($_POST[Plugin_Constants::META_PREFIX . 'disable_url_coupon']) ? sanitize_text_field($_POST[Plugin_Constants::META_PREFIX . 'disable_url_coupon']) : '';
+            $enable_coupon_url  = isset($_POST[Plugin_Constants::META_PREFIX . 'enable_coupon_url']) ? sanitize_text_field($_POST[Plugin_Constants::META_PREFIX . 'enable_coupon_url']) : '';
             $force_apply_coupon = isset($_POST[Plugin_Constants::META_PREFIX . 'force_apply_url_coupon']) ? sanitize_text_field($_POST[Plugin_Constants::META_PREFIX . 'force_apply_url_coupon']) : '';
             $code_url_override  = isset($_POST[Plugin_Constants::META_PREFIX . 'code_url_override']) ? sanitize_title($_POST[Plugin_Constants::META_PREFIX . 'code_url_override']) : '';
             $success_message    = isset($_POST[Plugin_Constants::META_PREFIX . 'success_message']) ? wp_kses($_POST[Plugin_Constants::META_PREFIX . 'success_message'], $allowed_html) : '';
             $after_redirect_url = isset($_POST[Plugin_Constants::META_PREFIX . 'after_redirect_url']) ? sanitize_text_field($_POST[Plugin_Constants::META_PREFIX . 'after_redirect_url']) : '';
 
-            $coupon->set_advanced_prop('disable_url_coupon', 'yes' == $disable_coupon_url ? 'yes' : '');
-            $coupon->set_advanced_prop('force_apply_url_coupon', 'yes' == $force_apply_coupon ? 'yes' : '');
-            $coupon->set_advanced_prop('code_url_override', $code_url_override);
-            $coupon->set_advanced_prop('success_message', $success_message);
-            $coupon->set_advanced_prop('after_redirect_url', $after_redirect_url);
+            $coupon->set_advanced_prop('disable_url_coupon', 'yes' === $enable_coupon_url ? '' : 'yes');
+
+            if ('yes' === $enable_coupon_url) {
+                $coupon->set_advanced_prop('force_apply_url_coupon', 'yes' == $force_apply_coupon ? 'yes' : '');
+                $coupon->set_advanced_prop('code_url_override', $code_url_override);
+                $coupon->set_advanced_prop('success_message', $success_message);
+                $coupon->set_advanced_prop('after_redirect_url', $after_redirect_url);
+            }
 
             $this->_force_update_coupon_post_slug($coupon->get_id());
         }
@@ -736,7 +745,7 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
 
             $coupon->set_advanced_prop('enable_role_restriction', $enable_role_restrictions);
 
-            if ('yes' == $enable_role_restrictions) {
+            if ('yes' === $enable_role_restrictions) {
                 $coupon->set_advanced_prop('role_restrictions', $role_restrictions);
                 $coupon->set_advanced_prop('role_restrictions_type', $role_restrictions_type);
                 $coupon->set_advanced_prop('role_restrictions_error_msg', $role_restrictions_error_msg);
@@ -1200,30 +1209,41 @@ foreach ($field['options'] as $key => $value) {
      */
 
     /**
+     * Add clone coupon link in "Publish" metabox above "move to trash" link.
+     *
+     * @since 1.5
+     * @access public
+     */
+    public function register_clone_coupon_post_action()
+    {
+        global $post;
+
+        if ('shop_coupon' !== $post->post_type || !isset($_GET['action']) || get_post_status($post) !== 'publish') {
+            return;
+        }
+
+        ?>
+        <div id="acfw-clone-coupon-action">
+            <a href="<?php echo wp_nonce_url('admin.php?action=acfw_clone_coupon&post=' . $post->ID, 'acfw_clone_coupon_nonce', 'nonce'); ?>">
+                <?php _e('Clone Coupon', 'advanced-coupons-for-woocommerce-free');?>
+            </a>
+        </div>
+        <?php
+}
+
+    /**
      * Register clone coupon metabox.
      *
      * @since 1.0
      * @access public
+     *
+     * @deprecated 1.5
      *
      * @param string  $post_type Post type.
      * @param WP_Post $post      Post object.
      */
     public function register_clone_coupon_metabox($post_type, $post)
     {
-
-        if ('shop_coupon' !== $post_type || !isset($_GET['action']) || get_post_status($post) !== 'publish') {
-            return;
-        }
-
-        $metabox = function ($post) {
-            ?>
-            <a class="button" href="<?php echo wp_nonce_url('admin.php?action=acfw_clone_coupon&post=' . $post->ID, 'acfw_clone_coupon_nonce', 'nonce'); ?>">
-                <?php _e('Clone Coupon', 'advanced-coupons-for-woocommerce-free');?>
-            </a>
-            <?php
-};
-
-        add_meta_box('acfw-clone-coupon', __('Clone Coupon', 'advanced-coupons-for-woocommerce-free'), $metabox, 'shop_coupon', 'side');
     }
 
     /**
@@ -1527,7 +1547,7 @@ foreach ($field['options'] as $key => $value) {
         }
 
         // Clone coupon
-        add_action('add_meta_boxes', array($this, 'register_clone_coupon_metabox'), 20, 2);
+        add_action('post_submitbox_start', array($this, 'register_clone_coupon_post_action'));
         add_filter('post_row_actions', array($this, 'register_clone_coupon_post_link'), 10, 2);
         add_action('admin_action_acfw_clone_coupon', array($this, 'clone_coupon_admin_action'));
     }

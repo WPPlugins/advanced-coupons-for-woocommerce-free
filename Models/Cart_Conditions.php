@@ -56,31 +56,22 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
     private $_helper_functions;
 
     /**
-     * Coupon endpoint set.
-     *
-     * @since 1.0
-     * @access private
-     * @var string
-     */
-    private $_coupon_endpoint;
-
-    /**
-     * Coupon base url.
-     *
-     * @since 1.0
-     * @access private
-     * @var string
-     */
-    private $_coupon_base_url;
-
-    /**
      * Non qualify cart condition notice display check.
      *
-     * @since 1.14
+     * @since 1.4
      * @access private
      * @var array
      */
     private $_notice_display = array();
+
+    /**
+     * Property that houses all of the condition field options.
+     *
+     * @since 1.5
+     * @access private
+     * @var array
+     */
+    private $_condition_field_options = array();
 
     /*
     |--------------------------------------------------------------------------
@@ -103,8 +94,6 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
 
         $this->_constants        = $constants;
         $this->_helper_functions = $helper_functions;
-        $this->_coupon_endpoint  = $this->_helper_functions->get_coupon_url_endpoint();
-        $this->_coupon_base_url  = home_url('/') . $this->_coupon_endpoint;
 
         $main_plugin->add_to_all_plugin_models($this);
         $main_plugin->add_to_public_models($this);
@@ -693,7 +682,7 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
     /**
      * Condition fields localized data.
      *
-     * @since 1.14
+     * @since 1.4
      * @access public
      *
      * @param $localize array Localized JS data.
@@ -701,15 +690,19 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
      */
     public function condition_fields_localized_data($localize)
     {
-
-        $cart_condition_data = array(
+        // cart condition data.
+        $cart_condition_data = apply_filters('acfw_condition_fields_localized_data', array(
             'product_category'              => array(
+                'group'       => 'product-categories',
+                'key'         => 'product-category',
                 'title'       => __('Product Categories Exists In Cart', 'advanced-coupons-for-woocommerce-free'),
                 'placeholder' => __('Select product categories', 'advanced-coupons-for-woocommerce-free'),
                 'options'     => $this->get_product_category_options(),
                 'field'       => __('Categories', 'advanced-coupons-for-woocommerce-free'),
             ),
             'customer_logged_in_status'     => array(
+                'group'   => 'customers',
+                'key'     => 'customer-logged-in-status',
                 'title'   => __('Customer Logged In Status', 'advanced-coupons-for-woocommerce-free'),
                 'options' => array(
                     'logged-in' => __('Logged In', 'advanced-coupons-for-woocommerce-free'),
@@ -717,37 +710,70 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
                 ),
             ),
             'customer_user_role'            => array(
+                'group'       => 'customers',
+                'key'         => 'customer-user-role',
                 'title'       => __('Allowed Customer User Role', 'advanced-coupons-for-woocommerce-free'),
                 'placeholder' => __('Select user roles', 'advanced-coupons-for-woocommerce-free'),
             ),
             'disallowed_customer_user_role' => array(
+                'group'       => 'customers',
+                'key'         => 'disallowed-customer-user-role',
                 'title'       => __('Disallowed Customer User Role', 'advanced-coupons-for-woocommerce-free'),
                 'placeholder' => __('Select user roles', 'advanced-coupons-for-woocommerce-free'),
             ),
             'cart_quantity'                 => array(
+                'group' => 'cart-items',
+                'key'   => 'cart-quantity',
                 'title' => __('Cart Quantity', 'advanced-coupons-for-woocommerce-free'),
                 'desc'  => __('Total number of cart items', 'advanced-coupons-for-woocommerce-free'),
                 'field' => __('Cart Quantity', 'advanced-coupons-for-woocommerce-free'),
             ),
             'cart_subtotal'                 => array(
+                'group' => 'cart-items',
+                'key'   => 'cart-subtotal',
                 'title' => __('Cart Subtotal', 'advanced-coupons-for-woocommerce-free'),
                 'desc'  => __('After any price modifications or discounts', 'advanced-coupons-for-woocommerce-free'),
                 'field' => sprintf(__('Cart Subtotal (%s)', 'advanced-coupons-for-woocommerce-free'), get_woocommerce_currency_symbol()),
             ),
-        );
+        ));
 
-        $cart_conditon_field_options = array(
-            'logic',
-            'product-category',
-            'customer-logged-in-status',
-            'customer-user-role',
-            'disallowed-customer-user-role',
-            'cart-quantity',
-            'cart-subtotal',
-        );
+        // cart condition field keys.
+        $cart_conditon_field_options = array_values(array_map(function ($c) {
+            return $c['key'];
+        }, $cart_condition_data));
+        $cart_conditon_field_options[] = 'logic';
 
-        $localize['cart_condition_fields']       = apply_filters('acfw_condition_fields_localized_data', $cart_condition_data);
-        $localize['cart_conditon_field_options'] = apply_filters('acfw_condition_field_options_localized_data', $cart_conditon_field_options);
+        // cart condition field groups.
+        $cart_condition_field_groups = apply_filters('acfw_condition_field_groups_localized_data', array(
+            array(
+                'group' => 'cart-items',
+                'label' => __('Cart Items', 'advanced-coupons-for-woocommerce-free'),
+            ),
+            array(
+                'group' => 'products',
+                'label' => __('Products', 'advanced-coupons-for-woocommerce-free'),
+            ),
+            array(
+                'group' => 'product-categories',
+                'label' => __('Product Categories', 'advanced-coupons-for-woocommerce-free'),
+            ),
+            array(
+                'group' => 'customers',
+                'label' => __('Customers', 'advanced-coupons-for-woocommerce-free'),
+            ),
+            array(
+                'group' => 'advanced',
+                'label' => __('Advanced', 'advanced-coupons-for-woocommerce-free'),
+            ),
+            array(
+                'group' => 'others',
+                'label' => __('Others', 'advanced-coupons-for-woocommerce-free'),
+            ),
+        ));
+
+        $localize['cart_condition_fields']       = $cart_condition_data;
+        $localize['cart_conditon_field_options'] = $cart_conditon_field_options;
+        $localize['cart_condition_field_groups'] = $cart_condition_field_groups;
         return $localize;
     }
 

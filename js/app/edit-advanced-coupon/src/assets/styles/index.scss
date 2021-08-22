@@ -8,6 +8,7 @@
 @import "scheduler";
 @import "apply_notifications";
 @import "upsell";
+@import "help_modal";
 
 /* General styles */
 #woocommerce-coupon-data,
@@ -133,6 +134,22 @@
 .acfw-generic-panel > h3 {
   margin: 15px 10px 0;
 }
+
+.woocommerce_options_panel {
+  .acfw-tab-info {
+    margin: 15px 10px 0;
+  
+    h3 {
+      margin: 0;
+    }
+  
+    p {
+      margin: 15px 0 0;
+      padding: 0;
+    }
+  }
+}
+
 
 /* Loyalty Program */
 div#acfw-loyalty-program-metabox {

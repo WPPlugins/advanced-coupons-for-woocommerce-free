@@ -4,6 +4,7 @@
 // Exit if accessed directly ?>
 
 <div id="acfw_payment_methods_restriction" class="panel woocommerce_options_panel acfw_premium_panel">
+    <div class="acfw-help-link" data-module="payment-methods-restriction"></div>
     <div class="add-products-info">
         <h3><?php _e('Payment Methods Restriction', 'advanced-coupons-for-woocommerce-free');?></h3>
 

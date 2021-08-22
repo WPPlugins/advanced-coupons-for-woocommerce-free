@@ -4,6 +4,7 @@
 // Exit if accessed directly ?>
 
 <div id="acfw_add_products" class="panel woocommerce_options_panel acfw_premium_panel">
+    <div class="acfw-help-link" data-module="add-products"></div>
     <div class="add-products-info">
         <h3><?php _e('Add Products', 'advanced-coupons-for-woocommerce-free');?></h3>
 
