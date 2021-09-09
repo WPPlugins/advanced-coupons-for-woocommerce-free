@@ -23,8 +23,13 @@
         $field['cb']($field['args']);
     }
 
-endforeach;?>
+endforeach;
+
+do_action('acfw_after_coupon_generic_panel', $panel_id, $coupon);
+?>
 
     </div>
+
+
 
 </div><!--#url_coupon_data-->

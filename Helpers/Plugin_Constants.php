@@ -32,7 +32,7 @@ class Plugin_Constants
     // Plugin configuration constants
     const TOKEN               = 'acfwf';
     const INSTALLED_VERSION   = 'acfwf_installed_version';
-    const VERSION             = '1.5';
+    const VERSION             = '1.6';
     const TEXT_DOMAIN         = 'advanced-coupons-for-woocommerce-free';
     const THEME_TEMPLATE_PATH = 'advanced-coupons-for-woocommerce-free';
     const META_PREFIX         = '_acfw_';
@@ -78,11 +78,19 @@ class Plugin_Constants
 
     // Modules section
 
-    const URL_COUPONS_MODULE     = 'acfw_url_coupons_module';
-    const SCHEDULER_MODULE       = 'acfw_scheduler_module';
-    const ROLE_RESTRICT_MODULE   = 'acfw_role_restrict_module';
-    const CART_CONDITIONS_MODULE = 'acfw_cart_conditions_module';
-    const BOGO_DEALS_MODULE      = 'acfw_bogo_deals_module';
+    const URL_COUPONS_MODULE        = 'acfw_url_coupons_module';
+    const SCHEDULER_MODULE          = 'acfw_scheduler_module';
+    const ROLE_RESTRICT_MODULE      = 'acfw_role_restrict_module';
+    const CART_CONDITIONS_MODULE    = 'acfw_cart_conditions_module';
+    const BOGO_DEALS_MODULE         = 'acfw_bogo_deals_module';
+    const ADD_PRODUCTS_MODULE       = 'acfw_add_free_products_module'; // we don't change the actual meta name for backwards compatibility.
+    const AUTO_APPLY_MODULE         = 'acfw_auto_apply_module';
+    const APPLY_NOTIFICATION_MODULE = 'acfw_apply_notification_module';
+    const SHIPPING_OVERRIDES_MODULE = 'acfw_shipping_overrides_module';
+    const USAGE_LIMITS_MODULE       = 'acfw_advanced_usage_limits_module';
+    const LOYALTY_PROGRAM_MODULE    = 'acfw_loyalty_program_module';
+    const SORT_COUPONS_MODULE       = 'acfw_sort_coupons_module';
+    const PAYMENT_METHODS_RESTRICT  = 'acfw_payment_methods_restrict_module';
 
     // URL Coupons section
 

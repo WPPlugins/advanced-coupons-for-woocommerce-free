@@ -138,8 +138,9 @@ class Admin implements Model_Interface, Initializable_Interface
                     continue;
                 }
 
+                $product_id      = intval($row['product_id']);
                 $sanitized[$key] = array(
-                    'product_id'    => intval($row['product_id']),
+                    'product_id'    => $product_id,
                     'quantity'      => intval($row['quantity']) > 1 ? absint($row['quantity']) : 1,
                     'product_label' => sanitize_text_field($row['product_label']),
                 );
@@ -149,7 +150,7 @@ class Admin implements Model_Interface, Initializable_Interface
                 }
 
                 if (isset($row['discount_value'])) {
-                    $sanitized[$key]['discount_value'] = (float) wc_format_decimal($row['discount_value']);
+                    $sanitized[$key]['discount_value'] = $this->_helper_functions->sanitize_discount_value($row['discount_value'], $row['discount_type'], $product_id);
                 }
 
                 if (isset($row['condition'])) {

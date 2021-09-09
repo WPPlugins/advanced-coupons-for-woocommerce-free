@@ -1,5 +1,9 @@
 import { remove_leading_zeros } from "../helper";
-import { toggle_editing_mode, toggle_block_data_type } from "./toggles";
+import {
+  toggle_editing_mode,
+  toggle_block_data_type,
+  forceApplyToSameProductForEachProductBase,
+} from "./toggles";
 import {
   save_bogo_deals,
   clear_bogo_deals,

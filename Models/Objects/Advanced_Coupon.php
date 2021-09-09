@@ -518,6 +518,7 @@ class Advanced_Coupon extends \WC_Coupon
      * NOTE: this only formats the subtotal field value to make sure it properly displayed based on local currency settings.
      *
      * @since 1.3.3
+     * @since 1.6   Remove group logics that are next to empty groups.
      * @access public
      *
      * @return array Formatted cart conditions data.
@@ -531,8 +532,12 @@ class Advanced_Coupon extends \WC_Coupon
             return array();
         }
 
+        $prev_group_type = "";
+
         foreach ($cart_conditions as $condition_group) {
             if ('group' === $condition_group['type']) {
+
+                $prev_group_type = "group";
 
                 $fields = array_map(function ($f) {
 
@@ -555,8 +560,20 @@ class Advanced_Coupon extends \WC_Coupon
                     'fields' => $fields,
                 );
             } else {
-                $formatted[] = $condition_group;
+
+                // make sure that the previous data is a valid group and not a logic.
+                if ($prev_group_type && "group" === $prev_group_type) {
+                    $formatted[] = $condition_group;
+                }
+
+                $prev_group_type = "group_logic";
             }
+        }
+
+        // if the last data added was for logic, then remove it.
+        // the last item of the cart condition needs to be a valid group.
+        if ("group_logic" === $prev_group_type) {
+            array_pop($formatted);
         }
 
         return $formatted;

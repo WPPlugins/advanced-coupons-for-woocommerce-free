@@ -159,11 +159,24 @@ function validate_form_data(form_data: any[]): boolean {
   let group, field, data, type, objects, condition, value, min;
 
   // return true if form data has a single empty group (initial layout).
-  if (form_data.length === 1 && form_data[0].fields.length < 1) return true;
+  if (form_data.length === 1 && form_data[0].fields?.length < 1) return true;
+
+  let prevGroupType = "";
 
   for (group of form_data) {
-    // skip validation for group logic fields.
-    if (group["type"] === "group_logic") continue;
+    if (group["type"] === "group_logic") {
+      // invalidate if the previous group of the logic is still a logic or non-existent.
+      if (!prevGroupType || prevGroupType === "group_logic") {
+        return false;
+      }
+
+      prevGroupType = "group_logic";
+
+      // skip validation for group logic fields.
+      continue;
+    }
+
+    prevGroupType = group["type"];
 
     // invalidate if no fields detected.
     if (group["fields"] === undefined || group["fields"].length < 1)

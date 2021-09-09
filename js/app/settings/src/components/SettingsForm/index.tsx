@@ -14,6 +14,7 @@ import { ISettingValue } from "../../types/settings";
 // Components
 import SettingField from "./SettingField";
 import FreeGuide from "../FreeGuide";
+import UpsellProvider from "../UpsellProvider";
 
 // #endregion [Imports]
 
@@ -52,16 +53,18 @@ const SettingsForm = (props: IProps) => {
     }
 
     return (
-        <div className={`settings-form ${sectionID}-form`}>
-            { sectionFields.map( field => <SettingField key={ field.id } field={ field } /> ) }
+        <UpsellProvider>
+            <div className={`settings-form ${sectionID}-form`}>
+                { sectionFields.map( field => <SettingField key={ field.id } field={ field } /> ) }
 
-            { ! currentSection || "general_section" === currentSection ? (
-                <>
-                    <Divider />
-                    <FreeGuide />
-                </>
-            ) : null }
-        </div>
+                { ! currentSection || "general_section" === currentSection ? (
+                    <>
+                        <Divider />
+                        <FreeGuide />
+                    </>
+                ) : null }
+            </div>
+        </UpsellProvider>
     );
 };
 

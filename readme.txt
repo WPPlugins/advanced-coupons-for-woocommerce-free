@@ -2,9 +2,9 @@
 Contributors: jkohlbach, RymeraWebCo, Rymera01
 Donate link:
 Tags: coupons, woocommerce coupons, coupon plugin, bogo, url coupons, advanced coupons
-Requires at least: 5.0
+Requires at least: 5.2
 Tested up to: 5.8
-Stable tag: 1.5
+Stable tag: 1.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -248,6 +248,16 @@ Thanks,
 Josh Kohlbach
 
 == Changelog ==
+
+= 1.6 =
+* Improvement: Set Max value for "Percentage and Fixed Discounts".
+* Improvement: Add a "Did you know?" tip to the General tab on the Coupon edit screen.
+* Improvement: Add "More Cart Conditions (Premium)" tab to the Cart Conditions meta box.
+* Improvement: Add a tip to the URL Coupons tab to ensure users know about auto-apply and one-click apply features as well.
+* Improvement: Add a tip to the BOGO global settings tab to explain about advanced BOGO types available.
+* Improvement: Add tip to Usage limits section to educate users and make premium options clearer.
+* Improvement: Code improvements.
+* Bug Fix: When empty boxes are exist on cart conditions, it should shows a warning and should not be saved as coupon settings.
 
 = 1.5 =
 * Feature: Add help links for each Advanced Coupons module (top right of tab content panel)

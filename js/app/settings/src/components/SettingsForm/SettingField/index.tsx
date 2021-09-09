@@ -2,7 +2,7 @@
 
 // Libraries
 import React, { useState } from "react";
-import { Typography, Spin, Row, Col, Divider, Popover } from "antd";
+import { Typography, Spin, Row, Col, Divider, Popover, Tag } from "antd";
 import { QuestionCircleOutlined, LoadingOutlined } from "@ant-design/icons";
 import { validateURL } from "../../../helpers/utils";
 
@@ -43,6 +43,7 @@ const SettingField = (props: IProps) => {
     <div className="setting-tooltip-content">{desc_tip}</div>
   ) : null;
 
+  // section title
   if ("title" === type) {
     return (
       <div className="form-heading">
@@ -52,6 +53,28 @@ const SettingField = (props: IProps) => {
     );
   }
 
+  // dyk notice
+  if ( "notice" === type && field?.noticeData) {
+    const {classname, title: noticeTitle, description, button_text, button_link, button_class } = field?.noticeData;
+    return (
+      <p className={`acfw-dyk-notice ${classname}`}>
+        <span className="title">{noticeTitle}</span><br />
+        <span className="text">{description}</span>
+        {button_text && button_link ? (
+          <a
+            className={`acfw-button ${button_class}`}
+            href={button_link}
+            rel="norefer noopener"
+            target="_blank"
+          >
+            {button_text}
+          </a>
+        ) : null}
+      </p>
+    );
+  }
+  
+  // return empty
   if ("sectionend" === type) return null;
 
   const validateInput = (value: unknown) => {
@@ -68,9 +91,15 @@ const SettingField = (props: IProps) => {
   return (
     <Row gutter={16} className="form-control" id={`${id}_field`} key={id}>
       <Divider />
-      <Col span={8}>
+      <Col span={8} className="setting-title-column">
         <label>
           <strong>{title}</strong>
+          {'premiummodule' === type ? (
+          <>
+            <br />
+            <Tag className="premium-tag">Premium</Tag>
+          </>
+          ) : null}
         </label>
         {desc_tip ? (
           <Popover placement="right" content={tooltip} trigger="click">

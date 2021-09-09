@@ -15,6 +15,9 @@ import { IStore } from "../../types/store";
 // Helpers
 import { getPathPrefix } from "../../helpers/utils";
 
+// SCSS
+import "./index.scss";
+
 // #endregion [Imports]
 
 // #region [Variables] =================================================================================================
@@ -81,7 +84,7 @@ const CouponsNav = (props: IProps) => {
         {app_pages.map(({ slug, label }: any) => (
           <li key={slug} className={slug === page ? `current` : ""}>
             <button
-              className="buttonlink"
+              className={`buttonlink ${slug}-link`}
               onClick={() => handleMenuClick(slug)}
             >
               {label}

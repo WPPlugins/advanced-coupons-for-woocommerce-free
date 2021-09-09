@@ -6,6 +6,9 @@ import { bindActionCreators, Dispatch } from "redux";
 import { connect } from "react-redux";
 import { Input, Switch, Select, message } from "antd";
 
+// Components
+import PremiumModule from "./PremiumModule";
+
 // Types
 import { IStore } from "../../../types/store";
 import { ISectionField } from "../../../types/section";
@@ -101,6 +104,10 @@ const InputSwitch = (props: IProps) => {
         />;
     }
 
+    if ( "premiummodule" === type) {
+        return <PremiumModule field={field} />
+    }
+
     if ( "textarea" === type ) {
         return <Input.TextArea 
             key={ id }
@@ -145,6 +152,15 @@ const InputSwitch = (props: IProps) => {
                 defaultValue={ value } 
                 onChange={ (event: any) => handleValueChange( event.target.value, true ) }
             />;
+   
+    if ("acfwflicense" === type) {
+        const {licenseContent} = field;
+        return (
+            <div className="acfw-license-field">
+                {licenseContent?.map((text) => <p dangerouslySetInnerHTML={{__html: text}} />)}
+            </div>
+        );
+    }
 
     return null;
 };

@@ -8,6 +8,7 @@ import { Row, Col, Card, Button } from "antd";
 import "./index.scss";
 
 // Components
+import Logo from "../../components/Logo";
 import FreeGuide from "../../components/FreeGuide";
 
 // #endregion [Imports]
@@ -49,7 +50,7 @@ const Help = () => {
     return (
         <div className="help-page">
             <div className="page-header help-header">
-                <img className="acfw-logo" src={ acfwAdminApp.logo } alt="acfw logo" />
+                <Logo />
                 <h1>{ title }</h1>
                 <p>{ desc }</p>
             </div>

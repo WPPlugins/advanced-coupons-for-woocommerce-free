@@ -377,37 +377,27 @@ class Admin_App implements Model_Interface, Initializable_Interface
             'is_lpfw_active'  => (int) $this->_helper_functions->is_plugin_active(Plugin_Constants::LOYALTY_PLUGIN),
         ));
 
-        $settings_app_dev = false;
+        do_action('acfw_admin_app_enqueue_scripts_before', $screen, $post_type, false); // last parameter deprecated.
 
-        if (WP_DEBUG && defined('ACFW_SETTINGS_APP_URL') && ACFW_SETTINGS_APP_URL) {
-            $site_data        = wp_remote_get(ACFW_SETTINGS_APP_URL);
-            $settings_app_dev = !is_wp_error($site_data);
-        }
+        if (defined('ACFW_SETTINGS_APP_URL') && ACFW_SETTINGS_APP_URL) {
 
-        $handle = '';
-
-        do_action('acfw_admin_app_enqueue_scripts_before', $screen, $post_type, $settings_app_dev);
-
-        if ($settings_app_dev) {
-
-            preg_match_all('/src=([\'"])?((?(1).+?|[^\s>]+))(?(1)\1)/', $site_data['body'], $matches);
-
-            foreach ($matches[2] as $script) {
-                $handle = Plugin_Constants::TOKEN . str_replace(array('/static/js/', '.js'), '', $script);
-                wp_enqueue_script($handle, ACFW_SETTINGS_APP_URL . $script, array(), Plugin_Constants::VERSION, true);
-            }
+            wp_enqueue_script('acfwp-edit-coupon-app-bundle', ACFW_SETTINGS_APP_URL . '/static/js/bundle.js', array('wp-api'), $this->_constants->VERSION, true);
+            wp_enqueue_script('acfwp-edit-coupon-app-vendor', ACFW_SETTINGS_APP_URL . '/static/js/vendors~main.chunk.js', array('wp-api'), $this->_constants->VERSION, true);
+            wp_enqueue_script('acfwp-edit-coupon-app-main', ACFW_SETTINGS_APP_URL . '/static/js/main.chunk.js', array('wp-api'), $this->_constants->VERSION, true);
 
         } else {
 
             $app_js_path  = $this->_constants->JS_ROOT_PATH() . '/app/settings/build/static/js/';
             $app_css_path = $this->_constants->JS_ROOT_PATH() . '/app/settings/build/static/css/';
+            $app_js_url   = $this->_constants->JS_ROOT_URL() . 'app/settings/build/static/js/';
+            $app_css_url  = $this->_constants->JS_ROOT_URL() . 'app/settings/build/static/css/';
 
             if (\file_exists($app_js_path)) {
                 if ($js_files = \scandir($app_js_path)) {
                     foreach ($js_files as $key => $js_file) {
                         if (strpos($js_file, '.js') !== false && strpos($js_file, '.js.map') === false && strpos($js_file, '.js.LICENSE.txt') === false) {
                             $handle = Plugin_Constants::TOKEN . $key;
-                            wp_enqueue_script($handle, $this->_constants->JS_ROOT_URL() . 'app/settings/build/static/js/' . $js_file, array(), Plugin_Constants::VERSION, true);
+                            wp_enqueue_script($handle, $app_js_url . $js_file, array(), Plugin_Constants::VERSION, true);
                         }
                     }
                 }
@@ -417,7 +407,7 @@ class Admin_App implements Model_Interface, Initializable_Interface
                 if ($css_files = \scandir($app_css_path)) {
                     foreach ($css_files as $key => $css_file) {
                         if (strpos($css_file, '.css') !== false && strpos($css_file, '.css.map') === false) {
-                            wp_enqueue_style(Plugin_Constants::TOKEN . $key, $this->_constants->JS_ROOT_URL() . 'app/settings/build/static/css/' . $css_file, array(), Plugin_Constants::VERSION, 'all');
+                            wp_enqueue_style(Plugin_Constants::TOKEN . $key, $app_css_url . $css_file, array(), Plugin_Constants::VERSION, 'all');
                         }
                     }
                 }
@@ -425,7 +415,7 @@ class Admin_App implements Model_Interface, Initializable_Interface
 
         }
 
-        do_action('acfw_admin_app_enqueue_scripts_after', $screen, $post_type, $settings_app_dev);
+        do_action('acfw_admin_app_enqueue_scripts_after', $screen, $post_type, false); // last parameter deprecated.
     }
 
     /**

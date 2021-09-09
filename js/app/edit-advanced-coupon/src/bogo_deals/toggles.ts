@@ -114,3 +114,49 @@ export function toggle_block_data_type(e: JQuery.Event) {
   $("body").trigger("wc-enhanced-select-init");
   $("body").trigger("init_tooltips");
 }
+
+/**
+ * Force apply type to "Same Product" block when "each-product" is selected as base for Any Products trigger.
+ *
+ * @since 1.4
+ */
+export function forceApplyToSameProductForEachProductBase() {
+  const $this = $(this);
+  const $module = $this.closest("#acfw_bogo_deals");
+  const $applySelect = $module.find("#bogo-deals-type");
+  const base = $this.val();
+
+  if ("each-product" === base) {
+    $applySelect.val("same-products").trigger("change");
+  }
+}
+
+function validateTriggerApplyCompatibility($select: JQuery, isDeals: boolean) {
+  const $module: JQuery = $select.closest("#acfw_bogo_deals");
+  const triggerType: string = $module
+    .find("select#bogo-condition-type")
+    .val()
+    .toString();
+  const applyType: string = $module
+    .find("select#bogo-deals-type")
+    .val()
+    .toString();
+  const baseType = $module
+    .find("input[name='acfw_bogo_trigger_base']:checked")
+    .val();
+
+  if (
+    isDeals &&
+    "any-products" === triggerType &&
+    "each-product" === baseType &&
+    "same-products" !== applyType
+  ) {
+    $select.val("same-products");
+    vex.dialog.alert({
+      unsafeMessage: `Any products trigger type based on each product's quantity can only work with <code>Same Products</code> apply type.`,
+    });
+    return false;
+  }
+
+  return true;
+}

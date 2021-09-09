@@ -761,6 +761,32 @@ class Helper_Functions
     }
 
     /**
+     * Sanitize discount value based on type.
+     *
+     * @since 1.6
+     * @access public
+     *
+     * @param string $discount_value Discount value
+     * @param string $discount_type  Discount type
+     * @param int    $product_id     Product ID
+     * @return float Sanitized discount value.
+     */
+    public function sanitize_discount_value($discount_value, $discount_type, $product_id = 0)
+    {
+        $sanitized_value = (float) wc_format_decimal($discount_value);
+        if ("percent" === $discount_type) {
+            return min(100.0, $sanitized_value);
+        }
+
+        if ("fixed" === $discount_type && $product_id) {
+            $product = wc_get_product($product_id);
+            return min($product->get_regular_price(), $sanitized_value);
+        }
+
+        return $sanitized_value;
+    }
+
+    /**
      * Prepare setting fields for API.
      *
      * @since 1.2

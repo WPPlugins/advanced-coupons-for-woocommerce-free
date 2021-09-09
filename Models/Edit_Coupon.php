@@ -608,8 +608,12 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
             'cart_conditions' => $coupon->get_formatted_cart_conditions_edit(),
         ));
 
-        include $this->_constants->VIEWS_ROOT_PATH() . 'coupons' . DIRECTORY_SEPARATOR . 'view-cart-conditions-data-panel.php';
+        $tabs = apply_filters('acfw_cart_condition_panel_tabs', array(
+            'rules'    => __('Rules', 'advanced-coupons-for-woocommerce-free'),
+            'settings' => __('Non-Qualifying Settings', 'advanced-coupons-for-woocommerce-free'),
+        ));
 
+        include $this->_constants->VIEWS_ROOT_PATH() . 'coupons' . DIRECTORY_SEPARATOR . 'view-cart-conditions-data-panel.php';
     }
 
     /*

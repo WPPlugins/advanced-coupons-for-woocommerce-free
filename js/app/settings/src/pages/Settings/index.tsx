@@ -17,6 +17,7 @@ import { SectionActions } from "../../store/actions/section";
 // Components
 import SettingsNav from "../../components/SettingsNav";
 import SettingsForm from "../../components/SettingsForm";
+import Logo from "../../components/Logo";
 
 // #endregion [Imports]
 
@@ -75,7 +76,7 @@ const Settings = (props: IProps) => {
     return (
     <>
         <div className="page-header settings-header">
-            <img className="acfw-logo" src={ acfwAdminApp.logo } alt="acfw logo" />
+            <Logo />
             <h1>{ acfwAdminApp.title }</h1>
             <p>{ acfwAdminApp.desc }</p>
         </div>

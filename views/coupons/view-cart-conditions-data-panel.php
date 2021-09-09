@@ -6,16 +6,13 @@
 <div class="woocommerce">
 
     <ul class="acfw-cart-condition-tabs wc-tabs">
-        <li class="rules-tab active">
-            <a href="javascript:void(0)" data-tab="rules">
-                <span><?php _e('Rules', 'advanced-coupons-for-woocommerce-free')?></span>
-            </a>
-        </li>
-        <li class="settings-tab">
-            <a href="javascript:void(0)" data-tab="settings">
-                <span><?php _e('Non-Qualifying Settings', 'advanced-coupons-for-woocommerce-free');?></span>
-            </a>
-        </li>
+        <?php foreach ($tabs as $key => $label): ?>
+            <li class="<?php echo $key; ?>-tab <?php echo 'rules' === $key ? 'active' : ''; ?>">
+                <a href="javascript:void(0)" data-tab="<?php echo $key; ?>">
+                    <span><?php echo $label; ?></span>
+                </a>
+            </li>
+        <?php endforeach;?>
     </ul>
 
     <div id="<?php echo esc_attr($panel_id); ?>" class="panel woocommerce_options_panel"
@@ -23,7 +20,7 @@
     echo sprintf('data-%s="%s"', $data_key, esc_attr(json_encode($data_value)));
 endforeach;?>>
         <div class="acfw-help-link" data-module="cart-conditions"></div>
-        <div class="condition-data-wrap panel">
+        <div class="condition-data-wrap panel" data-tab="rules">
             <div class="acfw-tab-info">
                 <h3><?php _e('Cart Conditions', 'advanced-coupons-for-woocommerce-free')?></h3>
                 <p><?php _e("Apply this coupon to be applied if the following condition groups and conditions are true.", 'advanced-coupons-for-woocommerce-free');?></p>
@@ -41,7 +38,7 @@ endforeach;?>>
             <h2><?php _e('…Then allow coupon to be applied', 'advanced-coupons-for-woocommerce-free');?></h2>
         </div>
 
-        <div class="additional-settings panel">
+        <div class="additional-settings panel" data-tab="settings">
             <div class="acfw-tab-info">
                 <h3><?php _e('Non-Qualifying Settings', 'advanced-coupons-for-woocommerce-free')?></h3>
                 <p><?php _e("If the cart conditions rules are found to be false, optionally show a WooCommerce notification to the user.", 'advanced-coupons-for-woocommerce-free');?></p>
@@ -67,6 +64,8 @@ endforeach;?>>
                 <?php endif;?>
             </div>
         </div>
+
+        <?php do_action('acfw_cart_condition_tabs_panels', $coupon);?>
 
         <div class="cart-conditions-main-actions">
             <button type="button" class="button-primary" id="save-cart-conditions" disabled><?php _e('Save Cart Conditions', 'advanced-coupons-for-woocommerce-free');?></button>
