@@ -4,7 +4,7 @@ Donate link:
 Tags: coupons, woocommerce coupons, coupon plugin, bogo, url coupons, advanced coupons
 Requires at least: 5.2
 Tested up to: 5.8
-Stable tag: 1.6
+Stable tag: 1.6.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -248,6 +248,9 @@ Thanks,
 Josh Kohlbach
 
 == Changelog ==
+
+= 1.6.1 =
+* Bug Fix: Plugin could not be activated with PHP 7.2 environment due to a fatal error
 
 = 1.6 =
 * Improvement: Set Max value for "Percentage and Fixed Discounts".

@@ -918,14 +918,14 @@ class Upsell implements Model_Interface, Initializable_Interface
                     'title'       => __('Unlock more coupon features with Advanced Coupons Premium', 'advanced-coupons-for-woocommerce-free'),
                     'description' => sprintf(
                         __('Advanced Coupons Premium is the 5-star %s add-on that adds even more features to your coupons. Gain access to premium Cart Conditions, advanced BOGO deals, adding products during coupon apply, one-click notices, auto apply coupons, better scheduling, and more!', 'advanced-coupons-for-woocommerce-free'),
-                        '<span class="stars">★★★★★</span>',
+                        '<span class="stars">★★★★★</span>'
                     ),
                 ),
                 'recommendExtensions' => array(
                     'title'       => __('Recommended coupon extensions', 'advanced-coupons-for-woocommerce-free'),
                     'description' => sprintf(
                         __('Advanced Coupons Premium is the 5-star %s add-on that adds even more features to your coupons. Gain access to premium Cart Conditions, advanced BOGO deals, adding products during coupon apply, one-click notices, auto apply coupons, better scheduling, and more!', 'advanced-coupons-for-woocommerce-free'),
-                        '<span class="stars">★★★★★</span>',
+                        '<span class="stars">★★★★★</span>'
                     ),
                 ),
             ));
