@@ -4,7 +4,7 @@ Donate link:
 Tags: coupons, woocommerce coupons, coupon plugin, bogo, url coupons, advanced coupons
 Requires at least: 5.2
 Tested up to: 5.8
-Stable tag: 1.6.1
+Stable tag: 3.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -248,6 +248,12 @@ Thanks,
 Josh Kohlbach
 
 == Changelog ==
+
+= 3.0 =
+* Improvement: BOGO: Create a BOGO coupon type "Buy X Get X Deal (BOGO)" 
+* Improvement: BOGO: Move the existing interface to the general tab and remove the BOGO tab 
+* Improvement: Change word "Trigger" to "Buy" and "Apply" to "Get" to make BOGO mechanics easy to understand
+* Bug Fix: Use correct variable for title in prevent_multiple_spaces_in_coupon_code function 
 
 = 1.6.1 =
 * Bug Fix: Plugin could not be activated with PHP 7.2 environment due to a fatal error

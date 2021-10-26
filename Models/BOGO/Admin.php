@@ -4,6 +4,7 @@ namespace ACFWF\Models\BOGO;
 use ACFWF\Abstracts\Abstract_Main_Plugin_Class;
 use ACFWF\Helpers\Helper_Functions;
 use ACFWF\Helpers\Plugin_Constants;
+use ACFWF\Interfaces\Activatable_Interface;
 use ACFWF\Interfaces\Initializable_Interface;
 use ACFWF\Interfaces\Model_Interface;
 
@@ -19,7 +20,7 @@ if (!defined('ABSPATH')) {
  *
  * @since 1.4
  */
-class Admin implements Model_Interface, Initializable_Interface
+class Admin implements Model_Interface, Initializable_Interface, Activatable_Interface
 {
 
     /*
@@ -109,6 +110,55 @@ class Admin implements Model_Interface, Initializable_Interface
 
         return self::$_instance;
 
+    }
+
+    /**
+     * Migrate coupon types to BOGO on plugin activation or update.
+     *
+     * @since 3.0
+     * @access private
+     */
+    private function _migrate_coupon_types_to_bogo_on_activate()
+    {
+        global $wpdb;
+
+        if ('NO' === get_option('acfwf_bogo_migrate_coupon_type', 'NO')) {
+
+            /**
+             * This query will update the discount type for all coupons that have valid BOGO deals datato "Buy X, Get X (BOGO)" type.
+             * When the store has no valid coupons, the query will still run but will not update anything.
+             */
+            $wpdb->query(
+                "UPDATE {$wpdb->postmeta} AS t1
+                JOIN (SELECT p.ID from {$wpdb->posts} AS p
+                    INNER JOIN {$wpdb->postmeta} AS cm1 ON (cm1.post_id = p.ID AND cm1.meta_key = '_acfw_bogo_deals')
+                    WHERE p.post_type = 'shop_coupon'
+                        AND cm1.meta_value != 'a:0:{}'
+                        AND cm1.meta_value IS NOT NULL
+                ) AS t2
+                ON t1.post_id = t2.ID
+                SET t1.meta_value = 'acfw_bogo'
+                WHERE t1.meta_key = 'discount_type'"
+            );
+
+            update_option('acfwf_bogo_migrate_coupon_type', Plugin_Constants::VERSION);
+        }
+    }
+
+    /**
+     * Register BOGO Deals coupon type.
+     *
+     * @since 3.0
+     * @access public
+     *
+     * @param array $types Coupon types.
+     * @return array Filtered coupon types.
+     */
+    public function register_bogo_coupon_type($types)
+    {
+        $types['acfw_bogo'] = __('Buy X Get X Deal (BOGO)', 'advanced-coupons-for-woocommerce-free');
+
+        return $types;
     }
 
     /**
@@ -312,6 +362,18 @@ class Admin implements Model_Interface, Initializable_Interface
     /**
      * Execute codes that needs to run plugin activation.
      *
+     * @since 3.0
+     * @access public
+     * @implements ACFWF\Interfaces\Activatable_Interface
+     */
+    public function activate()
+    {
+        $this->_migrate_coupon_types_to_bogo_on_activate();
+    }
+
+    /**
+     * Execute codes that needs to run plugin activation.
+     *
      * @since 1.4
      * @access public
      * @implements ACFWF\Interfaces\Initializable_Interface
@@ -340,6 +402,8 @@ class Admin implements Model_Interface, Initializable_Interface
         if (!$this->_helper_functions->is_module(Plugin_Constants::BOGO_DEALS_MODULE)) {
             return;
         }
+
+        add_filter('woocommerce_coupon_discount_types', array($this, 'register_bogo_coupon_type'));
     }
 
 }

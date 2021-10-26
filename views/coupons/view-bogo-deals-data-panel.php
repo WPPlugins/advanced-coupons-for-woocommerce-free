@@ -3,23 +3,17 @@
 }
 // Exit if accessed directly ?>
 
-<div id="<?php echo esc_attr($panel_id); ?>" class="panel woocommerce_options_panel" data-bogo_deals="<?php echo esc_attr(json_encode($bogo_deals)); ?>">
+<div id="<?php echo esc_attr($panel_id); ?>" data-bogo_deals="<?php echo esc_attr(json_encode($bogo_deals)); ?>" style="display:none;">
     <div class="acfw-help-link" data-module="bogo-deals"></div>
     <div class="bogo-info">
-        <h3><?php _e('Buy One Get One (BOGO)', 'advanced-coupons-for-woocommerce-free');?></h3>
-        <p><?php _e('BOGO deals let you define a trigger which activates the deal and what should be applied in the deal. There are three kinds of triggers and three kinds of apply types.', 'advanced-coupons-for-woocommerce-free');?></p>
-        <p><?php _e('Trigger & Apply Types:', 'advanced-coupons-for-woocommerce-free');?></p>
-        <ul>
-            <?php foreach ($trigger_apply_type_descs as $key => $desc): ?>
-                <li class="<?php echo $key ?>"><?php echo $desc; ?></li>
-            <?php endforeach;?>
-        </ul>
+        <h3><?php _e('Buy X Get X (BOGO) Deal', 'advanced-coupons-for-woocommerce-free');?></h3>
+        <p><?php _e('BOGO (aka Buy One, Get One) style deals let you define a "Buy" Type which says what activates the deal, and a "Get" type that says what the customer will get when fulfilling the deal.', 'advanced-coupons-for-woocommerce-free');?></p>
     </div>
 
     <div class="bogo-conditions-wrap">
 
         <div class="bogo-type-selector">
-            <label for="bogo-condition-type"><?php _e('Select Trigger Type:', 'advanced-coupons-for-woocommerce-free');?></label>
+            <label for="bogo-condition-type"><?php _e('Customer Buys:', 'advanced-coupons-for-woocommerce-free');?></label>
             <select id="bogo-condition-type" data-block="conditions">
                 <?php foreach ($trigger_type_options as $option => $label): ?>
                     <option value="<?php echo $option; ?>" <?php selected($cond_type, $option);?>>
@@ -37,7 +31,7 @@
     <div class="bogo-product-deals-wrap">
 
         <div class="bogo-type-selector">
-            <label for="bogo-deals-type"><?php _e('Select Apply Type:', 'advanced-coupons-for-woocommerce-free');?></label>
+            <label for="bogo-deals-type"><?php _e('Customer Gets:', 'advanced-coupons-for-woocommerce-free');?></label>
             <select id="bogo-deals-type" data-block="deals">
                 <?php foreach ($apply_type_options as $option => $label): ?>
                     <option value="<?php echo $option; ?>" <?php selected($deals_type, $option);?>>

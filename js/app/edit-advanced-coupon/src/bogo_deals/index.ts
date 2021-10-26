@@ -104,6 +104,38 @@ export default function bogo_deals_module_events(): void {
   $(module_block)
     .find("select#bogo-condition-type,select#bogo-deals-type")
     .trigger("acfw_load");
+
+  $("#woocommerce-coupon-data").on(
+    "change acfw_load",
+    "select#discount_type",
+    toggleBogoInterface
+  );
+
+  $("#woocommerce-coupon-data select#discount_type").trigger("acfw_load");
+}
+
+function toggleBogoInterface() {
+  const $discountType = $(this);
+  const $general = $discountType.closest("#general_coupon_data");
+  const $inputs = $general.find("p.form-field input");
+
+  if ("acfw_bogo" === $discountType.val()) {
+    $general.addClass("acfw-bogo-type");
+    $("#acfw_bogo_deals").show();
+
+    for (let x = 1; x <= $inputs.length; x++) {
+      if ("expiry_date" !== $($inputs[x]).prop("name"))
+        $($inputs[x]).prop("disabled", true);
+    }
+  } else {
+    $general.removeClass("acfw-bogo-type");
+    $("#acfw_bogo_deals").hide();
+
+    for (let x = 1; x <= $inputs.length; x++) {
+      if ("expiry_date" !== $($inputs[x]).prop("name"))
+        $($inputs[x]).prop("disabled", false);
+    }
+  }
 }
 
 /**

@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Advanced Coupons for WooCommerce Free\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2021-09-09 08:06+0800\n"
-"PO-Revision-Date: 2021-09-09 08:09+0800\n"
+"POT-Creation-Date: 2021-10-26 12:13+0800\n"
+"PO-Revision-Date: 2021-10-26 12:13+0800\n"
 "Last-Translator: \n"
 "Language-Team: Français\n"
 "Language: fr_FR\n"
@@ -69,7 +69,7 @@ msgid "Add New"
 msgstr "Ajouter un nouveau"
 
 #: Models/Admin_App.php:254 Models/Edit_Coupon.php:243
-#: Models/Edit_Coupon.php:892 Models/Edit_Coupon.php:894
+#: Models/Edit_Coupon.php:885 Models/Edit_Coupon.php:887
 msgid "Coupon Categories"
 msgstr "Catégories des codes"
 
@@ -351,39 +351,45 @@ msgstr "Installer le plugin"
 msgid "Activate Plugin"
 msgstr "Activer le plugin"
 
-#: Models/BOGO/Admin.php:199 Models/Edit_Coupon.php:675
+#: Models/BOGO/Admin.php:159
+#, fuzzy
+#| msgid "Buy One Get One (BOGO)"
+msgid "Buy X Get X Deal (BOGO)"
+msgstr "Achetez X, Obtenez Y (BOGO: Buy One Get One)"
+
+#: Models/BOGO/Admin.php:249 Models/Edit_Coupon.php:672
 #: Models/Objects/ACFW_Settings.php:303
 msgid "Your current cart is eligible to redeem deals"
 msgstr "Votre panier est éligible à des offres promotionnelles"
 
-#: Models/BOGO/Admin.php:203 Models/BOGO/Frontend.php:362
-#: Models/Edit_Coupon.php:676 Models/Objects/ACFW_Settings.php:311
+#: Models/BOGO/Admin.php:253 Models/BOGO/Frontend.php:362
+#: Models/Edit_Coupon.php:673 Models/Objects/ACFW_Settings.php:311
 msgid "View Deals"
 msgstr "Afficher les offres"
 
-#: Models/BOGO/Admin.php:228 Models/BOGO/Admin.php:281
+#: Models/BOGO/Admin.php:278 Models/BOGO/Admin.php:331
 #: Models/Cart_Conditions.php:628
 msgid "Invalid AJAX call"
 msgstr "Appel AJAX invalide"
 
-#: Models/BOGO/Admin.php:230 Models/BOGO/Admin.php:283
+#: Models/BOGO/Admin.php:280 Models/BOGO/Admin.php:333
 msgid "You are not allowed to do this"
 msgstr "Vous n'êtes pas autorisé à le faire"
 
-#: Models/BOGO/Admin.php:232 Models/BOGO/Admin.php:285
+#: Models/BOGO/Admin.php:282 Models/BOGO/Admin.php:335
 #: Models/Cart_Conditions.php:630
 msgid "Missing required post data"
 msgstr "Manque des données post"
 
-#: Models/BOGO/Admin.php:260
+#: Models/BOGO/Admin.php:310
 msgid "BOGO deals has been saved successfully!"
 msgstr "L'offre BOGO a été enregistrée avec succès!"
 
-#: Models/BOGO/Admin.php:294
+#: Models/BOGO/Admin.php:344
 msgid "BOGO deals has been cleared successfully!"
 msgstr "L'offre BOGO a été effacée avec succès!"
 
-#: Models/BOGO/Admin.php:296
+#: Models/BOGO/Admin.php:346
 msgid "Failed on clearing or there were no changes to save."
 msgstr "Echec de l'effacement ou il n'y avait aucun changement à enregistrer."
 
@@ -414,7 +420,7 @@ msgstr "Les catégories de produits existent dans le panier"
 msgid "Select product categories"
 msgstr "Sélectionnez les catégories de produits"
 
-#: Models/Cart_Conditions.php:701 Models/Edit_Coupon.php:1087
+#: Models/Cart_Conditions.php:701 Models/Edit_Coupon.php:1080
 msgid "Categories"
 msgstr "Catégories"
 
@@ -710,124 +716,110 @@ msgstr "Règles"
 msgid "Non-Qualifying Settings"
 msgstr "Message de non-qualification"
 
-#: Models/Edit_Coupon.php:637 Models/Objects/ACFW_Settings.php:95
-#: Models/Objects/ACFW_Settings.php:247 Models/Objects/ACFW_Settings.php:291
-#: Models/REST_API/API_Settings.php:423
-msgid "BOGO Deals"
-msgstr "Offres BOGO"
-
-#: Models/Edit_Coupon.php:669 Models/Objects/ACFW_Settings.php:328
+#: Models/Edit_Coupon.php:666 Models/Objects/ACFW_Settings.php:328
 msgid "Info"
 msgstr "Info"
 
-#: Models/Edit_Coupon.php:670 Models/Objects/ACFW_Settings.php:329
+#: Models/Edit_Coupon.php:667 Models/Objects/ACFW_Settings.php:329
 msgid "Success"
 msgstr "Succès"
 
-#: Models/Edit_Coupon.php:671 Models/Objects/ACFW_Settings.php:330
+#: Models/Edit_Coupon.php:668 Models/Objects/ACFW_Settings.php:330
 msgid "Error"
 msgstr "Erreur"
 
-#: Models/Edit_Coupon.php:682
-msgid ""
-"Specific Product/s – good for straight forward deals where only one, non-"
-"variable product is involved"
-msgstr ""
-"Produit(s) spécifique(s) – à utiliser pour des offres directes où un produit "
-"identifié, sans variation, est impliqué"
-
-#: Models/Edit_Coupon.php:686 Models/Edit_Coupon.php:690
+#: Models/Edit_Coupon.php:679 Models/Edit_Coupon.php:683
 msgid "Specific Product/s"
 msgstr "Produit(s) spécifique(s)"
 
-#: Models/Edit_Coupon.php:893
+#: Models/Edit_Coupon.php:886
 #, fuzzy
 #| msgctxt "Taxonomy Singular Name"
 #| msgid "Coupon Category"
 msgid "Coupon Category"
 msgstr "Catégorie du code promo"
 
-#: Models/Edit_Coupon.php:895
+#: Models/Edit_Coupon.php:888
 msgid "All Categories"
 msgstr "Toutes les catégories"
 
-#: Models/Edit_Coupon.php:896
+#: Models/Edit_Coupon.php:889
 msgid "Parent Category"
 msgstr "Catégorie parente"
 
-#: Models/Edit_Coupon.php:897
+#: Models/Edit_Coupon.php:890
 msgid "Parent Category:"
 msgstr "Catégorie parente:"
 
-#: Models/Edit_Coupon.php:898
+#: Models/Edit_Coupon.php:891
 msgid "New Category Name"
 msgstr "Nouveau nom de catégorie"
 
-#: Models/Edit_Coupon.php:899
+#: Models/Edit_Coupon.php:892
 msgid "Add New Category"
 msgstr "Ajouter une catégorie"
 
-#: Models/Edit_Coupon.php:900
+#: Models/Edit_Coupon.php:893
 msgid "Edit Category"
 msgstr "Modifier la catégorie"
 
-#: Models/Edit_Coupon.php:901
+#: Models/Edit_Coupon.php:894
 msgid "Update Category"
 msgstr "Mettre à jour la catégorie"
 
-#: Models/Edit_Coupon.php:902
+#: Models/Edit_Coupon.php:895
 msgid "View Category"
 msgstr "Voir la catégorie"
 
-#: Models/Edit_Coupon.php:903
+#: Models/Edit_Coupon.php:896
 msgid "Separate categories with commas"
 msgstr "Catégories séparées par des virgules"
 
-#: Models/Edit_Coupon.php:904
+#: Models/Edit_Coupon.php:897
 msgid "Add or remove categories"
 msgstr "Ajouter ou supprimer des catégories"
 
-#: Models/Edit_Coupon.php:905
+#: Models/Edit_Coupon.php:898
 msgid "Choose from the most used"
 msgstr "Choisissez parmi les plus utilisés"
 
-#: Models/Edit_Coupon.php:906
+#: Models/Edit_Coupon.php:899
 msgid "Popular Categories"
 msgstr "Catégories populaires"
 
-#: Models/Edit_Coupon.php:907
+#: Models/Edit_Coupon.php:900
 msgid "Search Categories"
 msgstr "Rechercher dans les catégories "
 
-#: Models/Edit_Coupon.php:908
+#: Models/Edit_Coupon.php:901
 msgid "Not Found"
 msgstr "Non trouvé"
 
-#: Models/Edit_Coupon.php:909
+#: Models/Edit_Coupon.php:902
 msgid "No categories"
 msgstr "Pas de catégories"
 
-#: Models/Edit_Coupon.php:910
+#: Models/Edit_Coupon.php:903
 msgid "Categories list"
 msgstr "Liste des catégories"
 
-#: Models/Edit_Coupon.php:911
+#: Models/Edit_Coupon.php:904
 msgid "Categories list navigation"
 msgstr "Navigation de la liste des catégories"
 
-#: Models/Edit_Coupon.php:989 Models/Edit_Coupon.php:1178
+#: Models/Edit_Coupon.php:982 Models/Edit_Coupon.php:1171
 msgid "Uncategorized"
 msgstr "Non classé"
 
-#: Models/Edit_Coupon.php:1150 Models/Objects/ACFW_Settings.php:373
+#: Models/Edit_Coupon.php:1143 Models/Objects/ACFW_Settings.php:373
 msgid "Select a category"
 msgstr "Sélectionnez une catégorie"
 
-#: Models/Edit_Coupon.php:1232
+#: Models/Edit_Coupon.php:1225
 msgid "Clone Coupon"
 msgstr "Cloner ce code promo"
 
-#: Models/Edit_Coupon.php:1268
+#: Models/Edit_Coupon.php:1261
 msgid "Clone"
 msgstr "Cloner"
 
@@ -881,6 +873,11 @@ msgstr "Modules"
 #: Models/REST_API/API_Settings.php:416
 msgid "General"
 msgstr "Général"
+
+#: Models/Objects/ACFW_Settings.php:95 Models/Objects/ACFW_Settings.php:247
+#: Models/Objects/ACFW_Settings.php:291 Models/REST_API/API_Settings.php:423
+msgid "BOGO Deals"
+msgstr "Offres BOGO"
 
 #: Models/Objects/ACFW_Settings.php:225
 msgid ""
@@ -2351,48 +2348,45 @@ msgstr ""
 "a> est installé et activé.<br/>"
 
 #: views/coupons/view-bogo-deals-data-panel.php:9
-msgid "Buy One Get One (BOGO)"
+#, fuzzy
+#| msgid "Buy One Get One (BOGO)"
+msgid "Buy X Get X (BOGO) Deal"
 msgstr "Achetez X, Obtenez Y (BOGO: Buy One Get One)"
 
 #: views/coupons/view-bogo-deals-data-panel.php:10
 msgid ""
-"BOGO deals let you define a trigger which activates the deal and what should "
-"be applied in the deal. There are three kinds of triggers and three kinds of "
-"apply types."
+"BOGO (aka Buy One, Get One) style deals let you define a \"Buy\" Type which "
+"says what activates the deal, and a \"Get\" type that says what the customer "
+"will get when fulfilling the deal."
 msgstr ""
-"Les offres BOGO vous permettent de définir un déclencheur qui active une "
-"offre et ce qui doit être appliqué. Il existe trois types de déclencheurs et "
-"trois types d'application."
 
-#: views/coupons/view-bogo-deals-data-panel.php:11
-msgid "Trigger & Apply Types:"
-msgstr "Déclencheurs et types d'application:"
+#: views/coupons/view-bogo-deals-data-panel.php:16
+msgid "Customer Buys:"
+msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:22
-msgid "Select Trigger Type:"
-msgstr "Sélectionnez un type de déclencheur:"
+#: views/coupons/view-bogo-deals-data-panel.php:34
+#, fuzzy
+#| msgid "Customer Logged In Status"
+msgid "Customer Gets:"
+msgstr "Le statut de connexion du client est"
 
-#: views/coupons/view-bogo-deals-data-panel.php:40
-msgid "Select Apply Type:"
-msgstr "Sélectionnez un type d'application:"
-
-#: views/coupons/view-bogo-deals-data-panel.php:55
+#: views/coupons/view-bogo-deals-data-panel.php:49
 msgid "Additional Settings"
 msgstr "Paramètres supplémentaires"
 
-#: views/coupons/view-bogo-deals-data-panel.php:60
+#: views/coupons/view-bogo-deals-data-panel.php:54
 msgid "How should the BOGO deal be applied?"
 msgstr "Comment l'offre BOGO doit-elle être appliquée?"
 
-#: views/coupons/view-bogo-deals-data-panel.php:64
+#: views/coupons/view-bogo-deals-data-panel.php:58
 msgid "Only once"
 msgstr "Une seule fois"
 
-#: views/coupons/view-bogo-deals-data-panel.php:69
+#: views/coupons/view-bogo-deals-data-panel.php:63
 msgid "Repeatedly"
 msgstr "À plusieurs reprises"
 
-#: views/coupons/view-bogo-deals-data-panel.php:77
+#: views/coupons/view-bogo-deals-data-panel.php:71
 msgid ""
 "Notice to show customers when they have triggered the BOGO deal but the "
 "\"Apply products\" are not present in the cart:"
@@ -2400,28 +2394,28 @@ msgstr ""
 "Notification à montrer aux clients quand ils ont déclenché une offre BOGO "
 "mais que les \"produits d'application\" ne sont pas présents dans le panier:"
 
-#: views/coupons/view-bogo-deals-data-panel.php:82
+#: views/coupons/view-bogo-deals-data-panel.php:76
 msgid "Button Text:"
 msgstr "Texte du bouton:"
 
-#: views/coupons/view-bogo-deals-data-panel.php:86
+#: views/coupons/view-bogo-deals-data-panel.php:80
 msgid "Button URL:"
 msgstr "URL du bouton:"
 
-#: views/coupons/view-bogo-deals-data-panel.php:90
+#: views/coupons/view-bogo-deals-data-panel.php:84
 msgid "Notice Type:"
 msgstr "Type de notification:"
 
-#: views/coupons/view-bogo-deals-data-panel.php:92
+#: views/coupons/view-bogo-deals-data-panel.php:86
 #, php-format
 msgid "Global setting (%s)"
 msgstr "Paramètre global (%s)"
 
-#: views/coupons/view-bogo-deals-data-panel.php:105
+#: views/coupons/view-bogo-deals-data-panel.php:99
 msgid "Save BOGO Deals"
 msgstr "Enregistrer les offres BOGO"
 
-#: views/coupons/view-bogo-deals-data-panel.php:110
+#: views/coupons/view-bogo-deals-data-panel.php:104
 msgid "Clear BOGO Deals"
 msgstr "Effacer les offres BOGO"
 
@@ -2844,13 +2838,39 @@ msgstr ""
 msgid "See the full feature list &rarr;"
 msgstr "Voir la liste complète des fonctionnalités &rarr;"
 
-msgid ""
-"Advanced Coupons for WooCommerce (Free Version) gives WooCommerce store "
-"owners extra coupon features so they can market their stores better."
-msgstr ""
-"Advanced Coupons for WooCommerce (Version gratuite) apporte aux "
-"propriétaires de boutiques WooCommerce des fonctionnalités supplémentaires "
-"pour leurs codes promo afin qu'ils puissent améliorer leurs ventes."
+#~ msgid ""
+#~ "Specific Product/s – good for straight forward deals where only one, non-"
+#~ "variable product is involved"
+#~ msgstr ""
+#~ "Produit(s) spécifique(s) – à utiliser pour des offres directes où un "
+#~ "produit identifié, sans variation, est impliqué"
+
+#~ msgid ""
+#~ "BOGO deals let you define a trigger which activates the deal and what "
+#~ "should be applied in the deal. There are three kinds of triggers and "
+#~ "three kinds of apply types."
+#~ msgstr ""
+#~ "Les offres BOGO vous permettent de définir un déclencheur qui active une "
+#~ "offre et ce qui doit être appliqué. Il existe trois types de déclencheurs "
+#~ "et trois types d'application."
+
+#~ msgid "Trigger & Apply Types:"
+#~ msgstr "Déclencheurs et types d'application:"
+
+#~ msgid "Select Trigger Type:"
+#~ msgstr "Sélectionnez un type de déclencheur:"
+
+#~ msgid "Select Apply Type:"
+#~ msgstr "Sélectionnez un type d'application:"
+
+#~ msgid ""
+#~ "Advanced Coupons for WooCommerce (Free Version) gives WooCommerce store "
+#~ "owners extra coupon features so they can market their stores better."
+#~ msgstr ""
+#~ "Advanced Coupons for WooCommerce (Version gratuite) apporte aux "
+#~ "propriétaires de boutiques WooCommerce des fonctionnalités "
+#~ "supplémentaires pour leurs codes promo afin qu'ils puissent améliorer "
+#~ "leurs ventes."
 
 #~ msgid "Wholesale Suite for WooCommerce"
 #~ msgstr "Wholesale Suite for WooCommerce"

@@ -4,13 +4,13 @@
  * Plugin Name: Advanced Coupons for WooCommerce Free
  * Plugin URI: https://advancedcouponsplugin.com
  * Description: Advanced Coupons for WooCommerce (Free Version) gives WooCommerce store owners extra coupon features so they can market their stores better.
- * Version: 1.6.1
+ * Version: 3.0
  * Author: Rymera Web Co
  * Author URI: https://rymera.com.au
  * Requires at least: 5.2
  * Tested up to: 5.8
  * WC requires at least: 4.0
- * WC tested up to: 5.7
+ * WC tested up to: 5.8
  *
  * Text Domain: advanced-coupons-for-woocommerce-free
  * Domain Path: /languages/
@@ -449,7 +449,7 @@ class ACFWF extends Abstract_Main_Plugin_Class
 
         // boostrap args
         $initiables     = array($cart_conditions, $edit_coupon, $bogo_admin, $notices, $upsell, $admin_notes, $help_links);
-        $activatables   = array($edit_coupon, $notices, $admin_notes);
+        $activatables   = array($edit_coupon, $bogo_admin, $notices, $admin_notes);
         $deactivatables = array();
 
         Bootstrap::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions, $activatables, $initiables, $deactivatables);

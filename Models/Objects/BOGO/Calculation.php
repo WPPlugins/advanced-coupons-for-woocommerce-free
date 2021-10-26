@@ -117,10 +117,10 @@ class Calculation
         foreach (\WC()->cart->get_applied_coupons() as $coupon_code) {
 
             $coupon    = new Advanced_Coupon($coupon_code);
-            $bogo_deal = $this->_get_bogo_deal_object($coupon);
+            $bogo_deal = $coupon->is_type('acfw_bogo') ? $this->_get_bogo_deal_object($coupon) : null;
 
             // skip if coupon has no BOGO deal.
-            if (!$bogo_deal->is_bogo_deal) {
+            if (!$bogo_deal || !$bogo_deal->is_bogo_deal) {
                 continue;
             }
 

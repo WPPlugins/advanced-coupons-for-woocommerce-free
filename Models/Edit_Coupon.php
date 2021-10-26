@@ -625,20 +625,17 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
     /**
      * Add new "add free products" data tab to woocommerce coupon admin data tabs.
      *
+     * @deprecated 3.0
      * @since 1.0
      * @access public
+     *
      *
      * @param array $coupon_data_tabs Array of coupon admin data tabs.
      * @return array Modified array of coupon admin data tabs.
      */
     public function bogo_deals_admin_data_tab($coupon_data_tabs)
     {
-        $coupon_data_tabs['acfw_bogo_deals'] = array(
-            'label'  => __('BOGO Deals', 'advanced-coupons-for-woocommerce-free'),
-            'target' => 'acfw_bogo_deals',
-            'class'  => '',
-        );
-
+        \wc_deprecated_function('Edit_Coupon::' . __FUNCTION__, '3.0');
         return $coupon_data_tabs;
     }
 
@@ -677,10 +674,6 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
         $global_notice_btn_url   = $this->_helper_functions->get_option(Plugin_Constants::BOGO_DEALS_NOTICE_BTN_URL, get_permalink(wc_get_page_id('shop')));
         $global_notice_type      = $this->_helper_functions->get_option(Plugin_Constants::BOGO_DEALS_NOTICE_TYPE, 'notice');
         $globa_notice_type_label = $global_notice_type ? $notice_types[$global_notice_type] : '';
-
-        $trigger_apply_type_descs = apply_filters('acfw_bogo_trigger_apply_type_descs', array(
-            'specific-products' => __('Specific Product/s – good for straight forward deals where only one, non-variable product is involved', 'advanced-coupons-for-woocommerce-free'),
-        ));
 
         $trigger_type_options = apply_filters('acfw_bogo_trigger_type_options', array(
             'specific-products' => __('Specific Product/s', 'advanced-coupons-for-woocommerce-free'),
@@ -795,8 +788,8 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
     public function prevent_multiple_spaces_in_coupon_code($data)
     {
 
-        if ('shop_coupon' === $data['post_type'] && isset($_POST['post_title'])) {
-            $data['post_title'] = trim(preg_replace('!\s+!', ' ', sanitize_text_field($_POST['post_title'])));
+        if ('shop_coupon' === $data['post_type'] && isset($data['post_title'])) {
+            $data['post_title'] = trim(preg_replace('!\s+!', ' ', sanitize_text_field($data['post_title'])));
         }
 
         return $data;
@@ -1538,9 +1531,7 @@ foreach ($field['options'] as $key => $value) {
 
         // Add bogo deals module
         if ($this->_helper_functions->is_module(Plugin_Constants::BOGO_DEALS_MODULE)) {
-
-            add_filter('woocommerce_coupon_data_tabs', array($this, 'bogo_deals_admin_data_tab'), 20, 1);
-            add_action('woocommerce_coupon_data_panels', array($this, 'bogo_deals_admin_data_panel'));
+            add_action('woocommerce_coupon_options', array($this, 'bogo_deals_admin_data_panel'), 20);
         }
 
         // Role restriction module

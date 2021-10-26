@@ -1,8 +1,23 @@
 #woocommerce-coupon-data {
 
+    #general_coupon_data.acfw-bogo-type {
+        min-height: auto;
+
+        p.form-field {
+            display: none;
+
+            &.discount_type_field,
+            &.expiry_date_field,
+            &.acfw-sort-coupon-priority-field {
+                display: block;
+            }
+        }
+    }
+
     /* BOGO Deals panel styles */
     #acfw_bogo_deals {
         position: relative;
+        width: 100%;
 
         .product-quantity-condition-field {
 
@@ -12,7 +27,7 @@
         }
 
         .bogo-info {
-            padding: 10px 15px;
+            padding: 10px 15px 25px;
 
             h3 {
                 margin: 0;
@@ -55,11 +70,12 @@
                 padding: 5px 0;
 
                 label {
-                    display: inline-block;
+                    display: block;
                     float: none;
                     width: auto;
-                    margin: 0 10px 0 0;
+                    margin: 0 10px 15px 0;
                     font-size: 17px;
+                    font-weight: 700;
                 }
 
                 select {
@@ -190,7 +206,7 @@
         }
 
         .additional-settings-block {
-            margin: 0 20px 70px;
+            padding: 0 20px 70px;
 
             > h2 {
                 padding: 10px 0;

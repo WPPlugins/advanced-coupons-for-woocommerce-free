@@ -311,10 +311,6 @@ export function update_combined_products_list() {
  * @param {e} object Event Object.
  */
 export function save_on_coupon_publish(e: Event) {
-  // Only run this condition if we are in BOGO Deals tab
-  if (!$(".coupon_data_tabs").find(".acfw_bogo_deals_tab").hasClass("active"))
-    return;
-
   if (!$(module_block).data("editing")) return;
 
   e.preventDefault();

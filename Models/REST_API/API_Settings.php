@@ -493,7 +493,7 @@ class API_Settings implements Model_Interface
 
             if (
                 !is_array($headers) || !isset($headers['referer']) || // Make sure headers are set and necessary data are present
-                strpos($headers['referer'][0], \get_site_url()) !== 0 || // We only allow requests originating from our own site
+                strpos($headers['referer'][0], \home_url()) !== 0 || // We only allow requests originating from our own site
                 !\wp_verify_nonce($headers['x_wp_nonce'][0], 'wp_rest') // We verify the REST API nonce
             ) {
                 return new \WP_Error('rest_forbidden_context', __('Sorry, you are not allowed to access this api endpoint', 'advanced-coupons-for-woocommerce-free'), array('status' => \rest_authorization_required_code()));

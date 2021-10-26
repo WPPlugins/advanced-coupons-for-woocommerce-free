@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Advanced Coupons for WooCommerce\n"
-"POT-Creation-Date: 2021-09-14 07:59+0800\n"
+"POT-Creation-Date: 2021-10-26 12:13+0800\n"
 "PO-Revision-Date: 2016-11-11 14:38+0800\n"
 "Last-Translator: \n"
 "Language-Team: Rymera Web Co <support@advancedcouponsplugin.com>\n"
@@ -66,7 +66,7 @@ msgid "Add New"
 msgstr ""
 
 #: Models/Admin_App.php:254 Models/Edit_Coupon.php:243
-#: Models/Edit_Coupon.php:892 Models/Edit_Coupon.php:894
+#: Models/Edit_Coupon.php:885 Models/Edit_Coupon.php:887
 msgid "Coupon Categories"
 msgstr ""
 
@@ -299,39 +299,43 @@ msgstr ""
 msgid "Activate Plugin"
 msgstr ""
 
-#: Models/BOGO/Admin.php:199 Models/Edit_Coupon.php:675
+#: Models/BOGO/Admin.php:159
+msgid "Buy X Get X Deal (BOGO)"
+msgstr ""
+
+#: Models/BOGO/Admin.php:249 Models/Edit_Coupon.php:672
 #: Models/Objects/ACFW_Settings.php:303
 msgid "Your current cart is eligible to redeem deals"
 msgstr ""
 
-#: Models/BOGO/Admin.php:203 Models/BOGO/Frontend.php:362
-#: Models/Edit_Coupon.php:676 Models/Objects/ACFW_Settings.php:311
+#: Models/BOGO/Admin.php:253 Models/BOGO/Frontend.php:362
+#: Models/Edit_Coupon.php:673 Models/Objects/ACFW_Settings.php:311
 msgid "View Deals"
 msgstr ""
 
-#: Models/BOGO/Admin.php:228 Models/BOGO/Admin.php:281
+#: Models/BOGO/Admin.php:278 Models/BOGO/Admin.php:331
 #: Models/Cart_Conditions.php:628
 msgid "Invalid AJAX call"
 msgstr ""
 
-#: Models/BOGO/Admin.php:230 Models/BOGO/Admin.php:283
+#: Models/BOGO/Admin.php:280 Models/BOGO/Admin.php:333
 msgid "You are not allowed to do this"
 msgstr ""
 
-#: Models/BOGO/Admin.php:232 Models/BOGO/Admin.php:285
+#: Models/BOGO/Admin.php:282 Models/BOGO/Admin.php:335
 #: Models/Cart_Conditions.php:630
 msgid "Missing required post data"
 msgstr ""
 
-#: Models/BOGO/Admin.php:260
+#: Models/BOGO/Admin.php:310
 msgid "BOGO deals has been saved successfully!"
 msgstr ""
 
-#: Models/BOGO/Admin.php:294
+#: Models/BOGO/Admin.php:344
 msgid "BOGO deals has been cleared successfully!"
 msgstr ""
 
-#: Models/BOGO/Admin.php:296
+#: Models/BOGO/Admin.php:346
 msgid "Failed on clearing or there were no changes to save."
 msgstr ""
 
@@ -360,7 +364,7 @@ msgstr ""
 msgid "Select product categories"
 msgstr ""
 
-#: Models/Cart_Conditions.php:701 Models/Edit_Coupon.php:1087
+#: Models/Cart_Conditions.php:701 Models/Edit_Coupon.php:1080
 msgid "Categories"
 msgstr ""
 
@@ -608,119 +612,107 @@ msgstr ""
 msgid "Non-Qualifying Settings"
 msgstr ""
 
-#: Models/Edit_Coupon.php:637 Models/Objects/ACFW_Settings.php:95
-#: Models/Objects/ACFW_Settings.php:247 Models/Objects/ACFW_Settings.php:291
-#: Models/REST_API/API_Settings.php:423
-msgid "BOGO Deals"
-msgstr ""
-
-#: Models/Edit_Coupon.php:669 Models/Objects/ACFW_Settings.php:328
+#: Models/Edit_Coupon.php:666 Models/Objects/ACFW_Settings.php:328
 msgid "Info"
 msgstr ""
 
-#: Models/Edit_Coupon.php:670 Models/Objects/ACFW_Settings.php:329
+#: Models/Edit_Coupon.php:667 Models/Objects/ACFW_Settings.php:329
 msgid "Success"
 msgstr ""
 
-#: Models/Edit_Coupon.php:671 Models/Objects/ACFW_Settings.php:330
+#: Models/Edit_Coupon.php:668 Models/Objects/ACFW_Settings.php:330
 msgid "Error"
 msgstr ""
 
-#: Models/Edit_Coupon.php:682
-msgid ""
-"Specific Product/s – good for straight forward deals where only one, non-"
-"variable product is involved"
-msgstr ""
-
-#: Models/Edit_Coupon.php:686 Models/Edit_Coupon.php:690
+#: Models/Edit_Coupon.php:679 Models/Edit_Coupon.php:683
 msgid "Specific Product/s"
 msgstr ""
 
-#: Models/Edit_Coupon.php:893
+#: Models/Edit_Coupon.php:886
 msgid "Coupon Category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:895
+#: Models/Edit_Coupon.php:888
 msgid "All Categories"
 msgstr ""
 
-#: Models/Edit_Coupon.php:896
+#: Models/Edit_Coupon.php:889
 msgid "Parent Category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:897
+#: Models/Edit_Coupon.php:890
 msgid "Parent Category:"
 msgstr ""
 
-#: Models/Edit_Coupon.php:898
+#: Models/Edit_Coupon.php:891
 msgid "New Category Name"
 msgstr ""
 
-#: Models/Edit_Coupon.php:899
+#: Models/Edit_Coupon.php:892
 msgid "Add New Category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:900
+#: Models/Edit_Coupon.php:893
 msgid "Edit Category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:901
+#: Models/Edit_Coupon.php:894
 msgid "Update Category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:902
+#: Models/Edit_Coupon.php:895
 msgid "View Category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:903
+#: Models/Edit_Coupon.php:896
 msgid "Separate categories with commas"
 msgstr ""
 
-#: Models/Edit_Coupon.php:904
+#: Models/Edit_Coupon.php:897
 msgid "Add or remove categories"
 msgstr ""
 
-#: Models/Edit_Coupon.php:905
+#: Models/Edit_Coupon.php:898
 msgid "Choose from the most used"
 msgstr ""
 
-#: Models/Edit_Coupon.php:906
+#: Models/Edit_Coupon.php:899
 msgid "Popular Categories"
 msgstr ""
 
-#: Models/Edit_Coupon.php:907
+#: Models/Edit_Coupon.php:900
 msgid "Search Categories"
 msgstr ""
 
-#: Models/Edit_Coupon.php:908
+#: Models/Edit_Coupon.php:901
 msgid "Not Found"
 msgstr ""
 
-#: Models/Edit_Coupon.php:909
+#: Models/Edit_Coupon.php:902
 msgid "No categories"
 msgstr ""
 
-#: Models/Edit_Coupon.php:910
+#: Models/Edit_Coupon.php:903
 msgid "Categories list"
 msgstr ""
 
-#: Models/Edit_Coupon.php:911
+#: Models/Edit_Coupon.php:904
 msgid "Categories list navigation"
 msgstr ""
 
-#: Models/Edit_Coupon.php:989 Models/Edit_Coupon.php:1178
+#: Models/Edit_Coupon.php:982 Models/Edit_Coupon.php:1171
 msgid "Uncategorized"
 msgstr ""
 
-#: Models/Edit_Coupon.php:1150 Models/Objects/ACFW_Settings.php:373
+#: Models/Edit_Coupon.php:1143 Models/Objects/ACFW_Settings.php:373
 msgid "Select a category"
 msgstr ""
 
-#: Models/Edit_Coupon.php:1232
+#: Models/Edit_Coupon.php:1225
 msgid "Clone Coupon"
 msgstr ""
 
-#: Models/Edit_Coupon.php:1268
+#: Models/Edit_Coupon.php:1261
 msgid "Clone"
 msgstr ""
 
@@ -771,6 +763,11 @@ msgstr ""
 #: Models/Objects/ACFW_Settings.php:91 Models/Objects/ACFW_Settings.php:361
 #: Models/REST_API/API_Settings.php:416
 msgid "General"
+msgstr ""
+
+#: Models/Objects/ACFW_Settings.php:95 Models/Objects/ACFW_Settings.php:247
+#: Models/Objects/ACFW_Settings.php:291 Models/REST_API/API_Settings.php:423
+msgid "BOGO Deals"
 msgstr ""
 
 #: Models/Objects/ACFW_Settings.php:225
@@ -2024,72 +2021,68 @@ msgid ""
 msgstr ""
 
 #: views/coupons/view-bogo-deals-data-panel.php:9
-msgid "Buy One Get One (BOGO)"
+msgid "Buy X Get X (BOGO) Deal"
 msgstr ""
 
 #: views/coupons/view-bogo-deals-data-panel.php:10
 msgid ""
-"BOGO deals let you define a trigger which activates the deal and what should "
-"be applied in the deal. There are three kinds of triggers and three kinds of "
-"apply types."
+"BOGO (aka Buy One, Get One) style deals let you define a \"Buy\" Type which "
+"says what activates the deal, and a \"Get\" type that says what the customer "
+"will get when fulfilling the deal."
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:11
-msgid "Trigger & Apply Types:"
+#: views/coupons/view-bogo-deals-data-panel.php:16
+msgid "Customer Buys:"
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:22
-msgid "Select Trigger Type:"
+#: views/coupons/view-bogo-deals-data-panel.php:34
+msgid "Customer Gets:"
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:40
-msgid "Select Apply Type:"
-msgstr ""
-
-#: views/coupons/view-bogo-deals-data-panel.php:55
+#: views/coupons/view-bogo-deals-data-panel.php:49
 msgid "Additional Settings"
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:60
+#: views/coupons/view-bogo-deals-data-panel.php:54
 msgid "How should the BOGO deal be applied?"
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:64
+#: views/coupons/view-bogo-deals-data-panel.php:58
 msgid "Only once"
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:69
+#: views/coupons/view-bogo-deals-data-panel.php:63
 msgid "Repeatedly"
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:77
+#: views/coupons/view-bogo-deals-data-panel.php:71
 msgid ""
 "Notice to show customers when they have triggered the BOGO deal but the "
 "\"Apply products\" are not present in the cart:"
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:82
+#: views/coupons/view-bogo-deals-data-panel.php:76
 msgid "Button Text:"
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:86
+#: views/coupons/view-bogo-deals-data-panel.php:80
 msgid "Button URL:"
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:90
+#: views/coupons/view-bogo-deals-data-panel.php:84
 msgid "Notice Type:"
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:92
+#: views/coupons/view-bogo-deals-data-panel.php:86
 #, php-format
 msgid "Global setting (%s)"
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:105
+#: views/coupons/view-bogo-deals-data-panel.php:99
 msgid "Save BOGO Deals"
 msgstr ""
 
-#: views/coupons/view-bogo-deals-data-panel.php:110
+#: views/coupons/view-bogo-deals-data-panel.php:104
 msgid "Clear BOGO Deals"
 msgstr ""
 

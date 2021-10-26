@@ -31,6 +31,13 @@ export default function upsell_events() {
     ".condition-types",
     cart_condition_select_notice
   );
+  $("#woocommerce-coupon-data").on(
+    "change acfw_load",
+    "#discount_type",
+    hideGeneralUpsellOnBogo
+  );
+
+  $("#woocommerce-coupon-data #discount_type").trigger("acfw_load");
 }
 
 /**
@@ -103,5 +110,20 @@ function cart_condition_select_notice() {
     $noticeBlock.show();
   } else {
     $noticeBlock.hide();
+  }
+}
+
+/**
+ * Hide did you know notice upsell under general tab when BOGO discount type is selected.
+ *
+ * @since 3.0
+ */
+function hideGeneralUpsellOnBogo() {
+  const type = $(this).val();
+
+  if ("acfw_bogo" === type) {
+    $("p.acfw-dyk-notice-general").hide();
+  } else {
+    $("p.acfw-dyk-notice-general").show();
   }
 }
