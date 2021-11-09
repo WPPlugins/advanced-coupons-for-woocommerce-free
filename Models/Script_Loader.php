@@ -142,14 +142,6 @@ class Script_Loader implements Model_Interface
                 'media' => 'all',
             ),
 
-            // ACFW reports CSS
-            'acfw-settings'             => array(
-                'src'   => $this->_constants->CSS_ROOT_URL() . 'acfw-settings.css',
-                'deps'  => array('acfw-jquery-timepicker'),
-                'ver'   => Plugin_Constants::VERSION,
-                'media' => 'all',
-            ),
-
             // ACFW Notices
             'acfw-notices'              => array(
                 'src'   => $this->_constants->CSS_ROOT_URL() . 'acfw-notices.css',
@@ -182,14 +174,6 @@ class Script_Loader implements Model_Interface
             'acfw-jquery-timepicker'    => array(
                 'src'    => $this->_constants->JS_ROOT_URL() . 'lib/timepicker/jquery.timepicker.min.js',
                 'deps'   => array('jquery'),
-                'ver'    => Plugin_Constants::VERSION,
-                'footer' => true,
-            ),
-
-            // ACFW Settings JS
-            'acfw-settings'             => array(
-                'src'    => $this->_constants->JS_ROOT_URL() . 'acfw-settings.js',
-                'deps'   => array('jquery', 'jquery-ui-datepicker', 'acfw-jquery-timepicker'),
                 'ver'    => Plugin_Constants::VERSION,
                 'footer' => true,
             ),
@@ -263,6 +247,7 @@ class Script_Loader implements Model_Interface
                     'remove_cgroup_label'             => __('Remove condition group', 'advanced-coupons-for-woocommerce-free'),
                     'remove_cfield_label'             => __('Remove condition field', 'advanced-coupons-for-woocommerce-free'),
                     'fill_form_propery_error_msg'     => __('Please fill the form properly', 'advanced-coupons-for-woocommerce-free'),
+                    'discount_type_value_error_msg'   => __('Discount value must not be 0 for fixed or percentage discount types.', 'advanced-coupons-for-woocommerce-free'),
                     'product_exists_in_table'         => __('Product has already been added to the table', 'advanced-coupons-for-woocommerce-free'),
                     'cart_conditions_invalid'         => __('The set cart conditions data or part of it is invalid. Please fill the form properly.', 'advanced-coupons-for-woocommerce-free'),
                     'cart_notice_url_invalid'         => __('The value set in "Non-qualifying button URL" is not a valid url.', 'advanced-coupons-for-woocommerce-free'),
@@ -350,13 +335,6 @@ class Script_Loader implements Model_Interface
                     ),
                 ))
             );
-
-        }
-
-        if ('woocommerce_page_wc-settings' === $screen->base && isset($_GET['tab']) && 'acfw_settings' == $_GET['tab']) {
-
-            wp_enqueue_style('acfw-settings');
-            wp_enqueue_script('acfw-settings');
 
         }
 

@@ -1,4 +1,4 @@
-import { toggle_overlay } from "../helper";
+import { toggle_overlay, validateDiscount } from "../helper";
 import { toggle_editing_mode } from "./toggles";
 import placeholder_table_row_template from "./templates/placeholder_row";
 
@@ -94,6 +94,18 @@ export function save_bogo_deals() {
       deals_type !== "specific-products")
   ) {
     vex.dialog.alert(acfw_edit_coupon.bogo_deals_save_error_msg);
+
+    // Add save error flag class in #acfw_bogo_deals
+    $(module_block).addClass("save-error");
+    return;
+  }
+
+  // validate discount by type for any products and combination products deal type.
+  if (
+    ["any-products", "combination-products"].includes(deals_type) &&
+    !validateDiscount(deals?.discount_type, deals?.discount_value)
+  ) {
+    vex.dialog.alert(acfw_edit_coupon.discount_type_value_error_msg);
 
     // Add save error flag class in #acfw_bogo_deals
     $(module_block).addClass("save-error");

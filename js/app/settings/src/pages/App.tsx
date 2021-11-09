@@ -19,6 +19,9 @@ import { PageActions } from "../store/actions/page";
 // Types
 import { IStore } from "../types/store";
 
+// Helpers
+import axiosInstance from "../helpers/axios";
+
 // #endregion [Imports]
 
 // #region [Variables] =================================================================================================
@@ -28,6 +31,8 @@ declare var acfwpElements: any;
 const { LicensePremium } = acfwpElements;
 const is_acfwp_active = parseInt(acfwpElements.is_acfwp_active);
 const { setStorePage } = PageActions;
+
+acfwpElements.axiosInstance = axiosInstance;
 
 // #endregion [Variables]
 

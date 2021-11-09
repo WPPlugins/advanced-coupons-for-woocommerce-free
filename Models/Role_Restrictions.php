@@ -150,7 +150,7 @@ class Role_Restrictions implements Model_Interface
         $error_message     = $coupon->get_advanced_prop('role_restrictions_error_msg', __("You are not allowed to use this coupon.", 'advanced-coupons-for-woocommerce-free'), true);
         $user_roles        = $current_user->ID ? $current_user->roles : array('guest');
 
-        if (is_user_logged_in() && WC()->session->get('acfw_guest_user_object')) {
+        if (is_user_logged_in() && is_object(\WC()->session) && \WC()->session->get('acfw_guest_user_object')) {
             $user_roles[] = 'guest';
         }
 
@@ -174,11 +174,12 @@ class Role_Restrictions implements Model_Interface
         // should ony run for guest users once.
         if (is_user_logged_in()
             || get_option('woocommerce_enable_signup_and_login_from_checkout') !== 'yes'
-            || WC()->session->get('acfw_guest_user_object')) {
+            || !is_object(WC()->session)
+            || \WC()->session->get('acfw_guest_user_object')) {
             return;
         }
 
-        WC()->session->set('acfw_guest_user_object', wp_get_current_user());
+        \WC()->session->set('acfw_guest_user_object', wp_get_current_user());
     }
 
     /**
@@ -189,11 +190,11 @@ class Role_Restrictions implements Model_Interface
      */
     public function unset_guest_user_object_from_session()
     {
-        if (!is_object(WC()->session) || !WC()->session->get('acfw_guest_user_object')) {
+        if (!is_object(\WC()->session) || !\WC()->session->get('acfw_guest_user_object')) {
             return;
         }
 
-        WC()->session->set('acfw_guest_user_object', null);
+        \WC()->session->set('acfw_guest_user_object', null);
     }
 
     /**

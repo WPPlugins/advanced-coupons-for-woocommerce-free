@@ -4,7 +4,7 @@ Donate link:
 Tags: coupons, woocommerce coupons, coupon plugin, bogo, url coupons, advanced coupons
 Requires at least: 5.2
 Tested up to: 5.8
-Stable tag: 3.0
+Stable tag: 3.0.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -248,6 +248,14 @@ Thanks,
 Josh Kohlbach
 
 == Changelog ==
+
+= 3.0.1 =
+* Improvement: Remove code related to old ACFW settings
+* Bug Fix: Add warning notice when BOGO deal notice fixed and percentage discount is set to zero
+* Bug Fix: Remove un-necessary console logs
+* Bug Fix: Fixup Cart Conditions & Role Restrictions issues when running via WC REST API
+* Bug Fix: Coupon url should support special character or symbols and all of them has the same behavior
+* Bug Fix: Admin app related pages not loading for AWS hosted sites
 
 = 3.0 =
 * Improvement: BOGO: Create a BOGO coupon type "Buy X Get X Deal (BOGO)" 

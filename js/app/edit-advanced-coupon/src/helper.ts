@@ -116,12 +116,8 @@ export function discount_type_options(
   value: string = "",
   show_nodiscount: boolean = false
 ): string {
-  const {
-    nodiscount,
-    override,
-    percent,
-    fixed,
-  } = acfw_edit_coupon.discount_field_options;
+  const { nodiscount, override, percent, fixed } =
+    acfw_edit_coupon.discount_field_options;
   const nodiscount_markup = `<option value="nodiscount" ${selected(
     value,
     "nodiscount"
@@ -148,12 +144,8 @@ export function discount_type_options(
  * @param condition
  */
 export function condition_options(condition: string = ""): string {
-  const {
-    exactly,
-    anyexcept,
-    morethan,
-    lessthan,
-  } = acfw_edit_coupon.condition_field_options;
+  const { exactly, anyexcept, morethan, lessthan } =
+    acfw_edit_coupon.condition_field_options;
 
   return `
         <option value="=" ${selected(condition, "=")}>${exactly}</option>
@@ -169,7 +161,8 @@ export function condition_options(condition: string = ""): string {
  * @since 1.15
  */
 export function validate_url(url: string): boolean {
-  const pattern = /(ftp|http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!\-\/]))?/;
+  const pattern =
+    /(ftp|http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!\-\/]))?/;
 
   return pattern.test(url);
 }
@@ -182,4 +175,20 @@ export function validate_url(url: string): boolean {
 export function price_to_float(price: string): number {
   const { decimal_separator } = acfw_edit_coupon;
   return parseFloat(price.replace(decimal_separator, "."));
+}
+
+/**
+ * Validate discount value by type.
+ * Make sure that percent and fixed type discounts is not valid when value is not greater than 0.
+ *
+ * @param type
+ * @param value
+ * @returns
+ */
+export function validateDiscount(type: string, value: string): boolean {
+  if ("percent" === type || "fixed" === type) {
+    return 0 < price_to_float(value);
+  }
+
+  return true;
 }

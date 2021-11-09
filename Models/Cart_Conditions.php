@@ -91,7 +91,6 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
      */
     public function __construct(Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions)
     {
-
         $this->_constants        = $constants;
         $this->_helper_functions = $helper_functions;
 
@@ -113,7 +112,6 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
      */
     public static function get_instance(Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions)
     {
-
         if (!self::$_instance instanceof self) {
             self::$_instance = new self($main_plugin, $constants, $helper_functions);
         }
@@ -132,7 +130,6 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
      */
     public function get_product_category_options()
     {
-
         $categories  = $this->_helper_functions->get_all_product_category_terms();
         $cat_options = array();
 
@@ -154,7 +151,6 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
      */
     private function _sanitize_cart_conditions($cart_conditions)
     {
-
         $sanitized = array();
 
         foreach ($cart_conditions as $condition_group) {
@@ -189,7 +185,6 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
      */
     private function _sanitize_condition_group($condition_group_fields)
     {
-
         $sanitized_group = array();
 
         foreach ($condition_group_fields as $condition_field) {
@@ -210,7 +205,6 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
      */
     private function _sanitize_condition_field($condition_field)
     {
-
         $type = sanitize_text_field($condition_field['type']);
         $data = null;
 
@@ -289,7 +283,6 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
      */
     private function _save_cart_condition_notice_settings($coupon_id, $notice_settings, $auto_apply_display = '')
     {
-
         update_post_meta($coupon_id, Plugin_Constants::META_PREFIX . 'cart_condition_display_notice_auto_apply', $auto_apply_display);
         return update_post_meta($coupon_id, Plugin_Constants::META_PREFIX . 'cart_condition_notice', $notice_settings);
     }
@@ -313,7 +306,6 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
      */
     private function _get_product_category_condition_field_value($data)
     {
-
         // if value prop is not available, then data is from old version before 1.2
         $condition_cats = isset($data['value']) ? $data['value'] : $data;
 
@@ -378,7 +370,6 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
      */
     private function _get_customer_logged_in_status_condition_field_value($condition_status)
     {
-
         $user_logged_in_status = is_user_logged_in() ? 'logged-in' : 'guest';
         return $condition_status === $user_logged_in_status;
     }
@@ -394,7 +385,6 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
      */
     private function _get_customer_user_role_condition_field_value($condition_roles)
     {
-
         $user  = wp_get_current_user();
         $roles = $user->ID ? $user->roles : array('guest');
 
@@ -418,7 +408,6 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
      */
     private function _get_disallowed_customer_user_role_condition_field_value($condition_roles)
     {
-
         $user  = wp_get_current_user();
         $roles = $user->ID ? $user->roles : array('guest');
 
@@ -487,7 +476,6 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
      */
     private function _get_condition_group_value($condition_group_fields)
     {
-
         $group_value = null;
 
         foreach ($condition_group_fields as $key => $condition_field) {
@@ -521,6 +509,7 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
      * Implement cart conditions feature.
      *
      * @since 1.0
+     * @since 3.0.1 Make sure the cart conditions implementation will only run when WC_Cart instance is available.
      * @access public
      *
      * @param bool      $return Filter return value.
@@ -529,35 +518,38 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
      */
     public function implement_cart_conditions($return, $coupon)
     {
+        if (function_exists('WC') && \WC()->cart instanceof \WC_Cart) {
 
-        $coupon          = new Advanced_Coupon($coupon);
-        $current_user    = wp_get_current_user();
-        $cart_conditions = $coupon->get_advanced_prop('cart_conditions');
-        $condition_value = null;
+            $coupon          = new Advanced_Coupon($coupon);
+            $current_user    = wp_get_current_user();
+            $cart_conditions = $coupon->get_advanced_prop('cart_conditions');
+            $condition_value = null;
 
-        // skip if cart conditions is empty or invalid.
-        if (!is_array($cart_conditions) || empty($cart_conditions)) {
-            return $return;
-        }
-
-        foreach ($cart_conditions as $key => $condition_group) {
-
-            if ('group_logic' == $condition_group['type']) {
-                continue;
+            // skip if cart conditions is empty or invalid.
+            if (!is_array($cart_conditions) || empty($cart_conditions)) {
+                return $return;
             }
 
-            // get the condition which is the previous key.
-            $condition = $key > 0 ? $cart_conditions[$key - 1]['value'] : null;
+            foreach ($cart_conditions as $key => $condition_group) {
 
-            // fetch condition value
-            $current_condition = (bool) $this->_get_condition_group_value($condition_group['fields']);
+                if ('group_logic' == $condition_group['type']) {
+                    continue;
+                }
 
-            // compare previous and current values.
-            $condition_value = $this->_helper_functions->compare_condition_values($condition_value, $current_condition, $condition);
-        }
+                // get the condition which is the previous key.
+                $condition = $key > 0 ? $cart_conditions[$key - 1]['value'] : null;
 
-        if (!$condition_value) {
-            throw new \Exception($this->_get_cart_condition_notice($coupon));
+                // fetch condition value
+                $current_condition = (bool) $this->_get_condition_group_value($condition_group['fields']);
+
+                // compare previous and current values.
+                $condition_value = $this->_helper_functions->compare_condition_values($condition_value, $current_condition, $condition);
+            }
+
+            if (!$condition_value) {
+                throw new \Exception($this->_get_cart_condition_notice($coupon));
+            }
+
         }
 
         return $return;
@@ -574,7 +566,6 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
      */
     private function _get_cart_condition_notice($coupon)
     {
-
         $settings = $coupon->get_advanced_prop('cart_condition_notice');
         $message  = isset($settings['message']) ? apply_filters('acfw_string_meta', $settings['message'], 'cart_condition_notice_message', $coupon) : '';
         $btn_text = isset($settings['btn_text']) ? apply_filters('acfw_string_meta', $settings['btn_text'], 'cart_condition_notice_btn_text', $coupon) : '';
@@ -599,7 +590,6 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
      */
     public function display_cart_condition_notice($coupon)
     {
-
         if ($coupon->get_advanced_prop('cart_condition_display_notice_auto_apply') !== 'yes' || in_array($coupon->get_code(), $this->_notice_display)) {
             return;
         }
@@ -623,7 +613,6 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
      */
     public function ajax_save_cart_conditions()
     {
-
         if (!defined('DOING_AJAX') || !DOING_AJAX) {
             $response = array('status' => 'fail', 'error_msg' => __('Invalid AJAX call', 'advanced-coupons-for-woocommerce-free'));
         } elseif (!isset($_POST['coupon_id'])) {

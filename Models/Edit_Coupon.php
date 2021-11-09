@@ -437,7 +437,7 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
      */
     private function _get_special_symbols_warning_text($coupon)
     {
-        if (!preg_match('/[\'!^£$%&*()}{@#~?><>,|=_+¬]/', $coupon->get_code()) || $coupon->get_advanced_prop('code_url_override')) {
+        if (!preg_match('/[\'"£%\/\]\[><>?#,:]/', $coupon->get_code()) || $coupon->get_advanced_prop('code_url_override')) {
             return '';
         }
 

@@ -40,7 +40,7 @@ import App from "./pages/App";
 import CouponsNav from "./components/CouponsNav";
 
 // Helpers
-import axiosInstance from "./helpers/axios";
+// import axiosInstance from "./helpers/axios";
 import { getPathPrefix, validateURL } from "./helpers/utils";
 
 // Actions
@@ -75,7 +75,7 @@ const exports = {
   antd,
   antdIcons,
   moment,
-  axiosInstance,
+  // axiosInstance,
   pathPrefix,
   validateURL,
   appStore: {

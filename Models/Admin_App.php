@@ -197,10 +197,12 @@ class Admin_App implements Model_Interface, Initializable_Interface
      */
     public function display_settings_app()
     {
-
+        echo '<div class="wrap">';
         echo '<div id="acfw_admin_app"></div>';
 
         do_action('acfw_admin_app');
+
+        echo '</div>'; // end .wrap
     }
 
     /**
@@ -379,11 +381,13 @@ class Admin_App implements Model_Interface, Initializable_Interface
 
         do_action('acfw_admin_app_enqueue_scripts_before', $screen, $post_type, false); // last parameter deprecated.
 
+        wp_enqueue_script('acfw-axios', $this->_constants->JS_ROOT_URL() . '/lib/axios/axios.min.js', array(), Plugin_Constants::VERSION, true);
+
         if (defined('ACFW_SETTINGS_APP_URL') && ACFW_SETTINGS_APP_URL) {
 
-            wp_enqueue_script('acfwp-edit-coupon-app-bundle', ACFW_SETTINGS_APP_URL . '/static/js/bundle.js', array('wp-api'), $this->_constants->VERSION, true);
-            wp_enqueue_script('acfwp-edit-coupon-app-vendor', ACFW_SETTINGS_APP_URL . '/static/js/vendors~main.chunk.js', array('wp-api'), $this->_constants->VERSION, true);
-            wp_enqueue_script('acfwp-edit-coupon-app-main', ACFW_SETTINGS_APP_URL . '/static/js/main.chunk.js', array('wp-api'), $this->_constants->VERSION, true);
+            wp_enqueue_script('acfwp-edit-coupon-app-bundle', ACFW_SETTINGS_APP_URL . '/static/js/bundle.js', array('wp-api', 'acfw-axios'), Plugin_Constants::VERSION, true);
+            wp_enqueue_script('acfwp-edit-coupon-app-vendor', ACFW_SETTINGS_APP_URL . '/static/js/vendors~main.chunk.js', array('wp-api', 'acfw-axios'), Plugin_Constants::VERSION, true);
+            wp_enqueue_script('acfwp-edit-coupon-app-main', ACFW_SETTINGS_APP_URL . '/static/js/main.chunk.js', array('wp-api', 'acfw-axios'), Plugin_Constants::VERSION, true);
 
         } else {
 
@@ -397,7 +401,7 @@ class Admin_App implements Model_Interface, Initializable_Interface
                     foreach ($js_files as $key => $js_file) {
                         if (strpos($js_file, '.js') !== false && strpos($js_file, '.js.map') === false && strpos($js_file, '.js.LICENSE.txt') === false) {
                             $handle = Plugin_Constants::TOKEN . $key;
-                            wp_enqueue_script($handle, $app_js_url . $js_file, array(), Plugin_Constants::VERSION, true);
+                            wp_enqueue_script($handle, $app_js_url . $js_file, array('wp-api', 'acfw-axios'), Plugin_Constants::VERSION, true);
                         }
                     }
                 }

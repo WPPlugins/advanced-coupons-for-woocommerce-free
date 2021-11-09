@@ -1,5 +1,5 @@
 import { toggle_editing_mode } from "./toggles";
-import { price_to_float } from "../helper";
+import { price_to_float, validateDiscount } from "../helper";
 
 import add_edit_row_template from "./templates/add_edit_row";
 import table_row_template from "./templates/table_row";
@@ -128,6 +128,17 @@ export function add_edit_table_row() {
   // dont allow negative value for discount/price field.
   if (is_deals) {
     const discount_val = $row.find("input.discount_value").val().toString();
+
+    // validate discount by type.
+    if (
+      !validateDiscount(
+        $row.find("select.discount_type").val().toString(),
+        discount_val
+      )
+    ) {
+      vex.dialog.alert(acfw_edit_coupon.discount_type_value_error_msg);
+      return;
+    }
 
     if (
       price_to_float(discount_val) < 0 ||

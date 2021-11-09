@@ -270,6 +270,8 @@ class Help_Links implements Model_Interface, Initializable_Interface
             wp_send_json($this->_get_error_data(404), 404);
         }
 
+        $response = apply_filters('acfwf_help_modal_content_response', $response, $module);
+
         // validate response status code.
         if (
             200 !== wp_remote_retrieve_response_code($response) ||
