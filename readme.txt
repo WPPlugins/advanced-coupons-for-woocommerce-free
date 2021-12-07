@@ -4,7 +4,7 @@ Donate link:
 Tags: coupons, woocommerce coupons, coupon plugin, bogo, url coupons, advanced coupons
 Requires at least: 5.2
 Tested up to: 5.8
-Stable tag: 3.0.1
+Stable tag: 3.0.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -248,6 +248,11 @@ Thanks,
 Josh Kohlbach
 
 == Changelog ==
+
+= 3.0.2 =
+* Improvement: Add styling to the license activation notification on the Coupon Settings page
+* Bug Fix: Plugin not installing due to a file in the plugin repo. Remove the unused file.
+* Bug Fix: BOGO deal not saving Sort Priority in Cart
 
 = 3.0.1 =
 * Improvement: Remove code related to old ACFW settings

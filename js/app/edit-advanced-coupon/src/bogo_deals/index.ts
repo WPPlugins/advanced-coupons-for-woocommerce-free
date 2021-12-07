@@ -123,17 +123,33 @@ function toggleBogoInterface() {
     $general.addClass("acfw-bogo-type");
     $("#acfw_bogo_deals").show();
 
-    for (let x = 1; x <= $inputs.length; x++) {
-      if ("expiry_date" !== $($inputs[x]).prop("name"))
+    // disable fields under general tab that cannot be used in conjunction with BOGO
+    for (let x = 0; x <= $inputs.length; x++) {
+      if (
+        ![
+          "expiry_date",
+          "_acfw_coupon_sort_priority",
+          "coupon_amount", // we don't disable the coupon_amount field as it will trigger a PHP notice log in WC
+        ].includes($($inputs[x]).prop("name"))
+      ) {
         $($inputs[x]).prop("disabled", true);
+      }
     }
   } else {
     $general.removeClass("acfw-bogo-type");
     $("#acfw_bogo_deals").hide();
 
-    for (let x = 1; x <= $inputs.length; x++) {
-      if ("expiry_date" !== $($inputs[x]).prop("name"))
+    // reenable fields under general tab when discount type is not BOGO anymore
+    for (let x = 0; x <= $inputs.length; x++) {
+      if (
+        ![
+          "expiry_date",
+          "_acfw_coupon_sort_priority",
+          "coupon_amount",
+        ].includes($($inputs[x]).prop("name"))
+      ) {
         $($inputs[x]).prop("disabled", false);
+      }
     }
   }
 }
