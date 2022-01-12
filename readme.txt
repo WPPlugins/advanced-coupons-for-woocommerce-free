@@ -4,7 +4,7 @@ Donate link:
 Tags: coupons, woocommerce coupons, coupon plugin, bogo, url coupons, advanced coupons
 Requires at least: 5.2
 Tested up to: 5.8
-Stable tag: 3.0.2
+Stable tag: 3.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -248,6 +248,12 @@ Thanks,
 Josh Kohlbach
 
 == Changelog ==
+
+= 3.1 =
+* Feature: Gutenberg Block: Single Advanced Coupon
+* Feature: Gutenberg Block: Advanced Coupons by Category
+* Feature: Gutenberg block: Advanced Coupons by Customer 
+* Bug Fix: Compatibility issue with Google listings and ads plugin
 
 = 3.0.2 =
 * Improvement: Add styling to the license activation notification on the Coupon Settings page

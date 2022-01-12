@@ -995,4 +995,58 @@ class Helper_Functions
 
         return $item;
     }
+
+    /**
+     * Load templates in an overridable manner.
+     *
+     * @since 3.1
+     * @access public
+     *
+     * @param string $template Template path
+     * @param array  $args     Options to pass to the template
+     * @param string $path     Default template path
+     */
+    public function load_template($template, $args = array(), $path = '')
+    {
+        $path = $path ? $path : $this->_constants->TEMPLATES_ROOT_PATH();
+        wc_get_template($template, $args, '', $path);
+    }
+
+    /**
+     * Load single coupon template.
+     *
+     * @since 3.1
+     * @access public
+     *
+     * @param Advanced_Coupon $coupon
+     * @param array           $visibility Coupon visibility options.
+     * @param string          $classname  Custom classname.
+     */
+    public function load_single_coupon_template($coupon, $visibility, $classname = '')
+    {
+        $schedule_string = $coupon->get_schedule_string();
+
+        // make sure that content visibility values are not of type string.
+        foreach ($visibility as $key => $value) {
+            if ('true' === $value) {
+                $visibility->$key = true;
+            } elseif ('false' === $value) {
+                $visibility->$key = false;
+            }
+        }
+
+        $this->load_template(
+            'acfw-blocks/single-coupon.php',
+            array(
+                'coupon'             => $coupon,
+                'has_discount_value' => $visibility->discount_value && $coupon->get_amount(),
+                'has_usage_limit'    => $visibility->usage_limit && (int) $coupon->get_usage_limit(),
+                'has_description'    => $visibility->description && $coupon->get_description(),
+                'has_discount_value' => $visibility->discount_value && ($coupon->get_amount() || 'acfw_bogo' === $coupon->get_discount_type()),
+                'has_schedule'       => $visibility->schedule && $schedule_string,
+                'schedule_string'    => $schedule_string,
+                'classname'          => $classname,
+            )
+        );
+    }
 }

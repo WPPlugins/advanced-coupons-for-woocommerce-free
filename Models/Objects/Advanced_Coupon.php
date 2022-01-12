@@ -931,4 +931,70 @@ class Advanced_Coupon extends \WC_Coupon
         return $this->get_id();
     }
 
+    /**
+     * Get coupon's discount value string (e.g. $20.00 fixed cart discount).
+     *
+     * @since 3.1
+     * @access public
+     *
+     * @return string Discount value string.
+     */
+    public function get_discount_value_string()
+    {
+        $coupon_types  = wc_get_coupon_types();
+        $discount_type = $this->get_discount_type();
+
+        /**
+         * Get proper discount type label.
+         */
+        if (isset($coupon_types[$discount_type])) {
+            $discount_label = apply_filters('acfwf_discount_label', strtolower($coupon_types[$discount_type]));
+        } else {
+            $discount_label = apply_filters('acfwf_discount_label_missing', $this->get_discount_type(), $this);
+        }
+
+        /**
+         * Get proper amount string format.
+         * fixed price values needs to be formatted as price.
+         * percent value needs to have the correct formatting.
+         */
+        switch ($discount_type) {
+            case 'percent':
+                $amount = sprintf('%s%%', wc_trim_zeros(
+                    number_format(
+                        $this->get_amount(),
+                        wc_get_price_decimals(),
+                        wc_get_price_decimal_separator(),
+                        wc_get_price_thousand_separator()
+                    )
+                ));
+                break;
+            case 'fixed_cart':
+            case 'fixed_product':
+                $amount = wc_price($this->get_amount());
+                break;
+            default:
+                $amount = apply_filters('acfwf_display_coupon_amount_value', $this->get_amount(), $discount_type, $this);
+        }
+
+        // set custom discount label for BOGO Deal type coupons.
+        $message = 'acfw_bogo' === $discount_type ? __('BOGO Deal', 'advanced-coupons-for-woocommerce-free') : sprintf('%s %s', $amount, $discount_label);
+
+        return apply_filters('acfwf_single_coupon_discount_value', $message, $amount, $discount_label, $this);
+    }
+
+    /**
+     * Get coupon schedule string.
+     *
+     * @since 3.1
+     * @access public
+     *
+     * @return string Coupon schedule string.
+     */
+    public function get_schedule_string()
+    {
+        $expire_date = $this->get_date_expires();
+        return $expire_date instanceof \WC_DateTime ? sprintf(__('Valid until %s', ''), $expire_date->date_i18n(get_option('date_format'))) : '';
+    }
+
 }

@@ -907,7 +907,7 @@ class Upsell implements Model_Interface, Initializable_Interface
         // wc-admin upsells
         if ('woocommerce_page_wc-admin' === $screen->id || 'edit-shop_coupon' === $screen->id) {
             wp_enqueue_style('acfw-wc-admin', $this->_constants->JS_ROOT_URL() . 'app/wc-admin/dist/acfw-wc-admin.css', array(), Plugin_Constants::VERSION, 'all');
-            wp_enqueue_script('acfw-wc-admin', $this->_constants->JS_ROOT_URL() . 'app/wc-admin/dist/acfw-wc-admin.js', array('wc-admin-app', 'wc-components'), Plugin_Constants::VERSION, true);
+            wp_enqueue_script('acfw-wc-admin', $this->_constants->JS_ROOT_URL() . 'app/wc-admin/dist/acfw-wc-admin.js', array('wc-components'), Plugin_Constants::VERSION, true);
             wp_localize_script('acfw-wc-admin', 'acfwWCAdmin', array(
                 'sharedProps'         => array(
                     'upgradePremium' => __('Upgrade To Premium', 'advanced-coupons-for-woocommerce-free'),

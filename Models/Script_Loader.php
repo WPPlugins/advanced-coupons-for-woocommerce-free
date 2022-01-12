@@ -101,6 +101,12 @@ class Script_Loader implements Model_Interface
 
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Backend Scripts
+    |--------------------------------------------------------------------------
+     */
+
     /**
      * Register scripts to be used on the backend.
      *
@@ -349,6 +355,12 @@ class Script_Loader implements Model_Interface
         do_action('acfw_after_load_backend_scripts', $screen, $post_type);
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Frontend Scripts
+    |--------------------------------------------------------------------------
+     */
+
     /**
      * Load frontend js and css scripts.
      *
@@ -359,20 +371,122 @@ class Script_Loader implements Model_Interface
     {
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Gutenberg scripts
+    |--------------------------------------------------------------------------
+     */
+
+    /**
+     * Load script and styles for gutenberg editor.
+     *
+     * @since 3.1
+     * @access public
+     */
+    public function load_gutenberg_editor_scripts()
+    {
+        $edit_block_assets = include $this->_constants->JS_ROOT_PATH() . 'app/blocks/dist/acfwf-blocks.asset.php';
+
+        wp_enqueue_style(
+            'acfwf-blocks-edit',
+            $this->_constants->JS_ROOT_URL() . 'app/blocks/dist/acfwf-blocks.css',
+            array(),
+            $edit_block_assets['version'],
+            "all"
+        );
+
+        wp_enqueue_script(
+            'acfwf-blocks-edit',
+            $this->_constants->JS_ROOT_URL() . 'app/blocks/dist/acfwf-blocks.js',
+            $edit_block_assets['dependencies'],
+            $edit_block_assets['version']
+        );
+
+        $is_premium = $this->_helper_functions->is_plugin_active(Plugin_Constants::PREMIUM_PLUGIN);
+
+        wp_localize_script('acfwf-blocks-edit', 'acfwfBlocksi18n', array(
+            'isPremium'                    => $is_premium,
+            'defaultCategory'              => (int) get_option(Plugin_Constants::DEFAULT_COUPON_CATEGORY),
+            'couponsCategoryTexts'         => array(
+                'title'          => __('Advanced Coupons by Category', 'advanced-coupons-for-woocommerce-free'),
+                'description'    => __('Display a grid of advanced coupons from your selected categories.', 'advanced-coupons-for-woocommerce-free'),
+                'emptyDesc'      => __('No coupons were found that matched your selection.', 'advanced-coupons-for-woocommerce-free'),
+                'selectDesc'     => __('Select at least one category to display its coupons.', 'advanced-coupons-for-woocommerce-free'),
+                'searchMessages' => array(
+                    'clear'   => __("Clear all coupon categories", 'advanced-coupons-for-woocommerce-free'),
+                    'list'    => __("Coupon Categories", 'advanced-coupons-for-woocommerce-free'),
+                    'noItems' => __("Your store doesn't have any coupon categories", 'advanced-coupons-for-woocommerce-free'),
+                    'search'  => __("Search for coupon categories", 'advanced-coupons-for-woocommerce-free'),
+                ),
+            ),
+            'couponsCustomerTexts'         => array(
+                'title'       => $is_premium ? __('Advanced Coupons by Customer', 'advanced-coupons-for-woocommerce-free') : __('Advanced Coupons by Customer (Premium)', 'advanced-coupons-for-woocommerce-free'), // add (premium) tag for upsell.
+                'description' => __('Display a grid of coupons and/or virtual coupons that is assigned to a customer.', 'advanced-coupons-for-woocommerce-free'),
+                'emptyDesc'   => __('No coupons were found for the currently logged in customer.', 'advanced-coupons-for-woocommerce-free'),
+            ),
+            'singleCouponTexts'            => array(
+                'title'       => __('Single Advanced Coupon', 'advanced-coupons-for-woocommerce-free'),
+                'description' => __("Display a single advanced coupon that you've selected.", 'advanced-coupons-for-woocommerce-free'),
+                'emptyDesc'   => __('No coupon to display.', 'advanced-coupons-for-woocommerce-free'),
+                'selectDesc'  => __('Search and select a coupon to display it.', 'advanced-coupons-for-woocommerce-free'),
+            ),
+            'orderTypeFieldTexts'          => array(
+                'label'   => __('Order by', 'advanced-coupons-for-woocommerce-free'),
+                'options' => array(
+                    'newestToOldest'   => __('Newest to oldest', 'advanced-coupons-for-woocommerce-free'),
+                    'oldestToNewest'   => __('Oldest to newest', 'advanced-coupons-for-woocommerce-free'),
+                    'aToZ'             => __('A → Z', 'advanced-coupons-for-woocommerce-free'),
+                    'zToA'             => __('Z → A', 'advanced-coupons-for-woocommerce-free'),
+                    'earliestToExpire' => __('Earliest to expire', 'advanced-coupons-for-woocommerce-free'),
+                ),
+            ),
+            'displayTypeFieldTexts'        => array(
+                'label'   => __('Display type', 'advanced-coupons-for-woocommerce-free'),
+                'options' => array(
+                    'couponsAndVirtualCoupons' => __('Coupons and virtual coupons', 'advanced-coupons-for-woocommerce-free'),
+                    'couponsOnly'              => __('Coupons only', 'advanced-coupons-for-woocommerce-free'),
+                    'virtualCouponsOnly'       => __('Virtual coupons only', 'advanced-coupons-for-woocommerce-free'),
+                ),
+            ),
+            'numberofItemsFieldLabel'      => __('Number of items', 'advanced-coupons-for-woocommerce-free'),
+            'numberofColumnsFieldLabel'    => __('Number of columns', 'advanced-coupons-for-woocommerce-free'),
+            'contentDisplaySettings'       => array(
+                'title'                => __('Content display settings', 'advanced-coupons-for-woocommerce-free'),
+                'displayDiscountValue' => __('Display discount value', 'advanced-coupons-for-woocommerce-free'),
+                'displayDescription'   => __('Display description', 'advanced-coupons-for-woocommerce-free'),
+                'displayUsageLimit'    => __('Display usage limit', 'advanced-coupons-for-woocommerce-free'),
+                'displaySchedule'      => __('Display schedule', 'advanced-coupons-for-woocommerce-free'),
+            ),
+            'currentlySelectedCouponLabel' => __('Currently selected coupon:', 'advanced-coupons-for-woocommerce-free'),
+            'searchAndSelectCouponLabel'   => __('Search and select coupon', 'advanced-coupons-for-woocommerce-free'),
+            'premiumUpsellMessage'         => sprintf(
+                __('This block is only available in the <a href="%s" target="_blank" rel="noopener noreferer">Premium add-on for Advanced Coupons.</a>', 'advanced-coupons-for-woocommerce-free'),
+                'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=gutenberg'
+            ),
+
+            'emptyCouponSearch'            => __('No coupons found.', 'advanced-coupons-for-woocommerce-free'),
+        ));
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Fulfill implemented interface contracts
+    |--------------------------------------------------------------------------
+     */
+
     /**
      * Execute plugin script loader.
      *
-     * @inherit ACFWF\Interfaces\Model_Interface
-     *
      * @since 1.0
      * @access public
+     * @inherit ACFWF\Interfaces\Model_Interface
      */
     public function run()
     {
-
         add_action('admin_enqueue_scripts', array($this, 'load_backend_scripts'), 10, 1);
         add_action('wp_enqueue_scripts', array($this, 'load_frontend_scripts'));
 
+        add_action('enqueue_block_editor_assets', array($this, 'load_gutenberg_editor_scripts'));
     }
 
 }

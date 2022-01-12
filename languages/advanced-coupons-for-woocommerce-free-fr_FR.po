@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Advanced Coupons for WooCommerce Free\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2021-12-07 10:55+0800\n"
-"PO-Revision-Date: 2021-12-07 10:57+0800\n"
+"POT-Creation-Date: 2022-01-12 08:12+0800\n"
+"PO-Revision-Date: 2022-01-12 08:13+0800\n"
 "Last-Translator: \n"
 "Language-Team: Français\n"
 "Language: fr_FR\n"
@@ -35,7 +35,7 @@ msgid "License"
 msgstr "Licence"
 
 #: Models/Admin_App.php:146 Models/Objects/ACFW_Settings.php:106
-#: Models/Objects/ACFW_Settings.php:522 Models/Script_Loader.php:318
+#: Models/Objects/ACFW_Settings.php:522 Models/Script_Loader.php:324
 msgid "Help"
 msgstr "Aide"
 
@@ -70,6 +70,7 @@ msgstr "Ajouter un nouveau"
 
 #: Models/Admin_App.php:256 Models/Edit_Coupon.php:243
 #: Models/Edit_Coupon.php:885 Models/Edit_Coupon.php:887
+#: Models/Script_Loader.php:417
 msgid "Coupon Categories"
 msgstr "Catégories des codes"
 
@@ -109,7 +110,7 @@ msgstr "Voir le comparatif des fonctionnalités"
 msgid "Your current license for Advanced Coupons:"
 msgstr "Votre licence actuelle d'Advanced Coupons:"
 
-#: Models/Admin_App.php:279 Models/Script_Loader.php:330 Models/Upsell.php:913
+#: Models/Admin_App.php:279 Models/Script_Loader.php:336 Models/Upsell.php:913
 #: views/premium/view-license-placeholder-settings-page.php:21
 msgid "Upgrade To Premium"
 msgstr "Mettre à jour vers Premium"
@@ -469,7 +470,7 @@ msgstr "Sous-total du panier (%s)"
 msgid "Cart Items"
 msgstr ""
 
-#: Models/Cart_Conditions.php:743 Models/Script_Loader.php:293
+#: Models/Cart_Conditions.php:743 Models/Script_Loader.php:299
 msgid "Products"
 msgstr "Produits"
 
@@ -823,6 +824,20 @@ msgstr "Cloner ce code promo"
 msgid "Clone"
 msgstr "Cloner"
 
+#: Models/Editor_Blocks.php:128 Models/Script_Loader.php:412
+msgid "Display a grid of advanced coupons from your selected categories."
+msgstr ""
+
+#: Models/Editor_Blocks.php:139 Models/Script_Loader.php:429
+msgid "Display a single advanced coupon that you've selected."
+msgstr ""
+
+#: Models/Editor_Blocks.php:150 Models/Script_Loader.php:424
+msgid ""
+"Display a grid of coupons and/or virtual coupons that is assigned to a "
+"customer."
+msgstr ""
+
 #: Models/Help_Links.php:135
 msgid "There was an error trying to load the content."
 msgstr ""
@@ -1129,6 +1144,17 @@ msgstr "Suivez-nous sur Linkedin"
 msgid "Coupon \"%s\" is either incorrect, disabled or does not exist."
 msgstr "Code promo \"%s\" est incorrect, désactivé ou n'existe pas."
 
+#: Models/Objects/Advanced_Coupon.php:981
+#, fuzzy
+#| msgid "BOGO Deals"
+msgid "BOGO Deal"
+msgstr "Offres BOGO"
+
+#: Models/Objects/Advanced_Coupon.php:997
+#, php-format
+msgid "Valid until %s"
+msgstr ""
+
 #: Models/Order_Details.php:160
 msgid "Coupons:"
 msgstr "Codes promo:"
@@ -1151,7 +1177,7 @@ msgstr ""
 msgid "Order sort attribute ascending or descending."
 msgstr "Trie les attributs par ordre croissant ou décroissant."
 
-#: Models/Script_Loader.php:243
+#: Models/Script_Loader.php:249
 msgid ""
 "This is an empty condition group, just waiting for you to add some "
 "conditions to it…"
@@ -1159,39 +1185,39 @@ msgstr ""
 "Ceci est un groupe de condition vide, qui attend que vous lui ajoutiez des "
 "conditions…"
 
-#: Models/Script_Loader.php:244
+#: Models/Script_Loader.php:250
 msgid "No condition group"
 msgstr "Aucune condition de groupe"
 
-#: Models/Script_Loader.php:245
+#: Models/Script_Loader.php:251
 msgid "No products added"
 msgstr "Aucun produit ajouté"
 
-#: Models/Script_Loader.php:246
+#: Models/Script_Loader.php:252
 msgid "No categories added"
 msgstr "Pas de catégories ajouté"
 
-#: Models/Script_Loader.php:247
+#: Models/Script_Loader.php:253
 msgid "Remove condition group"
 msgstr "Supprimer la condition de groupe"
 
-#: Models/Script_Loader.php:248
+#: Models/Script_Loader.php:254
 msgid "Remove condition field"
 msgstr "Supprimer la condition de champ"
 
-#: Models/Script_Loader.php:249
+#: Models/Script_Loader.php:255
 msgid "Please fill the form properly"
 msgstr "Veuillez remplir le formulaire correctement"
 
-#: Models/Script_Loader.php:250
+#: Models/Script_Loader.php:256
 msgid "Discount value must not be 0 for fixed or percentage discount types."
 msgstr ""
 
-#: Models/Script_Loader.php:251
+#: Models/Script_Loader.php:257
 msgid "Product has already been added to the table"
 msgstr "Le produit a déjà été ajouté à la table"
 
-#: Models/Script_Loader.php:252
+#: Models/Script_Loader.php:258
 msgid ""
 "The set cart conditions data or part of it is invalid. Please fill the form "
 "properly."
@@ -1199,13 +1225,13 @@ msgstr ""
 "Tout ou partie des données de l'ensemble des conditions de panier est "
 "invalide. Veuillez remplir le formulaire correctement."
 
-#: Models/Script_Loader.php:253
+#: Models/Script_Loader.php:259
 msgid "The value set in \"Non-qualifying button URL\" is not a valid url."
 msgstr ""
 "La valeur définie dans l' \"URL du bouton de non-qualification\" n'est pas "
 "une url valide."
 
-#: Models/Script_Loader.php:254
+#: Models/Script_Loader.php:260
 msgid ""
 "You saved the data on an unpublished coupon. To make sure your changes won't "
 "be lost, the coupon will need to be saved. The page will now refresh."
@@ -1214,62 +1240,62 @@ msgstr ""
 "assurer que vos modifications ne seront pas perdus, le code promo devra être "
 "enregistré. La page va maintenant se rafraîchir."
 
-#: Models/Script_Loader.php:255
+#: Models/Script_Loader.php:261
 msgid ""
 "Error on saving. Please fill up the conditions, deals and type properly."
 msgstr ""
 "Erreur sur l'enregistrement. Veuillez remplir les conditions, des offres et "
 "des type correctement."
 
-#: Models/Script_Loader.php:256
+#: Models/Script_Loader.php:262
 msgid "Product selected have already been added."
 msgstr "Les produits sélectionnés ont déjà été ajoutés."
 
-#: Models/Script_Loader.php:257
+#: Models/Script_Loader.php:263
 msgid "Category selected have already been added."
 msgstr "Catégorie sélectionnés ont déjà été ajouté."
 
-#: Models/Script_Loader.php:258
+#: Models/Script_Loader.php:264
 msgid "No. of previous days"
 msgstr "Nb. des jours précédents"
 
-#: Models/Script_Loader.php:259
+#: Models/Script_Loader.php:265
 msgid "No. of orders"
 msgstr "Nb. de commandes"
 
-#: Models/Script_Loader.php:260
+#: Models/Script_Loader.php:266
 msgid "Add Product"
 msgstr "Ajouter un produit"
 
-#: Models/Script_Loader.php:261
+#: Models/Script_Loader.php:267
 msgid "Add Category"
 msgstr "Ajouter une catégorie"
 
-#: Models/Script_Loader.php:262
+#: Models/Script_Loader.php:268
 msgid "No shipping overrides added"
 msgstr "Pas de redéfinition de frais de port ajouté"
 
-#: Models/Script_Loader.php:263
+#: Models/Script_Loader.php:269
 msgid "No shipping overrides to save."
 msgstr "Pas de redéfinition des frais de port à enregistrer."
 
-#: Models/Script_Loader.php:264
+#: Models/Script_Loader.php:270
 msgid "Condition"
 msgstr "Condition"
 
-#: Models/Script_Loader.php:265
+#: Models/Script_Loader.php:271
 msgid "Selected shipping zone is already added."
 msgstr "La zone de livraison sélectionnée est déjà ajoutée."
 
-#: Models/Script_Loader.php:266
+#: Models/Script_Loader.php:272
 msgid "Failed to add condition field."
 msgstr "Échec de l'ajout du champ de condition."
 
-#: Models/Script_Loader.php:267
+#: Models/Script_Loader.php:273
 msgid "Add a New 'AND' Rule"
 msgstr "Ajouter une règle 'ET'"
 
-#: Models/Script_Loader.php:268
+#: Models/Script_Loader.php:274
 msgid ""
 "Any products trigger type based on each product's quantity can only work "
 "with <em>Same Products</em> apply type."
@@ -1277,27 +1303,27 @@ msgstr ""
 "Le déclencheur n’importe quel produit en fonction de la quantité de chaque "
 "produit ne fonctionne qu’avec l’offre <em>Même produits</em>."
 
-#: Models/Script_Loader.php:270
+#: Models/Script_Loader.php:276
 msgid "Add"
 msgstr "Ajouter"
 
-#: Models/Script_Loader.php:271
+#: Models/Script_Loader.php:277
 msgid "Edit"
 msgstr "Modifier"
 
-#: Models/Script_Loader.php:272 Models/Script_Loader.php:333
+#: Models/Script_Loader.php:278 Models/Script_Loader.php:339
 msgid "Cancel"
 msgstr "Annuler"
 
-#: Models/Script_Loader.php:275
+#: Models/Script_Loader.php:281
 msgid "AND"
 msgstr "ET"
 
-#: Models/Script_Loader.php:276
+#: Models/Script_Loader.php:282
 msgid "OR"
 msgstr "OU"
 
-#: Models/Script_Loader.php:279
+#: Models/Script_Loader.php:285
 msgid ""
 "When all of the following products and quantities are matched, trigger the "
 "deal."
@@ -1305,21 +1331,21 @@ msgstr ""
 "Lorsque toutes les conditions de produits et de quantités sont satisfaites, "
 "l'offre est déclenchée."
 
-#: Models/Script_Loader.php:280
+#: Models/Script_Loader.php:286
 msgid "Once the deal is triggered, apply the following products to the cart."
 msgstr "Quand l’offre est déclenchée, ajoute les produits suivants au panier."
 
-#: Models/Script_Loader.php:281
+#: Models/Script_Loader.php:287
 msgid "If multiple items are eligible, the cheapest will be given."
 msgstr "Si plusieurs éléments sont éligibles, le moins cher sera choisi."
 
-#: Models/Script_Loader.php:282
+#: Models/Script_Loader.php:288
 msgid "The BOGO deal will trigger when the products are detected in the cart."
 msgstr ""
 "L’offre BOGO sera déclenchée quand les produits seront détectés dans le "
 "panier."
 
-#: Models/Script_Loader.php:283
+#: Models/Script_Loader.php:289
 msgid ""
 "When the deal is triggered, the customer can add the following quantity of "
 "any items in the store and they will be discounted. The cheapest eligible "
@@ -1329,7 +1355,7 @@ msgstr ""
 "n’importe quel produit de la boutique et ils bénéficieront de la remise. Les "
 "produits éligibles les moins chers bénéficieront de la remise."
 
-#: Models/Script_Loader.php:284
+#: Models/Script_Loader.php:290
 msgid ""
 "Once the deal is triggered, get the same items listed on trigger table/block "
 "on per product basis."
@@ -1337,117 +1363,277 @@ msgstr ""
 "Quand l’offre est déclenchée, ajoute les mêmes produits listés dans la table/"
 "le bloc de déclenchement."
 
-#: Models/Script_Loader.php:287
+#: Models/Script_Loader.php:293
 msgid "Product in cart"
 msgstr "Produit dans le panier"
 
-#: Models/Script_Loader.php:288
+#: Models/Script_Loader.php:294
 msgid "Product category in cart"
 msgstr "Catégorie de produit dans le panier"
 
-#: Models/Script_Loader.php:289
+#: Models/Script_Loader.php:295
 msgid "Type to search"
 msgstr "Entrez votre recherche"
 
-#: Models/Script_Loader.php:290
+#: Models/Script_Loader.php:296
 msgid "Quantity"
 msgstr "Quantité"
 
-#: Models/Script_Loader.php:291
+#: Models/Script_Loader.php:297
 #, fuzzy
 #| msgid "Cart Quantity"
 msgid "Trigger Quantity"
 msgstr "La quantité de produits dans le panier est"
 
-#: Models/Script_Loader.php:292
+#: Models/Script_Loader.php:298
 msgid "Product"
 msgstr "Produit"
 
-#: Models/Script_Loader.php:294
+#: Models/Script_Loader.php:300
 msgid "Product Category"
 msgstr "Catégorie de produit"
 
-#: Models/Script_Loader.php:295
+#: Models/Script_Loader.php:301
 msgid "Price/Discount"
 msgstr "Prix/Remise"
 
-#: Models/Script_Loader.php:296
+#: Models/Script_Loader.php:302
 msgid "Discount Type"
 msgstr "Type de réduction"
 
-#: Models/Script_Loader.php:299
+#: Models/Script_Loader.php:305
 msgid "EXACTLY"
 msgstr "EXACTEMENT"
 
-#: Models/Script_Loader.php:300
+#: Models/Script_Loader.php:306
 msgid "ANYTHING EXCEPT"
 msgstr "TOUT SAUF"
 
-#: Models/Script_Loader.php:301
+#: Models/Script_Loader.php:307
 msgid "MORE THAN"
 msgstr "PLUS DE"
 
-#: Models/Script_Loader.php:302
+#: Models/Script_Loader.php:308
 msgid "LESS THAN"
 msgstr "MOINS DE"
 
-#: Models/Script_Loader.php:305
+#: Models/Script_Loader.php:311
 msgid "Override price"
 msgstr "Redéfinir le prix"
 
-#: Models/Script_Loader.php:306
+#: Models/Script_Loader.php:312
 msgid "Percentage discount"
 msgstr "Pourcentage de remise"
 
-#: Models/Script_Loader.php:307
+#: Models/Script_Loader.php:313
 msgid "Fixed discount"
 msgstr "Réduction fixe"
 
-#: Models/Script_Loader.php:308
+#: Models/Script_Loader.php:314
 msgid "No discount"
 msgstr "Aucune réduction"
 
-#: Models/Script_Loader.php:323
+#: Models/Script_Loader.php:329
 msgid "Loading help content…"
 msgstr ""
 
-#: Models/Script_Loader.php:324
+#: Models/Script_Loader.php:330
 msgid "Loading videos…"
 msgstr ""
 
-#: Models/Script_Loader.php:325
+#: Models/Script_Loader.php:331
 msgid "Relevant Links"
 msgstr ""
 
-#: Models/Script_Loader.php:326
+#: Models/Script_Loader.php:332
 #, fuzzy
 #| msgid "Knowledge Base"
 msgid "Knowledge Base Articles"
 msgstr "Base de connaissances"
 
-#: Models/Script_Loader.php:327
+#: Models/Script_Loader.php:333
 msgid "Tutorials & Guides"
 msgstr ""
 
-#: Models/Script_Loader.php:328
+#: Models/Script_Loader.php:334
 #, fuzzy
 #| msgid "Open Knowledge Base"
 msgid "Search Knowledge Base"
 msgstr "Ouvrir la base de connaissances"
 
-#: Models/Script_Loader.php:329
+#: Models/Script_Loader.php:335
 msgid "No results"
 msgstr ""
 
-#: Models/Script_Loader.php:331
+#: Models/Script_Loader.php:337
 msgid ""
 "Grant permission to fetch and show help content. Click the button below to "
 "proceed."
 msgstr ""
 
-#: Models/Script_Loader.php:332
+#: Models/Script_Loader.php:338
 msgid "Show Help Content"
 msgstr ""
+
+#: Models/Script_Loader.php:411
+#, fuzzy
+#| msgid "Advanced Coupons Youtube Channel"
+msgid "Advanced Coupons by Category"
+msgstr "Chaîne YouTube d'Advanced Coupons"
+
+#: Models/Script_Loader.php:413
+msgid "No coupons were found that matched your selection."
+msgstr ""
+
+#: Models/Script_Loader.php:414
+msgid "Select at least one category to display its coupons."
+msgstr ""
+
+#: Models/Script_Loader.php:416
+#, fuzzy
+#| msgid "Coupon Categories"
+msgid "Clear all coupon categories"
+msgstr "Catégories des codes"
+
+#: Models/Script_Loader.php:418
+msgid "Your store doesn't have any coupon categories"
+msgstr ""
+
+#: Models/Script_Loader.php:419
+#, fuzzy
+#| msgid "Search Categories"
+msgid "Search for coupon categories"
+msgstr "Rechercher dans les catégories "
+
+#: Models/Script_Loader.php:423
+#, fuzzy
+#| msgid "Get Advanced Coupons Premium"
+msgid "Advanced Coupons by Customer"
+msgstr "Obtenez Advanced Coupons Premium"
+
+#: Models/Script_Loader.php:423
+#, fuzzy
+#| msgid "Get Advanced Coupons Premium"
+msgid "Advanced Coupons by Customer (Premium)"
+msgstr "Obtenez Advanced Coupons Premium"
+
+#: Models/Script_Loader.php:425
+msgid "No coupons were found for the currently logged in customer."
+msgstr ""
+
+#: Models/Script_Loader.php:428
+#, fuzzy
+#| msgid "Review Advanced Coupons"
+msgid "Single Advanced Coupon"
+msgstr "Donner votre avis sur Advanced Coupons"
+
+#: Models/Script_Loader.php:430
+#, fuzzy
+#| msgid "No coupons used"
+msgid "No coupon to display."
+msgstr "Pas de coupons utilisés"
+
+#: Models/Script_Loader.php:431
+msgid "Search and select a coupon to display it."
+msgstr ""
+
+#: Models/Script_Loader.php:434
+msgid "Order by"
+msgstr ""
+
+#: Models/Script_Loader.php:436
+msgid "Newest to oldest"
+msgstr ""
+
+#: Models/Script_Loader.php:437
+msgid "Oldest to newest"
+msgstr ""
+
+#: Models/Script_Loader.php:438
+msgid "A → Z"
+msgstr ""
+
+#: Models/Script_Loader.php:439
+msgid "Z → A"
+msgstr ""
+
+#: Models/Script_Loader.php:440
+msgid "Earliest to expire"
+msgstr ""
+
+#: Models/Script_Loader.php:444
+msgid "Display type"
+msgstr ""
+
+#: Models/Script_Loader.php:446
+msgid "Coupons and virtual coupons"
+msgstr ""
+
+#: Models/Script_Loader.php:447
+#, fuzzy
+#| msgid "Coupons"
+msgid "Coupons only"
+msgstr "Codes promo"
+
+#: Models/Script_Loader.php:448
+msgid "Virtual coupons only"
+msgstr ""
+
+#: Models/Script_Loader.php:451
+#, fuzzy
+#| msgid "Total number of cart items"
+msgid "Number of items"
+msgstr "Nombre total de produits dans le panier"
+
+#: Models/Script_Loader.php:452
+msgid "Number of columns"
+msgstr ""
+
+#: Models/Script_Loader.php:454
+msgid "Content display settings"
+msgstr ""
+
+#: Models/Script_Loader.php:455
+msgid "Display discount value"
+msgstr ""
+
+#: Models/Script_Loader.php:456
+msgid "Display description"
+msgstr ""
+
+#: Models/Script_Loader.php:457
+msgid "Display usage limit"
+msgstr ""
+
+#: Models/Script_Loader.php:458
+msgid "Display schedule"
+msgstr ""
+
+#: Models/Script_Loader.php:460
+msgid "Currently selected coupon:"
+msgstr ""
+
+#: Models/Script_Loader.php:461
+msgid "Search and select coupon"
+msgstr ""
+
+#: Models/Script_Loader.php:463
+#, fuzzy, php-format
+#| msgid ""
+#| "You can do advanced BOGO deals in the <a href=\"%s\" target=\"_blank"
+#| "\">Premium add-on for Advanced Coupons</a>."
+msgid ""
+"This block is only available in the <a href=\"%s\" target=\"_blank\" rel="
+"\"noopener noreferer\">Premium add-on for Advanced Coupons.</a>"
+msgstr ""
+"Vous pouvez faire des offres BOGO avancées dans <a href=\"%s\" target="
+"\"_blank\">l'add-on Premium d'Advanced Coupons</a>."
+
+#: Models/Script_Loader.php:467
+#, fuzzy
+#| msgid "No coupons used"
+msgid "No coupons found."
+msgstr "Pas de coupons utilisés"
 
 #: Models/Third_Party_Integrations/WPML_Support.php:168
 msgid "URL Coupon: success message"
@@ -2318,28 +2504,28 @@ msgstr "Installer maintenant"
 msgid "See features & pricing"
 msgstr "Voir les fonctions et prix"
 
-#: advanced-coupons-for-woocommerce-free.php:251
+#: advanced-coupons-for-woocommerce-free.php:252
 msgid "Activate this plugin"
 msgstr "Activer ce plugin"
 
-#: advanced-coupons-for-woocommerce-free.php:251
+#: advanced-coupons-for-woocommerce-free.php:252
 msgid "Click here to activate &rarr;"
 msgstr "Cliquez ici pour activer &rarr;"
 
-#: advanced-coupons-for-woocommerce-free.php:252
+#: advanced-coupons-for-woocommerce-free.php:253
 #: views/notices/view-upgrade-notice.php:15
 msgid "Plugin detected"
 msgstr "Plugin détecté"
 
-#: advanced-coupons-for-woocommerce-free.php:254
+#: advanced-coupons-for-woocommerce-free.php:255
 msgid "Install this plugin"
 msgstr "Installer ce plugin"
 
-#: advanced-coupons-for-woocommerce-free.php:254
+#: advanced-coupons-for-woocommerce-free.php:255
 msgid "Click here to install from WordPress.org repo &rarr;"
 msgstr "Cliquez ici pour l'installer à partir du dépôt WordPress.org &rarr;"
 
-#: advanced-coupons-for-woocommerce-free.php:257
+#: advanced-coupons-for-woocommerce-free.php:258
 #, fuzzy, php-format
 #| msgid ""
 #| "<br/>Please ensure you have the <a href=\"%1$s\" target=\"_blank\">%2$s</"
@@ -2350,6 +2536,11 @@ msgid ""
 msgstr ""
 "<br/>SVP assurez-vous que le plugin <a href=\"%1$s\" target=\"_blank\">%2$s</"
 "a> est installé et activé.<br/>"
+
+#: templates/acfw-blocks/single-coupon.php:9
+#, php-format
+msgid "%s use remaining"
+msgstr ""
 
 #: views/coupons/view-bogo-deals-data-panel.php:9
 #, fuzzy
