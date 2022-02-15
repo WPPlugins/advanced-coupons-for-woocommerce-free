@@ -39,7 +39,8 @@ const {
   numberofItemsFieldLabel, 
   numberofColumnsFieldLabel, 
   contentDisplaySettings,
-  premiumUpsellMessage
+  premiumUpsellMessage,
+  doneBtnText
 } = acfwfBlocksi18n;
 
 // #endregion [Variables]
@@ -159,7 +160,7 @@ const CouponsByCustomerBlock = (props: IProps) => {
               isPrimary
               onClick={handleDone}
             >
-              {`Done`}
+              {doneBtnText}
             </Button>
           </div>
           

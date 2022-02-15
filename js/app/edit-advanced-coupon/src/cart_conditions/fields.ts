@@ -167,7 +167,7 @@ export function get_condition_field(
         ];
         if (default_data_value) data = data ? data : default_data_value;
 
-        markup += template_callback(data, field_key);
+        if (template_callback) markup += template_callback(data, field_key);
       }
       break;
   }

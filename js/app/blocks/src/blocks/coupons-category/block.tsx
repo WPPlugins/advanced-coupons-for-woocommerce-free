@@ -38,7 +38,8 @@ const {
   orderTypeFieldTexts, 
   numberofItemsFieldLabel, 
   numberofColumnsFieldLabel, 
-  contentDisplaySettings
+  contentDisplaySettings,
+  doneBtnText,
 } = acfwfBlocksi18n;
 
 // #endregion [Variables]
@@ -146,7 +147,7 @@ const CouponsByCategoryBlock = (props: IProps) => {
             isPrimary
             onClick={() => setIsEditing(false)}
           >
-            {`Done`}
+            {doneBtnText}
           </Button>
         </Placeholder>
 

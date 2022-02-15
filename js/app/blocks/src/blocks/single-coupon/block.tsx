@@ -28,7 +28,8 @@ declare var acfwfBlocksi18n: any;
 const {
   singleCouponTexts, 
   contentDisplaySettings, 
-  currentlySelectedCouponLabel
+  currentlySelectedCouponLabel,
+  doneBtnText
 } = acfwfBlocksi18n;
 
 // #endregion [Variables]
@@ -113,7 +114,7 @@ const SingleCouponBlock = (props: IProps) => {
             isPrimary
             onClick={() => setIsEditing(false)}
           >
-            {`Done`}
+            {doneBtnText}
           </Button>
           </div>
         </Placeholder>

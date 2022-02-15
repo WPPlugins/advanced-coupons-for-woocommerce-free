@@ -202,51 +202,62 @@ class Upsell implements Model_Interface, Initializable_Interface
     public function register_upsell_panels($panels)
     {
 
-        $filtered_panels = array();
+        $is_role_restrictions = isset($panels['acfw_role_restrictions']);
+        $filtered_panels      = array();
+        $upsell_panels        = array(
+            'acfw_add_products'                => array(
+                'label'  => __('Add Products (Premium)', 'advanced-coupons-for-woocommerce-free'),
+                'target' => 'acfw_add_products',
+                'class'  => '',
+            ),
+            'acfw_scheduler'                   => array(
+                'label'  => __('Scheduler (Premium)', 'advanced-coupons-for-woocommerce-free'),
+                'target' => 'acfw_scheduler',
+                'class'  => '',
+            ),
+            'acfw_payment_method_restrictions' => array(
+                'label'  => __('Payment Methods Restriction (Premium)', 'advanced-coupons-for-woocommerce-free'),
+                'target' => 'acfw_payment_methods_restriction',
+                'class'  => '',
+            ),
+            'acfw_shipping_overrides'          => array(
+                'label'  => __('Shipping Overrides (Premium)', 'advanced-coupons-for-woocommerce-free'),
+                'target' => 'acfw_shipping_overrides',
+                'class'  => '',
+            ),
+            'acfw_apply_notification'          => array(
+                'label'  => __('One Click Apply (Premium)', 'advanced-coupons-for-woocommerce-free'),
+                'target' => 'acfw_apply_notification',
+                'class'  => '',
+            ),
+        );
 
+        // try to add panels on optimal locations.
         foreach ($panels as $key => $panel) {
 
             $filtered_panels[$key] = $panel;
 
             // add panels after BOGO Deals
-            if ('acfw_bogo_deals' === $key) {
-                $filtered_panels['acfw_add_products'] = array(
-                    'label'  => __('Add Products (Premium)', 'advanced-coupons-for-woocommerce-free'),
-                    'target' => 'acfw_add_products',
-                    'class'  => '',
-                );
+            if ('usage_limit' === $key) {
+                $filtered_panels['acfw_add_products'] = $upsell_panels['acfw_add_products'];
+                $filtered_panels['acfw_scheduler']    = $upsell_panels['acfw_scheduler'];
 
-                $filtered_panels['acfw_scheduler'] = array(
-                    'label'  => __('Scheduler (Premium)', 'advanced-coupons-for-woocommerce-free'),
-                    'target' => 'acfw_scheduler',
-                    'class'  => '',
-                );
+                if (!$is_role_restrictions) {
+                    $filtered_panels['acfw_payment_method_restrictions'] = $upsell_panels['acfw_payment_method_restrictions'];
+                }
             }
 
             // add panels after Role Restrictions
-            if ('acfw_role_restrictions' === $key) {
-                $filtered_panels['acfw_payment_method_restrictions'] = array(
-                    'label'  => __('Payment Methods Restriction (Premium)', 'advanced-coupons-for-woocommerce-free'),
-                    'target' => 'acfw_payment_methods_restriction',
-                    'class'  => '',
-                );
+            if ($is_role_restrictions && 'acfw_role_restrictions' === $key) {
+                $filtered_panels['acfw_payment_method_restrictions'] = $upsell_panels['acfw_payment_method_restrictions'];
             }
+        }
 
-            // add panels after url coupons
-            if ('acfw_url_coupon' === $key) {
-                $filtered_panels['acfw_shipping_overrides'] = array(
-                    'label'  => __('Shipping Overrides (Premium)', 'advanced-coupons-for-woocommerce-free'),
-                    'target' => 'acfw_shipping_overrides',
-                    'class'  => '',
-                );
-
-                $filtered_panels['acfw_apply_notification'] = array(
-                    'label'  => __('One Click Apply (Premium)', 'advanced-coupons-for-woocommerce-free'),
-                    'target' => 'acfw_apply_notification',
-                    'class'  => '',
-                );
+        // add all other panels, and ones that' weren't added due to the set previous module for it is inactive.
+        foreach ($upsell_panels as $key => $panel) {
+            if (!isset($filtered_panels[$key])) {
+                $filtered_panels[$key] = $panel;
             }
-
         }
 
         return $filtered_panels;

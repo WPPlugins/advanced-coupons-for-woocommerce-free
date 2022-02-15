@@ -58,7 +58,7 @@ const CouponCategoriesControl = (props: IProps) => {
   return (
     <div className="acfw-coupon-categories">
       <div className="acfw-coupon-categories__label">
-        Select categories
+        {couponsCategoryTexts.selectCategories}
       </div>
       <div className="acfw-coupon-categories__list">
         {categories.length ? (

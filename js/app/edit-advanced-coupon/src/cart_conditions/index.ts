@@ -204,8 +204,8 @@ function load_condition_group_fields(fields: any[]): string {
       continue;
     }
 
-    if (type == "logic" && addLogic) {
-      temp = logic_template(data);
+    if (type == "logic") {
+      temp = addLogic ? logic_template(data) : "";
       continue;
     }
 
@@ -213,9 +213,11 @@ function load_condition_group_fields(fields: any[]): string {
 
     if (field_markup) {
       markup += temp + field_markup;
+      addLogic = true;
+    } else {
+      addLogic = false;
     }
 
-    addLogic = true;
     temp = "";
   }
 

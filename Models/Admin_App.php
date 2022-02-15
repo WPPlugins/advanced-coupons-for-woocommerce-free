@@ -198,6 +198,7 @@ class Admin_App implements Model_Interface, Initializable_Interface
     public function display_settings_app()
     {
         echo '<div class="wrap">';
+        echo '<hr class="wp-header-end">';
         echo '<div id="acfw_admin_app"></div>';
 
         do_action('acfw_admin_app');

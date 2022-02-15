@@ -1,4 +1,4 @@
-import { ILink } from "./links_list_template";
+declare var acfw_edit_coupon: any;
 
 export interface IVideoEmbed {
   url: string;
@@ -18,7 +18,11 @@ export default function videoGalleryTemplate(videoEmbeds: IVideoEmbed[]) {
   return `
   <div class="acfw-help-video-gallery">
     <div class="videos">
-      ${videoEmbeds[0].embed}
+      ${
+        videoEmbeds[0].embed
+          ? videoEmbeds[0].embed
+          : noVideoTemplate(videoEmbeds[0])
+      }
     </div>
     ${
       videoEmbeds.length > 1
@@ -41,6 +45,16 @@ export default function videoGalleryTemplate(videoEmbeds: IVideoEmbed[]) {
         : ""
     }
     
+  </div>
+  `;
+}
+
+export function noVideoTemplate(videoEmbed: IVideoEmbed) {
+  return `
+  <div class="no-video" style="background-image:url(${videoEmbed.thumbnail});">
+    <a href="${videoEmbed.url}" rel="noreferer noopener" >
+      <span>${acfw_edit_coupon.help_modal.labels.no_video}</span>
+    </a>
   </div>
   `;
 }

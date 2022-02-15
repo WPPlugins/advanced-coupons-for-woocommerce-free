@@ -1,4 +1,5 @@
 import videoGalleryTemplate, {
+  noVideoTemplate,
   IVideoEmbed,
 } from "./templates/video_gallery_template";
 
@@ -119,7 +120,9 @@ export function switchActiveVideo() {
   // replace main video oembed markup.
   if (index >= 0) {
     $video.html(
-      videoEmbedsState[index].embed.replace("oembed", "oembed&autoplay=1")
+      videoEmbedsState[index].embed
+        ? videoEmbedsState[index].embed.replace("oembed", "oembed&autoplay=1")
+        : noVideoTemplate(videoEmbedsState[index])
     );
   }
 }

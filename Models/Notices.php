@@ -486,6 +486,12 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
             'woocommerce_page_wc-status',
             'woocommerce_page_wc-addons',
             'plugins',
+            'coupons_page_acfw-settings',
+            'coupons_page_acfw-loyalty-program',
+            'coupons_page_acfw-help',
+            'coupons_page_acfw-about',
+            'coupons_page_acfw-license',
+            'coupons_page_acfw-premium',
         );
 
         $post_types = array(
@@ -540,8 +546,9 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
             'button_class' => 'button-secondary',
         ));
 
-        if ($data_only)
+        if ($data_only) {
             return $args;
+        }
 
         extract($args);
         include $this->_constants->VIEWS_ROOT_PATH() . 'notices/view-did-you-know-notice.php';

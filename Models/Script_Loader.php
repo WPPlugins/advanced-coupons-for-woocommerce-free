@@ -337,6 +337,7 @@ class Script_Loader implements Model_Interface
                             'permission_request' => __('Grant permission to fetch and show help content. Click the button below to proceed.', 'advanced-coupons-for-woocommerce-free'),
                             'allow'              => __('Show Help Content', 'advanced-coupons-for-woocommerce-free'),
                             'cancel'             => __('Cancel', 'advanced-coupons-for-woocommerce-free'),
+                            'no_video'           => __('There was an issue trying to embed the video. Please click the image to watch the video directly in youtube.com', 'advanced-coupons-for-woocommerce-free'),
                         ),
                     ),
                 ))
@@ -408,16 +409,17 @@ class Script_Loader implements Model_Interface
             'isPremium'                    => $is_premium,
             'defaultCategory'              => (int) get_option(Plugin_Constants::DEFAULT_COUPON_CATEGORY),
             'couponsCategoryTexts'         => array(
-                'title'          => __('Advanced Coupons by Category', 'advanced-coupons-for-woocommerce-free'),
-                'description'    => __('Display a grid of advanced coupons from your selected categories.', 'advanced-coupons-for-woocommerce-free'),
-                'emptyDesc'      => __('No coupons were found that matched your selection.', 'advanced-coupons-for-woocommerce-free'),
-                'selectDesc'     => __('Select at least one category to display its coupons.', 'advanced-coupons-for-woocommerce-free'),
-                'searchMessages' => array(
+                'title'            => __('Advanced Coupons by Category', 'advanced-coupons-for-woocommerce-free'),
+                'description'      => __('Display a grid of advanced coupons from your selected categories.', 'advanced-coupons-for-woocommerce-free'),
+                'emptyDesc'        => __('No coupons were found that matched your selection.', 'advanced-coupons-for-woocommerce-free'),
+                'selectDesc'       => __('Select at least one category to display its coupons.', 'advanced-coupons-for-woocommerce-free'),
+                'searchMessages'   => array(
                     'clear'   => __("Clear all coupon categories", 'advanced-coupons-for-woocommerce-free'),
                     'list'    => __("Coupon Categories", 'advanced-coupons-for-woocommerce-free'),
                     'noItems' => __("Your store doesn't have any coupon categories", 'advanced-coupons-for-woocommerce-free'),
                     'search'  => __("Search for coupon categories", 'advanced-coupons-for-woocommerce-free'),
                 ),
+                'selectCategories' => __('Select categories', 'advanced-coupons-for-woocommerce-free'),
             ),
             'couponsCustomerTexts'         => array(
                 'title'       => $is_premium ? __('Advanced Coupons by Customer', 'advanced-coupons-for-woocommerce-free') : __('Advanced Coupons by Customer (Premium)', 'advanced-coupons-for-woocommerce-free'), // add (premium) tag for upsell.
@@ -465,6 +467,7 @@ class Script_Loader implements Model_Interface
             ),
 
             'emptyCouponSearch'            => __('No coupons found.', 'advanced-coupons-for-woocommerce-free'),
+            'doneBtnText'                  => __('Done', 'advanced-coupons-for-woocommerce-free'),
         ));
     }
 
