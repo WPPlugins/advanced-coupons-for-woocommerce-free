@@ -4,7 +4,7 @@ Donate link:
 Tags: coupons, woocommerce coupons, bogo, url coupons, coupon plugin, advanced coupons
 Requires at least: 5.2
 Tested up to: 5.9
-Stable tag: 3.1.2
+Stable tag: 3.1.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -249,6 +249,10 @@ Thanks,
 Josh Kohlbach
 
 == Changelog ==
+
+= 3.1.3 =
+* Bug Fix: The "acfw_coupon_code" tag from URL Coupons "Redirect To URL" setting is replaced with URL slug instead of coupon code
+* Bug Fix: BOGO: the discounted is calculated wrong when currency is converted (Aelia, WPML)
 
 = 3.1.2 =
 * Bug Fix: Admin notices won't show up on the new settings app pages.
