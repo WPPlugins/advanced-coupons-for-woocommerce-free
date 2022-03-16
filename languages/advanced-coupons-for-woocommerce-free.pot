@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the Advanced Coupons for WooCommerce Free plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Advanced Coupons for WooCommerce Free 4.0\n"
+"Project-Id-Version: Advanced Coupons for WooCommerce Free 4.0.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/advanced-coupons-for-woocommerce-free\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2022-03-14T04:28:30+00:00\n"
+"POT-Creation-Date: 2022-03-16T06:32:04+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.4.0\n"
 "X-Domain: advanced-coupons-for-woocommerce-free\n"
@@ -1194,12 +1194,7 @@ msgstr ""
 msgid "Used in Period"
 msgstr ""
 
-#: Models/REST_API/API_Store_Credit_Customer.php:361
-#: Models/REST_API/API_Store_Credit_Customer.php:391
-msgid "There was an error loading customers store credits data."
-msgstr ""
-
-#: Models/REST_API/API_Store_Credit_Customer.php:439
+#: Models/REST_API/API_Store_Credit_Customer.php:416
 msgid "There was an error loading customer store credit data."
 msgstr ""
 

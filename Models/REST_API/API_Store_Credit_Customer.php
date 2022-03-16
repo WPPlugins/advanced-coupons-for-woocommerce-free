@@ -216,8 +216,8 @@ class API_Store_Credit_Customer implements Model_Interface
             return $results;
         }
 
-        $response = \rest_ensure_response($results);
-        $response->header('X-TOTAL', $this->_query_store_credit_customers($params, true));
+        $response = \rest_ensure_response($results['users']);
+        $response->header('X-TOTAL', $results['total']);
 
         return apply_filters('acfw_query_store_credits_customers', $response);
     }
@@ -304,109 +304,86 @@ class API_Store_Credit_Customer implements Model_Interface
      * @since 4.0
      * @access private
      *
-     * @param array $params Query parameters
-     * @param bool  $total_only Flag if to only return total count.
+     * @param array $params Query parameters=
      * @return array Store credit customers data.
      */
-    private function _query_store_credit_customers($params = array(), $total_only = false)
+    private function _query_store_credit_customers($params = array())
     {
-        global $wpdb;
-
         $params = wp_parse_args($params, $this->_get_default_query_args());
         extract($params);
 
-        $store_credits_db = $wpdb->prefix . Plugin_Constants::STORE_CREDITS_DB_NAME;
-        $offset           = ($page - 1) * $per_page;
-        $sort_columns     = array(
-            'user_id' => 'c.ID',
-            'name'    => 'c.first_name',
-            'email'   => 'c.user_email',
-            'balance' => 'balance',
+        $query_args = array(
+            'number'         => $per_page,
+            'paged'          => $page,
+            'orderby'        => $sort_by,
+            'order'          => \strtoupper($sort_order),
         );
 
-        $having_query  = '';
-        $concat_search = '';
-        $concat_join   = '';
-
+        // search customers in separate query then append user logins in query args when doing search.
         if ($search) {
-            $concat_search = ", GROUP_CONCAT( IF(cm.meta_key REGEXP 'billing_|nickname|first_name last_name', cm.meta_key, null) ORDER BY cm.meta_key DESC SEPARATOR ' ' ) AS meta_keys,
-            GROUP_CONCAT( IF(cm.meta_key REGEXP 'billing_|nickname|first_name|last_name', IFNULL(cm.meta_value, ''), null) ORDER BY cm.meta_key DESC SEPARATOR ' ' ) AS meta_values
-            ";
+            $user_logins = $this->_search_customers($search);
 
-            $search       = str_replace(' ', '|', $search);
-            $having_query = "HAVING (c.ID REGEXP '{$search}' OR meta_values REGEXP '{$search}')";
-            $concat_join  = "INNER JOIN {$wpdb->usermeta} AS cm ON (c.ID = cm.user_id)";
-        }
-
-        $group_by = $concat_search ? "GROUP BY c.ID" : "";
-        $query    = "SELECT c.ID, c.user_email AS email, cm1.meta_value AS first_name, cm2.meta_value AS last_name,
-            CONVERT(cm3.meta_value, DECIMAL(19,4)) AS balance {$concat_search}
-            FROM {$wpdb->users} AS c
-            INNER JOIN {$wpdb->usermeta} AS cm1 ON (c.ID = cm1.user_id AND cm1.meta_key = 'first_name')
-            INNER JOIN {$wpdb->usermeta} AS cm2 ON (c.ID = cm2.user_id AND cm2.meta_key = 'last_name')
-            INNER JOIN {$wpdb->usermeta} AS cm3 ON (c.ID = cm3.user_id AND cm3.meta_key = 'acfw_store_credit_balance')
-            {$concat_join}
-            WHERE 1
-            {$group_by}
-            {$having_query}
-        ";
-
-        // return total only if flag is set to true.
-        if ($total_only) {
-            $results = $wpdb->get_results($query, ARRAY_N);
-
-            if (!is_array($results)) {
-                return new \WP_Error(
-                    'acfw_query_store_credit_customers_fail',
-                    __('There was an error loading customers store credits data.', 'advanced-coupons-for-woocommerce-free'),
-                    array(
-                        'status' => 400,
-                        'data'   => $params,
-                    )
+            // when search is empty, then we just return empty results data.
+            if (empty($user_logins)) {
+                return array(
+                    'total' => 0,
+                    'users' => array()
                 );
             }
 
-            return count($results);
+            $query_args['login__in'] = $user_logins;
         }
 
-        // sort query
-        $sort_column = isset($sort_columns[$sort_by]) ? $sort_columns[$sort_by] : 'balance';
-        $sort_type   = 'desc' === $sort_order ? 'DESC' : 'ASC';
-        $sort_query  = "ORDER BY {$sort_column} {$sort_type}";
+        // run query
+        $query = new \WP_User_Query($query_args);
 
-        // limit query
-        $limit_query = 1 <= $page ? $wpdb->prepare("LIMIT %d OFFSET %d", $per_page, $offset) : '';
+        $users = array_map(function ($u) {
+            $balance = get_user_meta($u->ID, Plugin_Constants::STORE_CREDIT_USER_BALANCE, true);
+            $balance = $balance ? floatval($balance) : 0.0;
 
-        // run the qurey
-        $results = $wpdb->get_results(
-            "{$query}{$sort_query}
-             {$limit_query}
-            ",
-            ARRAY_A
+            return array(
+                'key'         => "{$u->ID}",
+                'id'          => $u->ID,
+                'first_name'  => $u->first_name,
+                'last_name'   => $u->last_name,
+                'email'       => $u->user_email,
+                'balance_raw' => $balance,
+                'balance'     => $this->_helper_functions->api_wc_price($balance),
+            );
+        }, $query->get_results());
+
+        return array(
+            'total' => $query->get_total(),
+            'users' => $users
+        );
+    }
+
+    /**
+     * Custom query to search customers.
+     * This is needed as searching for customers via WP_User_Query is unworkable and we need to provide a more better results.
+     * 
+     * @since 4.0.1
+     * @access private
+     * 
+     * @param string $search Search text
+     * @return array List of user logins
+     */
+    private function _search_customers($search)
+    {
+        global $wpdb;
+
+        $regexsearch = str_replace(' ', '|', $search);
+        $results = $wpdb->get_col(
+            "SELECT c.user_login,
+            GROUP_CONCAT( IF(cm.meta_key REGEXP 'billing_|nickname|first_name last_name', cm.meta_key, null) ORDER BY cm.meta_key DESC SEPARATOR ' ' ) AS meta_keys,
+            GROUP_CONCAT( IF(cm.meta_key REGEXP 'billing_|nickname|first_name|last_name', IFNULL(cm.meta_value, ''), null) ORDER BY cm.meta_key DESC SEPARATOR ' ' ) AS meta_values
+            FROM {$wpdb->users} AS c
+            INNER JOIN {$wpdb->usermeta} AS cm ON (c.ID = cm.user_id)
+            GROUP BY c.ID
+            HAVING (c.ID REGEXP '{$regexsearch}' OR meta_values REGEXP '{$regexsearch}')"
         );
 
-        if (!is_array($results)) {
-            return new \WP_Error(
-                'acfw_query_store_credit_customers_fail',
-                __('There was an error loading customers store credits data.', 'advanced-coupons-for-woocommerce-free'),
-                array(
-                    'status' => 400,
-                    'data'   => $params,
-                )
-            );
-        }
-
-        return array_map(function ($r) {
-            return array(
-                'key'         => $r['ID'],
-                'id'          => absint($r['ID']),
-                'first_name'  => $r['first_name'],
-                'last_name'   => $r['last_name'],
-                'email'       => $r['email'],
-                'balance_raw' => floatval($r['balance']),
-                'balance'     => $this->_helper_functions->api_wc_price($r['balance']),
-            );
-        }, $results);
+        return $results;
     }
 
     /**
@@ -473,8 +450,8 @@ class API_Store_Credit_Customer implements Model_Interface
             'page'       => 1,
             'per_page'   => 10,
             'search'     => '',
-            'sort_by'    => 'balance',
-            'sort_order' => 'desc',
+            'sort_by'    => 'ID',
+            'sort_order' => 'asc',
         );
     }
 

@@ -147,8 +147,6 @@ class Admin implements Model_Interface, Activatable_Interface
         require_once ABSPATH . 'wp-admin/includes/upgrade.php';
         dbDelta($sql);
 
-        $this->_set_zero_balance_to_all_users();
-
         update_option(Plugin_Constants::STORE_CREDITS_DB_CREATED, 'yes');
     }
 
@@ -157,32 +155,6 @@ class Admin implements Model_Interface, Activatable_Interface
     | User Balance
     |--------------------------------------------------------------------------
      */
-
-    /**
-     * Set zero balance to all users on plugin activation/update.
-     *
-     * @since 4.0
-     * @access private
-     */
-    private function _set_zero_balance_to_all_users()
-    {
-        global $wpdb;
-
-        $user_ids = $wpdb->get_col("SELECT ID from {$wpdb->users} WHERE 1");
-
-        // skip if there are no users.
-        if (!is_array($user_ids) || empty($user_ids)) {
-            return;
-        }
-
-        $meta_key = Plugin_Constants::STORE_CREDIT_USER_BALANCE;
-        $values   = array_map(function ($id) use ($meta_key) {
-            return "('{$id}', '{$meta_key}', '0')";
-        }, $user_ids);
-
-        $values_query = implode(',', $values);
-        $wpdb->query("INSERT INTO {$wpdb->usermeta} (user_id, meta_key, meta_value) VALUES {$values_query}");
-    }
 
     /**
      * Set zero balance for newly registered users.
