@@ -548,7 +548,6 @@ class Checkout implements Model_Interface, Initializable_Interface
 
         add_action('woocommerce_review_order_after_order_total', array($this, 'display_store_credits_checkout_redeem_form'));
         add_action('woocommerce_review_order_before_order_total', array($this, 'display_store_credits_discount_row'));
-        add_filter('woocommerce_cart_totals_fee_html', array($this, 'display_edit_store_credits_discount'), 10, 2);
         add_filter('woocommerce_calculated_total', array($this, 'apply_store_credit_discount'));
         add_action('woocommerce_checkout_order_processed', array($this, 'deduct_store_credits_discount_from_balance'), 10, 3);
         add_filter('woocommerce_get_order_item_totals', array($this, 'display_order_review_store_credits_discount_total'), 10, 2);
