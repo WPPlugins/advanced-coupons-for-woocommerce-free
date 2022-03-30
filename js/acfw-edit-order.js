@@ -14,6 +14,11 @@ jQuery(document).ready(function ($) {
           acfwEditOrder.button_text +
           "</button>"
       );
+
+      $("#post-body button.refund-items").on(
+        "click",
+        Funcs.appendStoreCreditRefundButton
+      );
     },
 
     /**
@@ -113,6 +118,16 @@ jQuery(document).ready(function ($) {
           url: woocommerce_admin_meta_boxes.ajax_url,
           data: data,
           type: "POST",
+          success: function (response) {
+            if (true === response.success) {
+              // Redirect to same page for show the refunded status
+              window.location.reload();
+            } else {
+              window.alert(response.data.error);
+              $("#woocommerce-order-items").trigger("wc_order_items_reload");
+              Funcs.unblockMetabox();
+            }
+          },
           complete: function () {
             window.wcTracks.recordEvent("order_edit_refunded", {
               order_id: data.order_id,
@@ -121,7 +136,6 @@ jQuery(document).ready(function ($) {
               has_reason: Boolean(data.refund_reason.length),
               restock: "true" === data.restock_refunded_items,
             });
-            window.location.reload();
           },
         });
       } else {
@@ -153,8 +167,9 @@ jQuery(document).ready(function ($) {
      * Initialize script and register events.
      */
     init: function () {
-      $("#post-body button.refund-items").on(
+      $("#woocommerce-order-items").on(
         "click",
+        "button.refund-items",
         Funcs.appendStoreCreditRefundButton
       );
       $("#woocommerce-order-items").on(

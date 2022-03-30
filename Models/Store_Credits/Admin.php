@@ -7,6 +7,7 @@ use ACFWF\Helpers\Plugin_Constants;
 use ACFWF\Interfaces\Activatable_Interface;
 use ACFWF\Interfaces\Model_Interface;
 use ACFWF\Models\Objects\Store_Credit_Entry;
+use Automattic\WooCommerce\Utilities\NumberUtil;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -240,6 +241,28 @@ class Admin implements Model_Interface, Activatable_Interface
         \ACFWF()->Store_Credits_Calculate->get_customer_balance($order->get_customer_id(), true);
     }
 
+    /**
+     * Make sure that store credits discount value is included when order totals is recalculated.
+     * 
+     * @since 4.0.3
+     * @access public
+     * 
+     * @param bool     $and_taxes Flag to calc taxes in WC.
+     * @param WC_Order $order     Order object.
+     */
+    public function order_recalculate_store_credit_discounts($and_taxes, $order)
+    {
+        $sc_discount = $order->get_meta(Plugin_Constants::STORE_CREDITS_ORDER_META, true);
+
+        // skip if order has no store credits discount.
+        if (!is_array($sc_discount) || empty($sc_discount)) {
+            return;
+        }
+
+        // deduct store credits discount from the order total and round it using WC way.
+        $order->set_total(NumberUtil::round($order->get_total() - $sc_discount['amount'], wc_get_price_decimals()));
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Fulfill implemented interface contracts
@@ -274,6 +297,7 @@ class Admin implements Model_Interface, Activatable_Interface
         add_action('user_register', array($this, 'set_zero_balance_for_new_registered_user'));
         add_action('woocommerce_admin_order_totals_after_tax', array($this, 'display_store_credits_discount_on_edit_order'));
         add_action('woocommerce_order_refunded', array($this, 'manual_refund_via_store_credits'), 10, 2);
+        add_action('woocommerce_order_after_calculate_totals', array($this, 'order_recalculate_store_credit_discounts'), 90, 2); // run late so it's calculated last.
     }
 
 }

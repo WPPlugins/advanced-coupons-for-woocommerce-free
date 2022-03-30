@@ -374,13 +374,13 @@ class API_Store_Credit_Customer implements Model_Interface
 
         $regexsearch = str_replace(' ', '|', $search);
         $results = $wpdb->get_col(
-            "SELECT c.user_login,
+            "SELECT c.user_login, c.ID, c.user_nicename, c.user_email,
             GROUP_CONCAT( IF(cm.meta_key REGEXP 'billing_|nickname|first_name last_name', cm.meta_key, null) ORDER BY cm.meta_key DESC SEPARATOR ' ' ) AS meta_keys,
             GROUP_CONCAT( IF(cm.meta_key REGEXP 'billing_|nickname|first_name|last_name', IFNULL(cm.meta_value, ''), null) ORDER BY cm.meta_key DESC SEPARATOR ' ' ) AS meta_values
             FROM {$wpdb->users} AS c
             INNER JOIN {$wpdb->usermeta} AS cm ON (c.ID = cm.user_id)
             GROUP BY c.ID
-            HAVING (c.ID REGEXP '{$regexsearch}' OR meta_values REGEXP '{$regexsearch}')"
+            HAVING (c.ID REGEXP '{$regexsearch}' OR meta_values REGEXP '{$regexsearch}' OR c.user_login REGEXP '{$regexsearch}' OR c.user_nicename REGEXP '{$regexsearch}' OR c.user_email REGEXP '{$regexsearch}')"
         );
 
         return $results;

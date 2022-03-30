@@ -31,7 +31,7 @@ const reducer = (state: IStoreCreditCustomersQueryParams, action: IReducerAction
     case "SET_PER_PAGE":
       return {...state, per_page: action.value as number};
     case "SET_SEARCH":
-      return {...state, search: action.value as string};
+      return {...state, search: action.value as string, page: 1}; // set page back to 1 everytime search is dispatched.
     case "SET_SORT_BY":
       return {...state, sort_by: action.value as string};
     case "SET_SORT_ORDER":
