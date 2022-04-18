@@ -4,7 +4,7 @@ Donate link:
 Tags: coupons, woocommerce coupons, bogo, url coupons, coupon plugin, store credit, advanced coupons
 Requires at least: 5.2
 Tested up to: 5.9
-Stable tag: 4.0.3
+Stable tag: 4.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -285,6 +285,11 @@ Thanks,
 Josh Kohlbach (Found/CEO of Rymera Web Co)
 
 == Changelog ==
+
+= 4.1 =
+* Improvement: Only allow one (1) BOGO coupon to be applied to the cart at once
+* Improvement: WOOCS currency switcher plugin integration
+* Improvement: Show notice if a BOGO coupon already exists on the cart and don’t apply the new one 
 
 = 4.0.3 =
 * Bug Fix: Store Credits: Searching for existing customer on the second page of the customer list will show empty list
