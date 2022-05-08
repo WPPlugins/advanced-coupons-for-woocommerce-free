@@ -230,6 +230,7 @@ class Calculate implements Model_Interface
      * Get customer store credit balance.
      *
      * @since 4.0
+     * @since 4.2 Add hook to trigger actions based on customer's current store credits balance.
      * @access private
      *
      * @param int $user_id User ID
@@ -252,6 +253,13 @@ class Calculate implements Model_Interface
         if ($is_fresh || false !== $cached_balance) {
             $balance = $this->_calculate_customer_balance($user_id);
             update_user_meta($user_id, Plugin_Constants::STORE_CREDIT_USER_BALANCE, $balance);
+
+            /**
+             * Filter for doing additional actions based on customer's new balance.
+             * We are only running this filter when the user's balance is calculated and is not fetched from cache.
+             */
+            do_action('acfw_get_customer_store_credit_balance', $balance, $user_id);
+
         } else {
             $balance = $cached_balance;
         }
@@ -263,19 +271,28 @@ class Calculate implements Model_Interface
      * Freshly calculate customer store credit balance.
      *
      * @since 4.0
+     * @since 4.2 Add action hooks to trigger actions based on user's total earned/used store credits.
      * @access private
      *
-     * @param int $user_id User ID
-     * @param float Customer balance.
+     * @param int  $user_id    User ID
+     * @param bool $skip_hooks Flag to skip triggering the hooks.
+     * @return float Customer balance.
      */
-    private function _calculate_customer_balance($user_id)
+    private function _calculate_customer_balance($user_id, $skip_hooks = false)
     {
-        global $wpdb;
+        $total_earned = $this->_get_entries_sum(array('user_id' => $user_id, 'type' => 'increase'));
+        $total_used   = $this->_get_entries_sum(array('user_id' => $user_id, 'type' => 'decrease'));
 
-        $increase = $this->_get_entries_sum(array('user_id' => $user_id, 'type' => 'increase'));
-        $decrease = $this->_get_entries_sum(array('user_id' => $user_id, 'type' => 'decrease'));
-
-        return max(0, $increase - $decrease);
+        /**
+         * Allow third party plugins to run actions based on the total value of store credits earned and/or used by the customer.
+         * the hook should only run when doing normal calculations of customer's balance.
+         */
+        if (!$skip_hooks) {
+            do_action('acfw_user_total_store_credits_earned', $total_earned, $user_id);
+            do_action('acfw_user_total_store_credits_used', $total_used, $user_id);
+        }
+        
+        return max(0, $total_earned - $total_used);
     }
 
     /*
@@ -337,14 +354,19 @@ class Calculate implements Model_Interface
      */
     public function expire_user_credit_balance($user_id)
     {
-        $balance      = $this->_calculate_customer_balance($user_id);
-        $expire_entry = new Store_Credit_Entry();
+        $previous_balance = $this->_calculate_customer_balance($user_id, true);
+        $expire_entry     = new Store_Credit_Entry();
 
-        $expire_entry->set_prop('amount', $balance);
+        $expire_entry->set_prop('amount', $previous_balance);
         $expire_entry->set_prop('user_id', $user_id);
         $expire_entry->set_prop('type', 'decrease');
         $expire_entry->set_prop('action', 'expire');
         $check = $expire_entry->save(true);
+
+        if (!is_wp_error($check)) {
+            do_action('acfw_expire_user_store_credits', $previous_balance, $user_id, $expire_entry);
+            update_user_meta($user_id, Plugin_Constants::STORE_CREDIT_USER_BALANCE, 0);
+        }
     }
 
     /**

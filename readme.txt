@@ -3,12 +3,12 @@ Contributors: jkohlbach, RymeraWebCo, Rymera01
 Donate link:
 Tags: coupons, woocommerce coupons, bogo, url coupons, coupon plugin, store credit, advanced coupons
 Requires at least: 5.2
-Tested up to: 5.9
-Stable tag: 4.1
+Tested up to: 6.0
+Stable tag: 4.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Smart WooCommerce coupons with Advanced Coupons for WooCommerce. Add extra WooCommerce coupon features like WooCommerce BOGO, url coupons & more.
+Smart WooCommerce coupons with Advanced Coupons for WooCommerce. Add WooCommerce coupon features like WooCommerce BOGO, url coupons & store credit.
 
 == DESCRIPTION ==
 
@@ -76,6 +76,9 @@ Refunding orders to store credit is a great way to grant a refund without having
 Finally, logged in customers will see an option on the checkout to utilize the store credit toward their order, this appears on the checkout totals box with an easy to use interface that works well with any theme. This smart detection system ensures that the store credit features are only showing on your site if the customer is logged in.
 
 We're building a smarter store credit system for WooCommerce with Advanced Coupons and there will be many new free and premium features that will utilize store credit going into the future.
+
+> <strong>ADVANCED GIFT CARDS</strong><br />
+> Sell WooCommerce gift cards as products wit the Advanced Gift Cards plugin. Customers redeem gift cards for store credit, a feature of this free plugin.<br /><br />Click here to view the features and purchase the <a href="https://advancedcouponsplugin.com/?utm_source=wprepo&utm_medium=link&utm_campaign=agc" rel="friend">Advanced Gift Cards</a> plugin.
 
 = WooCommerce URL Coupons (Easily Apply WooCommerce Coupons With A Link) =
 
@@ -285,6 +288,14 @@ Thanks,
 Josh Kohlbach (Found/CEO of Rymera Web Co)
 
 == Changelog ==
+
+= 4.2 =
+* Feature: Add option to always use regular price when sale price exists
+* Improvement: Add css classes for coupon type to coupon gutenberg blocks to help improve styling targeting
+* Improvement: Pass the URL Coupon attributes to the redirect URL and remove blog permalink structure from the coupon permalink structure
+* Improvement: Create duplicate Store Credits REST API endpoints to add support for WC Basic Auth
+* Improvement: Store Credits: Option to hide store credits section on checkout screen if the customer currently has no store credit balance
+* Improvement: Feature description improvement for "Customer Buys"
 
 = 4.1 =
 * Improvement: Only allow one (1) BOGO coupon to be applied to the cart at once

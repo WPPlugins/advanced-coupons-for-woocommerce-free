@@ -160,6 +160,53 @@ class API_Store_Credit_Customer implements Model_Interface
         );
     }
 
+    /**
+     * Register routes that needs to be integrated with WooCommerce.
+     * This is required to make it work with WC's basic auth and oAuth authorization process which is used mostly by
+     * third party apps like Zapier to integrate with with WooCommerce stores.
+     *
+     * @since 4.2
+     * @access public
+     */
+    public function register_wc_integrated_routes()
+    {
+        \register_rest_route(
+            Plugin_Constants::STORE_CREDIT_WC_API_NAMESPACE,
+            '/' . $this->_base,
+            array(
+                array(
+                    'methods'             => \WP_Rest_Server::READABLE,
+                    'permission_callback' => array($this, 'get_wc_admin_permissions_check'),
+                    'callback'            => array($this, 'query_store_credit_customers'),
+                ),
+            )
+        );
+
+        \register_rest_route(
+            Plugin_Constants::STORE_CREDIT_WC_API_NAMESPACE,
+            '/' . $this->_base . '/status',
+            array(
+                array(
+                    'methods'             => \WP_Rest_Server::READABLE,
+                    'permission_callback' => array($this, 'get_wc_admin_permissions_check'),
+                    'callback'            => array($this, 'get_store_credit_statistics'),
+                ),
+            )
+        );
+
+        \register_rest_route(
+            Plugin_Constants::STORE_CREDIT_WC_API_NAMESPACE,
+            '/' . $this->_base . '/(?P<id>[\w]+)',
+            array(
+                array(
+                    'methods'             => \WP_Rest_Server::READABLE,
+                    'permission_callback' => array($this, 'get_wc_admin_permissions_check'),
+                    'callback'            => array($this, 'get_single_store_credit_customer'),
+                ),
+            )
+        );
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Permissions.
@@ -186,6 +233,28 @@ class API_Store_Credit_Customer implements Model_Interface
         }
 
         return apply_filters('acfw_get_store_credits_admin_permissions_check', $this->_helper_functions->check_if_valid_api_request($request));
+    }
+
+    /**
+     * Checks if a given request has access to read list of settings options.
+     *
+     * @since 4.2
+     * @access public
+     *
+     * @param WP_REST_Request $request Full details about the request.
+     * @return true|WP_Error True if the request has read access, WP_Error object otherwise.
+     */
+    public function get_wc_admin_permissions_check($request)
+    {
+        if (!current_user_can('manage_woocommerce')) {
+            return new \WP_Error(
+                'rest_forbidden_context',
+                __('Sorry, you are not allowed access to this endpoint.', 'advanced-coupons-for-woocommerce'), 
+                array('status' => \rest_authorization_required_code())
+            );
+        }
+
+        return apply_filters('acfw_get_wc_store_credits_admin_permissions_check', $request);
     }
 
     /*
@@ -475,5 +544,7 @@ class API_Store_Credit_Customer implements Model_Interface
         }
         
         add_action('rest_api_init', array($this, 'register_routes'));
+        add_action('rest_api_init', array($this, 'register_wc_integrated_routes'));
+
     }
 }

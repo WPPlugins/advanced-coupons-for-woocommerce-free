@@ -507,6 +507,8 @@ class Store_Credit_Entry
             );
         }
 
+        do_action('acfw_create_store_credit_entry', $this->_data, $this);
+
         $this->set_id($wpdb->insert_id);
         return $this->get_id();
     }
@@ -561,6 +563,8 @@ class Store_Credit_Entry
                 )
             );
         }
+
+        do_action('acfw_update_store_credit_entry', $this->_data, $this);
 
         return true;
     }
@@ -643,6 +647,8 @@ class Store_Credit_Entry
                 )
             );
         }
+
+        do_action('acfw_delete_store_credit_entry', $this->_data, $this);
 
         $this->set_id(0);
         return true;

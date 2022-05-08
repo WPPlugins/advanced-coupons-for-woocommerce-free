@@ -119,6 +119,7 @@ class Checkout implements Model_Interface, Initializable_Interface
      * Display store credits redeem form in checkout page.
      *
      * @since 4.0
+     * @since 4.2 Hide when customer has no balance and setting is on.
      * @access public
      */
     public function display_store_credits_checkout_redeem_form()
@@ -135,6 +136,11 @@ class Checkout implements Model_Interface, Initializable_Interface
         }
 
         $user_balance = apply_filters('acfw_filter_amount', \ACFWF()->Store_Credits_Calculate->get_customer_balance(get_current_user_id()));
+
+        // hide template on checkout page when customer has no credit balance and setting is turned on.
+        if (!$user_balance && 'yes' === get_option(Plugin_Constants::STORE_CREDITS_HIDE_CHECKOUT_ZERO_BALANCE)) {
+            return;
+        }
 
         \ob_start();
         $this->_helper_functions->load_template(
@@ -333,6 +339,7 @@ class Checkout implements Model_Interface, Initializable_Interface
      * Deduct store credits discount from user's balance when order is processed.
      *
      * @since 4.0
+     * @since 4.2 Add hook to trigger actions based on user's new balance after an order was paid with store credits.
      * @access public
      *
      * @param int      $order_id    Order ID.
@@ -361,10 +368,12 @@ class Checkout implements Model_Interface, Initializable_Interface
         $order->update_meta_data(Plugin_Constants::STORE_CREDITS_ORDER_META, $meta_data);
         $order->save_meta_data();
 
+        $amount = floatval($meta_data['raw_amount']);
+
         // create store credit entry object.
         $store_credit_entry = new Store_Credit_Entry();
 
-        $store_credit_entry->set_prop('amount', floatval($meta_data['raw_amount']));
+        $store_credit_entry->set_prop('amount', $amount);
         $store_credit_entry->set_prop('user_id', $order->get_customer_id());
         $store_credit_entry->set_prop('object_id', $order->get_id());
         $store_credit_entry->set_prop('type', 'decrease');
@@ -374,12 +383,14 @@ class Checkout implements Model_Interface, Initializable_Interface
         $store_credit_entry->save();
 
         // update users cached balance value.
-        \ACFWF()->Store_Credits_Calculate->get_customer_balance(get_current_user_id(), true);
+        $new_balance = \ACFWF()->Store_Credits_Calculate->get_customer_balance(get_current_user_id(), true);
 
         // clear session data.
         if (is_object(\WC()->session)) {
             \WC()->session->set(Plugin_Constants::STORE_CREDITS_SESSION, null);
         }
+
+        do_action('acfw_after_order_paid_with_store_credits', $amount, $new_balance, $order, $store_credit_entry);
     }
 
     /*

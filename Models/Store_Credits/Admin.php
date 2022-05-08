@@ -207,6 +207,7 @@ class Admin implements Model_Interface, Activatable_Interface
      * Create refund store credit entry after manual refund has been completed.
      *
      * @since 4.0
+     * @since 4.2 Add hook to trigger actions based on user's new balance after an order was refunded.
      * @access public
      *
      * @param int $order_id  Order ID.
@@ -218,9 +219,8 @@ class Admin implements Model_Interface, Activatable_Interface
             return;
         }
 
-        $refund = new \WC_Order_Refund($refund_id);
-        $order  = wc_get_order($order_id);
-
+        $refund             = new \WC_Order_Refund($refund_id);
+        $order              = wc_get_order($order_id);
         $store_credit_entry = new Store_Credit_Entry();
 
         // filter for currency conversion, converting from order currency to site currency.
@@ -238,7 +238,9 @@ class Admin implements Model_Interface, Activatable_Interface
         $store_credit_entry->save();
 
         // update users cached balance value.
-        \ACFWF()->Store_Credits_Calculate->get_customer_balance($order->get_customer_id(), true);
+        $new_balance = \ACFWF()->Store_Credits_Calculate->get_customer_balance($order->get_customer_id(), true);
+
+        do_action('acfw_after_order_refunded_via_store_credits', $refund_amount, $new_balance, $order, $store_credit_entry);
     }
 
     /**

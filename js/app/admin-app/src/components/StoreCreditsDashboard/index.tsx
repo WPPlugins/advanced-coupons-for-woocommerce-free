@@ -3,7 +3,8 @@
 // Libraries
 import {useState, useEffect} from "react";
 import {Card, Table, DatePicker, Select} from "antd";
-import { bindActionCreators } from "redux";
+// @ts-ignore
+import { bindActionCreators } from "redux"; 
 import { connect } from "react-redux";
 import moment from "moment";
 
