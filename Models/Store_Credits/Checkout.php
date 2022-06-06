@@ -7,6 +7,7 @@ use ACFWF\Helpers\Plugin_Constants;
 use ACFWF\Interfaces\Initializable_Interface;
 use ACFWF\Interfaces\Model_Interface;
 use ACFWF\Models\Objects\Store_Credit_Entry;
+use Automattic\WooCommerce\Utilities\NumberUtil;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -128,10 +129,10 @@ class Checkout implements Model_Interface, Initializable_Interface
             return;
         }
 
-        $sc_discount = \WC()->session->get(Plugin_Constants::STORE_CREDITS_SESSION, null);
+        $sc_data = \WC()->session->get(Plugin_Constants::STORE_CREDITS_SESSION, null);
 
         // skip displaying balance row if discount already applied.
-        if (null !== $sc_discount) {
+        if (null !== $sc_data) {
             return;
         }
 
@@ -174,10 +175,10 @@ class Checkout implements Model_Interface, Initializable_Interface
             return;
         }
 
-        $sc_discount = \WC()->session->get(Plugin_Constants::STORE_CREDITS_SESSION, null);
+        $sc_data = \WC()->session->get(Plugin_Constants::STORE_CREDITS_SESSION, null);
 
         // skip displaying discount if not yet applied.
-        if (!$sc_discount) {
+        if (!$sc_data) {
             return;
         }
 
@@ -189,7 +190,7 @@ class Checkout implements Model_Interface, Initializable_Interface
             array(
                 'classes'      => 'checkout',
                 'user_balance' => $user_balance,
-                'value'        => wc_format_localized_price($sc_discount['amount']),
+                'value'        => wc_format_localized_price($sc_data['amount']),
             )
         );
 
@@ -201,7 +202,8 @@ class Checkout implements Model_Interface, Initializable_Interface
             array(
                 'user_balance' => $user_balance,
                 'redeem_form'  => $redeem_form,
-                'amount'       => $sc_discount['amount'] * -1,
+                'amount'       => $sc_data['amount'] * -1,
+                'order_total'  => $sc_data['cart_total']
             )
         );
     }
@@ -216,6 +218,7 @@ class Checkout implements Model_Interface, Initializable_Interface
      * Redeem store credits.
      *
      * @since 4.0
+     * @since 4.2.1 Wrap redeem amount with NumberUtil::round function to make sure its precise before comparing it with user's balance.
      * @access private
      *
      * @param int $user_id User ID.
@@ -232,6 +235,7 @@ class Checkout implements Model_Interface, Initializable_Interface
             );
         }
 
+        $amount  = NumberUtil::round($amount, wc_get_price_decimals());
         $balance = apply_filters('acfw_filter_amount', \ACFWF()->Store_Credits_Calculate->get_customer_balance($user_id));
 
         if ($amount < 0 || $amount > $balance) {
@@ -286,10 +290,10 @@ class Checkout implements Model_Interface, Initializable_Interface
      */
     public function get_cart_total_before_store_credit_discounts()
     {
-        $sc_discount = \WC()->session->get(Plugin_Constants::STORE_CREDITS_SESSION, null);
+        $sc_data = \WC()->session->get(Plugin_Constants::STORE_CREDITS_SESSION, null);
 
-        if (is_array($sc_discount) && isset($sc_discount['cart_total'])) {
-            return $sc_discount['cart_total'];
+        if (is_array($sc_data) && isset($sc_data['cart_total'])) {
+            return $sc_data['cart_total'];
         }
 
         return apply_filters('acfw_store_credits_get_cart_total', \WC()->cart->get_total('edit'));
@@ -311,18 +315,18 @@ class Checkout implements Model_Interface, Initializable_Interface
          *       When the currency is switched by the user, the filter allows the currency converter plugin to convert 
          *       the saved discount amount from the previous currency to the new selected currency.
          */
-        $sc_discount = apply_filters('acfw_before_apply_store_credit_discount', \WC()->session->get(Plugin_Constants::STORE_CREDITS_SESSION, null));
+        $sc_data = apply_filters('acfw_before_apply_store_credit_discount', \WC()->session->get(Plugin_Constants::STORE_CREDITS_SESSION, null));
 
         /** 
          * Skip when currency in session is different with currency. This means that the newly selected currency hasn't 
          * propagated yet. The currency converter plugin will recalculate the cart again and would then correctly apply the discount.
          */
-        if (!$sc_discount || !isset($sc_discount['amount']) || $sc_discount['currency'] !== get_woocommerce_currency()) {
+        if (!$sc_data || !isset($sc_data['amount']) || $sc_data['currency'] !== get_woocommerce_currency()) {
             return $cart_total;
         }
 
         // Remove the store credit discount when the new calculated cart total value is less then the applied discount value.
-        if ($sc_discount['amount'] > $cart_total) {
+        if ($sc_data['amount'] > $cart_total) {
             \WC()->session->set(Plugin_Constants::STORE_CREDITS_SESSION, null);
             wc_add_notice(
                 __('The total of your order changed, please click here to <a class="acfw-reapply-sc-discount" href="#">reapply the store credit discount</a>.', 'advanced-coupons-for-woocommerce-free'),
@@ -332,7 +336,7 @@ class Checkout implements Model_Interface, Initializable_Interface
         }
 
         
-        return $cart_total - $sc_discount['amount'];
+        return $cart_total - $sc_data['amount'];
     }
 
     /**
@@ -348,9 +352,9 @@ class Checkout implements Model_Interface, Initializable_Interface
      */
     public function deduct_store_credits_discount_from_balance($order_id, $posted_data, $order)
     {
-        $sc_discount = \WC()->session->get(Plugin_Constants::STORE_CREDITS_SESSION, null);
+        $sc_data = \WC()->session->get(Plugin_Constants::STORE_CREDITS_SESSION, null);
 
-        if (!$sc_discount) {
+        if (!$sc_data) {
             return null;
         }
 
@@ -358,14 +362,14 @@ class Checkout implements Model_Interface, Initializable_Interface
          * Save the discount amount the user/order based currency so we don't need to convert them on the backend.
          */
         $meta_data = array(
-            'amount'     => $sc_discount['amount'], // user currency based amount.
-            'raw_amount' => apply_filters('acfw_filter_amount', $sc_discount['amount'], true), // site currency based amount.
-            'cart_total' => $order->get_total(),
+            'amount'     => $sc_data['amount'], // user currency based amount.
+            'raw_amount' => apply_filters('acfw_filter_amount', $sc_data['amount'], true), // site currency based amount.
+            'cart_total' => $sc_data['cart_total'],
             'currency'   => $order->get_currency(),
         );
 
         // save session data as order meta.
-        $order->update_meta_data(Plugin_Constants::STORE_CREDITS_ORDER_META, $meta_data);
+        $order->update_meta_data(Plugin_Constants::STORE_CREDITS_ORDER_PAID, $meta_data);
         $order->save_meta_data();
 
         $amount = floatval($meta_data['raw_amount']);
@@ -385,12 +389,40 @@ class Checkout implements Model_Interface, Initializable_Interface
         // update users cached balance value.
         $new_balance = \ACFWF()->Store_Credits_Calculate->get_customer_balance(get_current_user_id(), true);
 
-        // clear session data.
+        
         if (is_object(\WC()->session)) {
+
+            // clear session data.
             \WC()->session->set(Plugin_Constants::STORE_CREDITS_SESSION, null);
+
+            // set order ID on session so we can recalculate the order totals when the page is reloaded.
+            \WC()->session->set('acfw_calculate_order_totals', $order->get_id());
         }
 
         do_action('acfw_after_order_paid_with_store_credits', $amount, $new_balance, $order, $store_credit_entry);
+    }
+
+    /**
+     * Recalculate the order totals for an order that was paid via Store Credits after the checkout process.
+     * 
+     * @since 4.2.1
+     * @access public
+     */
+    public function recalculate_order_totals_after_checkout_complete() 
+    {
+        // skip when session object is not available, or when currently viewing the checkout payment page.
+        if (!\WC()->session || is_checkout_pay_page()) {
+            return;
+        }
+
+        $order_id = \WC()->session->get('acfw_calculate_order_totals', null);
+        $order    = $order_id ? \wc_get_order( $order_id ) : null;
+
+        if ($order instanceof \WC_Order) {
+            $order->calculate_totals(true);
+        }
+
+        \WC()->session->set('acfw_calculate_order_totals', null);
     }
 
     /*
@@ -403,6 +435,10 @@ class Checkout implements Model_Interface, Initializable_Interface
      * Display store credits discount total in order review page.
      *
      * @since 4.0
+     * @since 4.2.1 We're moving the Store Credit order implementation from being applied as a "discount" to applying it
+     *              as a payment instead. We will still be keeping this function for backwards compatibility for old orders
+     *              that has store credits discounts in them.
+     * 
      * @access public
      *
      * @param array   $total_rows Order review total rows.
@@ -410,9 +446,9 @@ class Checkout implements Model_Interface, Initializable_Interface
      */
     public function display_order_review_store_credits_discount_total($total_rows, $order)
     {
-        $sc_discount = $order->get_meta(Plugin_Constants::STORE_CREDITS_ORDER_META, true);
+        $sc_data = $order->get_meta(Plugin_Constants::STORE_CREDITS_ORDER_META, true);
 
-        if (!is_array($sc_discount) || empty($sc_discount)) {
+        if (!is_array($sc_data) || empty($sc_data)) {
             return $total_rows;
         }
 
@@ -423,13 +459,59 @@ class Checkout implements Model_Interface, Initializable_Interface
                 $filtered_rows['acfw_store_credits_discount'] = array(
                     'label' => __('Discount (Store Credit)', 'advanced-coupons-for-woocommerce-free'),
                     'value' => wc_price(
-                        $sc_discount['amount'] * -1,
+                        $sc_data['amount'] * -1,
                         array('currency' => $order->get_currency())
                     ),
                 );
             }
 
             $filtered_rows[$key] = $row;
+        }
+
+        return $filtered_rows;
+    }
+    
+    /**
+     * Display store credits discount total in order review page.
+     *
+     * @since 4.2.1
+     * @access public
+     *
+     * @param array   $total_rows Order review total rows.
+     * @param WC_Order $order     Order object.
+     */
+    public function display_order_review_paid_in_store_credits($total_rows, $order)
+    {
+        $sc_data = $order->get_meta(Plugin_Constants::STORE_CREDITS_ORDER_PAID, true);
+
+        if (!is_array($sc_data) || empty($sc_data)) {
+            return $total_rows;
+        }
+
+        $filtered_rows = array();
+
+        foreach ($total_rows as $key => $row) {
+            $filtered_rows[$key] = $row;
+
+            if ('order_total' === $key) {
+                $filtered_rows['acfw_store_credits_discount'] = array(
+                    'label' => __('Paid with Store Credits', 'advanced-coupons-for-woocommerce-free') . ':',
+                    'value' => wc_price(
+                        $sc_data['amount'],
+                        array('currency' => $order->get_currency())
+                    )
+                );
+
+                if (!in_array($order->get_status(), array('processing', 'completed', 'refunded'), true) && empty($order->get_date_paid())) {
+                    $filtered_rows['acfw_order_pending_amount'] = array(
+                        'label' => __('Pending Amount', 'advanced-coupons-for-woocommerce-free') . ':',
+                        'value' => wc_price(
+                            $order->get_total() - $sc_data['amount'],
+                            array('currency' => $order->get_currency())
+                        )
+                    );
+                }
+            }
         }
 
         return $filtered_rows;
@@ -562,6 +644,8 @@ class Checkout implements Model_Interface, Initializable_Interface
         add_filter('woocommerce_calculated_total', array($this, 'apply_store_credit_discount'));
         add_action('woocommerce_checkout_order_processed', array($this, 'deduct_store_credits_discount_from_balance'), 10, 3);
         add_filter('woocommerce_get_order_item_totals', array($this, 'display_order_review_store_credits_discount_total'), 10, 2);
+        add_filter('woocommerce_get_order_item_totals', array($this, 'display_order_review_paid_in_store_credits'), 10, 2);
+        add_action('woocommerce_after_register_post_type', array($this, 'recalculate_order_totals_after_checkout_complete'));
     }
 
 }

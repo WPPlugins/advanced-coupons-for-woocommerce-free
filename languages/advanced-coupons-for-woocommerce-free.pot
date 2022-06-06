@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the Advanced Coupons for WooCommerce Free plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Advanced Coupons for WooCommerce Free 4.2\n"
+"Project-Id-Version: Advanced Coupons for WooCommerce Free 4.2.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/advanced-coupons-for-woocommerce-free\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2022-04-26T06:49:38+00:00\n"
+"POT-Creation-Date: 2022-05-16T04:28:23+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.4.0\n"
 "X-Domain: advanced-coupons-for-woocommerce-free\n"
@@ -82,8 +82,8 @@ msgid "Settings"
 msgstr ""
 
 #: Models/Admin_App.php:146
-#: Models/Upsell.php:610
-#: Models/Upsell.php:814
+#: Models/Upsell.php:638
+#: Models/Upsell.php:842
 msgid "License"
 msgstr ""
 
@@ -166,7 +166,7 @@ msgstr ""
 
 #: Models/Admin_App.php:289
 #: Models/Script_Loader.php:343
-#: Models/Upsell.php:929
+#: Models/Upsell.php:957
 #: views/premium/view-license-placeholder-settings-page.php:21
 msgid "Upgrade To Premium"
 msgstr ""
@@ -451,7 +451,7 @@ msgid "Email"
 msgstr ""
 
 #: Models/Admin_App.php:460
-#: templates/acfw-store-credits/checkout-balance.php:6
+#: templates/acfw-store-credits/checkout-balance.php:23
 msgid "Store Credit Balance"
 msgstr ""
 
@@ -499,7 +499,7 @@ msgstr ""
 #: Models/BOGO/Admin.php:278
 #: Models/BOGO/Admin.php:331
 #: Models/Cart_Conditions.php:617
-#: Models/Store_Credits/Checkout.php:453
+#: Models/Store_Credits/Checkout.php:535
 msgid "Invalid AJAX call"
 msgstr ""
 
@@ -511,7 +511,7 @@ msgstr ""
 #: Models/BOGO/Admin.php:282
 #: Models/BOGO/Admin.php:335
 #: Models/Cart_Conditions.php:619
-#: Models/Store_Credits/Checkout.php:455
+#: Models/Store_Credits/Checkout.php:537
 msgid "Missing required post data"
 msgstr ""
 
@@ -1662,37 +1662,56 @@ msgstr ""
 msgid "Done"
 msgstr ""
 
-#: Models/Store_Credits/Calculate.php:453
+#: Models/Store_Credits/Admin.php:232
+msgctxt "Paid on {date} via {payment gateway}"
+msgid "Paid on %1$s via %2$s"
+msgstr ""
+
+#: Models/Store_Credits/Admin.php:237
+msgid "Pending amount to be paid"
+msgstr ""
+
+#: Models/Store_Credits/Admin.php:340
+msgid "Recalculate"
+msgstr ""
+
+#: Models/Store_Credits/Calculate.php:455
 msgid "There was an error loading store credits data."
 msgstr ""
 
-#: Models/Store_Credits/Checkout.php:230
+#: Models/Store_Credits/Checkout.php:233
 msgid "Some of the items in your cart is not allowed to be paid via store credits"
 msgstr ""
 
-#: Models/Store_Credits/Checkout.php:240
+#: Models/Store_Credits/Checkout.php:244
 msgid "The provided amount is invalid or the store credits balance is insufficient."
 msgstr ""
 
-#: Models/Store_Credits/Checkout.php:251
+#: Models/Store_Credits/Checkout.php:255
 msgid "There was an error trying to apply the store credit discount. Please try again."
 msgstr ""
 
-#: Models/Store_Credits/Checkout.php:328
+#: Models/Store_Credits/Checkout.php:332
 msgid "The total of your order changed, please click here to <a class=\"acfw-reapply-sc-discount\" href=\"#\">reapply the store credit discount</a>."
 msgstr ""
 
-#: Models/Store_Credits/Checkout.php:424
-#: templates/acfw-store-credits/checkout-discount.php:6
-#: views/store-credits/view-edit-order-store-credit-discounts-row.php:6
+#: Models/Store_Credits/Checkout.php:460
 msgid "Discount (Store Credit)"
 msgstr ""
 
-#: Models/Store_Credits/Checkout.php:465
+#: Models/Store_Credits/Checkout.php:498
+msgid "Paid with Store Credits"
+msgstr ""
+
+#: Models/Store_Credits/Checkout.php:507
+msgid "Pending Amount"
+msgstr ""
+
+#: Models/Store_Credits/Checkout.php:547
 msgid "Store credit discount was applied successfully."
 msgstr ""
 
-#: Models/Store_Credits/Checkout.php:465
+#: Models/Store_Credits/Checkout.php:547
 msgid "Store credit discount has been removed."
 msgstr ""
 
@@ -1895,7 +1914,7 @@ msgid "You can reset usage limits on a timer either daily, weekly, monthly, or y
 msgstr ""
 
 #: Models/Upsell.php:356
-msgid "Exclude coupons (premium)"
+msgid "Exclude coupons (Premium)"
 msgstr ""
 
 #: Models/Upsell.php:357
@@ -1906,267 +1925,279 @@ msgstr ""
 msgid "Search coupons&hellip;"
 msgstr ""
 
+#: Models/Upsell.php:382
+msgid "Allowed customers (Premium)"
+msgstr ""
+
 #: Models/Upsell.php:383
-msgid "Product Quantities Exists In Cart (Premium)"
+msgid "Search and select customers that are eligible to only use this coupon."
 msgstr ""
 
 #: Models/Upsell.php:388
-#: Models/Upsell.php:463
+msgid "Search customers&hellip;"
+msgstr ""
+
+#: Models/Upsell.php:411
+msgid "Product Quantities Exists In Cart (Premium)"
+msgstr ""
+
+#: Models/Upsell.php:416
+#: Models/Upsell.php:491
 msgid "Within Hours After Customer Registered (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:393
-#: Models/Upsell.php:467
+#: Models/Upsell.php:421
+#: Models/Upsell.php:495
 msgid "Within Hours After Customer Last Order (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:398
-#: Models/Upsell.php:471
+#: Models/Upsell.php:426
+#: Models/Upsell.php:499
 msgid "Total Customer Spend (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:403
+#: Models/Upsell.php:431
 msgid "Customer Has Ordered Products Before (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:408
-#: Models/Upsell.php:487
+#: Models/Upsell.php:436
+#: Models/Upsell.php:515
 msgid "Shipping Zone And Region (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:413
+#: Models/Upsell.php:441
 msgid "Custom Taxonomy Exists In Cart (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:418
-#: Models/Upsell.php:479
+#: Models/Upsell.php:446
+#: Models/Upsell.php:507
 msgid "Custom User Meta (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:423
-#: Models/Upsell.php:483
+#: Models/Upsell.php:451
+#: Models/Upsell.php:511
 msgid "Custom Cart Item Meta (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:441
+#: Models/Upsell.php:469
 #: views/premium/view-more-cart-conditions-panel.php:7
 msgid "More Cart Conditions (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:455
+#: Models/Upsell.php:483
 msgid "Product Quantity In The Cart (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:456
+#: Models/Upsell.php:484
 msgid "Check for the product (or products) and measure their quantity to see if the customer is eligible to use that coupon based on that."
 msgstr ""
 
-#: Models/Upsell.php:459
+#: Models/Upsell.php:487
 msgid "Custom Taxonomy In The Cart (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:460
+#: Models/Upsell.php:488
 msgid "If you have a custom taxonomy on Products, for example “Brands”, this would let you check on those before applying a coupon."
 msgstr ""
 
-#: Models/Upsell.php:464
+#: Models/Upsell.php:492
 msgid "It can be useful to check when a customer was registered on your store before applying a coupon."
 msgstr ""
 
-#: Models/Upsell.php:468
+#: Models/Upsell.php:496
 msgid "Restrict a coupon for use within a certain time period to encourage a follow-up order."
 msgstr ""
 
-#: Models/Upsell.php:472
+#: Models/Upsell.php:500
 msgid "Create a coupon that is only allowed if they’ve spent a certain historical amount."
 msgstr ""
 
-#: Models/Upsell.php:475
+#: Models/Upsell.php:503
 msgid "Has Ordered Before (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:476
+#: Models/Upsell.php:504
 msgid "Check if a customer has ordered something before letting them apply a coupon."
 msgstr ""
 
-#: Models/Upsell.php:480
+#: Models/Upsell.php:508
 msgid "Great for developers, test any extra user metadata on customer user records before applying a coupon."
 msgstr ""
 
-#: Models/Upsell.php:484
+#: Models/Upsell.php:512
 msgid "Great for developers, in specific situations where custom cart item meta has been added and you need to target a coupon for that."
 msgstr ""
 
-#: Models/Upsell.php:488
+#: Models/Upsell.php:516
 msgid "Restricting coupons based on the shipping zone is great when you need to apply coupons geographically."
 msgstr ""
 
-#: Models/Upsell.php:519
+#: Models/Upsell.php:547
 msgid "Premium"
 msgstr ""
 
-#: Models/Upsell.php:521
+#: Models/Upsell.php:549
 msgid "Combination of Products (%s) – good when dealing with variable products or multiple products"
 msgstr ""
 
-#: Models/Upsell.php:522
+#: Models/Upsell.php:550
 msgid "Product Categories (%s) – good when you want to trigger or apply a range of products from a particular category or set of categories"
 msgstr ""
 
-#: Models/Upsell.php:523
+#: Models/Upsell.php:551
 msgid "Any Products (%s) – good when you want to trigger or apply all of the products present in the cart"
 msgstr ""
 
-#: Models/Upsell.php:541
+#: Models/Upsell.php:569
 msgid "Any Combination of Products (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:542
+#: Models/Upsell.php:570
 msgid "Product Categories (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:543
+#: Models/Upsell.php:571
 msgid "Any Products (Premium)"
 msgstr ""
 
-#: Models/Upsell.php:611
-#: Models/Upsell.php:847
+#: Models/Upsell.php:639
+#: Models/Upsell.php:875
 msgid "Upgrade"
 msgstr ""
 
-#: Models/Upsell.php:688
+#: Models/Upsell.php:716
 msgid "You can apply BOGO deals on combinations of products, product categories, or even on any product in the store."
 msgstr ""
 
-#: Models/Upsell.php:713
+#: Models/Upsell.php:741
 msgid "Auto Apply"
 msgstr ""
 
-#: Models/Upsell.php:715
+#: Models/Upsell.php:743
 msgid "Have your coupon automatically apply once it's able to be applied."
 msgstr ""
 
-#: Models/Upsell.php:721
+#: Models/Upsell.php:749
 msgid "Coupon Scheduler"
 msgstr ""
 
-#: Models/Upsell.php:723
+#: Models/Upsell.php:751
 msgid "Schedule start and end dates for coupons."
 msgstr ""
 
-#: Models/Upsell.php:729
+#: Models/Upsell.php:757
 msgid "Advanced Usage Limits"
 msgstr ""
 
-#: Models/Upsell.php:731
+#: Models/Upsell.php:759
 msgid "Improves the usage limits feature of coupons, allowing you to set a time period to reset the usage counts."
 msgstr ""
 
-#: Models/Upsell.php:737
+#: Models/Upsell.php:765
 #: views/premium/view-shipping-overrides-panel.php:9
 msgid "Shipping Overrides"
 msgstr ""
 
-#: Models/Upsell.php:739
+#: Models/Upsell.php:767
 msgid "Lets you provide coupons that can discount shipping prices for any shipping method."
 msgstr ""
 
-#: Models/Upsell.php:745
+#: Models/Upsell.php:773
 #: views/premium/view-add-products-panel.php:9
 msgid "Add Products"
 msgstr ""
 
-#: Models/Upsell.php:747
+#: Models/Upsell.php:775
 msgid "On application of the coupon add certain products to the cart automatically after applying coupon."
 msgstr ""
 
-#: Models/Upsell.php:753
+#: Models/Upsell.php:781
 msgid "One Click Apply Notification"
 msgstr ""
 
-#: Models/Upsell.php:755
+#: Models/Upsell.php:783
 msgid "Lets you show a WooCommerce notice to a customer if the coupon is able to be applied with a button to apply it."
 msgstr ""
 
-#: Models/Upsell.php:761
+#: Models/Upsell.php:789
 #: views/premium/view-payment-methods-restriction-panel.php:9
 msgid "Payment Methods Restriction"
 msgstr ""
 
-#: Models/Upsell.php:763
+#: Models/Upsell.php:791
 msgid "Restrict coupons to be used by certain payment method gateways only."
 msgstr ""
 
-#: Models/Upsell.php:769
+#: Models/Upsell.php:797
 msgid "Sort Coupons in Cart"
 msgstr ""
 
-#: Models/Upsell.php:771
+#: Models/Upsell.php:799
 msgid "Set priority for each coupon and automatically sort the applied coupons on cart/checkout. This will also sort coupons under auto apply and apply notifications."
 msgstr ""
 
-#: Models/Upsell.php:791
+#: Models/Upsell.php:819
 msgid "Premium Module"
 msgstr ""
 
-#: Models/Upsell.php:793
+#: Models/Upsell.php:821
 msgid "You are currently using Advanced Coupons for WooCommerce (Free Version). This module is only available for Premium license holders."
 msgstr ""
 
-#: Models/Upsell.php:794
+#: Models/Upsell.php:822
 msgid "Upgrade to premium today and gain access to this module & more!"
 msgstr ""
 
-#: Models/Upsell.php:796
-#: Models/Upsell.php:1280
-#: Models/Upsell.php:1316
+#: Models/Upsell.php:824
+#: Models/Upsell.php:1308
+#: Models/Upsell.php:1344
 msgid "Upgrade to Premium"
 msgstr ""
 
-#: Models/Upsell.php:818
+#: Models/Upsell.php:846
 msgid "You're using Advanced Coupons for WooCommerce Free - no license needed. Enjoy! 🙂"
 msgstr ""
 
-#: Models/Upsell.php:820
+#: Models/Upsell.php:848
 msgid "To unlock more features consider <a href=\"%s\" rel=\"noopener noreferer\" target=\"blank\">upgrading to Premium</a>"
 msgstr ""
 
-#: Models/Upsell.php:823
+#: Models/Upsell.php:851
 msgid "As a valued Advanced Coupons for WooCommerce Free user you receive up to <em>50% off</em>, automatically applied at checkout!"
 msgstr ""
 
-#: Models/Upsell.php:853
-#: Models/Upsell.php:1325
+#: Models/Upsell.php:881
+#: Models/Upsell.php:1353
 #: views/premium/view-upgrade-settings-page.php:20
 msgid "Premium Add-on"
 msgstr ""
 
-#: Models/Upsell.php:855
+#: Models/Upsell.php:883
 msgid "Advanced Coupons Premium adds even more advanced features to your coupons so you can market your store better."
 msgstr ""
 
-#: Models/Upsell.php:856
+#: Models/Upsell.php:884
 msgid "Click here to read more and upgrade →"
 msgstr ""
 
-#: Models/Upsell.php:931
+#: Models/Upsell.php:959
 msgid "<strong>Bonus:</strong> Advanced Coupons free version users get up to 50% off the regular price, automatically applied at checkout."
 msgstr ""
 
-#: Models/Upsell.php:934
+#: Models/Upsell.php:962
 msgid "Unlock more coupon features with Advanced Coupons Premium"
 msgstr ""
 
-#: Models/Upsell.php:936
-#: Models/Upsell.php:943
+#: Models/Upsell.php:964
+#: Models/Upsell.php:971
 msgid "Advanced Coupons Premium is the 5-star %s add-on that adds even more features to your coupons. Gain access to premium Cart Conditions, advanced BOGO deals, adding products during coupon apply, one-click notices, auto apply coupons, better scheduling, and more!"
 msgstr ""
 
-#: Models/Upsell.php:941
+#: Models/Upsell.php:969
 msgid "Recommended coupon extensions"
 msgstr ""
 
-#: Models/Upsell.php:1031
+#: Models/Upsell.php:1059
 msgid ""
 "<img src=\"%s\" alt=\"Advanced Coupons Premium\" style=\"height: 50px;\" />\r\n"
 "                <h2>Premium Cart Condition</h2>\r\n"
@@ -2174,11 +2205,11 @@ msgid ""
 "                <p><a href=\"%s\" target=\"_blank\">See all features & pricing &rarr;</a>"
 msgstr ""
 
-#: Models/Upsell.php:1039
+#: Models/Upsell.php:1067
 msgid "You can do advanced BOGO deals in the <a href=\"%s\" target=\"_blank\">Premium add-on for Advanced Coupons</a>."
 msgstr ""
 
-#: Models/Upsell.php:1043
+#: Models/Upsell.php:1071
 msgid ""
 "<img src=\"%s\" alt=\"Advanced Coupons Premium\" />\r\n"
 "                <h3>Upgrade To Reset Coupon Usage On Timer</h3>\r\n"
@@ -2186,15 +2217,15 @@ msgid ""
 "                <a href=\"%s\" target=\"_blank\">See all features & pricing &rarr;</a>"
 msgstr ""
 
-#: Models/Upsell.php:1051
+#: Models/Upsell.php:1079
 msgid ""
 "<img src=\"%s\" alt=\"Advanced Coupons Premium\" />\r\n"
 "                <h3>Upgrade To Get Advanced Coupons Restrictions</h3>\r\n"
-"                <p>In Advanced Coupons Premium you can restrict the usage of this coupon more granularly with other specific coupons. This is great if you have a coupon that is allowed to work with some coupons but not others.</p>\r\n"
+"                <p>In Advanced Coupons Premium you can restrict the usage of this coupon more granularly with other specific coupons and/or restrict it to a specifc list of customers.</p><p>This is great if you have a coupon that is allowed to work with some coupons but not others and/or only allow it to be used by certain customers registered on your store.</p>\r\n"
 "                <a href=\"%s\" target=\"_blank\">See all features & pricing &rarr;</a>"
 msgstr ""
 
-#: Models/Upsell.php:1059
+#: Models/Upsell.php:1087
 msgid ""
 "<img src=\"%s\" alt=\"Advanced Coupons Premium\" />\r\n"
 "                <h3>Upgrade To Apply Coupons Automatically</h3>\r\n"
@@ -2202,7 +2233,7 @@ msgid ""
 "                <a href=\"%s\" target=\"_blank\">See all features & pricing &rarr;</a>"
 msgstr ""
 
-#: Models/Upsell.php:1067
+#: Models/Upsell.php:1095
 msgid ""
 "<img src=\"%s\" alt=\"Advanced Coupons Premium\" />\r\n"
 "                <h3>Upgrade To Apply \"Get\" Product Automatically</h3>\r\n"
@@ -2210,97 +2241,97 @@ msgid ""
 "                <a href=\"%s\" target=\"_blank\">See all features & pricing &rarr;</a>"
 msgstr ""
 
-#: Models/Upsell.php:1097
+#: Models/Upsell.php:1125
 msgid "<a href=\"%s\" target=\"_blank\"><b>Upgrade to Premium</b></a>"
 msgstr ""
 
-#: Models/Upsell.php:1230
+#: Models/Upsell.php:1258
 msgid "How To Setup Wholesale On Your WooCommerce Store"
 msgstr ""
 
-#: Models/Upsell.php:1249
+#: Models/Upsell.php:1277
 msgid "How To Grow A WooCommerce Store Using Coupon Deals"
 msgstr ""
 
-#: Models/Upsell.php:1298
-#: Models/Upsell.php:1299
+#: Models/Upsell.php:1326
+#: Models/Upsell.php:1327
 msgid "Advanced Coupons Premium"
 msgstr ""
 
-#: Models/Upsell.php:1320
+#: Models/Upsell.php:1348
 #: views/premium/view-upgrade-settings-page.php:6
 msgid "<strong>Free</strong> vs <strong>Premium</strong>"
 msgstr ""
 
-#: Models/Upsell.php:1321
+#: Models/Upsell.php:1349
 #: views/premium/view-upgrade-settings-page.php:7
 msgid "If you are serious about growing your sales within your WooCommerce store then the Premium add-on to the free Advanced Coupons for WooCommerce plugin that you are currently using can help you."
 msgstr ""
 
-#: Models/Upsell.php:1323
+#: Models/Upsell.php:1351
 #: views/premium/view-upgrade-settings-page.php:14
 msgid "Features"
 msgstr ""
 
-#: Models/Upsell.php:1324
+#: Models/Upsell.php:1352
 #: views/premium/view-upgrade-settings-page.php:17
 msgid "Free Plugin"
 msgstr ""
 
-#: Models/Upsell.php:1329
+#: Models/Upsell.php:1357
 #: views/premium/view-upgrade-settings-page.php:27
 msgid "Restrict Applying Coupons Using Cart Conditions"
 msgstr ""
 
-#: Models/Upsell.php:1330
+#: Models/Upsell.php:1358
 #: views/premium/view-upgrade-settings-page.php:30
 msgid "Basic set of cart conditions only"
 msgstr ""
 
-#: Models/Upsell.php:1331
+#: Models/Upsell.php:1359
 #: views/premium/view-upgrade-settings-page.php:33
 msgid "Advanced cart conditions to let you control exactly when coupons should be allowed to apply."
 msgstr ""
 
-#: Models/Upsell.php:1334
+#: Models/Upsell.php:1362
 #: views/premium/view-upgrade-settings-page.php:38
 msgid "Run BOGO deals with coupons"
 msgstr ""
 
-#: Models/Upsell.php:1335
+#: Models/Upsell.php:1363
 #: views/premium/view-upgrade-settings-page.php:41
 msgid "Simple BOGO deals only"
 msgstr ""
 
-#: Models/Upsell.php:1336
+#: Models/Upsell.php:1364
 #: views/premium/view-upgrade-settings-page.php:44
 msgid "Run advanced BOGO deals with multiple products or across product categories."
 msgstr ""
 
-#: Models/Upsell.php:1339
+#: Models/Upsell.php:1367
 #: views/premium/view-upgrade-settings-page.php:60
 msgid "Schedule coupon start and end date"
 msgstr ""
 
-#: Models/Upsell.php:1340
+#: Models/Upsell.php:1368
 #: views/premium/view-upgrade-settings-page.php:63
 msgid "Only WordPress scheduled post"
 msgstr ""
 
-#: Models/Upsell.php:1341
+#: Models/Upsell.php:1369
 #: views/premium/view-upgrade-settings-page.php:66
 msgid "Show a nice message before and after specific start/end dates so you can recapture lost sales."
 msgstr ""
 
-#: Models/Upsell.php:1344
+#: Models/Upsell.php:1372
 #: views/premium/view-upgrade-settings-page.php:71
 msgid "One-click Apply Notifications"
 msgstr ""
 
-#: Models/Upsell.php:1345
-#: Models/Upsell.php:1350
-#: Models/Upsell.php:1355
-#: Models/Upsell.php:1360
+#: Models/Upsell.php:1373
+#: Models/Upsell.php:1378
+#: Models/Upsell.php:1383
+#: Models/Upsell.php:1388
 #: views/premium/view-upgrade-settings-page.php:52
 #: views/premium/view-upgrade-settings-page.php:74
 #: views/premium/view-upgrade-settings-page.php:85
@@ -2309,47 +2340,47 @@ msgstr ""
 msgid "Not available"
 msgstr ""
 
-#: Models/Upsell.php:1346
+#: Models/Upsell.php:1374
 #: views/premium/view-upgrade-settings-page.php:77
 msgid "Show a message at the cart with a one-click apply button when the customer is eligible for a coupon."
 msgstr ""
 
-#: Models/Upsell.php:1349
+#: Models/Upsell.php:1377
 #: views/premium/view-upgrade-settings-page.php:82
 msgid "Auto Apply Coupons"
 msgstr ""
 
-#: Models/Upsell.php:1351
+#: Models/Upsell.php:1379
 #: views/premium/view-upgrade-settings-page.php:88
 msgid "Automatically apply a coupon to the cart when a customer becomes eligible."
 msgstr ""
 
-#: Models/Upsell.php:1354
+#: Models/Upsell.php:1382
 #: views/premium/view-upgrade-settings-page.php:93
 msgid "Shipping Override Coupons"
 msgstr ""
 
-#: Models/Upsell.php:1356
+#: Models/Upsell.php:1384
 #: views/premium/view-upgrade-settings-page.php:99
 msgid "Run more creative discounts on your store's shipping methods."
 msgstr ""
 
-#: Models/Upsell.php:1359
+#: Models/Upsell.php:1387
 #: views/premium/view-upgrade-settings-page.php:104
 msgid "Timed Usage Resets"
 msgstr ""
 
-#: Models/Upsell.php:1361
+#: Models/Upsell.php:1389
 #: views/premium/view-upgrade-settings-page.php:110
 msgid "Give coupons with usage limits that reset after a time - great for influencer marketing or daily deals."
 msgstr ""
 
-#: Models/Upsell.php:1365
+#: Models/Upsell.php:1393
 #: views/premium/view-upgrade-settings-page.php:118
 msgid "+ 100's of other premium features"
 msgstr ""
 
-#: Models/Upsell.php:1366
+#: Models/Upsell.php:1394
 msgid "See the full feature list →"
 msgstr ""
 
@@ -2423,45 +2454,53 @@ msgstr ""
 msgid "See features & pricing"
 msgstr ""
 
-#: templates/acfw-blocks/single-coupon.php:9
+#: templates/acfw-blocks/single-coupon.php:26
 msgid "%s use remaining"
 msgid_plural "%s uses remaining"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/acfw-store-credits/checkout-balance.php:9
+#: templates/acfw-store-credits/checkout-balance.php:26
 msgid "<strong>%s</strong> available"
 msgstr ""
 
-#: templates/acfw-store-credits/checkout-balance.php:12
+#: templates/acfw-store-credits/checkout-balance.php:29
 msgid "Apply?"
 msgstr ""
 
-#: templates/acfw-store-credits/checkout-discount.php:12
+#: templates/acfw-store-credits/checkout-discount.php:23
+msgid "Order Total"
+msgstr ""
+
+#: templates/acfw-store-credits/checkout-discount.php:28
+msgid "Pay with Store Credits"
+msgstr ""
+
+#: templates/acfw-store-credits/checkout-discount.php:34
 msgid "Change"
 msgstr ""
 
-#: templates/acfw-store-credits/my-account.php:9
+#: templates/acfw-store-credits/my-account.php:26
 msgid "Store credit can be used to purchase items on this store."
 msgstr ""
 
-#: templates/acfw-store-credits/my-account.php:11
+#: templates/acfw-store-credits/my-account.php:28
 msgid "You currently have a store credit balance of {user_balance}."
 msgstr ""
 
-#: templates/acfw-store-credits/my-account.php:15
+#: templates/acfw-store-credits/my-account.php:32
 msgid "Continue Shopping →"
 msgstr ""
 
-#: templates/acfw-store-credits/redeem-form.php:6
+#: templates/acfw-store-credits/redeem-form.php:23
 msgid "Enter the amount of store credits you want to apply as discount for this order."
 msgstr ""
 
-#: templates/acfw-store-credits/redeem-form.php:7
+#: templates/acfw-store-credits/redeem-form.php:24
 msgid "Enter amount"
 msgstr ""
 
-#: templates/acfw-store-credits/redeem-form.php:8
+#: templates/acfw-store-credits/redeem-form.php:25
 msgid "Apply"
 msgstr ""
 
@@ -2799,4 +2838,20 @@ msgstr ""
 
 #: views/premium/view-upgrade-settings-page.php:122
 msgid "See the full feature list &rarr;"
+msgstr ""
+
+#: views/store-credits/view-edit-order-store-credit-discounts-row.php:7
+msgid "Old store credit data was detected on this order, please recalculate the totals if you wish to refund"
+msgstr ""
+
+#: views/store-credits/view-edit-order-store-credit-discounts-row.php:8
+msgid "Discount (Store Credit):"
+msgstr ""
+
+#: views/store-credits/view-edit-order-store-credit-paid-row.php:11
+msgid "Paid via Store Credits"
+msgstr ""
+
+#: views/store-credits/view-edit-order-store-credit-paid-row.php:31
+msgid "Total Paid"
 msgstr ""

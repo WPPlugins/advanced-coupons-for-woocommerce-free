@@ -164,6 +164,29 @@ jQuery(document).ready(function ($) {
     },
 
     /**
+     * Move the payment summary rows below the order totals when the page is loaded.
+     */
+    movePaymentSummaryBelowOrderTotals: function () {
+      // skip if order was not paid with store credits
+      if (
+        !$(".wc-order-totals-items .wc-order-totals tr.acfw-payment-row").length
+      ) {
+        return;
+      }
+
+      $(".wc-order-totals-items .wc-order-totals tr.acfw-payment-row").appendTo(
+        ".wc-order-totals-items .wc-order-totals:first-child tbody"
+      );
+      $(
+        ".wc-order-totals-items .wc-order-totals tr.acfw-payment-row"
+      ).removeClass("acfw-payment-row");
+
+      if ($(".wc-order-totals-items table.wc-order-totals").length > 2) {
+        $($(".wc-order-totals-items table.wc-order-totals")[1]).remove();
+      }
+    },
+
+    /**
      * Initialize script and register events.
      */
     init: function () {
@@ -182,8 +205,13 @@ jQuery(document).ready(function ($) {
         "button#acfw-refund-as-store-credits",
         Funcs.doRefund
       );
+      $("body").on(
+        "order-totals-recalculate-complete",
+        Funcs.movePaymentSummaryBelowOrderTotals
+      );
     },
   };
 
+  Funcs.movePaymentSummaryBelowOrderTotals();
   Funcs.init();
 });

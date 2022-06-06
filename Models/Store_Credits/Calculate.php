@@ -6,6 +6,7 @@ use ACFWF\Helpers\Helper_Functions;
 use ACFWF\Helpers\Plugin_Constants;
 use ACFWF\Interfaces\Model_Interface;
 use ACFWF\Models\Objects\Store_Credit_Entry;
+use Automattic\WooCommerce\Utilities\NumberUtil;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -231,6 +232,7 @@ class Calculate implements Model_Interface
      *
      * @since 4.0
      * @since 4.2 Add hook to trigger actions based on customer's current store credits balance.
+     * @since 4.2.1 Wrap returned value with NumberUtil::round round function so it returns precise value.
      * @access private
      *
      * @param int $user_id User ID
@@ -264,7 +266,7 @@ class Calculate implements Model_Interface
             $balance = $cached_balance;
         }
 
-        return $balance;
+        return NumberUtil::round($balance, wc_get_price_decimals());
     }
 
     /**

@@ -184,8 +184,12 @@ class Admin implements Model_Interface, Activatable_Interface
 
     /**
      * Display store credits discount on edit order admin pages.
+     * 
      *
      * @since 4.0
+     * @since 4.2.1 We're moving the Store Credit order implementation from being applied as a "discount" to applying it
+     *              as a payment instead. We will still be keeping this function for backwards compatibility for old orders
+     *              that has store credits discounts in them.
      * @access public
      *
      * @param int $order_id Order ID.
@@ -201,6 +205,39 @@ class Admin implements Model_Interface, Activatable_Interface
         $order = wc_get_order($order_id);
 
         include $this->_constants->VIEWS_ROOT_PATH() . 'store-credits' . DIRECTORY_SEPARATOR . 'view-edit-order-store-credit-discounts-row.php';
+    }
+
+    /**
+     * Display the amount paid via Store Credits in its own row in the admin order totals table.
+     *
+     * @since 4.2.1
+     * @access public
+     *
+     * @param int $order_id Order ID.
+     */
+    public function display_paid_in_store_credits_row($order_id)
+    {
+        $sc_data = get_post_meta($order_id, Plugin_Constants::STORE_CREDITS_ORDER_PAID, true);
+
+        if (!$sc_data) {
+            return;
+        }
+
+        $order         = wc_get_order($order_id);
+        $non_sc_amount = $order->get_total() - $sc_data['amount']; // amount after deducting store credits from the order total.
+        $is_order_paid = in_array($order->get_status(), array('processing', 'completed', 'refunded'), true) && !empty($order->get_date_paid());
+
+        if ($is_order_paid) {
+            $non_sc_label = sprintf(
+                _x('Paid on %1$s via %2$s', 'Paid on {date} via {payment gateway}', 'advanced-coupons-for-woocommerce-free'), 
+                $order->get_date_paid()->date_i18n( get_option( 'date_format' ) ), 
+                $order->get_payment_method_title()
+            );
+        } else {
+            $non_sc_label = __('Pending amount to be paid', 'advanced-coupons-for-woocommerce-free');
+        }
+
+        include $this->_constants->VIEWS_ROOT_PATH() . 'store-credits' . DIRECTORY_SEPARATOR . 'view-edit-order-store-credit-paid-row.php';
     }
 
     /**
@@ -247,6 +284,8 @@ class Admin implements Model_Interface, Activatable_Interface
      * Make sure that store credits discount value is included when order totals is recalculated.
      * 
      * @since 4.0.3
+     * @since 4.2.1 Store credits will now be applied as "payment" instead of "discount" so this function will now just
+     *              move the store credits data from the discount meta to the new paid meta, and delete the discount meta.
      * @access public
      * 
      * @param bool     $and_taxes Flag to calc taxes in WC.
@@ -261,8 +300,45 @@ class Admin implements Model_Interface, Activatable_Interface
             return;
         }
 
-        // deduct store credits discount from the order total and round it using WC way.
-        $order->set_total(NumberUtil::round($order->get_total() - $sc_discount['amount'], wc_get_price_decimals()));
+        // move discount meta to paid meta
+        $order->update_meta_data(Plugin_Constants::STORE_CREDITS_ORDER_PAID, $sc_discount);
+
+        // delete old discount meta
+        $order->delete_meta_data(Plugin_Constants::STORE_CREDITS_ORDER_META);
+
+        // save meta data in order
+        $order->save_meta_data();
+    }
+
+    /**
+     * Force display the the recalculate button for orders with old store credits discount data
+     * so store owners can manually recalculate this orders in order to correct the values.
+     * 
+     * @since 4.2.1
+     * @access public
+     * 
+     * @param bool     $flag_value Filter return value
+     * @param WC_Order $order      Order object
+     * @return bool Filter return value
+     */
+    public function display_recalculate_button_for_old_orders_store_credits_discount($order)
+    {
+        // skip when order is already editable
+        if ($order->is_editable()) {
+            return;
+        }
+
+        $sc_discount = $order->get_meta(Plugin_Constants::STORE_CREDITS_ORDER_META, true);
+
+        // skip when order has no store credits discount data.
+        if (!is_array($sc_discount) || empty($sc_discount)) {
+            return;
+        }
+
+        echo sprintf(
+            '<button type="button" class="button button-primary calculate-action">%s</button>', 
+            esc_html__('Recalculate', 'advanced-coupons-for-woocommerce-free')
+        );
     }
 
     /*
@@ -300,6 +376,8 @@ class Admin implements Model_Interface, Activatable_Interface
         add_action('woocommerce_admin_order_totals_after_tax', array($this, 'display_store_credits_discount_on_edit_order'));
         add_action('woocommerce_order_refunded', array($this, 'manual_refund_via_store_credits'), 10, 2);
         add_action('woocommerce_order_after_calculate_totals', array($this, 'order_recalculate_store_credit_discounts'), 90, 2); // run late so it's calculated last.
+        add_action('woocommerce_admin_order_totals_after_total', array($this, 'display_paid_in_store_credits_row'));
+        add_filter('woocommerce_order_item_add_action_buttons', array($this, 'display_recalculate_button_for_old_orders_store_credits_discount'));
     }
 
 }

@@ -32,7 +32,7 @@ class Plugin_Constants
     // Plugin configuration constants
     const TOKEN               = 'acfwf';
     const INSTALLED_VERSION   = 'acfwf_installed_version';
-    const VERSION             = '4.2';
+    const VERSION             = '4.2.1';
     const TEXT_DOMAIN         = 'advanced-coupons-for-woocommerce-free';
     const THEME_TEMPLATE_PATH = 'advanced-coupons-for-woocommerce-free';
     const META_PREFIX         = '_acfw_';
@@ -78,6 +78,7 @@ class Plugin_Constants
     // Store Credits
     const STORE_CREDITS_SESSION                    = 'acfw_store_credits_discount';
     const STORE_CREDITS_ORDER_META                 = 'acfw_store_credits_order_discount';
+    const STORE_CREDITS_ORDER_PAID                 = 'acfw_store_credits_order_paid';
     const STORE_CREDITS_ENDPOINT                   = 'acfw-store-credits';
     const STORE_CREDITS_HIDE_CHECKOUT_ZERO_BALANCE = 'acfw_store_credits_hide_checkout_zero_balance';
 

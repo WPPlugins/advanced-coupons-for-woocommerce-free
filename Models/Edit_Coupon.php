@@ -1359,7 +1359,7 @@ foreach ($field['options'] as $key => $value) {
 
         $product_objects = array_filter(array_map('wc_get_product', $ids), 'wc_products_array_filter_editable');
         $products        = array();
-        $supported_types = apply_filters('acfw_product_search_allowed_types', array('simple', 'variation', 'subscription', 'subscription_variation'));
+        $supported_types = apply_filters('acfw_product_search_allowed_types', array('simple', 'variation', 'subscription', 'subscription_variation', 'advanced_gift_card'));
 
         foreach ($product_objects as $product_object) {
             if (in_array($product_object->get_type(), $supported_types)) {
