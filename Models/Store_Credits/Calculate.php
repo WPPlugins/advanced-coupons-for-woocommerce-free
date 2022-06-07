@@ -5,7 +5,9 @@ use ACFWF\Abstracts\Abstract_Main_Plugin_Class;
 use ACFWF\Helpers\Helper_Functions;
 use ACFWF\Helpers\Plugin_Constants;
 use ACFWF\Interfaces\Model_Interface;
+use ACFWF\Interfaces\Deactivatable_Interface;
 use ACFWF\Models\Objects\Store_Credit_Entry;
+use ACFWF\Models\Objects\Date_Period_Range;
 use Automattic\WooCommerce\Utilities\NumberUtil;
 
 if (!defined('ABSPATH')) {
@@ -18,7 +20,7 @@ if (!defined('ABSPATH')) {
  *
  * @since 4.0
  */
-class Calculate implements Model_Interface
+class Calculate implements Model_Interface, Deactivatable_Interface
 {
 
     /*
@@ -193,6 +195,8 @@ class Calculate implements Model_Interface
     /**
      * Calculate store credits period statistics (added and used).
      *
+     * @deprecated 4.3
+     * 
      * @since 4.0
      * @access public
      *
@@ -202,29 +206,50 @@ class Calculate implements Model_Interface
      */
     public function calculate_store_credits_period_statistics($before_date = '', $after_date = '')
     {
-        $added_in_period = 0.0;
-        $used_in_period  = 0.0;
+        \wc_deprecated_function('ACFWF\Models\Store_Credits\Calculate::' . __FUNCTION__, '4.3', 'ACFWF\Models\Store_Credits\Calculate::calculate_store_credits_report_period_statistics');
+        $report_period = new Date_Period_Range($before_date, $after_date);
+        return $this->calculate_store_credits_report_period_statistics($report_period);
+    }
 
-        $site_timezone  = new \DateTimeZone($this->_helper_functions->get_site_current_timezone());
-        $utc_timezone   = new \DateTimeZone('UTC');
-        $start_datetime = $before_date ? new \DateTime($before_date, $site_timezone) : new \DateTime('first day of this month 00:00:00', $site_timezone);
-        $end_datetime   = $after_date ? new \DateTime($after_date, $site_timezone) : new \DateTime('today 00:00:00', $site_timezone);
-        
-        // set end date time to last second of the day in site timezone.
-        $end_datetime->setTime(23, 59, 59); 
+    /**
+     * Calculate statistics for gift cards sold and claimed within a given date period range data.
+     * 
+     * @since 4.3
+     * @access public
+     * 
+     * @param Date_Period_Range $report_period
+     * @return array Calculated period statistics.
+     */
+    public function calculate_store_credits_report_period_statistics(Date_Period_Range $report_period)
+    {
+        $report_period->use_utc_timezone();
 
-        $start_datetime->setTimezone($utc_timezone);
-        $end_datetime->setTimezone($utc_timezone);
+        $cache_key   = $report_period->generate_period_cache_key('acfwf_store_credits_period_stats::%s::%s');
+        $cached_data = get_transient( $cache_key);
+
+        // return cached data if already present in object cache.
+        if (is_array($cached_data) && isset($cached_data['added_in_period']) && isset($cached_data['used_in_period'])) {
+            $report_period->use_site_timezone(); // reset timezone back to site timezone.
+            return $cached_data;
+        }
 
         $period_params = array(
-            'start_period' => $start_datetime->format('Y-m-d H:i:s'),
-            'end_period'   => $end_datetime->format('Y-m-d H:i:s'),
+            'start_period' => $report_period->start_period->format('Y-m-d H:i:s'),
+            'end_period'   => $report_period->end_period->format('Y-m-d H:i:s'),
         );
 
-        return array(
+        $data = array(
             'added_in_period' => $this->_get_entries_sum(array_merge(array('type' => 'increase'), $period_params)),
             'used_in_period'  => $this->_get_entries_sum(array_merge(array('type' => 'decrease'), $period_params)),
         );
+
+        // save data to the cache for a maximum of one day.
+        set_transient($cache_key, $data, DAY_IN_SECONDS);
+
+        // reset timezone back to site timezone.
+        $report_period->use_site_timezone();
+
+        return $data;
     }
 
     /**
@@ -504,6 +529,18 @@ class Calculate implements Model_Interface
         return (float) $wpdb->get_var($query);
     }
 
+    /**
+     * Delete store credits cached data.
+     * 
+     * @since 4.3
+     * @access public
+     */
+    public function delete_store_credits_cached_data()
+    {
+        global $wpdb;
+        $wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE '%acfwf_store_credits_period_stats%'");
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Calculate query constants
@@ -532,6 +569,17 @@ class Calculate implements Model_Interface
      */
 
     /**
+     * Contract for deactivate.
+     *
+     * @since 1.0.1
+     * @access public
+     * @implements ACFWF\Interfaces\Deactivatable_Interface
+     */
+    public function deactivate() {
+        $this->delete_store_credits_cached_data();
+    }
+
+    /**
      * Execute Store_Credits class.
      *
      * @since 4.0
@@ -540,6 +588,7 @@ class Calculate implements Model_Interface
      */
     public function run()
     {
+        add_action('acfw_store_credits_total_changed', array($this, 'delete_store_credits_cached_data'));
     }
 
 }

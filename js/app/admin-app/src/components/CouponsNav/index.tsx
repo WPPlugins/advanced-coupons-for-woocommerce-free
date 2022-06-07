@@ -48,7 +48,7 @@ const CouponsNav = (props: IProps) => {
   const pathPrefix = getPathPrefix();
 
   const {
-    coupon_nav: { toplevel, links },
+    coupon_nav: { toplevel, dashboard, links },
     app_pages,
   } = acfwAdminApp;
 
@@ -75,8 +75,16 @@ const CouponsNav = (props: IProps) => {
         <li className="wp-submenu-head" aria-hidden="true">
           {toplevel}
         </li>
+        <li key="acfw-dashboard" className={`wp-first-item ${'acfw-dashboard' === page ? 'current': ''}`}>
+            <button
+              className={`buttonlink dashboard-link`}
+              onClick={() => handleMenuClick(`acfw-dashboard`)}
+            >
+              {dashboard}
+            </button>
+          </li>
         {links.map(({ link, text }: any, key: number) => (
-          <li key={key} className={key === 0 ? "wp-first-item" : ""}>
+          <li key={key}>
             <a href={link}>{text}</a>
           </li>
         ))}

@@ -6,6 +6,7 @@ use ACFWF\Helpers\Helper_Functions;
 use ACFWF\Helpers\Plugin_Constants;
 use ACFWF\Interfaces\Model_Interface;
 use ACFWF\Models\Objects\Store_Credit_Entry;
+use ACFWF\Models\Objects\Date_Period_Range;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -331,11 +332,10 @@ class API_Store_Credit_Customer implements Model_Interface
     {
         do_action('acfw_rest_api_context', $request);
 
-        $start_period = $request->get_param('startPeriod');
-        $end_period   = $request->get_param('endPeriod');
+        $report_period = new Date_Period_Range($request->get_param('startPeriod'), $request->get_param('endPeriod'));
 
         $unclaimed    = \ACFWF()->Store_Credits_Calculate->calculate_unclaimed_store_credits();
-        $period_stats = \ACFWF()->Store_Credits_Calculate->calculate_store_credits_period_statistics($start_period, $end_period);
+        $period_stats = \ACFWF()->Store_Credits_Calculate->calculate_store_credits_report_period_statistics($report_period);
 
         $data = array(
             array(

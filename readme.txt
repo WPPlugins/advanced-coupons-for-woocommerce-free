@@ -1,14 +1,14 @@
 === Advanced Coupons for WooCommerce Coupons ===
 Contributors: jkohlbach, RymeraWebCo, Rymera01
 Donate link:
-Tags: coupons, woocommerce coupons, bogo, url coupons, coupon plugin, store credit, advanced coupons
+Tags: woocommerce coupons, coupons, bogo, url coupons, coupon plugin, store credit
 Requires at least: 5.2
 Tested up to: 6.0
-Stable tag: 4.2.1
+Stable tag: 4.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Smart WooCommerce coupons with Advanced Coupons. WooCommerce coupon plugin adds WooCommerce BOGO, url coupons, store credit + more!
+Advanced Coupons, the WooCommerce Coupon plugin that adds BOGO, url coupons, store credit, gift cards, loyalty program + more!
 
 == DESCRIPTION ==
 
@@ -30,9 +30,10 @@ We made WooCommerce coupons better so you can:
 
 1. Run WooCommerce BOGO deals (new BOGO coupon type)
 1. Protect against accidental discount coupon usage with Cart Conditions (coupon rules)
-1. Give WooCommerce store credit (and even refund to store credit)
+1. Grant customers WooCommerce store credit to use for purchases
+1. Refund orders to store credit to help retain customers
 1. Organize your WooCommerce coupons with coupon categories
-1. Apply coupons with a URL easily (WooCommerce coupon URLs)
+1. Apply WooCommerce coupons with a URL easily (WooCommerce coupon URLs)
 1. Restrict WooCommerce coupons by user role
 1. Show WooCommerce coupons on the quick order preview box
 
@@ -268,7 +269,7 @@ You can also explore our other compatible extensions as well:
 
 * <a href="https://advancedcouponsplugin.com/pricing/?utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend">Advanced Coupons Premium</a>
 * <a href="https://advancedcouponsplugin.com/pricing/?tab=loyalty&utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend">Loyalty Program for WooCommerce</a>
-* Gift Cards for WooCommerce (coming soon!)
+* <a href="https://advancedcouponsplugin.com/pricing/?tab=gift-cards&utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend">Advanced Gift Cards</a>
 
 == Screenshots ==
 
@@ -280,14 +281,17 @@ You can also explore our other compatible extensions as well:
 
 Advanced Coupons is absolutely, positively the <a href="https://advancedcouponsplugin.com/?utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend" title="Best WooCommerce Coupons Plugin">best WooCommerce coupons plugin</a> on the market. It is both easy and powerful.
 
-We took the pain out of creating advanced coupon deals in WooCommerce and made it easy. Check out all <a href="https://advancedcouponsplugin.com/pricing/?utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend">Advanced Coupons features</a>.
+We took the pain out of creating advanced WooCommerce coupon deals and made it easy to achieve your marketing goals. Check out all <a href="https://advancedcouponsplugin.com/pricing/?utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend">Advanced Coupons features</a>.
 
 Also, I'm the founder of <a href="https://wholesalesuiteplugin.com/?utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend">Wholesale Suite</a>, the biggest wholesale solution for WooCommerce. I'm obsessed with helping store owners grow their stores and I hope you enjoy using Advanced Coupons.
 
 Thanks,
-Josh Kohlbach (Found/CEO of Rymera Web Co)
+Josh Kohlbach (CEO of Rymera Web Co)
 
 == Changelog ==
+
+= 4.3 =
+* Feature: New Advanced Coupons Dashboard
 
 = 4.2.1 =
 * Improvement: Adjust the help content API link to new base url
@@ -299,16 +303,16 @@ Josh Kohlbach (Found/CEO of Rymera Web Co)
 
 = 4.2 =
 * Feature: Add option to always use regular price when sale price exists
-* Improvement: Add css classes for coupon type to coupon gutenberg blocks to help improve styling targeting
+* Improvement: Add css classes for WooCommerce coupon type to coupon gutenberg blocks to help improve styling targeting
 * Improvement: Pass the URL Coupon attributes to the redirect URL and remove blog permalink structure from the coupon permalink structure
 * Improvement: Create duplicate Store Credits REST API endpoints to add support for WC Basic Auth
 * Improvement: Store Credits: Option to hide store credits section on checkout screen if the customer currently has no store credit balance
 * Improvement: Feature description improvement for "Customer Buys"
 
 = 4.1 =
-* Improvement: Only allow one (1) BOGO coupon to be applied to the cart at once
+* Improvement: Only allow one (1) WooCommerce BOGO coupon to be applied to the cart at once
 * Improvement: WOOCS currency switcher plugin integration
-* Improvement: Show notice if a BOGO coupon already exists on the cart and don’t apply the new one 
+* Improvement: Show notice if a WooCommerce BOGO coupon already exists on the cart and don’t apply the new one 
 
 = 4.0.3 =
 * Bug Fix: Store Credits: Searching for existing customer on the second page of the customer list will show empty list

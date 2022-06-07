@@ -601,6 +601,8 @@ class Store_Credit_Entry
             return $this->_update();
         }
 
+        do_action('acfw_store_credits_total_changed', $this);
+
         return $this->_create();
     }
 
@@ -649,6 +651,7 @@ class Store_Credit_Entry
         }
 
         do_action('acfw_delete_store_credit_entry', $this->_data, $this);
+        do_action('acfw_store_credits_total_changed', $this);
 
         $this->set_id(0);
         return true;

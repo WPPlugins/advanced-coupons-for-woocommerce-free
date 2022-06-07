@@ -6,6 +6,7 @@ import IStoreCreditsDashboardData, {
   IStoreCreditCustomer,
   IStoreCreditStatus,
 } from "./storeCredits";
+import { IDashboardWidget } from "./dashboard";
 
 // #endregion [Imports]
 
@@ -17,6 +18,7 @@ export interface IStore {
   page: string;
   storeCreditsDashboard: IStoreCreditStatus[];
   storeCreditsCustomers: IStoreCreditCustomer[];
+  dashboardWidgets: IDashboardWidget[];
 }
 
 // #endregion [Types]

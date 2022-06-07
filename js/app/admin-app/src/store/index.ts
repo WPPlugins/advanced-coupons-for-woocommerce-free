@@ -13,6 +13,7 @@ import settingsReducer from "./reducers/setting";
 import pageReducer from "./reducers/page";
 import storeCreditsDashboardReducer from "./reducers/storeCreditsDashboard";
 import storeCreditsCustomersReducer from "./reducers/storeCreditsCustomers";
+import dashboardWidgetsReducer from "./reducers/dashboardWidgets";
 
 // Saga
 import rootSaga from "./sagas";
@@ -42,6 +43,7 @@ export default function initializeStore(
       page: pageReducer,
       storeCreditsDashboard: storeCreditsDashboardReducer,
       storeCreditsCustomers: storeCreditsCustomersReducer,
+      dashboardWidgets: dashboardWidgetsReducer,
     }),
     initialState,
     bindMiddleware([sagaMiddleware])

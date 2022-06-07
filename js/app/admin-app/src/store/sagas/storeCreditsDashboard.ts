@@ -22,13 +22,8 @@ export function* readStoreCreditsDashboardDataSaga(action: {
   type: string;
   payload: IReadStoreCreditsDashboardData;
 }): any {
-  const {
-    startPeriod,
-    endPeriod,
-    processingCB,
-    successCB,
-    failCB,
-  } = action.payload;
+  const { startPeriod, endPeriod, processingCB, successCB, failCB } =
+    action.payload;
 
   try {
     if (typeof processingCB === "function") processingCB();
@@ -36,7 +31,7 @@ export function* readStoreCreditsDashboardDataSaga(action: {
     const response = yield call(() =>
       axiosInstance.get(`store-credits/v1/customers/status`, {
         params: { startPeriod, endPeriod },
-        cancelToken: getCancelToken("dashboard"),
+        cancelToken: getCancelToken("scdashboard"),
       })
     );
 

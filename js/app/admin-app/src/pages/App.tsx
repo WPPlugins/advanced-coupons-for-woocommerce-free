@@ -7,6 +7,7 @@ import { bindActionCreators, Dispatch } from "redux";
 import { connect } from "react-redux";
 
 // Pages
+import Dashboard from "./Dashboard";
 import StoreCredits from "./StoreCredits";
 import Settings from "./Settings";
 import License from "./License";
@@ -66,6 +67,8 @@ const App = (props: IProps) => {
 
   return (
     <div className="app">
+      {page === "acfw-dashboard" ? <Dashboard /> : null}
+
       {page === "acfw-store-credits" ? <StoreCredits /> : null}
 
       {page === "acfw-settings" ? <Settings /> : null}

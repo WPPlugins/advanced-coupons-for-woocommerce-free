@@ -73,7 +73,7 @@ const StoreCreditsDashboard = (props: IProps) => {
    */
   useEffect(() => {
     setLoading(true);
-    axiosCancel('dashboard');
+    axiosCancel('scdashboard');
     actions.readDashboardData({
       startPeriod: startPeriod.format("YYYY-MM-DD"),
       endPeriod: endPeriod.format("YYYY-MM-DD"),

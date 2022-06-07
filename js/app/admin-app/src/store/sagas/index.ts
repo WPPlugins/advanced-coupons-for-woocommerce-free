@@ -8,6 +8,7 @@ import * as section from "./section";
 import * as setting from "./setting";
 import * as storeCreditsDashboard from "./storeCreditsDashboard";
 import * as storeCreditsCustomers from "./storeCreditsCustomers";
+import * as dashboardWidgets from "./dashboardWidgets";
 
 // #endregion [Imports]
 
@@ -19,6 +20,7 @@ export default function* rootSaga() {
     ...setting.actionListener,
     ...storeCreditsCustomers.actionListener,
     ...storeCreditsDashboard.actionListener,
+    ...dashboardWidgets.actionListener,
   ]);
 }
 
