@@ -62,7 +62,7 @@ class Admin_App implements Model_Interface, Initializable_Interface, Deactivatab
      * @access private
      * @var string
      */
-    private $_app_pages;
+    private $_app_pages = array();
 
     /*
     |--------------------------------------------------------------------------

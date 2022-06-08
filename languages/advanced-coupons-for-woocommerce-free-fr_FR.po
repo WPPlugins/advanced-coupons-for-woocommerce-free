@@ -2,9 +2,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Advanced Coupons for WooCommerce Free\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-06-07 12:18+0800\n"
-"PO-Revision-Date: 2022-06-07 12:18+0800\n"
-"Last-Translator: \n"
+"POT-Creation-Date: 2022-06-08 10:59+0800\n"
+"PO-Revision-Date: 2022-06-08 10:59+0800\n"
+"Last-Translator: DebugAdminLprR\n"
 "Language-Team: Français\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
@@ -14,8 +14,8 @@ msgstr ""
 "X-Generator: Poedit 3.0.1\n"
 "X-Poedit-Basepath: ..\n"
 "X-Poedit-SourceCharset: UTF-8\n"
-"X-Poedit-KeywordsList: __;_e;_x;_n;esc_html__\n"
-"X-Loco-Version: 2.5.5; wp-5.8.3\n"
+"X-Poedit-KeywordsList: __;_e;_x;_n\n"
+"X-Loco-Version: 2.6.1; wp-5.9.3\n"
 "X-Poedit-SearchPath-0: .\n"
 "X-Poedit-SearchPathExcluded-0: .hg\n"
 "X-Poedit-SearchPathExcluded-1: .idea\n"
@@ -23,9 +23,11 @@ msgstr ""
 "X-Poedit-SearchPathExcluded-3: js/app\n"
 
 #: Abstracts/Abstract_Coupons_Report_Widget.php:147
-#, php-format
+#, fuzzy, php-format
+#| msgid "%s use"
+#| msgid_plural "%s uses"
 msgid "%s use"
-msgstr ""
+msgstr "%s utilisation"
 
 #: Helpers/Helper_Functions.php:368 Models/Cart_Conditions.php:700
 msgid "Guest"
@@ -37,15 +39,12 @@ msgstr "Invité"
 #: Models/REST_API/API_Store_Credit_Entry.php:253
 #: Models/REST_API/API_Store_Credit_Entry.php:275
 #: Models/REST_API/API_Store_Credit_Entry.php:294
-#, fuzzy
-#| msgid "Sorry, you are not allowed to access this api endpoint"
 msgid "Sorry, you are not allowed access to this endpoint."
-msgstr ""
-"Désolé, vous n'êtes pas autorisé à accéder à ce point de terminaison API"
+msgstr "Désolé, vous n'êtes pas autorisé à accéder à ce point de terminaison."
 
 #: Models/Admin_App.php:137
 msgid "Manage Store Credits"
-msgstr ""
+msgstr "Gérer les crédits boutique"
 
 #: Models/Admin_App.php:142 Models/Admin_App.php:255 Models/Admin_App.php:309
 #: Models/Bootstrap.php:422
@@ -86,7 +85,7 @@ msgstr "Codes promo"
 #: Models/Admin_App.php:260 Models/Admin_App.php:286 Models/Admin_App.php:448
 #: Models/Edit_Coupon.php:226
 msgid "Dashboard"
-msgstr ""
+msgstr "Tableau de bord"
 
 #: Models/Admin_App.php:264 Models/Edit_Coupon.php:234
 #: Models/Edit_Coupon.php:235
@@ -117,91 +116,73 @@ msgstr "échec de mise à jour"
 
 #: Models/Admin_App.php:288
 msgid "Quick Create"
-msgstr ""
+msgstr "Création rapide"
 
 #: Models/Admin_App.php:289
-#, fuzzy
-#| msgid "Clone Coupon"
 msgid "New % Coupon"
-msgstr "Cloner ce code promo"
+msgstr "Code promo en %"
 
 #: Models/Admin_App.php:290
-#, fuzzy
-#| msgid "Review Advanced Coupons"
 msgid "New Fixed Coupon"
-msgstr "Donner votre avis sur Advanced Coupons"
+msgstr "Code promo valeur fixe"
 
 #: Models/Admin_App.php:291
 msgid "New BOGO Coupon"
-msgstr ""
+msgstr "Code promo BOGO"
 
 #: Models/Admin_App.php:297
-#, fuzzy
-#| msgid "Read The Getting Started Guide &rarr;"
 msgid "Getting Started Guides"
-msgstr "Lire le guide de démarrage &rarr;"
+msgstr "Obtenir les guides de démarrage"
 
 #: Models/Admin_App.php:303
-#, fuzzy
-#| msgid "Documentation"
 msgid "Read Documentation"
-msgstr "Documentation"
+msgstr "Lire la documentation"
 
 #: Models/Admin_App.php:315
 msgid "Contact Support"
-msgstr ""
+msgstr "Contacter l’assistance"
 
 #: Models/Admin_App.php:320
-#, fuzzy
-#| msgid "Coupons"
 msgid "Coupon"
-msgstr "Codes promo"
+msgstr "Code"
 
 #: Models/Admin_App.php:321
 msgid "Uses"
-msgstr ""
+msgstr "Utilisations"
 
 #: Models/Admin_App.php:322
-#, fuzzy
-#| msgid "Discount Type"
 msgid "Discounted"
-msgstr "Type de réduction"
+msgstr "Réduction"
 
 #: Models/Admin_App.php:323 Models/Admin_App.php:431
 msgid "Active"
 msgstr "Activé"
 
 #: Models/Admin_App.php:324
-#, fuzzy
-#| msgid "Active"
 msgid "Inactive"
-msgstr "Activé"
+msgstr "Inactif"
 
 #: Models/Admin_App.php:325
 msgid "Expired"
-msgstr ""
+msgstr "Expiré"
 
 #: Models/Admin_App.php:326
 #: Models/Objects/Report_Widgets/Gift_Cards_Upsell.php:38
 #: Models/Objects/Report_Widgets/Loyalty_Points_Upsell.php:38
-#, fuzzy
-#| msgid "Learn more"
 msgid "Learn more →"
-msgstr "En savoir plus"
+msgstr "En savoir plus →"
 
 #: Models/Admin_App.php:327
 msgid "Helpful Resources"
-msgstr ""
+msgstr "Ressources utiles"
 
 #: Models/Admin_App.php:328
-#, fuzzy
-#| msgid "Advanced Coupons License Activation"
 msgid "License Activation Status"
-msgstr "Activation de licence d'Advanced Coupons"
+msgstr "État d’activation des licences"
 
 #: Models/Admin_App.php:329
 msgid "View Licenses →"
-msgstr ""
+msgstr "Voir les licences →"
 
 #: Models/Admin_App.php:334
 #: views/premium/view-license-placeholder-settings-page.php:6
@@ -467,7 +448,7 @@ msgstr "Activer le plugin"
 
 #: Models/Admin_App.php:439
 msgid "Store Credits Dashboard"
-msgstr ""
+msgstr "Tableau de bord des crédits boutique"
 
 #: Models/Admin_App.php:452 Models/Cart_Conditions.php:753
 msgid "Customers"
@@ -475,153 +456,140 @@ msgstr "Clients"
 
 #: Models/Admin_App.php:458
 msgid "Week to Date"
-msgstr ""
+msgstr "Semaine courante"
 
 #: Models/Admin_App.php:462
 msgid "Month to Date"
-msgstr ""
+msgstr "Mois courant"
 
 #: Models/Admin_App.php:466
 msgid "Quarter to Date"
-msgstr ""
+msgstr "Trimestre courant"
 
 #: Models/Admin_App.php:470
 msgid "Year to Date"
-msgstr ""
+msgstr "Année courante"
 
 #: Models/Admin_App.php:474
 msgid "Last Week"
-msgstr ""
+msgstr "Semaine dernière"
 
 #: Models/Admin_App.php:478
 msgid "Last Month"
-msgstr ""
+msgstr "Mois dernier"
 
 #: Models/Admin_App.php:482
 msgid "Last Quarter"
-msgstr ""
+msgstr "Trimestre dernier"
 
 #: Models/Admin_App.php:486
 msgid "Last Year"
-msgstr ""
+msgstr "Année dernière"
 
 #: Models/Admin_App.php:490
-#, fuzzy
-#| msgid "Customers"
 msgid "Custom Range"
-msgstr "Clients"
+msgstr "Période personnalisée"
 
 #: Models/Admin_App.php:495
 msgid "Adjust Store Credit"
-msgstr ""
+msgstr "Ajuster le crédit boutique"
 
 #: Models/Admin_App.php:496
 msgid ""
 "Adjust Store credit for this user. Remember store credits are worth the same "
 "as your base currency in the store."
 msgstr ""
+"Ajuster le crédit boutique pour cet utilisateur. Rappelez-vous que les "
+"crédits boutique ont la même valeur que la monnaie de base de votre boutique."
 
 #: Models/Admin_App.php:497
 msgid "Current balance: {balance}"
-msgstr ""
+msgstr "Solde actuel : {balance}"
 
 #: Models/Admin_App.php:498
 msgid "New balance: {balance}"
-msgstr ""
+msgstr "Nouveau solde : {balance}"
 
 #: Models/Admin_App.php:499
 msgid "Increase Store Credit"
-msgstr ""
+msgstr "Augmenter le crédit boutique"
 
 #: Models/Admin_App.php:500
 msgid "Decrease Store Credit"
-msgstr ""
+msgstr "Diminuer le crédit boutique"
 
 #: Models/Admin_App.php:501
 msgid "The price entered is not valid"
-msgstr ""
+msgstr "Le prix entré n’est pas valide"
 
 #: Models/Admin_App.php:502
 msgid "Make Adjustment"
-msgstr ""
+msgstr "Procéder à l'ajustement"
 
 #: Models/Admin_App.php:505
 msgid "Store Credits Status"
-msgstr ""
+msgstr "État des crédits boutique"
 
 #: Models/Admin_App.php:506
 msgid "Store Credits Statistics"
-msgstr ""
+msgstr "Statistiques des crédits boutique"
 
 #: Models/Admin_App.php:507
 msgid "Store Credits Sources"
-msgstr ""
+msgstr "Sources des crédits boutique"
 
 #: Models/Admin_App.php:508
 msgid "Source"
-msgstr ""
+msgstr "Source"
 
 #: Models/Admin_App.php:509
 #, php-format
 msgid "Amount (%s)"
-msgstr ""
+msgstr "Montant (%s)"
 
 #: Models/Admin_App.php:510
-#, fuzzy
-#| msgid "Customers"
 msgid "Customers List"
-msgstr "Clients"
+msgstr "Liste de clients"
 
 #: Models/Admin_App.php:511
-#, fuzzy
-#| msgid "Search Categories"
 msgid "Search by name or email"
-msgstr "Rechercher dans les catégories "
+msgstr "Chercher par nom ou courriel"
 
 #: Models/Admin_App.php:512
-#, fuzzy
-#| msgid "Customer Gets:"
 msgid "Customer Name"
-msgstr "Le client obtient :"
+msgstr "Nom client"
 
 #: Models/Admin_App.php:513
 msgid "Email"
-msgstr ""
+msgstr "Courriel"
 
 #: Models/Admin_App.php:514
-#: templates/acfw-store-credits/checkout-balance.php:23
 msgid "Store Credit Balance"
-msgstr ""
+msgstr "Solde de crédit boutique"
 
 #: Models/Admin_App.php:515
-#, fuzzy
-#| msgid "View Deals"
 msgid "View Stats"
-msgstr "Afficher les offres"
+msgstr "Afficher les statistiques"
 
 #: Models/Admin_App.php:516
 msgid "Adjust"
-msgstr ""
+msgstr "Ajuster"
 
 #: Models/Admin_App.php:517
 msgid "Store Credit History"
-msgstr ""
+msgstr "Historique de crédit boutique"
 
 #: Models/Admin_App.php:518
 msgid "Date"
-msgstr ""
+msgstr "Date"
 
 #: Models/Admin_App.php:519
-#, fuzzy
-#| msgid "Active"
 msgid "Activity"
-msgstr "Activé"
+msgstr "Activité"
 
 #: Models/Admin_App.php:520
-#, fuzzy
-#| msgid "Repeatedly"
 msgid "Related"
-msgstr "À plusieurs reprises"
+msgstr "Lié"
 
 #: Models/BOGO/Admin.php:159
 msgid "Buy X Get X Deal (BOGO)"
@@ -670,6 +638,8 @@ msgid ""
 "The coupon \"%s\" cannot be applied to the cart. A coupon with a \"Buy X Get "
 "X\" deal has already been applied to the cart."
 msgstr ""
+"Le coupon \"%s\" ne peut être appliqué au panier. Le coupon d'une offre "
+"\"Achetez X, Obtenez Y\" est déjà appliqué sur ce panier."
 
 #: Models/BOGO/Frontend.php:388
 msgid "Your current cart is eligible to redeem deals."
@@ -764,10 +734,8 @@ msgid "Others"
 msgstr "Autres"
 
 #: Models/Edit_Coupon.php:225
-#, fuzzy
-#| msgid "Advanced Coupons"
 msgid "Advanced Coupons Dashboard"
-msgstr "Advanced Coupons"
+msgstr "Tableau de bord d’Advanced Coupons"
 
 #: Models/Edit_Coupon.php:316
 msgid ""
@@ -1012,7 +980,7 @@ msgstr "Produit(s) spécifique(s)"
 #| msgctxt "Taxonomy Singular Name"
 #| msgid "Coupon Category"
 msgid "Coupon Category"
-msgstr "Catégorie des codes"
+msgstr "Catégorie de code promo"
 
 #: Models/Edit_Coupon.php:906
 msgid "All Categories"
@@ -1177,7 +1145,7 @@ msgstr "Offres BOGO"
 #: Models/Store_Credits/My_Account.php:139
 #: Models/Store_Credits/My_Account.php:188
 msgid "Store Credits"
-msgstr ""
+msgstr "Crédits boutique"
 
 #: Models/Objects/ACFW_Settings.php:234
 msgid ""
@@ -1215,6 +1183,9 @@ msgid ""
 "for them to use toward purchases. Store credits can be used during checkout "
 "towards payment."
 msgstr ""
+"Ajoute au profil de votre client un compte crédit boutique que vous pourrez "
+"créditer pour leurs futurs achats. Les crédits boutique peuvent être "
+"utilisés lors de la commande et du paiement."
 
 #: Models/Objects/ACFW_Settings.php:278
 msgid ""
@@ -1280,13 +1251,15 @@ msgstr ""
 
 #: Models/Objects/ACFW_Settings.php:396
 msgid "Always use regular price"
-msgstr ""
+msgstr "Toujours utiliser le prix de base"
 
 #: Models/Objects/ACFW_Settings.php:398
 msgid ""
 "When calculating for BOGO Deals and/or Add Products discount, always ensure "
 "the Regular Price is used and ignore the Sale Price if present."
 msgstr ""
+"Lors des calculs des offres BOGO et/ou d'ajout de produits, s'assure de "
+"toujours utiliser le prix de base et d'ignorer le prix soldé s'il est défini."
 
 #: Models/Objects/ACFW_Settings.php:422
 msgid "[coupon-name]"
@@ -1402,13 +1375,15 @@ msgstr ""
 
 #: Models/Objects/ACFW_Settings.php:549
 msgid "Hide store credits on checkout if zero balance"
-msgstr ""
+msgstr "Masquer le crédit boutique s'il est nul"
 
 #: Models/Objects/ACFW_Settings.php:551
 msgid ""
 "Hides the store credit section on the checkout totals box if the logged in "
 "customer has zero balance."
 msgstr ""
+"Masque la section crédit boutique de la table des totaux lors des achats si "
+"l'utilisateur connecté a un crédit nul."
 
 #: Models/Objects/ACFW_Settings.php:588
 msgid "Documentation"
@@ -1467,10 +1442,8 @@ msgstr ""
 
 #: Models/Objects/Report_Widgets/Amount_Discounted.php:31
 #: Models/Objects/Report_Widgets/Amount_Discounted.php:33
-#, fuzzy
-#| msgid "No discount"
 msgid "Amount Discounted"
-msgstr "Aucune réduction"
+msgstr "Montant des réductions"
 
 #: Models/Objects/Report_Widgets/Amount_Discounted.php:34
 #: Models/Objects/Report_Widgets/Discounted_Order_Revenue.php:34
@@ -1480,100 +1453,87 @@ msgid ""
 "The calculated amount does not yet included discounts by <em>BOGO</em>, "
 "<em>Add Products</em> and <em>Shipping Overrides</em>."
 msgstr ""
+"Le montant calculé n’inclue pas encore les réductions faites via <em>BOGO</"
+"em>, <em>Ajout de produits</em> et <em>Redéfinit les frais de ports</em>."
 
 #: Models/Objects/Report_Widgets/Coupons_Used.php:31
 #: Models/Objects/Report_Widgets/Coupons_Used.php:33
-#, fuzzy
-#| msgid "No coupons used"
 msgid "Coupons Used"
-msgstr "Pas de coupons utilisés"
+msgstr "Codes promos utilisés"
 
 #: Models/Objects/Report_Widgets/Discounted_Order_Revenue.php:31
 #: Models/Objects/Report_Widgets/Discounted_Order_Revenue.php:33
 msgid "Discounted Order Revenue"
-msgstr ""
+msgstr "Revenus des commandes avec réduction"
 
 #: Models/Objects/Report_Widgets/Gift_Cards_Upsell.php:33
 #: Models/Objects/Report_Widgets/Gift_Cards_Upsell.php:34
 msgid "Sell Gift Cards"
-msgstr ""
+msgstr "Vendez des cartes cadeau"
 
 #: Models/Objects/Report_Widgets/Loyalty_Points_Upsell.php:33
 #: Models/Objects/Report_Widgets/Loyalty_Points_Upsell.php:34
 msgid "Create a Loyalty Program"
-msgstr ""
+msgstr "Créez un programme de fidélité"
 
 #: Models/Objects/Report_Widgets/Orders_Discounted.php:31
 #: Models/Objects/Report_Widgets/Orders_Discounted.php:33
-#, fuzzy
-#| msgid "Price/Discount"
 msgid "Orders Discounted"
-msgstr "Prix/Remise"
+msgstr "Commandes avec réduction"
 
 #: Models/Objects/Report_Widgets/Recent_Coupons.php:31
 #: Models/Objects/Report_Widgets/Recent_Coupons.php:33
-#, fuzzy
-#| msgid "Currently selected coupon:"
 msgid "Recently Created Coupons"
-msgstr "Code promo actuellement sélectionné :"
+msgstr "Codes promos utilisés récemment"
 
 #: Models/Objects/Report_Widgets/Store_Credits_Added.php:32
 #: Models/Objects/Report_Widgets/Store_Credits_Added.php:34
-#, fuzzy
-#| msgid "No products added"
 msgid "Store Credits Added"
-msgstr "Aucun produit ajouté"
+msgstr "Crédits boutique ajoutés"
 
 #: Models/Objects/Report_Widgets/Store_Credits_Used.php:32
 #: Models/Objects/Report_Widgets/Store_Credits_Used.php:34
-#, fuzzy
-#| msgid "Earliest to expire"
 msgid "Store Credits Used"
-msgstr "Date d’expiration croissante"
+msgstr "Crédits boutique utilisés"
 
 #: Models/Objects/Report_Widgets/Top_Coupons.php:31
-#, fuzzy
-#| msgid "Coupons"
 msgid "Top Coupons"
-msgstr "Codes promo"
+msgstr "Top des codes"
 
 #: Models/Objects/Report_Widgets/Top_Coupons.php:33
-#, fuzzy
-#| msgid "About Advanced Coupons"
 msgid "Most Used Coupons"
-msgstr "À propos de Advanced Coupons"
+msgstr "Codes promos les + utilisés"
 
 #: Models/Objects/Store_Credit_Entry.php:454
 msgid "The user's store credit balance is insufficient."
-msgstr ""
+msgstr "Le solde de crédit boutique du client est insufisant."
 
 #: Models/Objects/Store_Credit_Entry.php:502
-#, fuzzy
-#| msgid "There was an error trying to load the content."
 msgid "There was an error trying to add store credits for user."
-msgstr "Une erreur est survenue au chargement du contenu."
+msgstr ""
+"Une erreur est survenue à l'ajout de crédits boutique pour l'utilisateur."
 
 #: Models/Objects/Store_Credit_Entry.php:559
-#, fuzzy
-#| msgid "There was an error trying to load the content."
 msgid "There was an error updating the store credit entry."
-msgstr "Une erreur est survenue au chargement du contenu."
+msgstr ""
+"Une erreur est survenue à la mise à jour de l'entrée de crédit boutique."
 
 #: Models/Objects/Store_Credit_Entry.php:585
 msgid ""
 "Unable to save store credit entry due to missing or invalid required "
 "parameters."
 msgstr ""
+"Impossible de sauvegarder une entrée de crédit boutique du fait de "
+"paramètres requis absents ou invalides."
 
 #: Models/Objects/Store_Credit_Entry.php:624
 msgid "The store credit entry requires a valid ID to proceed."
-msgstr ""
+msgstr "L'entrée de crédit boutique requiert un ID valide pour procéder."
 
 #: Models/Objects/Store_Credit_Entry.php:645
-#, fuzzy
-#| msgid "There was an error trying to load the content."
 msgid "There was an error deleting the store credit entry."
-msgstr "Une erreur est survenue au chargement du contenu."
+msgstr ""
+"Une erreur est survenue lors de la suppresion de l’entrée de crédit boutique."
 
 #: Models/Order_Details.php:158
 msgid "Coupons:"
@@ -1592,13 +1552,11 @@ msgstr "Advanced Coupons Premium"
 
 #: Models/REST_API/API_Reports.php:247
 msgid "Loyalty Program"
-msgstr ""
+msgstr "Loyalty Program"
 
 #: Models/REST_API/API_Reports.php:253
-#, fuzzy
-#| msgid "Advanced Coupons"
 msgid "Advanced Gift Cards"
-msgstr "Advanced Coupons"
+msgstr "Advanced Gift Cards"
 
 #: Models/REST_API/API_Settings.php:202
 msgid "Unique identified for the settings option"
@@ -1607,7 +1565,7 @@ msgstr "Identifiant unique pour ce paramètre"
 #: Models/REST_API/API_Settings.php:332 Models/REST_API/API_Settings.php:364
 #: Models/REST_API/API_Settings.php:404
 msgid "The provided ID is not a valid Advanced Coupons setting."
-msgstr ""
+msgstr "L’ID fourni n’est pas un paramètre valide d’Advanced Coupons."
 
 #: Models/REST_API/API_Settings.php:528
 msgid "Sorry, you are not allowed to access this api endpoint"
@@ -1620,62 +1578,58 @@ msgstr "Trie les attributs par ordre croissant ou décroissant."
 
 #: Models/REST_API/API_Store_Credit_Customer.php:343
 msgid "Unclaimed"
-msgstr ""
+msgstr "Non utilisés"
 
 #: Models/REST_API/API_Store_Credit_Customer.php:349
 msgid "Added in Period"
-msgstr ""
+msgstr "Ajoutés sur la période"
 
 #: Models/REST_API/API_Store_Credit_Customer.php:355
 msgid "Used in Period"
-msgstr ""
+msgstr "Utilisés sur la période"
 
 #: Models/REST_API/API_Store_Credit_Customer.php:485
-#, fuzzy
-#| msgid "There was an error trying to load the content."
 msgid "There was an error loading customer store credit data."
-msgstr "Une erreur est survenue au chargement du contenu."
+msgstr ""
+"Une erreur est survenue au chargement des données de crédit boutique du "
+"client."
 
 #: Models/REST_API/API_Store_Credit_Entry.php:152
 #: Models/REST_API/API_Store_Credit_Entry.php:210
-#, fuzzy
-#| msgid "Unique identified for the settings option"
 msgid "Unique identifier for the store credit entry."
-msgstr "Identifiant unique pour ce paramètre"
+msgstr "Identifiant unique pour l’entrée crédit boutique"
 
 #: Models/REST_API/API_Store_Credit_Entry.php:385
 msgid "Successfully created store credit entry."
-msgstr ""
+msgstr "Entrée de crédit boutique créée avec succès."
 
 #: Models/REST_API/API_Store_Credit_Entry.php:457
-#, fuzzy
-#| msgid "successfully updated"
 msgid "Successfully updated store credit entry."
-msgstr "mis à jour avec succès"
+msgstr "Entrée de crédit boutique mise à jour avec succès."
 
 #: Models/REST_API/API_Store_Credit_Entry.php:495
 msgid "Successfully deleted store credit entry."
-msgstr ""
+msgstr "Entrée de crédit boutique supprimée avec succès."
 
 #: Models/REST_API/API_Store_Credit_Entry.php:539
-#, fuzzy
-#| msgid "There was an error trying to load the content."
 msgid "There was an error loading total store credit entries data."
-msgstr "Une erreur est survenue au chargement du contenu."
+msgstr ""
+"Une erreur est survenue au chargement de données de total des entrées de "
+"crédit boutique."
 
 #: Models/REST_API/API_Store_Credit_Entry.php:577
-#, fuzzy
-#| msgid "There was an error trying to load the content."
 msgid "There was an error loading store credit entries data."
-msgstr "Une erreur est survenue au chargement du contenu."
+msgstr ""
+"Une erreur est survenue au chargement de données des entrées de crédit "
+"boutique."
 
 #: Models/REST_API/API_Store_Credit_Entry.php:611
 msgid "Required parameters are missing"
-msgstr ""
+msgstr "Des paramètres requis sont manquants"
 
 #: Models/REST_API/API_Store_Credit_Entry.php:621
 msgid "Store credit entry doesn't exist."
-msgstr ""
+msgstr "L’entrée de crédit boutique n’existe pas."
 
 #: Models/Script_Loader.php:256
 msgid ""
@@ -1980,17 +1934,17 @@ msgid ""
 "There was an issue trying to embed the video. Please click the image to "
 "watch the video directly in youtube.com"
 msgstr ""
+"Il y a eu un problème lors de l'inclusion de la vidéo. Veuillez cliquer sur "
+"l'image pour regarder la vidéo directement sur youtube.com"
 
 #: Models/Script_Loader.php:373
 #, php-format
 msgid "Refund <span class=\"amount\">%s</span> to Store Credits"
-msgstr ""
+msgstr "Rembourser <span class=\"amount\">%s</span> en crédit boutique"
 
 #: Models/Script_Loader.php:409
-#, fuzzy
-#| msgid "Please enter a valid value."
 msgid "Please enter a valid price"
-msgstr "Veuillez entrer une valeur valide."
+msgstr "Veuillez entrer un prix valide"
 
 #: Models/Script_Loader.php:455
 msgid "Advanced Coupons by Category"
@@ -2017,10 +1971,8 @@ msgid "Search for coupon categories"
 msgstr "Rechercher des catégories de codes promo"
 
 #: Models/Script_Loader.php:465
-#, fuzzy
-#| msgid "Select a category"
 msgid "Select categories"
-msgstr "Sélectionnez une catégorie"
+msgstr "Sélectionnez des catégories"
 
 #: Models/Script_Loader.php:468
 msgid "Advanced Coupons by Customer"
@@ -2137,135 +2089,127 @@ msgstr "Aucun code promo trouvé."
 
 #: Models/Script_Loader.php:513
 msgid "Done"
-msgstr ""
+msgstr "Fait"
 
 #: Models/Store_Credits/Admin.php:232
-#, php-format
+#, fuzzy, php-format
+#| msgctxt "Paid on {date} via {payment gateway}"
+#| msgid "Paid on %1$s via %2$s"
 msgid "Paid on %1$s via %2$s"
-msgstr ""
+msgstr "Payé le %1$s via %2$s"
 
 #: Models/Store_Credits/Admin.php:237
 msgid "Pending amount to be paid"
-msgstr ""
-
-#: Models/Store_Credits/Admin.php:340
-#, fuzzy
-#| msgid "Repeatedly"
-msgid "Recalculate"
-msgstr "À plusieurs reprises"
+msgstr "Montant en attente d'être payé"
 
 #: Models/Store_Credits/Calculate.php:480
-#, fuzzy
-#| msgid "There was an error trying to load the content."
 msgid "There was an error loading store credits data."
-msgstr "Une erreur est survenue au chargement du contenu."
+msgstr "Une erreur est survenue au chargement des données de crédit boutique."
 
 #: Models/Store_Credits/Checkout.php:233
 msgid ""
 "Some of the items in your cart is not allowed to be paid via store credits"
 msgstr ""
+"Certains produits de votre panier ne peuvent être réglé avec des crédits "
+"boutique"
 
 #: Models/Store_Credits/Checkout.php:244
 msgid ""
 "The provided amount is invalid or the store credits balance is insufficient."
 msgstr ""
+"Le montant fourni est invalide ou le solde de crédit boutique est insufisant."
 
 #: Models/Store_Credits/Checkout.php:255
-#, fuzzy
-#| msgid "There was an error trying to load the content."
 msgid ""
 "There was an error trying to apply the store credit discount. Please try "
 "again."
-msgstr "Une erreur est survenue au chargement du contenu."
+msgstr ""
+"Une erreur est survenue lors de l’application de la réduction en crédit "
+"boutique. Veuillez réessayer."
 
 #: Models/Store_Credits/Checkout.php:332
 msgid ""
 "The total of your order changed, please click here to <a class=\"acfw-"
 "reapply-sc-discount\" href=\"#\">reapply the store credit discount</a>."
 msgstr ""
+"Le total de votre commande a changé, veuillez cliquer ici pour <a class="
+"\"acfw-reapply-sc-discount\" href=\"#\">réappliquer la réduction via crédit "
+"boutique</a>."
 
 #: Models/Store_Credits/Checkout.php:460
 msgid "Discount (Store Credit)"
-msgstr ""
+msgstr "Réduction (crédit boutique)"
 
 #: Models/Store_Credits/Checkout.php:498
 msgid "Paid with Store Credits"
-msgstr ""
+msgstr "Payé avec du Crédit Boutique"
 
 #: Models/Store_Credits/Checkout.php:507
 msgid "Pending Amount"
-msgstr ""
+msgstr "Montant en attente"
 
 #: Models/Store_Credits/Checkout.php:547
-#, fuzzy
-#| msgid "Coupon applied successfully"
 msgid "Store credit discount was applied successfully."
-msgstr "Code promo appliqué avec succès"
+msgstr "La réduction en crédit boutique a été appliquée avec succès."
 
 #: Models/Store_Credits/Checkout.php:547
 msgid "Store credit discount has been removed."
-msgstr ""
+msgstr "La réduction en crédit boutique a été supprimée."
 
 #: Models/Store_Credits/Registry.php:128
 msgid "Total Credits"
-msgstr ""
+msgstr "Total des crédits"
 
 #: Models/Store_Credits/Registry.php:129
 msgid "Unclaimed Credits"
-msgstr ""
+msgstr "Crédits non utilisés"
 
 #: Models/Store_Credits/Registry.php:130
 msgid "Claimed Credits"
-msgstr ""
+msgstr "Crédits utilisés"
 
 #: Models/Store_Credits/Registry.php:131
 msgid "Expired Credits"
-msgstr ""
+msgstr "Crédits expirés"
 
 #: Models/Store_Credits/Registry.php:132
 msgid "Deducted Credits"
-msgstr ""
+msgstr "Crédits déduits"
 
 #: Models/Store_Credits/Registry.php:156
 msgid "Purchased gift cards"
-msgstr ""
+msgstr "Cartes cadeaux achetées"
 
 #: Models/Store_Credits/Registry.php:160 Models/Store_Credits/Registry.php:161
 #: Models/Store_Credits/Registry.php:171 Models/Store_Credits/Registry.php:172
 #: Models/Store_Credits/Registry.php:215 Models/Store_Credits/Registry.php:216
-#, fuzzy
-#| msgid "View Category"
 msgid "View Order"
-msgstr "Voir la catégorie"
+msgstr "Voir la commande"
 
 #: Models/Store_Credits/Registry.php:167
 msgid "Refunded order"
-msgstr ""
+msgstr "Rembourser la commande"
 
 #: Models/Store_Credits/Registry.php:178
 msgid "Admin adjustment (increase)"
-msgstr ""
+msgstr "Ajustement par admin (augmentation)"
 
 #: Models/Store_Credits/Registry.php:182 Models/Store_Credits/Registry.php:230
 #, php-format
 msgid "Admin: %s"
-msgstr ""
+msgstr "Administrateur: %s"
 
 #: Models/Store_Credits/Registry.php:211
-#, fuzzy
-#| msgid "Price/Discount"
 msgid "Order Discount"
-msgstr "Prix/Remise"
+msgstr "Remise commande"
 
 #: Models/Store_Credits/Registry.php:222
-#, fuzzy
-#| msgid "Earliest to expire"
 msgid "Credits expired"
-msgstr "Date d’expiration croissante"
+msgstr "Crédits expiré"
 
 #: Models/Store_Credits/Registry.php:226
 msgid "Admin adjustment (decrease)"
-msgstr ""
+msgstr "Ajustement par admin (diminution)"
 
 #: Models/Third_Party_Integrations/WPML_Support.php:168
 msgid "URL Coupon: success message"
@@ -2436,8 +2380,6 @@ msgstr ""
 "année."
 
 #: Models/Upsell.php:356
-#, fuzzy
-#| msgid "Exclude coupons (premium)"
 msgid "Exclude coupons (Premium)"
 msgstr "Exclure des codes promo (premium)"
 
@@ -2455,20 +2397,17 @@ msgid "Search coupons&hellip;"
 msgstr "Rechercher des code promo&hellip;"
 
 #: Models/Upsell.php:382
-#, fuzzy
-#| msgid "Allowed Customer User Role"
 msgid "Allowed customers (Premium)"
-msgstr "Le client a un rôle autorisé"
+msgstr "Clients autorisés (Premium)"
 
 #: Models/Upsell.php:383
 msgid "Search and select customers that are eligible to only use this coupon."
 msgstr ""
+"Rechercher et choisir des clients qui seront seuls éligibles à ce code promo."
 
 #: Models/Upsell.php:388
-#, fuzzy
-#| msgid "Search coupons&hellip;"
 msgid "Search customers&hellip;"
-msgstr "Rechercher des code promo&hellip;"
+msgstr "Rechercher des clients&hellip;"
 
 #: Models/Upsell.php:411
 msgid "Product Quantities Exists In Cart (Premium)"
@@ -2790,7 +2729,7 @@ msgid ""
 msgstr ""
 "En tant qu’utilisateur de la version gratuite d’Advance Coupons pour "
 "WooCommerce, vous bénéficiez de jusqu’à <em>50% de remise</em>, "
-"automatiquement appliquée lors du paiement!"
+"automatiquement appliquée lors du paiement !"
 
 #: Models/Upsell.php:881 Models/Upsell.php:1353
 #: views/premium/view-upgrade-settings-page.php:20
@@ -2892,16 +2831,7 @@ msgstr ""
 "prix &rarr;</a>"
 
 #: Models/Upsell.php:1079
-#, fuzzy, php-format
-#| msgid ""
-#| "<img src=\"%s\" alt=\"Advanced Coupons Premium\" />\n"
-#| "                <h3>Upgrade To Get Advanced Coupons Restrictions</h3>\n"
-#| "                <p>In Advanced Coupons Premium you can restrict the usage "
-#| "of this coupon more granularly with other specific coupons. This is great "
-#| "if you have a coupon that is allowed to work with some coupons but not "
-#| "others.</p>\n"
-#| "                <a href=\"%s\" target=\"_blank\">See all features & "
-#| "pricing &rarr;</a>"
+#, php-format
 msgid ""
 "<img src=\"%s\" alt=\"Advanced Coupons Premium\" />\n"
 "                <h3>Upgrade To Get Advanced Coupons Restrictions</h3>\n"
@@ -2914,12 +2844,14 @@ msgid ""
 "&rarr;</a>"
 msgstr ""
 "<img src=\"%s\" alt=\"Advanced Coupons Premium\" />\n"
-"                <h3>Passez au module Premium pour obtenir les restrictions "
-"d'Advanced Coupons</h3>\n"
+"                <h3>Passez Premium pour bénéfiier de Restrictions de coupons "
+"avancées</h3>\n"
 "                <p>Avec Advanced Coupons Premium vous pouvez restreindre "
-"l'usage de ce code promo plus finement avec d'autre code promo. C'est idéal "
-"si vous avez des code promo qui doivent fonctionner avec certains codes "
-"promo mais pas d'autres.</p>\n"
+"l’usage d’un code promo plus finement avec d’autre code promo et/ou le "
+"restreindre à une liste spécifique de clients.</p><p>Très utile si vous avez "
+"un code promo qui doit fonctionner avec certains codes promo mais pas "
+"d’autres et/ou qui sont seulement autorisés pour certains clients "
+"enregistrés de votre boutique.</p>\n"
 "                <a href=\"%s\" target=\"_blank\">Voir les fonctionnalités & "
 "prix &rarr;</a>"
 
@@ -2935,7 +2867,7 @@ msgid ""
 "&rarr;</a>"
 msgstr ""
 "<img src=\"%s\" alt=\"Advanced Coupons Premium\" />\n"
-"                <h3>Passez au module Premium pour obtenir l'auto "
+"                <h3>Passez au module Premium pour bénéficier de l'auto "
 "application</h3>\n"
 "                <p>Avec Advanced Coupons Premium vous pouvez appliquer "
 "automatiquement les codes promo plus finement avec d'autre code promo. C'est "
@@ -2945,15 +2877,7 @@ msgstr ""
 "prix &rarr;</a>"
 
 #: Models/Upsell.php:1095
-#, fuzzy, php-format
-#| msgid ""
-#| "<img src=\"%s\" alt=\"Advanced Coupons Premium\" />\n"
-#| "                <h3>Upgrade To Apply Coupons Automatically</h3>\n"
-#| "                <p>In Advanced Coupons Premium you can have coupons "
-#| "automatically apply to a customer’s cart once the Cart Conditions match! "
-#| "Surprise and delight your customers with auto apply coupons.</p>\n"
-#| "                <a href=\"%s\" target=\"_blank\">See all features & "
-#| "pricing &rarr;</a>"
+#, php-format
 msgid ""
 "<img src=\"%s\" alt=\"Advanced Coupons Premium\" />\n"
 "                <h3>Upgrade To Apply \"Get\" Product Automatically</h3>\n"
@@ -2966,12 +2890,14 @@ msgid ""
 "&rarr;</a>"
 msgstr ""
 "<img src=\"%s\" alt=\"Advanced Coupons Premium\" />\n"
-"                <h3>Passez au module Premium pour obtenir l'auto "
-"application</h3>\n"
-"                <p>Avec Advanced Coupons Premium vous pouvez appliquer "
-"automatiquement les codes promo plus finement avec d'autre code promo. C'est "
-"idéal si vous avez des code promo qui doivent fonctionner avec certains "
-"codes promo mais pas d'autres.</p>\n"
+"                <h3>Passez Premium pour bénéficier de l'ajout automatique "
+"des produits</h3>\n"
+"                <p>Avec Advanced Coupons Premium, les codes promos BOGO "
+"ayant un(des) produit(s) de type \"Produit(s) Spécifique(s)\" peuvent "
+"automatiquement ajouter ce(s) produit(s) au panier client ! Ceci est "
+"uniquement valable pour le type \"Produit(s) Spécifique(s)\". C’est une "
+"super expérience client alors passez premium pour l’offrir à vos clients.</"
+"p>\n"
 "                <a href=\"%s\" target=\"_blank\">Voir les fonctionnalités & "
 "prix &rarr;</a>"
 
@@ -3254,55 +3180,7 @@ msgstr "%s utilisation restante"
 #: templates/acfw-store-credits/checkout-balance.php:26
 #, php-format
 msgid "<strong>%s</strong> available"
-msgstr ""
-
-#: templates/acfw-store-credits/checkout-balance.php:29
-#, fuzzy
-#| msgid "Auto Apply"
-msgid "Apply?"
-msgstr "Auto-application"
-
-#: templates/acfw-store-credits/checkout-discount.php:23
-#, fuzzy
-#| msgid "Price/Discount"
-msgid "Order Total"
-msgstr "Prix/Remise"
-
-#: templates/acfw-store-credits/checkout-discount.php:28
-msgid "Pay with Store Credits"
-msgstr ""
-
-#: templates/acfw-store-credits/checkout-discount.php:34
-msgid "Change"
-msgstr ""
-
-#: templates/acfw-store-credits/my-account.php:26
-msgid "Store credit can be used to purchase items on this store."
-msgstr ""
-
-#: templates/acfw-store-credits/my-account.php:28
-msgid "You currently have a store credit balance of {user_balance}."
-msgstr ""
-
-#: templates/acfw-store-credits/my-account.php:32
-msgid "Continue Shopping →"
-msgstr ""
-
-#: templates/acfw-store-credits/redeem-form.php:23
-msgid ""
-"Enter the amount of store credits you want to apply as discount for this "
-"order."
-msgstr ""
-
-#: templates/acfw-store-credits/redeem-form.php:24
-msgid "Enter amount"
-msgstr ""
-
-#: templates/acfw-store-credits/redeem-form.php:25
-#, fuzzy
-#| msgid "Auto Apply"
-msgid "Apply"
-msgstr "Auto-application"
+msgstr "<strong>%s</strong> disponible"
 
 #: views/coupons/view-bogo-deals-data-panel.php:9
 msgid "Buy X Get X (BOGO) Deal"
@@ -3699,10 +3577,8 @@ msgstr ""
 "profiter."
 
 #: views/premium/view-coupon-bogo-additional-settings.php:7
-#, fuzzy
-#| msgid "Customer Has Ordered Products Before (Premium)"
 msgid "Automatically add deal products to cart (Premium):"
-msgstr "Le client a déjà commandé ces produits (Premium)"
+msgstr "Ajouter automatiquement les produits de l’offre au panier (Premium)"
 
 #: views/premium/view-more-cart-conditions-panel.php:8
 #, php-format
@@ -3811,23 +3687,93 @@ msgstr "Voir la liste complète des fonctionnalités &rarr;"
 
 #: views/store-credits/view-edit-order-store-credit-discounts-row.php:8
 msgid "Discount (Store Credit):"
-msgstr ""
+msgstr "Réduction (Crédit Boutique):"
 
 #: views/store-credits/view-edit-order-store-credit-paid-row.php:11
 msgid "Paid via Store Credits"
-msgstr ""
+msgstr "Payé via Crédit Boutique"
 
 #: views/store-credits/view-edit-order-store-credit-paid-row.php:31
 msgid "Total Paid"
-msgstr ""
+msgstr "Total payé"
 
-msgid ""
-"Advanced Coupons for WooCommerce (Free Version) gives WooCommerce store "
-"owners extra coupon features so they can market their stores better."
-msgstr ""
-"Advanced Coupons for WooCommerce (Version gratuite) apporte aux "
-"propriétaires de boutiques WooCommerce des fonctionnalités supplémentaires "
-"pour leurs codes promo afin qu'ils puissent améliorer leurs ventes."
+#~ msgid ""
+#~ "Advanced Coupons for WooCommerce (Free Version) gives WooCommerce store "
+#~ "owners extra coupon features so they can market their stores better."
+#~ msgstr ""
+#~ "Advanced Coupons for WooCommerce (Version gratuite) apporte aux "
+#~ "propriétaires de boutiques WooCommerce des fonctionnalités "
+#~ "supplémentaires pour leurs codes promo afin qu'ils puissent améliorer "
+#~ "leurs ventes."
 
-msgid "Advanced Coupons for WooCommerce Free"
-msgstr "Advanced Coupons for WooCommerce Free"
+#~ msgid "Advanced Coupons for WooCommerce Free"
+#~ msgstr "Advanced Coupons for WooCommerce Free"
+
+#~| msgid "Auto Apply"
+#~ msgid "Apply"
+#~ msgstr "Appliquer"
+
+#~| msgid "Auto Apply"
+#~ msgid "Apply?"
+#~ msgstr "Utiliser ?"
+
+#~ msgid "Are you sure you want to do this?"
+#~ msgstr "Êtes-vous sûr de vouloir faire ceci ?"
+
+#~ msgid "Change"
+#~ msgstr "Modifier"
+
+#~ msgid "Continue Shopping →"
+#~ msgstr "Continuer les achats →"
+
+#~ msgid "Enter amount"
+#~ msgstr "Entrer un montant"
+
+#~ msgid ""
+#~ "Enter the amount of store credits you want to apply as discount for this "
+#~ "order."
+#~ msgstr ""
+#~ "Entrez le montant en crédit boutique que vous voulez utiliser en "
+#~ "réduction de cette commande."
+
+#~ msgid "Everytime the condition is met, apply the coupon repeatedly."
+#~ msgstr ""
+#~ "Appliquer le code promo de façon répétée, autant de fois que la condition "
+#~ "est satisfaite."
+
+#~ msgid ""
+#~ "Old store credit data was detected on this order, please recalculate the "
+#~ "totals if you wish to refund"
+#~ msgstr ""
+#~ "D'anciennes données de crédit boutique ont été détectées sur cette "
+#~ "commande, vejuillez recalculer les totaux si vous souhaitez effectuer un "
+#~ "remboursement."
+
+#~ msgid ""
+#~ "Only apply the coupon once when one of the conditions is met (even "
+#~ "multiple times)"
+#~ msgstr ""
+#~ "Appliquer le code promo une fois seulement lorsque les conditions sont "
+#~ "satisfaites (même plusieurs fois)"
+
+#~ msgid "Order Total"
+#~ msgstr "Total de le commande"
+
+#~ msgid "Pay with Store Credits"
+#~ msgstr "Payer avec du Crédit Boutique"
+
+#~ msgid "Recalculate"
+#~ msgstr "Recalculer"
+
+#~ msgid "Store credit can be used to purchase items on this store."
+#~ msgstr ""
+#~ "Le crédit boutique peut être utilisé pour vos achats dans cette boutique."
+
+#~ msgctxt "Taxonomy General Name"
+#~ msgid "Coupon Categories"
+#~ msgstr "Catégorie de code promo"
+
+#~ msgid "You currently have a store credit balance of {user_balance}."
+#~ msgstr ""
+#~ "Vous disposez actuellement d’un solde de crédit boutique de "
+#~ "{user_balance}."

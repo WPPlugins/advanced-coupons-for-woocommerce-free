@@ -56,11 +56,11 @@ class Discounted_Order_Revenue extends Abstract_Report_Widget
         $start_period = $this->report_period->start_period->format('Y-m-d H:i:s');
         $end_period   = $this->report_period->end_period->format('Y-m-d H:i:s');
 
-        $query = "SELECT DISTINCT o.ID, om1.meta_value AS order_total, om2.meta_value AS order_currency FROM wp_posts AS o
-            INNER JOIN wp_woocommerce_order_items AS oi ON (o.ID = oi.order_id AND oi.order_item_type = 'coupon')
-            INNER JOIN wp_postmeta AS om1 ON (om1.post_id = o.ID AND om1.meta_key = '_order_total')
-            INNER JOIN wp_postmeta AS om2 ON (om2.post_id = o.ID AND om2.meta_key = '_order_currency')
-            INNER JOIN wp_postmeta AS om3 ON (om3.post_id = o.ID AND om3.meta_key = '_paid_date')
+        $query = "SELECT DISTINCT o.ID, om1.meta_value AS order_total, om2.meta_value AS order_currency FROM {$wpdb->posts} AS o
+            INNER JOIN {$wpdb->prefix}woocommerce_order_items AS oi ON (o.ID = oi.order_id AND oi.order_item_type = 'coupon')
+            INNER JOIN {$wpdb->postmeta} AS om1 ON (om1.post_id = o.ID AND om1.meta_key = '_order_total')
+            INNER JOIN {$wpdb->postmeta} AS om2 ON (om2.post_id = o.ID AND om2.meta_key = '_order_currency')
+            INNER JOIN {$wpdb->postmeta} AS om3 ON (om3.post_id = o.ID AND om3.meta_key = '_paid_date')
             WHERE o.post_type = 'shop_order'
                 AND CONVERT(om3.meta_value, DATETIME) BETWEEN '{$start_period}' AND '{$end_period}'
         ";
