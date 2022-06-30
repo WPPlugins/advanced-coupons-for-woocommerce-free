@@ -4,6 +4,9 @@
 import React from "react";
 import { Row, Col, Card, Button, Avatar } from "antd";
 
+// Components
+import Logo from "../../components/Logo";
+
 // CSS
 import "./index.scss";
 
@@ -47,7 +50,7 @@ const About = () => {
     return (
         <div className="about-page">
             <div className="page-header about-header">
-                <img className="acfw-logo" src={ acfwAdminApp.logo } alt="acfw logo" />
+                <Logo hideUpgrade={true} />
                 <h1>{ title }</h1>
                 <p>{ desc }</p>
             </div>

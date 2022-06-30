@@ -3,6 +3,9 @@
 // Libraries
 import React from "react";
 
+// Components
+import Logo from "../../components/Logo";
+
 // Styles
 import "./index.scss";
 
@@ -30,7 +33,7 @@ const License = () => {
     return (
         <div id="license-placeholder">
             <div className="overview">
-                <img className="acfw-logo" src={ acfwAdminApp.logo } alt="acfw logo" />
+                <Logo hideUpgrade={true} />
                 <h1>{ title }</h1>
                 <p>{ desc }</p>
                 <a 

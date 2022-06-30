@@ -5,6 +5,7 @@ import { useHistory, useLocation } from "react-router";
 import {Tabs} from "antd";
 
 // Components
+import Logo from "../../components/Logo";
 import StoreCreditsDashboard from "../../components/StoreCreditsDashboard";
 import StoreCreditsCustomers from "../../components/StoreCreditsCustomers";
 import StoreCreditsCustomersContextProvider from "../../contexts/StoreCreditsCustomersQuery";
@@ -67,7 +68,7 @@ const StoreCredits = () => {
   return (
     <div className="store-credits-page">
       <div className="page-header store-credits-header">
-        <img className="acfw-logo" src={ acfwAdminApp.logo } alt="acfw logo" />
+        <Logo />
         <h1>{title}</h1>
       </div>
       <Tabs 

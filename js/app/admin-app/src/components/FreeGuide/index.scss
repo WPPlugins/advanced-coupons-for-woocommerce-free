@@ -108,4 +108,27 @@
             line-height: 48px;
         }
     }
+
+    p.form-fields {
+        width: 50%;
+        margin-bottom: 0.5em;
+
+        input {
+            padding: 0.15em 0.5em;
+            margin-top: 0.5em;
+            border-radius: 0;
+        }
+
+        input:focus {
+            border-color: #000;
+        }
+    }
+
+    p.form-actions {
+        width: 50%;
+
+        button {
+            width: 100%;
+        }
+    }
 }

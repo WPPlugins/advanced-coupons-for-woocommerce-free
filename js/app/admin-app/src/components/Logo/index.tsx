@@ -35,6 +35,7 @@ interface IActions {
 }
 
 interface IProps {
+  hideUpgrade?: boolean;
   actions: IActions;
 }
 
@@ -44,8 +45,8 @@ interface IProps {
 
 const Logo = (props: IProps) => {
 
-  const {actions} = props;
-  const {app_pages} = acfwAdminApp;
+  const {hideUpgrade, actions} = props;
+  const {app_pages, premium_page} = acfwAdminApp;
   const history = useHistory();
   const [premiumPage] = app_pages.filter((p: any) => 'acfw-premium' === p.slug );
 
@@ -54,18 +55,25 @@ const Logo = (props: IProps) => {
     actions.setStorePage({ data: 'acfw-premium' });
   };
 
-
   return (
     <div className="acfw-logo-div">
-      <img className="acfw-logo" src={ acfwAdminApp.logo } alt="acfw logo" />
+      
       {premiumPage ? (
-        <button 
-          className="acfw-header-upgrade-btn"
-          onClick={() => handleUpgradeClick()}
-        >
-          Upgrade
-        </button>
-      ) : null}
+        <>
+          <a href="https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&amp;utm_medium=upsell&amp;utm_campaign=logo" target="_blank" rel="noreferrer">
+            <img className="acfw-logo" src={ acfwAdminApp.logo } alt="acfw logo" />
+          </a>
+          {!hideUpgrade && (
+            <button 
+            className="acfw-header-upgrade-btn"
+            onClick={() => handleUpgradeClick()}
+          >
+            {premium_page.upgrade}
+          </button>
+          )}
+        </>
+      ) : 
+      <img className="acfw-logo" src={ acfwAdminApp.logo } alt="acfw logo" />}
     </div>
   );
 }

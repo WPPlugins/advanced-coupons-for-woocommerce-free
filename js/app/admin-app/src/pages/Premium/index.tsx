@@ -32,7 +32,11 @@ const Premium = () => {
     return (
         <div id="acfw-premium" className="acfwf-upgrade-settings-block">
 
-            <p><img className="logo" src={ image } alt={ logo_alt } /></p>
+            <p>
+                <a href="https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&amp;utm_medium=upsell&amp;utm_campaign=logo" target="_blank" rel="noreferrer">
+                    <img className="logo" src={ image } alt={ logo_alt } />
+                </a>
+            </p>
             <h2 dangerouslySetInnerHTML={{ __html: title }} />
             <p><Text>{ desc }</Text></p>
 
