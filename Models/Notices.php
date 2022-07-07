@@ -55,6 +55,15 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
      */
     private $_helper_functions;
 
+    /**
+     * Property that houses all admin notices data.
+     * 
+     * @since 4.3.3
+     * @access private
+     * @param array
+     */
+    private $_notices = array();
+
     /*
     |--------------------------------------------------------------------------
     | Class Methods
@@ -126,6 +135,141 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
     }
 
     /**
+     * Get all admin notices.
+     * 
+     * @since 4.3.3
+     * @access public
+     * 
+     * @return array List of all admin notices data.
+     */
+    public function get_all_admin_notices()
+    {
+        // skip if notices are already loaded.
+        if (!empty($this->_notices)) {
+            return $this->_notices;
+        }
+
+        foreach ($this->get_all_admin_notice_options() as $notice_key => $notice_option) {
+
+            // skip if notice is already dismissed.
+            if (!$notice_option || get_option($notice_option) !== 'yes') {
+                continue;
+            }
+
+            switch ($notice_key) {
+
+                case 'getting_started':
+                    $this->_notices['getting_started'] = $this->_get_getting_started_notice_data();
+                    break;
+
+                case 'promote_wws':
+                    $temp = $this->_get_promote_wws_notice_data();
+                    
+                    if (is_array($temp) && !empty($temp)) {
+                        $this->_notices['promote_wws'] = $temp;
+                    }
+                    break;
+
+                default:
+                    $temp = apply_filters('acfw_get_admin_notice_data', null, $notice_key);
+
+                    if (is_array($temp) && !empty($temp)) {
+                        $this->_notices[$notice_key] = $temp;
+                    }
+                    break;
+            }
+        }
+
+        return apply_filters('acfw_get_all_admin_notices', $this->_notices);
+    }
+
+    /**
+     * Get getting started notice data.
+     * 
+     * @since 4.3.3
+     * @access private
+     * 
+     * @return array Getting started notice data.
+     */
+    private function _get_getting_started_notice_data()
+    {
+        return array(
+            'slug'           => 'getting_started',
+            'id'             => Plugin_Constants::SHOW_GETTING_STARTED_NOTICE,
+            'logo_img'       => $this->_constants->IMAGES_ROOT_URL() . '/acfw-logo.png',
+            'is_dismissable' => true,
+            'type'           => 'success',
+            'heading'        => __('IMPORTANT INFORMATION', 'advanced-coupons-for-woocommerce-free'),
+            'content'        => array(
+                __('Thank you for choosing Advanced Coupons for WooCommerce – the free Advanced Coupons plugin gives WooCommerce store owners extra features on their WooCommerce coupons so they can market their stores better.' , 'advanced-coupons-for-woocommerce-free' ),
+                __('Would you like to find out how to drive it?' , 'advanced-coupons-for-woocommerce-free'),
+            ),
+            'actions'        => array(
+                array(
+                    'key'         => 'primary',
+                    'link'        => 'https://advancedcouponsplugin.com/knowledgebase/advanced-coupon-for-woocommerce-free-getting-started-guide/?utm_source=acfwf&utm_medium=kb&utm_campaign=acfwfgettingstarted',
+                    'text'        => __( 'Read The Getting Started Guide →' , 'advanced-coupons-for-woocommerce-free' ),
+                    'is_external' => true
+                )
+            ),
+        );
+    }
+
+    /**
+     * Get promote WWS notice data.
+     * 
+     * @since 4.3.3
+     * @access private
+     * 
+     * @return array Promote WWS notice data.
+     */
+    private function _get_promote_wws_notice_data()
+    {
+        $basename = plugin_basename( 'woocommerce-wholesale-prices/woocommerce-wholesale-prices.bootstrap.php' );
+
+        if ($this->_helper_functions->is_plugin_active($basename)) {
+            return null;
+        }
+
+        $wwp_plugin_path = trailingslashit( WP_PLUGIN_DIR ) . $basename;
+        $plugin_key      = 'woocommerce-wholesale-prices';
+
+        if ( file_exists( $wwp_plugin_path ) ) {
+            $action_link = wp_nonce_url( 'plugins.php?action=activate&amp;plugin=' . $basename . '&amp;plugin_status=all&amp;s' , 'activate-plugin_' . $basename );
+            $action_text = __( 'Activate Plugin' , 'advanced-coupons-for-woocommerce-free' );
+        } else {
+            $action_link  = wp_nonce_url( 'update.php?action=install-plugin&amp;plugin=' . $plugin_key , 'install-plugin_' . $plugin_key );
+            $action_text = __( 'Install Plugin' , 'advanced-coupons-for-woocommerce-free' );
+        }
+
+        return array(
+            'slug'           => 'promote_wws',
+            'id'             => Plugin_Constants::SHOW_PROMOTE_WWS_NOTICE,
+            'logo_img'       => $this->_constants->IMAGES_ROOT_URL() . '/wws-logo.png',
+            'is_dismissable' => true,
+            'type'           => 'success',
+            'heading'        => __('FREE PLUGIN AVAILABLE', 'advanced-coupons-for-woocommerce-free'),
+            'content'        => array(
+                __("Hey store owner! Do you sell to wholesale customers? Did you know that Advanced Coupons has a sister plugin called <strong>Wholesale Suite</strong> which lets you add wholesale pricing to your existing WooCommerce products? Best of all, it's free! You can add basic wholesale pricing to your store and have your wholesale customers make their orders online." , 'advanced-coupons-for-woocommerce-free'),
+                __('<strong>Click here to install WooCommerce Wholesale Prices</strong>' , 'advanced-coupons-for-woocommerce-free'),
+            ),
+            'actions'        => array(
+                array(
+                    'key'  => 'primary',
+                    'link' => $action_link,
+                    'text' => $action_text,
+                )
+            ),
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Display notices on admin.
+    |--------------------------------------------------------------------------
+     */
+
+    /**
      * Display upgrade notice on admin notices.
      *
      * @since 1.1
@@ -138,21 +282,24 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
             return;
         }
 
+        $screen    = get_current_screen();
+        $post_type = get_post_type();
+
+        if (!$post_type && isset($_GET['post_type'])) {
+            $post_type = $_GET['post_type'];
+        }
+
+        // display only on eligible screens.
+        if (!$this->is_acfw_screen($screen, $post_type)) {
+            return;
+        }
+
+        // initialize notices.
+        $this->get_all_admin_notices();
+
         foreach ($this->get_all_admin_notice_options() as $notice_key => $notice_option) {
 
             if (!$notice_option || get_option($notice_option) !== 'yes' || 'review_request' === $notice_key) {
-                continue;
-            }
-
-            $screen    = get_current_screen();
-            $post_type = get_post_type();
-
-            if (!$post_type && isset($_GET['post_type'])) {
-                $post_type = $_GET['post_type'];
-            }
-
-            // display only on eligible screens.
-            if (!$this->is_acfw_screen($screen, $post_type)) {
                 continue;
             }
 
@@ -187,6 +334,7 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
      * Display upgrade notice.
      *
      * @since 1.1
+     * @since 4.3.3 Display notices using the data from $this->get_all_admin_notices() function, but still keep old way for backwards compatibility.
      * @access public
      *
      * @param string $notice_key    Notice key.
@@ -195,20 +343,32 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
      */
     public function print_admin_notice_content($notice_key, $notice_option, $on_settings = false)
     {
-        $notice_paths = apply_filters('acfw_admin_notice_view_paths', array(
-            'getting_started' => $this->_constants->VIEWS_ROOT_PATH() . 'notices/view-getting-started-notice.php',
-            'promote_wws'     => $this->_constants->VIEWS_ROOT_PATH() . 'notices/view-promote-wws-notice.php',
-        ));
-
-        $helper_funcs = $this->_helper_functions;
         $notice_class = $on_settings ? 'acfw-settings-notice' : 'notice';
-        $acfw_logo    = $this->_constants->IMAGES_ROOT_URL() . '/acfw-logo.png';
-        $wws_logo     = $this->_constants->IMAGES_ROOT_URL() . '/wws-logo.png';
+        $notice_class .= sprintf(' acfw-%s-notice', str_replace('_', '-', $notice_key));
+
+        if (isset($this->get_all_admin_notices()[$notice_key])) {
+
+            $notice = $this->get_all_admin_notices()[$notice_key];
+        
+            include $this->_constants->VIEWS_ROOT_PATH() . 'notices/view-generic-notice.php';
+
+            return;
+        }
+        
+        /**
+         * Backwards compatibility support on displaying admin notices.
+         * 
+         * @deprecated 4.3.3
+         */
+        $notice_paths = apply_filters('acfw_admin_notice_view_paths', array());
 
         if (isset($notice_paths[$notice_key])) {
+            $helper_funcs = $this->_helper_functions;
+            $acfw_logo    = $this->_constants->IMAGES_ROOT_URL() . '/acfw-logo.png';
+            $wws_logo     = $this->_constants->IMAGES_ROOT_URL() . '/wws-logo.png';
+
             include $notice_paths[$notice_key];
         }
-
     }
 
     /**
@@ -476,6 +636,7 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
             'woocommerce_page_wc-status',
             'woocommerce_page_wc-addons',
             'plugins',
+            'coupons_page_acfw-dashboard',
             'coupons_page_acfw-settings',
             'coupons_page_acfw-loyalty-program',
             'coupons_page_acfw-help',

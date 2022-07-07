@@ -346,6 +346,7 @@ class Frontend implements Model_Interface
                     'name'              => $cart_item['data']->get_name(),
                     'price'             => $price,
                     'new_price'         => $new_price,
+                    'total_discount'    => $total_discount,
                     'discounted_prices' => $discounted_prices,
                 );
             }
@@ -529,17 +530,36 @@ class Frontend implements Model_Interface
      * Save bogo discounts to order.
      *
      * @since 1.0
+     * @since 4.3.3 Save total calculated BOGO discount to coupon line item meta.
      * @access public
      *
-     * @param int $order_id Order id.
+     * @param int      $order_id    Order id
+     * @param array    $posted_data Order posted data
+     * @param WC_Order $order       Order object
      */
-    public function save_bogo_discounts_to_order($order_id)
+    public function save_bogo_discounts_to_order($order_id, $posted_data, $order)
     {
         if (!is_array($this->_price_display) || empty($this->_price_display)) {
             return;
         }
 
+        // save overall BOGO discounts data to the order meta.
         update_post_meta($order_id, Plugin_Constants::ORDER_BOGO_DISCOUNTS, array_values($this->_price_display));
+        
+        $order_coupons = $order->get_items('coupon');
+        $coupon_code   = $this->_calculation->get_bogo_coupon_code();
+        $order_coupon  = current(array_filter($order_coupons, function($oc) use ($coupon_code) {
+            return $oc->get_code() === $coupon_code;
+        }));
+
+        // calculate the total discount via BOGO for coupon.
+        $bogo_discount = array_reduce($this->_price_display, function($c, $r) {
+            return $c + $r['total_discount'];
+        }, 0.0);
+
+        // save BOGO total discount to the coupon line item meta.
+        $order_coupon->update_meta_data(Plugin_Constants::ORDER_COUPON_BOGO_DISCOUNT, $bogo_discount);
+        $order_coupon->save_meta_data();
 
         // clear session data.
         Calculation::clear_session_data();
@@ -606,7 +626,7 @@ class Frontend implements Model_Interface
         add_action('woocommerce_before_calculate_totals', array($this, 'implement_bogo_deals'), 11);
         add_filter('woocommerce_cart_item_price', array($this, 'display_discounted_price'), 10, 2);
         add_filter('woocommerce_cart_totals_coupon_html', array($this, 'display_bogo_discount_summary'), 10, 3);
-        add_action('woocommerce_checkout_order_processed', array($this, 'save_bogo_discounts_to_order'));
+        add_action('woocommerce_checkout_order_processed', array($this, 'save_bogo_discounts_to_order'), 10, 3);
     }
 
 }

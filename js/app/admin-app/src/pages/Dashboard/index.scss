@@ -32,6 +32,11 @@
     margin: 0 -0.5em;
     clear: both;
 
+    .section-title {
+      width: 100%;
+      font-size: 20px;
+    }
+
     .widget {
       width: calc(50% - 1em);
       margin: 0.5em 0.5em 2em;
@@ -87,6 +92,10 @@
     }
 
     .coupon-table-widget {
+      .widget-name {
+        font-size: 16px;
+      }
+
       table {
         min-height: 330px;
 

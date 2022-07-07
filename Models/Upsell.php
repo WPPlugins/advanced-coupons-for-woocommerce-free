@@ -1241,19 +1241,54 @@ class Upsell implements Model_Interface, Initializable_Interface
     }
 
     /**
-     * Register upgrade notice view path.
-     *
-     * @since 1.0
+     * Register upgrade notice data.
+     * 
+     * @since 4.3.3
      * @access public
-     *
-     * @param array $notice_paths List of notice paths.
-     * @return array Filtered list of notice paths.
+     * 
+     * @param mixed  $data       Notice data.
+     * @param string $notice_key Notice key.
+     * @return array             Filtered notice data.
      */
-    public function register_upgrade_notice_view_path($notice_paths)
+    public function register_upgrade_notice_data($data, $notice_key)
     {
-        $notice_paths['upgrade'] = $this->_constants->VIEWS_ROOT_PATH() . 'notices/view-upgrade-notice.php';
+        if ('upgrade' === $notice_key) {
 
-        return $notice_paths;
+            if ($this->_helper_functions->is_plugin_installed(Plugin_Constants::PREMIUM_PLUGIN)) {
+                $primary_action = array(
+                    'key'        => 'primary',
+                    'link'       => wp_nonce_url( 'plugins.php?action=activate&amp;plugin=' . Plugin_Constants::PREMIUM_PLUGIN . '&amp;plugin_status=all&amp;s' , 'activate-plugin_' . Plugin_Constants::PREMIUM_PLUGIN ),
+                    'text'       => __( 'Click here to activate  →' , 'advanced-coupons-for-woocommerce-free' ),
+                    'extra_html' => sprintf('<span class="plugin-detected"><em>%s</em></span>', __( 'Plugin detected' , 'advanced-coupons-for-woocommerce-free' ))
+                );
+            } else {
+                $primary_action = array(
+                    'key'         => 'primary',
+                    'link'        => apply_filters( 'acfwp_upsell_link' , 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=adminnotice' ),
+                    'text'        => __( 'Click here to see pricing & features  →' , 'advanced-coupons-for-woocommerce-free' ),
+                    'is_external' => true,
+                );
+            }
+
+            $data = array(
+                'slug'                => 'upgrade',
+                'id'                  => Plugin_Constants::SHOW_UPGRADE_NOTICE,
+                'logo_img'            => $this->_constants->IMAGES_ROOT_URL() . '/acfw-logo.png',
+                'is_dismissable'      => true,
+                'type'                => 'success',
+                'heading'             => '',
+                'content'             => array(
+                    __('We hope you’ve been enjoying the free version of Advanced Coupons. Did you know there is a Premium add-on?' , 'advanced-coupons-for-woocommerce-free' ),
+                    __('It adds even more advanced features to your coupon so you can market your store better.' , 'advanced-coupons-for-woocommerce-free'),
+                ),
+                'actions'             => array(
+                    $primary_action,
+                ),
+                'hide_action_dismiss' => true,
+            );
+        }
+
+        return $data;
     }
 
     /*
@@ -1616,7 +1651,7 @@ class Upsell implements Model_Interface, Initializable_Interface
             add_action('admin_init', array($this, 'schedule_upgrade_notice_for_later'));
             add_action(Plugin_Constants::UPRADE_NOTICE_CRON, array($this, 'trigger_show_upgrade_notice_for_later'));
             add_filter('acfw_admin_notice_option_names', array($this, 'register_upgrade_notice_option'));
-            add_filter('acfw_admin_notice_view_paths', array($this, 'register_upgrade_notice_view_path'));
+            add_filter('acfw_get_admin_notice_data', array($this, 'register_upgrade_notice_data'), 10, 2);
 
             // admin app related
             add_filter('acfw_admin_app_pages', array($this, 'register_upsell_admin_app_page'), 10, 2);
@@ -1626,6 +1661,7 @@ class Upsell implements Model_Interface, Initializable_Interface
             add_action('admin_footer', array($this, 'highlight_upgrade_to_premium_submenu_link'));
         }
 
+        add_action('admin_footer', array($this, 'highlight_upgrade_to_premium_submenu_link'));
         // only run when loyalty plugin is not active.
         if (!$this->_helper_functions->is_plugin_active(Plugin_Constants::LOYALTY_PLUGIN)) {
             add_filter('acfw_admin_app_pages', array($this, 'register_loyalty_program_menu'));

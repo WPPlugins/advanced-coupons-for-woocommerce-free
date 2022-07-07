@@ -717,7 +717,8 @@ class WPML_Support implements Model_Interface
      */
     public function run()
     {
-        add_action('wpml_loaded', array($this, 'wpml_loaded'));
+        // priority is set to 110 so it runs after the WPML strings translation is loaded.
+        add_action('wpml_loaded', array($this, 'wpml_loaded'), 110);
     }
 
 }

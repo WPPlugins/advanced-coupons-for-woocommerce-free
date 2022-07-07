@@ -32,7 +32,7 @@ class Plugin_Constants
     // Plugin configuration constants
     const TOKEN               = 'acfwf';
     const INSTALLED_VERSION   = 'acfwf_installed_version';
-    const VERSION             = '4.3.2';
+    const VERSION             = '4.3.3';
     const TEXT_DOMAIN         = 'advanced-coupons-for-woocommerce-free';
     const THEME_TEMPLATE_PATH = 'advanced-coupons-for-woocommerce-free';
     const META_PREFIX         = '_acfw_';
@@ -73,6 +73,7 @@ class Plugin_Constants
 
     // Order Meta
     const ORDER_BOGO_DISCOUNTS = 'acfw_order_bogo_discounts';
+    const ORDER_COUPON_BOGO_DISCOUNT = '_acfw_coupon_bogo_discount';
 
     // REST API
     const REST_API_NAMESPACE            = 'coupons/v1';

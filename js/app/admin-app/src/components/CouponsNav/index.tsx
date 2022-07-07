@@ -1,7 +1,7 @@
 // #region [Imports] ===================================================================================================
 
 // Libraries
-import React from "react";
+import {useEffect, useState} from "react";
 import { useHistory } from "react-router-dom";
 import { bindActionCreators, Dispatch } from "redux";
 import { connect } from "react-redux";
@@ -11,6 +11,7 @@ import { PageActions } from "../../store/actions/page";
 
 // Types
 import { IStore } from "../../types/store";
+import { ISingleNotice } from "../../types/notices";
 
 // Helpers
 import { getPathPrefix } from "../../helpers/utils";
@@ -35,6 +36,7 @@ interface IActions {
 
 interface IProps {
   page: string;
+  notices: ISingleNotice[];
   actions: IActions;
 }
 
@@ -43,7 +45,8 @@ interface IProps {
 // #region [Component] =================================================================================================
 
 const CouponsNav = (props: IProps) => {
-  const { page, actions } = props;
+  const { page, notices, actions } = props;
+  const [prevPage, setPrevPage] = useState('');
   const history = useHistory();
   const pathPrefix = getPathPrefix();
 
@@ -52,10 +55,24 @@ const CouponsNav = (props: IProps) => {
     app_pages,
   } = acfwAdminApp;
 
+  /**
+   * Handle menu click event.
+   * 
+   * @param {string} id Page ID/Slug
+   */
   const handleMenuClick = (id: string) => {
     history.push(`${pathPrefix}admin.php?page=${id}`);
     actions.setStorePage({ data: id });
   };
+
+  /**
+   * Add page slug to the body's class list.
+   */
+  useEffect(() => {
+    document.body.classList.add(page);
+    if (prevPage) document.body.classList.remove(prevPage);
+    setPrevPage(page);
+  }, [page]);
 
   return (
     <>
@@ -81,6 +98,14 @@ const CouponsNav = (props: IProps) => {
               onClick={() => handleMenuClick(`acfw-dashboard`)}
             >
               {dashboard}
+              {0 < notices.length && (
+                <>
+                  &nbsp;
+                  <span className={`update-plugins count-${notices.length}`}>
+                    <span className="notices-count">{notices.length}</span>
+                  </span>
+                </>
+              )}
             </button>
           </li>
         {links.map(({ link, text }: any, key: number) => (
@@ -103,7 +128,7 @@ const CouponsNav = (props: IProps) => {
   );
 };
 
-const mapStateToProps = (store: IStore) => ({ page: store.page });
+const mapStateToProps = (store: IStore) => ({ page: store.page, notices: store.adminNotices });
 
 const mapDispatchToProps = (dispatch: Dispatch) => ({
   actions: bindActionCreators({ setStorePage }, dispatch),

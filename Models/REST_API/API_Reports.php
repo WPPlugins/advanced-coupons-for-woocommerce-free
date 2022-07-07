@@ -17,6 +17,7 @@ use ACFWF\Models\Objects\Report_Widgets\Store_Credits_Added;
 use ACFWF\Models\Objects\Report_Widgets\Store_Credits_Used;
 use ACFWF\Models\Objects\Report_Widgets\Gift_Cards_Upsell;
 use ACFWF\Models\Objects\Report_Widgets\Loyalty_Points_Upsell;
+use ACFWF\Models\Objects\Report_Widgets\Section_Title;
 
 
 if (!defined('ABSPATH')) {
@@ -169,6 +170,18 @@ class API_Reports implements Model_Interface
             )
         );
 
+        \register_rest_route(
+            Plugin_Constants::REST_API_NAMESPACE,
+            '/' . $this->_base . '/notices',
+            array(
+                array(
+                    'methods'             => \WP_REST_Server::READABLE,
+                    'permission_callback' => array($this, 'get_admin_permissions_check'),
+                    'callback'            => array($this, 'get_dashboard_admin_notices_data'),
+                ),
+            )
+        );
+
         do_action('acfw_after_register_report_routes');
     }
 
@@ -232,6 +245,8 @@ class API_Reports implements Model_Interface
      */
     public function get_dashboard_license_status_data($request)
     {
+        do_action('acfw_rest_api_context', $request);
+
         // load premium plugins license.
         $this->_check_premium_plugins_licenses();
 
@@ -259,6 +274,22 @@ class API_Reports implements Model_Interface
         return $response;
     }
 
+    /**
+     * Retrieve dashboard admin notices data.
+     *
+     * @since 4.3.3
+     * @access public
+     *
+     * @param WP_REST_Request $request Full details about the request.
+     * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
+     */
+    public function get_dashboard_admin_notices_data($request)
+    {
+        do_action('acfw_rest_api_context', $request);
+        
+        return \rest_ensure_response( array_values(\ACFWF()->Notices->get_all_admin_notices()) );
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Prepare report data.
@@ -279,12 +310,14 @@ class API_Reports implements Model_Interface
         $report_period  = new Date_Period_Range($request->get_param('startPeriod'), $request->get_param('endPeriod'));
         $report_widgets = apply_filters('acfw_register_dashboard_report_widgets', 
             array(
+                new Section_Title('coupon_activity', __('Coupon Activity', 'advanced-coupons-for-woocommerce-free')),
                 new Coupons_Used($report_period),
                 new Amount_Discounted($report_period),
                 new Orders_Discounted($report_period),
                 new Discounted_Order_Revenue($report_period),
                 new Top_Coupons($report_period),
                 new Recent_Coupons($report_period),
+                new Section_Title('coupon_activity', __('Store Credits Activity', 'advanced-coupons-for-woocommerce-free')),
                 new Store_Credits_Added($report_period),
                 new Store_Credits_Used($report_period),
             ), 
@@ -299,6 +332,8 @@ class API_Reports implements Model_Interface
         foreach ($report_widgets as $widget) {
             if ($widget instanceof Abstract_Report_Widget && $widget->is_valid()) {
                 $data[] = $widget->get_api_response();
+            } elseif ($widget instanceof Section_Title) {
+                $data[] = $widget->get_data();
             }
         };
 

@@ -18,7 +18,7 @@ import PluginStatus, {IPluginStatus} from "./PluginStatus";
 import { getPathPrefix } from "../../../helpers/utils";
 
 // Helpers
-import axiosInstance, { getCancelToken, axiosCancel } from "../../../helpers/axios";
+import axiosInstance from "../../../helpers/axios";
 
 // #endregion [Imports]
 

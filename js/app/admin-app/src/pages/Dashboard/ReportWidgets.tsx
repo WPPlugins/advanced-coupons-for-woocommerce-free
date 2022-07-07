@@ -63,12 +63,16 @@ const ReportWidgets = (props: IProps) => {
   return (
     <div className="report-widgets">
       {widgets.map((widget) => {
-        if ('big_number' === widget.type)
-          return (<BigNumberWidget key={widget.key} widget={widget} onClickLink={handlePageRedirect} />);
-        if ('table' === widget.type)
-          return (<CouponTableWidget key={widget.key} widget={widget} />);
-        if ('upsell' === widget.type)
-          return (<UpsellWidget key={widget.key} widget={widget} />);
+        switch (widget.type) {
+          case 'big_number':
+            return (<BigNumberWidget key={widget.key} widget={widget} onClickLink={handlePageRedirect} />);
+          case 'table':
+            return (<CouponTableWidget key={widget.key} widget={widget} />);
+          case 'upsell':
+            return (<UpsellWidget key={widget.key} widget={widget} />);
+          case 'section_title':
+            return <h2 key={widget.key} className="section-title">{widget.title_html}</h2>;
+        }
 
         return null;
       })}

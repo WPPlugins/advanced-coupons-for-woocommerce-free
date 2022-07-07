@@ -260,6 +260,28 @@ class Admin implements Model_Interface, Initializable_Interface, Activatable_Int
         update_option('acfw_bogo_deals_default_values_set', 'yes');
     }
 
+    /**
+     * Append BOGO discount to the coupon value popup on the edit order page.
+     * 
+     * @since 4.3.3
+     * @access public
+     * 
+     * @param string        $value      Discount value.
+     * @param WC_Order_Item $order_item Order item object.
+     * @return string 
+     */
+    public function append_bogo_discount_to_edit_order_coupon_value($value, $order_item)
+    {
+        if (is_admin() && isset($_GET['post']) && $order_item instanceof \WC_Order_Item_Coupon) {
+            $discount      = (float) $value;
+            $bogo_discount = (float) $order_item->get_meta(Plugin_Constants::ORDER_COUPON_BOGO_DISCOUNT);
+
+            return (string) $discount + $bogo_discount;
+        }
+
+        return $value;
+    }
+
     /*
     |--------------------------------------------------------------------------
     | AJAX Functions
@@ -404,6 +426,7 @@ class Admin implements Model_Interface, Initializable_Interface, Activatable_Int
         }
 
         add_filter('woocommerce_coupon_discount_types', array($this, 'register_bogo_coupon_type'));
+        add_action('woocommerce_order_item_get_discount', array($this, 'append_bogo_discount_to_edit_order_coupon_value'), 10, 2);
     }
 
 }

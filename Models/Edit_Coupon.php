@@ -223,7 +223,7 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
         add_submenu_page(
             $toplevel_slug,
             __('Advanced Coupons Dashboard', 'advanced-coupons-for-woocommerce-free'),
-            __('Dashboard', 'advanced-coupons-for-woocommerce-free'),
+            $this->_get_dashboard_submenu_label_with_notice_count(),
             'edit_shop_coupons',
             'acfw-dashboard',
             array(\ACFWF()->Admin_App, 'display_settings_app')
@@ -280,6 +280,26 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
         unset($submenu[$toplevel_slug][0]);
 
         do_action('acfw_register_admin_submenus', $toplevel_slug);
+    }
+
+    /**
+     * Get dashboard submenu label with notice count markup.
+     * 
+     * @since 4.3.3
+     * @access private
+     * 
+     * @return string Dashboard submenu label.
+     */
+    private function _get_dashboard_submenu_label_with_notice_count()
+    {
+        $menu_label    = __('Dashboard', 'advanced-coupons-for-woocommerce-free');
+        $notices_count = count(\ACFWF()->Notices->get_all_admin_notices());
+
+        if ( 0 >= $notices_count) {
+            return $menu_label;
+        }
+
+        return sprintf('%s <span class="update-plugins count-%s"><span class="notices-count">%s</span></span>', $menu_label, $notices_count, $notices_count);
     }
 
     /**

@@ -10,6 +10,7 @@ import moment from "moment";
 // Components
 import Logo from "../../components/Logo";
 import QuickCreate from "./QuickCreate";
+import Notices from "./Notices";
 import ReportWidgets from "./ReportWidgets";
 import ReportDangeRangePicker from "../../components/ReportDateRangePicker";
 import ReportWidgetsSkeleton from "./ReportWidgetsSkeleton";
@@ -120,6 +121,7 @@ const Dashboard = (props: IProps) => {
       </div>
       <Row gutter={16}>
         <Col className="dashboard-content" span={18}>
+          <Notices />
           <QuickCreate />
           <ReportDangeRangePicker
             periodValue={periodValue}

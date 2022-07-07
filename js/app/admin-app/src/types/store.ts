@@ -7,6 +7,7 @@ import IStoreCreditsDashboardData, {
   IStoreCreditStatus,
 } from "./storeCredits";
 import { IDashboardWidget } from "./dashboard";
+import { ISingleNotice } from "./notices";
 
 // #endregion [Imports]
 
@@ -19,6 +20,7 @@ export interface IStore {
   storeCreditsDashboard: IStoreCreditStatus[];
   storeCreditsCustomers: IStoreCreditCustomer[];
   dashboardWidgets: IDashboardWidget[];
+  adminNotices: ISingleNotice[];
 }
 
 // #endregion [Types]
