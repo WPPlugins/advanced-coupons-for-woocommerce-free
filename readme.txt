@@ -1,20 +1,20 @@
 === Advanced Coupons for WooCommerce Coupons ===
 Contributors: jkohlbach, RymeraWebCo, Rymera01
-Donate link:
-Tags: woocommerce coupons, coupons, bogo, url coupons, coupon plugin, store credit
+Tags: woocommerce coupons, bogo, store credit, url coupons, coupon rules, discounts, coupon discounts, coupon deals, bogo, woocommerce store credit, coupon urls, cart conditions, coupon role restrictions, coupon restrictions, auto apply, one-click apply, bulk coupons, virtual coupons, automation, coupon reports, coupon deals, bogo deals
 Requires at least: 5.2
 Tested up to: 6.0
-Stable tag: 4.3.3
-License: GPLv2 or later
+Stable tag: 4.3.4
+Requires PHP: 5.6
+License: GNU General Public License v2.0 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Advanced Coupons, the WooCommerce Coupon plugin that adds BOGO, url coupons, store credit, gift cards, loyalty program + more!
+WooCommerce Coupon plugin that adds new coupon discounts, BOGO, store credit, coupon rules, url coupons, gift cards, loyalty program + more!
 
 == DESCRIPTION ==
 
 Add extended smart WooCommerce coupons features with Advanced Coupons! It's the free WooCommerce coupon plugin that makes your WooCommerce coupons better.
 
-= Best WooCommerce Coupons Plugin =
+= Best WooCommerce Coupons Plugin (BOGO, store credit, url coupons + more!) =
 
 Every store owner deserves to have the best coupon features on their WooCommerce coupons - it's the key to marketing your store better!
 
@@ -66,9 +66,11 @@ And there's dozens more! You can also combine and mix and match cart conditions 
 
 ***Store Credit*** can be given to any customer on your store via Coupons->Store Credit menu and in this free version of Advanced Coupons we support multiple ways to use this:
 
-* Manually grant store credit on a per user basis via an "admin ajustment"
-* Refund orders to store credit instead of refunding via the payment gateway
-* Let customers use store credit on the front end of your store during their checkout process
+* Maintain a store credit balance per customer
+* Refund orders to store credit instead of having to refund money
+* Grant store credit manually to a customer via an "admin ajustment"
+* Let customers use store credit on the checkout
+* Customers can view their store credit balance on their My Account page
 
 Manually granting store credit is easy! Under Coupons->Store Credit you'll see a full dashboard showing the store credit in the system. Under Customers you can lookup a particular customer account and grant store credit to them with an "Admin Adjustment". This is excellent to use in customer service situations where you might want to grant some extra credit to keep customers happy.
 
@@ -80,6 +82,31 @@ We're building a smarter store credit system for WooCommerce with Advanced Coupo
 
 > <strong>ADVANCED GIFT CARDS</strong><br />
 > Sell WooCommerce gift cards as products wit the Advanced Gift Cards plugin. Customers redeem gift cards for store credit, a feature of this free plugin.<br /><br />Click here to view the features and purchase the <a href="https://advancedcouponsplugin.com/?utm_source=wprepo&utm_medium=link&utm_campaign=agc" rel="friend">Advanced Gift Cards</a> plugin.
+
+= Coupon Rules/Cart Conditions for Coupons =
+
+Have you ever wanted to apply rules to your coupons? That's where Cart Conditions come in. Cart Conditions are like giving coupons rules to follow before it will let your customers apply them.
+
+You can test for all sorts of coupon rules with Cart Conditions:
+
+* Product Category Exists In Cart
+* Customer Logged In Status
+* Allowed & Disallowed Customer User Roles
+* Cart Quantity
+* Cart Subtotal Amount
+* Product Quantity In Cart
+* Custom Taxonomy Exists In Cart
+* Within Hours After Customer Registered
+* Within Hours After Customer Last Order
+* Custom User Meta
+* Custom Cart Item Meta
+* Total Customer Spend
+* Has Ordered Products Before
+* Shipping Zone And Region
+
+And the great thing is that you can chain coupon rules together to create complex Cart Conditions groups.
+
+Advanced Coupons has the most powerful coupon rules engine for WooCommerce.
 
 = WooCommerce URL Coupons (Easily Apply WooCommerce Coupons With A Link) =
 
@@ -192,13 +219,13 @@ Advanced Coupons lets you create lots of new and interesting WooCommerce deals. 
 * WooCommerce BOGO coupons
 * Add Products on apply
 * Cart conditions (advance coupon rules)
-* Store credits
+* WooCommerce Store Credits
 * Schedule WooCommerce coupons
 * Auto apply WooCommerce coupons
 * URL coupons
 * Shipping coupons
 * Run a loyalty program
-* Gift cards (coming soon!)
+* Sell WooCommerce gift cards
 
 = What Cart Conditions or Coupon Rules can I add to my WooCommerce coupons? =
 
@@ -273,9 +300,19 @@ You can also explore our other compatible extensions as well:
 
 == Screenshots ==
 
-1. BOGO deals are the best WooCommerce Coupons
-2. WooCommerce coupon roles
-3. Settings
+1. Advanced Coupons Dashboard Statistics
+2. New BOGO deal coupon type
+3. Coupon role restrictions
+4. URL Coupons
+5. Advanced Coupons Settings
+6. Store Credits dashboard
+7. Store Credits My Account area
+8. Coupon categories
+9. Cart Conditions (Coupon Rules)
+10. Custom Non-qualifying Messages
+11. Advanced scheduling
+12. Exclude coupons from working with each other
+13. Exclude specific customers from using coupons
 
 == Notes ==
 
@@ -289,6 +326,9 @@ Thanks,
 Josh Kohlbach (CEO of Rymera Web Co)
 
 == Changelog ==
+
+= 4.3.4 =
+* Bug Fix: Error on Order Details and Payment Section in Checkout Page when using Auto Apply Coupon
 
 = 4.3.3 =
 * Improvement: Dashboard: Notices section

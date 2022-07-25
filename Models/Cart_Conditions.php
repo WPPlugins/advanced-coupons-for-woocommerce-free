@@ -584,18 +584,31 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface
      * Display cart condition notice.
      *
      * @since 1.0
+     * @since 4.3.4 Display notice via wc_add_notice. Don't run when loading checkout page (non-ajax). Display notice on checkout via fragments ajax. Make notice type value filterable.
      * @access public
      *
      * @param Advanced_Coupon $coupon Coupon object.
      */
     public function display_cart_condition_notice($coupon)
     {
-        if ($coupon->get_advanced_prop('cart_condition_display_notice_auto_apply') !== 'yes' || in_array($coupon->get_code(), $this->_notice_display)) {
+        if (
+            $coupon->get_advanced_prop('cart_condition_display_notice_auto_apply') !== 'yes' 
+            || in_array($coupon->get_code(), $this->_notice_display)
+            || (!is_cart() && !is_checkout()) // only display notice on either cart or checkout pages
+            || (is_checkout() && !isset($_GET['wc-ajax'])) // only display notice on checkout when it's loaded via AJAX
+        ) {
             return;
         }
 
+        // get notice message
         $message = $this->_get_cart_condition_notice($coupon);
-        wc_print_notice($message, 'error');
+
+        // default notice type is 'error' but allow the type to be filtered.
+        $notice_type = apply_filters('acfw_cart_condition_notice_type', 'error');
+
+        // display notice.
+        wc_add_notice($message, $notice_type, array('acfw-cart-conditions' => $coupon->get_code()));
+
         $this->_notice_display[] = $coupon->get_code();
     }
 
