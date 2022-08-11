@@ -721,6 +721,8 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
             'specific-products' => __('Specific Product/s', 'advanced-coupons-for-woocommerce-free'),
         ), true);
 
+        $classnames = apply_filters('acfw_edit_bogo_panel_classnames', array(), $bogo_deals);
+
         include $this->_constants->VIEWS_ROOT_PATH() . 'coupons' . DIRECTORY_SEPARATOR . 'view-bogo-deals-data-panel.php';
     }
 

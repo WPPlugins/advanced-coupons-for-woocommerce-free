@@ -64,11 +64,7 @@ export function toggle_block_data_type(e: JQuery.Event) {
       break;
 
     case "product-categories":
-      markup = product_categories_template(
-        block_data ?? [],
-        block_data_type,
-        isDeal
-      );
+      markup = product_categories_template(block_data ?? [], isDeal);
       isPremium = true;
       break;
 
@@ -80,7 +76,7 @@ export function toggle_block_data_type(e: JQuery.Event) {
     case "specific-products":
     default:
       markup = specific_products_template(
-        block_data ?? [],
+        block_data ?? {},
         block_data_type,
         isDeal
       );

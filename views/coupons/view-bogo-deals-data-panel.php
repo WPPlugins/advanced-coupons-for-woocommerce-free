@@ -1,9 +1,11 @@
 <?php if (!defined('ABSPATH')) {
     exit;
 }
-// Exit if accessed directly ?>
+// Exit if accessed directly
 
-<div id="<?php echo esc_attr($panel_id); ?>" data-bogo_deals="<?php echo esc_attr(json_encode($bogo_deals)); ?>" style="display:none;">
+do_action('acfw_before_display_edit_bogo_panel', $bogo_deals); ?>
+
+<div id="<?php echo esc_attr($panel_id); ?>" class="<?php echo esc_attr(implode(' ', $classnames)); ?>" data-bogo_deals="<?php echo esc_attr(json_encode($bogo_deals)); ?>" style="display:none;">
     <div class="acfw-help-link" data-module="bogo-deals"></div>
     <div class="bogo-info">
         <h3><?php _e('Buy X Get X (BOGO) Deal', 'advanced-coupons-for-woocommerce-free');?></h3>
@@ -121,3 +123,5 @@ jQuery(document).ready(function($) {
     } );
 });
 </script>
+
+<?php do_action('acfw_after_display_edit_bogo_panel', $bogo_deals); ?>

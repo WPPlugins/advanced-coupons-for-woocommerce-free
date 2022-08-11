@@ -270,12 +270,13 @@
 
         }
 
-        .combined-products-form {
+        .combined-objects-form {
             margin-top: 10px;
 
-            td.products-list {
+            td.objects-list {
                 width: 60%;
 
+                .wc-product-search,
                 .select2-container {
                     width: 100% !important;
                 }

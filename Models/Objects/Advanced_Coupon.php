@@ -590,7 +590,7 @@ class Advanced_Coupon extends \WC_Coupon
      */
     public function get_formatted_bogo_deals_edit()
     {
-        $bogo_deals = $this->get_advanced_prop_edit('bogo_deals');
+        $bogo_deals = apply_filters('acfw_before_format_bogo_deals_edit', $this->get_advanced_prop_edit('bogo_deals'));
 
         if (!is_array($bogo_deals) || !isset($bogo_deals['deals'])) {
             return array();

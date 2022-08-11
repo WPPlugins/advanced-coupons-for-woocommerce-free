@@ -3,7 +3,7 @@ Contributors: jkohlbach, RymeraWebCo, Rymera01
 Tags: woocommerce coupons, bogo, store credit, url coupons, coupon rules, discounts, coupon discounts, coupon deals, bogo, woocommerce store credit, coupon urls, cart conditions, coupon role restrictions, coupon restrictions, auto apply, one-click apply, bulk coupons, virtual coupons, automation, coupon reports, coupon deals, bogo deals
 Requires at least: 5.2
 Tested up to: 6.0
-Stable tag: 4.3.4
+Stable tag: 4.4
 Requires PHP: 5.6
 License: GNU General Public License v2.0 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -326,6 +326,9 @@ Thanks,
 Josh Kohlbach (CEO of Rymera Web Co)
 
 == Changelog ==
+
+= 4.4 =
+* Improvement: BOGO: Change Product Categories UI to allow multiple categories in one row and only have one row allowed
 
 = 4.3.4 =
 * Bug Fix: Error on Order Details and Payment Section in Checkout Page when using Auto Apply Coupon

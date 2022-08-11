@@ -35,19 +35,20 @@ export default function combination_products_template(
 
   const markup = `
       <p class="instructions">${instructions}</p>
-      <table class="acfw-styled-table combined-products-form" 
+      <table class="acfw-styled-table combined-objects-form" 
           data-combined="${esc_attr(JSON.stringify(data))}"
-          data-isdeals="${is_deals}">
+          data-isdeals="${is_deals}"
+          data-type="product">
           <thead>
               <tr>
-                  <th class="products-list">${productsLabel}</th>
+                  <th class="objects-list">${productsLabel}</th>
                   <th class="quantity">${quantityLabel}</th>
                   ${priceTh}
               </tr>
           </thead>
           <tbody>
               <tr>
-                  <td class="products-list object">
+                  <td class="objects-list object">
                       <select class="combined-products-list wc-product-search"
                       data-placeholder="${type_to_search}"
                       data-action="acfw_search_products"

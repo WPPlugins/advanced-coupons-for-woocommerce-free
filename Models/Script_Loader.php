@@ -312,6 +312,7 @@ class Script_Loader implements Model_Interface
                         'trigger_quantity'    => __('Trigger Quantity', 'advanced-coupons-for-woocommerce-free'),
                         'product'             => __('Product', 'advanced-coupons-for-woocommerce-free'),
                         'products'            => __('Products', 'advanced-coupons-for-woocommerce-free'),
+                        'categories'          => __('Product Categories', 'advanced-coupons-for-woocommerce-free'),
                         'product_cat'         => __('Product Category', 'advanced-coupons-for-woocommerce-free'),
                         'price_discount'      => __('Price/Discount', 'advanced-coupons-for-woocommerce-free'),
                         'discount_type'       => __('Discount Type', 'advanced-coupons-for-woocommerce-free'),

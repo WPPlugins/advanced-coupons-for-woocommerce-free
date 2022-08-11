@@ -572,20 +572,6 @@ class Frontend implements Model_Interface
      */
 
     /**
-     * Get BOGO Deal object for coupon.
-     *
-     * @since 1.4
-     * @access private
-     *
-     * @param Advanced_Coupon $coupon Coupon object.
-     * @return Abstract_BOGO_Deal BOGO Deal object.
-     */
-    private function _get_bogo_deal_object(Advanced_Coupon $coupon)
-    {
-        return new Advanced($coupon);
-    }
-
-    /**
      * Only show notice when a new coupon is being applied or when loading the cart or checkout fragments refresh.
      *
      * @since 1.4

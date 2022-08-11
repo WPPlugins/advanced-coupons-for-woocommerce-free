@@ -7,7 +7,7 @@ import {
 import {
   save_bogo_deals,
   clear_bogo_deals,
-  update_combined_products_list,
+  update_combined_objects_list,
   update_any_products_trigger_data,
   update_any_products_apply_data,
   save_on_coupon_publish,
@@ -74,8 +74,8 @@ export default function bogo_deals_module_events(): void {
   );
   $(module_block).on(
     "change acfw_fetch_data",
-    ".combined-products-form select,.combined-products-form input",
-    update_combined_products_list
+    ".combined-objects-form select,.combined-objects-form input",
+    update_combined_objects_list
   );
   $(module_block).on(
     "change acfw_fetch_data",

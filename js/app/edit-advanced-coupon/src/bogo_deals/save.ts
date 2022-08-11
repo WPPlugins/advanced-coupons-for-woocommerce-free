@@ -196,14 +196,8 @@ function get_data(rows: NodeList, type: string): any {
       break;
 
     case "combination-products":
-      data = $(rows).closest("table.combined-products-form").data("combined");
-      break;
-
     case "product-categories":
-      rows.forEach((row: HTMLElement) => {
-        temp = jQuery(row).data("category");
-        if (temp) data.push(temp);
-      });
+      data = $(rows).closest("table.combined-objects-form").data("combined");
       break;
 
     case "specific-products":
@@ -275,18 +269,23 @@ export function clear_bogo_deals() {
 }
 
 /**
- * Update combined products list.
+ * Update combined objects list.
  *
- * @since 1.1.0
+ * @since 1.1
+ * @since 3.4 renamed function to from "combined_products" to "combined_objects" so it's not just related to products only.
  */
-export function update_combined_products_list() {
-  const $table: JQuery = $(this).closest("table.combined-products-form"),
+export function update_combined_objects_list() {
+  const $table: JQuery = $(this).closest("table.combined-objects-form"),
     current_data: any = $table.data("combined"),
     $options: JQuery = $table.find(".wc-product-search option:selected"),
     quantity: number = parseInt(
       $table.find("input.condition-quantity").val() + ""
     ),
-    conditions: any = { products: [], quantity: quantity },
+    dataType: string = $table.data("type").toString(),
+    conditions: any =
+      "category" === dataType
+        ? { categories: [], quantity: quantity }
+        : { products: [], quantity: quantity },
     is_deals: string = $table.data("isdeals");
 
   if (is_deals) {
@@ -308,7 +307,16 @@ export function update_combined_products_list() {
 
   for (x = 0; x < $options.length; x++) {
     $temp = $($options[x]);
-    conditions.products.push({ product_id: $temp.val(), label: $temp.text() });
+    if ("category" === dataType)
+      conditions.categories.push({
+        category_id: $temp.val(),
+        label: $temp.text(),
+      });
+    else
+      conditions.products.push({
+        product_id: $temp.val(),
+        label: $temp.text(),
+      });
   }
 
   $table.data("combined", conditions);
