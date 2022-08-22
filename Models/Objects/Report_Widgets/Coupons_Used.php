@@ -54,12 +54,14 @@ class Coupons_Used extends Abstract_Report_Widget
 
         $start_period = $this->report_period->start_period->format('Y-m-d H:i:s');
         $end_period   = $this->report_period->end_period->format('Y-m-d H:i:s');
+        $statuses     = implode("','wc-", array_map('esc_sql', wc_get_is_paid_statuses()));
 
         $query = "SELECT DISTINCT COUNT(oi.order_item_id) FROM {$wpdb->prefix}woocommerce_order_items AS oi
             INNER JOIN {$wpdb->posts} AS o ON (o.ID = oi.order_id)
             INNER JOIN {$wpdb->postmeta} AS om1 ON (om1.post_id = o.ID AND om1.meta_key = '_paid_date')
             WHERE oi.order_item_type = 'coupon'
                 AND CONVERT(om1.meta_value, DATETIME) BETWEEN '{$start_period}' AND '{$end_period}'
+                AND o.post_status IN ('wc-{$statuses}')
         ";
 
         $this->raw_data = intval($wpdb->get_var($query));

@@ -205,7 +205,7 @@ class API_Settings implements Model_Interface
                 ),
                 array(
                     'methods'             => \WP_REST_Server::READABLE,
-                    'permission_callback' => array($this, 'check_if_valid_request'),
+                    'permission_callback' => array($this->_helper_functions, 'check_if_valid_api_request'),
                     'callback'            => array($this, 'get_setting_option'),
                 ),
                 array(
@@ -245,7 +245,7 @@ class API_Settings implements Model_Interface
             return new \WP_Error('rest_forbidden_context', __('Sorry, you are not allowed to edit settings options.', 'advanced-coupons-for-woocommerce-free'), array('status' => \rest_authorization_required_code()));
         }
 
-        return apply_filters('acfw_get_settings_admin_permissions_check', $this->check_if_valid_request($request));
+        return apply_filters('acfw_get_settings_admin_permissions_check', $this->_helper_functions->check_if_valid_api_request($request));
     }
 
     /**
@@ -263,7 +263,7 @@ class API_Settings implements Model_Interface
             return new \WP_Error('rest_forbidden_context', __('Sorry, you are not allowed to edit settings options.', 'advanced-coupons-for-woocommerce-free'), array('status' => \rest_authorization_required_code()));
         }
 
-        return apply_filters('acfw_get_settings_admin_permissions_check', $this->check_if_valid_request($request));
+        return apply_filters('acfw_get_settings_admin_permissions_check', $this->_helper_functions->check_if_valid_api_request($request));
     }
 
     /*
@@ -507,6 +507,8 @@ class API_Settings implements Model_Interface
      * Check if REST API request is valid.
      * 1.) Does the request came from the same site (not external site or any external requests)
      * 2.) Does the nonce provided is valid (CSRF protection)
+     * 
+     * @deprecated 4.4.1
      *
      * @since 1.2
      * @access public
@@ -516,22 +518,8 @@ class API_Settings implements Model_Interface
      */
     public function check_if_valid_request($request)
     {
-        $headers = $request->get_headers();
-
-        if (isset($headers['x_wp_nonce']) || apply_filters('acfwf_restrict_api_access_to_site_only', false, $headers, $request)) {
-
-            if (
-                !is_array($headers) || !isset($headers['referer']) || // Make sure headers are set and necessary data are present
-                strpos($headers['referer'][0], \home_url()) !== 0 || // We only allow requests originating from our own site
-                !\wp_verify_nonce($headers['x_wp_nonce'][0], 'wp_rest') // We verify the REST API nonce
-            ) {
-                return new \WP_Error('rest_forbidden_context', __('Sorry, you are not allowed to access this api endpoint', 'advanced-coupons-for-woocommerce-free'), array('status' => \rest_authorization_required_code()));
-            }
-
-        }
-
-        return true;
-
+        wc_deprecated_function('ACFWF\Models\REST_API\API_Settings::' . __FUNCTION__, '4.4.1', 'ACFWF\Helpers\Helper_Functions::check_if_valid_api_request');
+        return $this->_helper_functions->check_if_valid_api_request($request);
     }
 
     /**

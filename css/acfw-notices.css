@@ -4,9 +4,18 @@
     padding: 1px 12px;
     background: #fff;
     border: 1px solid #ccd0d4;
-    border-left-color: #46b450;
+    border-left-color: #72aee6;
     border-left-width: 4px;
     box-shadow: 0 1px 1px rgba(0,0,0,.04);
+}
+.acfw-admin-notice.notice-success {
+    border-left-color: #46b450;
+}
+.acfw-admin-notice.notice-warning {
+    border-left-color: #dba617;
+}
+.acfw-admin-notice.notice-error {
+    border-left-color: #d63638;
 }
 .acfw-admin-notice p {
     max-width: 1000px;

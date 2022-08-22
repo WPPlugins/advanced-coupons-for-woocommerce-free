@@ -317,7 +317,7 @@ class API_Reports implements Model_Interface
                 new Discounted_Order_Revenue($report_period),
                 new Top_Coupons($report_period),
                 new Recent_Coupons($report_period),
-                new Section_Title('coupon_activity', __('Store Credits Activity', 'advanced-coupons-for-woocommerce-free')),
+                new Section_Title('store_credits_activity', __('Store Credits Activity', 'advanced-coupons-for-woocommerce-free'), Plugin_Constants::STORE_CREDITS_MODULE),
                 new Store_Credits_Added($report_period),
                 new Store_Credits_Used($report_period),
             ), 
@@ -332,7 +332,7 @@ class API_Reports implements Model_Interface
         foreach ($report_widgets as $widget) {
             if ($widget instanceof Abstract_Report_Widget && $widget->is_valid()) {
                 $data[] = $widget->get_api_response();
-            } elseif ($widget instanceof Section_Title) {
+            } elseif ($widget instanceof Section_Title && $widget->is_valid()) {
                 $data[] = $widget->get_data();
             }
         };
@@ -397,6 +397,7 @@ class API_Reports implements Model_Interface
      * Get status of a given premium plugin.
      * 
      * @since 4.3
+     * @since 4.4.1 Add explicit software key values for each premium plugin.
      * @access private
      * 
      * @param string $plugin_key      Plugin key.
@@ -409,14 +410,17 @@ class API_Reports implements Model_Interface
             case Plugin_Constants::PREMIUM_PLUGIN:
                 $activation_email = get_site_option(\ACFWP()->Plugin_Constants->OPTION_ACTIVATION_EMAIL);
                 $license_key      = get_site_option(\ACFWP()->Plugin_Constants->OPTION_LICENSE_KEY);
+                $software_key     = 'ACFW';
                 break;
             case Plugin_Constants::LOYALTY_PLUGIN:
                 $activation_email = get_site_option(\LPFW()->Plugin_Constants->OPTION_ACTIVATION_EMAIL);
                 $license_key      = get_site_option(\LPFW()->Plugin_Constants->OPTION_LICENSE_KEY);
+                $software_key     = 'LPFW';
                 break;
             case Plugin_Constants::GIFT_CARDS_PLUGIN:
                 $activation_email = get_site_option(\AGCFW()->Plugin_Constants->OPTION_ACTIVATION_EMAIL);
                 $license_key      = get_site_option(\AGCFW()->Plugin_Constants->OPTION_LICENSE_KEY);
+                $software_key     = 'AGC';
                 break;
         }
 
@@ -426,7 +430,7 @@ class API_Reports implements Model_Interface
         }
 
         // request license data from SLMW server.
-        $result = $this->_dashboard_request_license_data($plugin_key, $activation_email, $license_key);
+        $result = $this->_dashboard_request_license_data($software_key, $activation_email, $license_key);
 
         // handle failed response.
         if ('fail' === $result['status']) {
@@ -446,19 +450,21 @@ class API_Reports implements Model_Interface
      * Request data for a given activation email and license key from the SLMW server.
      * 
      * @since 4.3
+     * @since 4.4.1 Rename $key property as $software_key so it's more readable.
      * @access private
      * 
-     * @param string $key              Plugin key
+     * @param string $software_key     Plugin software key
      * @param string $activation_email Activation email
      * @param string $license_key      License key
      * @return array Response data.
      */
-    private function _dashboard_request_license_data($key, $activation_email, $license_key)
+    private function _dashboard_request_license_data($software_key, $activation_email, $license_key)
     {
         $activation_url = add_query_arg( array(
             'activation_email' => urlencode( $activation_email ),
             'license_key'      => $license_key,
             'site_url'         => home_url(),
+            'software_key'     => $software_key,
             'multisite'        => is_multisite() ? 1 : 0
         ) , apply_filters( 'acfw_license_activation_url' , Plugin_Constants::LICENSE_ACTIVATION_URL ) );
 

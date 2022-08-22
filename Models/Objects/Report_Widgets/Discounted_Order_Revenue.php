@@ -55,6 +55,7 @@ class Discounted_Order_Revenue extends Abstract_Report_Widget
 
         $start_period = $this->report_period->start_period->format('Y-m-d H:i:s');
         $end_period   = $this->report_period->end_period->format('Y-m-d H:i:s');
+        $statuses     = implode("','wc-", array_map( 'esc_sql', wc_get_is_paid_statuses() ));
 
         $query = "SELECT DISTINCT o.ID, om1.meta_value AS order_total, om2.meta_value AS order_currency FROM {$wpdb->posts} AS o
             INNER JOIN {$wpdb->prefix}woocommerce_order_items AS oi ON (o.ID = oi.order_id AND oi.order_item_type = 'coupon')
@@ -63,13 +64,18 @@ class Discounted_Order_Revenue extends Abstract_Report_Widget
             INNER JOIN {$wpdb->postmeta} AS om3 ON (om3.post_id = o.ID AND om3.meta_key = '_paid_date')
             WHERE o.post_type = 'shop_order'
                 AND CONVERT(om3.meta_value, DATETIME) BETWEEN '{$start_period}' AND '{$end_period}'
+                AND o.post_status IN ('wc-{$statuses}')
         ";
 
-        $results = $wpdb->get_results($query, ARRAY_A);
+        $results        = $wpdb->get_results($query, ARRAY_A);
+        $this->raw_data = \wc_remove_number_precision(
+            array_reduce($results, function($c, $r) {
+                $settings = array('user_currency' => $r['order_currency']);
+                $total    = apply_filters('acfw_filter_amount', floatval($r['order_total']), true, $settings);
 
-        $this->raw_data = array_reduce($results, function($c, $r) {
-            return $c + floatval($r['order_total']); // TODO: convert amount based on currency.
-        }, 0.0);
+                return $c + \wc_add_number_precision($total);
+            }, 0)
+        );
     }
 
     /*

@@ -3,7 +3,7 @@ Contributors: jkohlbach, RymeraWebCo, Rymera01
 Tags: woocommerce coupons, bogo, store credit, url coupons, coupon rules, discounts, coupon discounts, coupon deals, bogo, woocommerce store credit, coupon urls, cart conditions, coupon role restrictions, coupon restrictions, auto apply, one-click apply, bulk coupons, virtual coupons, automation, coupon reports, coupon deals, bogo deals
 Requires at least: 5.2
 Tested up to: 6.0
-Stable tag: 4.4
+Stable tag: 4.4.1
 Requires PHP: 5.6
 License: GNU General Public License v2.0 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -326,6 +326,13 @@ Thanks,
 Josh Kohlbach (CEO of Rymera Web Co)
 
 == Changelog ==
+
+= 4.4.1 =
+* Bug Fix: Dashboard: Hide Store Credit section header from the dashboard when the module is disabled
+* Bug Fix: Dashboard: The discount calculation should calculate values back to the original currency for Multicurrency
+* Bug Fix: The admin notices should have correct CSS color
+* Bug Fix: WPML: settings page won't load when the language URL format is set to "Different languages in directories"
+* Bug Fix: Dashboard: The license status was not updated after the licenses were updated due to cache
 
 = 4.4 =
 * Improvement: BOGO: Change Product Categories UI to allow multiple categories in one row and only have one row allowed

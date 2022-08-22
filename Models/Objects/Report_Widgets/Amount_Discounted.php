@@ -53,22 +53,33 @@ class Amount_Discounted extends Abstract_Report_Widget
     {
         global $wpdb;
 
-        $start_period = $this->report_period->start_period->format('Y-m-d H:i:s');
-        $end_period   = $this->report_period->end_period->format('Y-m-d H:i:s');
+        $start_period  = $this->report_period->start_period->format('Y-m-d H:i:s');
+        $end_period    = $this->report_period->end_period->format('Y-m-d H:i:s');
+        $site_currency = get_option('woocommerce_currency');
+        $statuses      = implode("','wc-", array_map( 'esc_sql', wc_get_is_paid_statuses() ));
 
-        $query = "SELECT DISTINCT SUM(CONVERT(d.meta_value, DECIMAL(19,2))) AS discount_total, SUM(CONVERT(tax.meta_value, DECIMAL(19, 2))) AS discount_tax_total
+        $query = "SELECT DISTINCT CONVERT(d.meta_value, DECIMAL(19,2)) AS discount_total, CONVERT(tax.meta_value, DECIMAL(19, 2)) AS discount_tax_total, om1.meta_value AS order_currency
             FROM {$wpdb->prefix}woocommerce_order_items AS oi
             INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta AS d ON (oi.order_item_id = d.order_item_id AND d.meta_key = 'discount_amount')
             INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta AS tax ON (oi.order_item_id = tax.order_item_id AND tax.meta_key = 'discount_amount_tax')
             INNER JOIN {$wpdb->posts} AS o ON (o.ID = oi.order_id)
             INNER JOIN {$wpdb->postmeta} AS om ON (om.post_id = o.ID AND om.meta_key = '_paid_date')
+            INNER JOIN {$wpdb->postmeta} AS om1 ON (om1.post_id = o.ID AND om1.meta_key = '_order_currency')
             WHERE oi.order_item_type = 'coupon'
                 AND CONVERT(om.meta_value, DATETIME) BETWEEN '{$start_period}' AND '{$end_period}'
+                AND o.post_status IN ('wc-{$statuses}')
         ";
 
-        $totals = $wpdb->get_row($query, ARRAY_A);
+        $results        = $wpdb->get_results($query, ARRAY_A);
+        $this->raw_data = \wc_remove_number_precision(
+            array_reduce($results, function($c, $r) {
+                $settings = array('user_currency' => $r['order_currency']);
+                $total    = apply_filters('acfw_filter_amount', floatval($r['discount_total']), true, $settings);
+                $tax      = apply_filters('acfw_filter_amount', floatval($r['discount_tax_total']), true, $settings);
 
-        $this->raw_data = array_sum($totals);
+                return $c + \wc_add_number_precision($total) + \wc_add_number_precision($tax);
+            }, 0)
+        );
     }
 
     /*

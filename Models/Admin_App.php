@@ -698,7 +698,7 @@ class Admin_App implements Model_Interface, Initializable_Interface, Deactivatab
             delete_site_transient(Plugin_Constants::PREMIUM_LICENSE_STATUS_CACHE);
         };
 
-        add_action('update_option_acfwp_license_activated', $delete_cache);
+        add_action('update_option_acfw_license_activated', $delete_cache);
         add_action('update_option_lpfw_license_activated', $delete_cache);
         add_action('update_option_agcfw_license_activated', $delete_cache);
     }
