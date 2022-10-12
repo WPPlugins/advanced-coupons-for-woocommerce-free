@@ -95,6 +95,10 @@ class ACFW_Settings extends \WC_Settings_Page
             $sections['acfw_setting_bogo_deals_section'] = __('BOGO Deals', 'advanced-coupons-for-woocommerce-free');
         }
 
+        if ($this->_helper_functions->is_module(Plugin_Constants::SCHEDULER_MODULE)) {
+            $sections['acfw_setting_scheduler_section'] = __('Scheduler', 'advanced-coupons-for-woocommerce-free');
+        }
+
         if ($this->_helper_functions->is_module(Plugin_Constants::ROLE_RESTRICT_MODULE)) {
             $sections['acfw_setting_role_restrictions_section'] = __('Role Restrictions', 'advanced-coupons-for-woocommerce-free');
         }
@@ -177,6 +181,11 @@ class ACFW_Settings extends \WC_Settings_Page
 
             case 'acfw_setting_general_section':
                 $settings = apply_filters('acfw_setting_general_options', $this->_get_general_section_options());
+                break;
+
+            case 'acfw_setting_scheduler_section':
+                $module   = Plugin_Constants::SCHEDULER_MODULE;
+                $settings = apply_filters('acfw_setting_scheduler_options', $this->_get_scheduler_section_options());
                 break;
 
             case 'acfw_setting_url_coupons_section':
@@ -265,6 +274,14 @@ class ACFW_Settings extends \WC_Settings_Page
                 'type'    => 'checkbox',
                 'desc'    => __('Adds a store credit account to your customer’s profile that you can credit for them to use toward purchases. Store credits can be used during checkout towards payment.', 'advanced-coupons-for-woocommerce-free'),
                 'id'      => Plugin_Constants::STORE_CREDITS_MODULE,
+                'default' => 'yes',
+            ),
+
+            array(
+                'title'   => __('Scheduler', 'advanced-coupons-for-woocommerce-free'),
+                'type'    => 'checkbox',
+                'desc'    => __('Schedule exact start and end dates/times for your coupons. Choose specific days/times your coupon is valid (premium).', 'advanced-coupons-for-woocommerce-free'),
+                'id'      => Plugin_Constants::SCHEDULER_MODULE,
                 'default' => 'yes',
             ),
 
@@ -404,6 +421,50 @@ class ACFW_Settings extends \WC_Settings_Page
                 'id'   => 'acfw_general_sectionend',
             ),
 
+        );
+    }
+
+    /**
+     * Get scheduler section options.
+     *
+     * @since 4.5
+     * @access private
+     *
+     * @return array
+     */
+    private function _get_scheduler_section_options()
+    {
+        return array(
+
+            array(
+                'title' => __('Scheduler', 'advanced-coupons-for-woocommerce'),
+                'type'  => 'title',
+                'desc'  => '',
+                'id'    => 'acfw_scheduler_main_title',
+            ),
+
+            array(
+                'title'       => __('Schedule Start Error Message (global)', 'advanced-coupons-for-woocommerce'),
+                'type'        => 'textarea',
+                'desc'        => __("Optional. Message that will be displayed when the coupon being applied hasnt started yet. Leave blank to use the default message.", 'advanced-coupons-for-woocommerce'),
+                'id'          => Plugin_Constants::SCHEDULER_START_ERROR_MESSAGE,
+                'css'         => 'width: 500px; display: block;',
+                'placeholder' => __("This coupon has not started yet.", 'advanced-coupons-for-woocommerce'),
+            ),
+
+            array(
+                'title'       => __('Schedule Expire Error Message (global)', 'advanced-coupons-for-woocommerce'),
+                'type'        => 'textarea',
+                'desc'        => __("Optional. Message that will be displayed when the coupon being applied has already expired. Leave blank to use the default message.", 'advanced-coupons-for-woocommerce'),
+                'id'          => Plugin_Constants::SCHEDULER_EXPIRE_ERROR_MESSAGE,
+                'css'         => 'width: 500px; display: block;',
+                'placeholder' => __("This coupon has expired.", 'advanced-coupons-for-woocommerce'),
+            ),
+
+            array(
+                'type' => 'sectionend',
+                'id'   => 'acfw_scheduler_sectionend',
+            ),
         );
     }
 

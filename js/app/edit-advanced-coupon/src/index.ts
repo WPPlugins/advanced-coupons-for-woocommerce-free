@@ -2,6 +2,7 @@ import cart_conditions_module_events from "./cart_conditions/index";
 import bogo_deals_module_events from "./bogo_deals/index";
 import toggle_fields_events from "./toggle_fields";
 import url_coupon_events from "./url_coupons";
+import edit_link_scheduler_fields from "./scheduler";
 import upsell_events from "./upsell";
 import helpLinkRegisterEvents, { generateHelpLinks } from "./help_modal/index";
 
@@ -20,6 +21,9 @@ jQuery(document).ready(($: any) => {
     bogo_deals_module_events();
 
   if (modules.indexOf("acfw_url_coupons_module") > -1) url_coupon_events();
+
+  if (modules.indexOf("acfw_scheduler_module") > -1)
+    edit_link_scheduler_fields();
 
   if (upsell) upsell_events();
 

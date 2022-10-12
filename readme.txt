@@ -1,9 +1,9 @@
 === Advanced Coupons for WooCommerce Coupons ===
-Contributors: jkohlbach, RymeraWebCo, Rymera01
+Contributors: jkohlbach, RymeraWebCo, Rymera01, smub
 Tags: woocommerce coupons, bogo, store credit, url coupons, coupon rules, discounts, coupon discounts, coupon deals, bogo, woocommerce store credit, coupon urls, cart conditions, coupon role restrictions, coupon restrictions, auto apply, one-click apply, bulk coupons, virtual coupons, automation, coupon reports, coupon deals, bogo deals
 Requires at least: 5.2
 Tested up to: 6.0
-Stable tag: 4.4.1
+Stable tag: 4.5
 Requires PHP: 5.6
 License: GNU General Public License v2.0 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -326,6 +326,10 @@ Thanks,
 Josh Kohlbach (CEO of Rymera Web Co)
 
 == Changelog ==
+
+= 4.5 =
+* Feature: Move the current scheduler premium feature to the free plugin
+* Improvement: Add upsell for the new day/time schedule section
 
 = 4.4.1 =
 * Bug Fix: Dashboard: Hide Store Credit section header from the dashboard when the module is disabled

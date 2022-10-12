@@ -132,10 +132,17 @@ class Script_Loader implements Model_Interface
                 'media' => 'all',
             ),
 
+            'flatpickr'                 => array(
+                'src'   => $this->_constants->JS_ROOT_URL() . 'lib/flatpickr/flatpickr.min.css',
+                'deps'  => array(),
+                'ver'   => Plugin_Constants::VERSION,
+                'media' => 'all',
+            ),
+
             // edit advanced coupon CSS
             'acfw-edit-advanced-coupon' => array(
                 'src'   => $this->_constants->JS_ROOT_URL() . 'app/edit-advanced-coupon/dist/edit-advanced-coupon.css',
-                'deps'  => array('jquery-ui-style', 'vex', 'vex-theme-plain'),
+                'deps'  => array('jquery-ui-style', 'vex', 'vex-theme-plain', 'flatpickr'),
                 'ver'   => Plugin_Constants::VERSION,
                 'media' => 'all',
             ),
@@ -168,6 +175,14 @@ class Script_Loader implements Model_Interface
                 'footer' => true,
             ),
 
+            // flatpickr js
+            'flatpickr'                 => array(
+                'src'    => $this->_constants->JS_ROOT_URL() . 'lib/flatpickr/flatpickr.min.js',
+                'deps'   => array('jquery'),
+                'ver'    => Plugin_Constants::VERSION,
+                'footer' => true,
+            ),
+
             'acfw-clipboard' => array(
                 'src'    => $this->_constants->JS_ROOT_URL() . 'lib/clipboard.min.js',
                 'deps'   => array('jquery'),
@@ -178,7 +193,7 @@ class Script_Loader implements Model_Interface
             // edit advanced coupon JS
             'acfw-edit-advanced-coupon' => array(
                 'src'    => $this->_constants->JS_ROOT_URL() . 'app/edit-advanced-coupon/dist/edit-advanced-coupon.js',
-                'deps'   => array('jquery-ui-core', 'jquery-ui-datepicker', 'vex', 'acfw-clipboard'),
+                'deps'   => array('jquery-ui-core', 'jquery-ui-datepicker', 'vex', 'acfw-clipboard', 'flatpickr'),
                 'ver'    => Plugin_Constants::VERSION,
                 'footer' => true,
             ),
@@ -287,6 +302,7 @@ class Script_Loader implements Model_Interface
                     'add_new_and_rule'                => __("Add a New 'AND' Rule", 'advanced-coupons-for-woocommerce-free'),
                     'each_product_same_product_error' => __("Any products trigger type based on each product's quantity can only work with <em>Same Products</em> apply type.", 'advanced-coupons-for-woocommerce-free'),
                     'copied_label'                    => __('Copied', 'advanced-coupons-for-woocommerce-free'),
+                    'invalid_scheduler_time'          => __('<strong>Scheduler:</strong> Please enter a valid date and time range.', 'advanced-coupons-for-woocommerce-free'),
                     'product_table_buttons'           => array(
                         'add'    => __('Add', 'advanced-coupons-for-woocommerce-free'),
                         'edit'   => __('Edit', 'advanced-coupons-for-woocommerce-free'),

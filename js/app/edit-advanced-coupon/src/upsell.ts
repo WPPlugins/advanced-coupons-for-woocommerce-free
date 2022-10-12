@@ -56,6 +56,12 @@ export default function upsell_events() {
     upsell_bogo_auto_add_get_products
   );
 
+  $("#acfw_scheduler").on(
+    "change",
+    ".acfw-daytime-schedules-section .acfw-section-toggle input[type='checkbox']",
+    upsell_day_time_schedules
+  );
+
   $("#woocommerce-coupon-data #discount_type").trigger("acfw_load");
 
   initExcludeCouponField();
@@ -207,4 +213,21 @@ function upsell_bogo_auto_add_get_products() {
     unsafeMessage: `<div class="upsell-alert usage-limits">${bogo_auto_add_get_products}</div>`,
   });
   $(this).val("none");
+}
+
+/**
+ * Display upsell for day time schedules when section checkbox is checked.
+ *
+ * @since 4.5
+ */
+function upsell_day_time_schedules() {
+  const $checkbox = $(this);
+
+  const { day_time_schedules } = acfw_edit_coupon.upsell;
+
+  vex.dialog.alert({
+    unsafeMessage: `<div class="upsell-alert day-time-schedules">${day_time_schedules}</div>`,
+  });
+
+  $checkbox.prop("checked", false).trigger("acfw_load");
 }

@@ -4,13 +4,13 @@
  * Plugin Name: Advanced Coupons for WooCommerce Free
  * Plugin URI: https://advancedcouponsplugin.com
  * Description: Advanced Coupons for WooCommerce (Free Version) gives WooCommerce store owners extra coupon features so they can market their stores better.
- * Version: 4.4.1
+ * Version: 4.5
  * Author: Rymera Web Co
  * Author URI: https://rymera.com.au
  * Requires at least: 5.2
  * Tested up to: 6.1
  * WC requires at least: 4.0
- * WC tested up to: 6.8
+ * WC tested up to: 6.9
  *
  * Text Domain: advanced-coupons-for-woocommerce-free
  * Domain Path: /languages/
@@ -35,6 +35,7 @@ use ACFWF\Models\BOGO\Frontend as BOGO_Frontend;
 use ACFWF\Models\BOGO_Deals; // deprecated
 use ACFWF\Models\Bootstrap;
 use ACFWF\Models\Cart_Conditions;
+use ACFWF\Models\Scheduler;
 use ACFWF\Models\Editor_Blocks;
 use ACFWF\Models\Edit_Coupon;
 use ACFWF\Models\Help_Links;
@@ -142,7 +143,7 @@ class ACFWF extends Abstract_Main_Plugin_Class
         } else {
 
             // show update ACFWP notice if it's version is lower than required version.
-            if (!$this->_validate_acfwp_plugin_version('3.4')) {
+            if (!$this->_validate_acfwp_plugin_version('3.5')) {
                 add_action('admin_notices', array($this, 'unsupported_acfwp_version_notice'));
             }
 
@@ -443,6 +444,7 @@ class ACFWF extends Abstract_Main_Plugin_Class
         $url_coupons             = URL_Coupons::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
         $role_restriction        = Role_Restrictions::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
         $cart_conditions         = Cart_Conditions::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
+        $scheduler               = Scheduler::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
         $admin_app               = Admin_App::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);
         $edit_coupon             = Edit_Coupon::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions, $cart_conditions);
         $bogo_admin              = BOGO_Admin::get_instance($this, $this->Plugin_Constants, $this->Helper_Functions);

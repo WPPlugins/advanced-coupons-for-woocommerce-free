@@ -144,9 +144,13 @@ class Advanced_Coupon extends \WC_Coupon
             // make sure fetched data has the correct type.
             switch ($prop) {
 
+                case 'schedule_start':
+                case 'schedule_start_error_msg':
+                case 'schedule_expire_error_msg':
                 case 'disable_url_coupon':
                 case 'force_apply_url_coupon':
                 case 'enable_role_restriction':
+                case 'enable_date_range_schedule':
                 case 'role_restrictions_type':
                 case 'success_message':
                 case 'after_redirect_url':
@@ -164,6 +168,14 @@ class Advanced_Coupon extends \WC_Coupon
                 case 'role_restrictions':
                 case 'bogo_deals':
                     $this->advanced_data[$prop] = is_array($raw_data) ? $raw_data : $default_data[$prop];
+                    break;
+
+                case 'schedule_end':
+                    $this->advanced_data[$prop] = 'string' === gettype($raw_data) && $raw_data ? $raw_data : $this->_get_schedule_expire($meta_data);
+                    break;
+    
+                case 'schedule_expire':
+                    $this->advanced_data[$prop] = $this->_get_schedule_expire($meta_data);
                     break;
 
                 default:
@@ -206,6 +218,11 @@ class Advanced_Coupon extends \WC_Coupon
      */
     protected function handle_read_empty_value($prop, $meta_data)
     {
+        // handle default schedule expire value.
+        if (in_array($prop, array('schedule_end', 'schedule_expire'))) {
+            return $this->_get_schedule_expire($meta_data);
+        }
+
         return null;
     }
 
@@ -232,6 +249,12 @@ class Advanced_Coupon extends \WC_Coupon
             'bogo_deals'                  => array(),
             'success_message'             => '',
             'after_redirect_url'          => '',
+            'enable_date_range_schedule'  => '',
+            'schedule_start'              => '',
+            'schedule_end'                => '',
+            'schedule_expire'             => '',
+            'schedule_start_error_msg'    => '',
+            'schedule_expire_error_msg'   => '',
         );
 
         return array_merge(
@@ -366,6 +389,13 @@ class Advanced_Coupon extends \WC_Coupon
                 break;
             case 'role_restrictions_error_msg':
                 $option = Plugin_Constants::ROLE_RESTRICTIONS_ERROR_MESSAGE;
+                break;
+            case 'schedule_start_error_msg':
+                $option = Plugin_Constants::SCHEDULER_START_ERROR_MESSAGE;
+                break;
+
+            case 'schedule_expire_error_msg':
+                $option = Plugin_Constants::SCHEDULER_EXPIRE_ERROR_MESSAGE;
                 break;
             default:
                 $option = $this->get_extra_advanced_prop_global_value($prop);
@@ -732,6 +762,7 @@ class Advanced_Coupon extends \WC_Coupon
      * Check if to skip saving the advanced prop value as post meta.
      *
      * @since 1.0
+     * @since 4.5 Prevent saving _acfw_schedule_expire meta.
      * @access protected
      *
      * @param mixed  $value Property value.
@@ -740,6 +771,10 @@ class Advanced_Coupon extends \WC_Coupon
      */
     protected function is_skip_save_advanced_prop($value, $prop)
     {
+        if ('schedule_expire' === $prop) {
+            return true;
+        }
+
         return false;
     }
 
@@ -984,17 +1019,60 @@ class Advanced_Coupon extends \WC_Coupon
     }
 
     /**
-     * Get coupon schedule string.
+     * Get coupon schedule string (moved from ACFWP).
      *
-     * @since 3.1
+     * @since 4.5
      * @access public
      *
      * @return string Coupon schedule string.
      */
     public function get_schedule_string()
     {
-        $expire_date = $this->get_date_expires();
-        return $expire_date instanceof \WC_DateTime ? sprintf(__('Valid until %s', ''), $expire_date->date_i18n(get_option('date_format'))) : '';
+        $format         = apply_filters('acfw_schedule_string_date_format', get_option('date_format', 'F j, Y'));
+        $schedule_start = $this->get_advanced_changed_prop('schedule_start');
+        $schedule_end   = $this->get_advanced_changed_prop('schedule_end');
+        $site_timezone  = new \DateTimeZone(\ACFWF()->Helper_Functions->get_site_current_timezone());
+        $start_datetime = $schedule_start ? new \WC_DateTime($schedule_start, $site_timezone) : null;
+        $end_datetime   = $schedule_end ? new \WC_DateTime($schedule_end, $site_timezone) : null;
+
+        if ($start_datetime && $end_datetime) {
+            $message = sprintf(__('Valid from %s until %s', 'advanced-coupons-for-woocommerce-free'), $start_datetime->date_i18n($format), $end_datetime->date_i18n($format));
+        } elseif ($start_datetime && !$end_datetime) {
+            $message = sprintf(__('Valid from %s', 'advanced-coupons-for-woocommerce-free'), $start_datetime->date_i18n($format));
+        } elseif (!$start_datetime && $end_datetime) {
+            $message = sprintf(__('Valid until %s', 'advanced-coupons-for-woocommerce-free'), $end_datetime->date_i18n($format));
+        } else {
+            $message = '';
+        }
+
+        return apply_filters('acfw_coupon_schedule_string', $message, $start_datetime, $end_datetime, $format, $this);
+    }
+
+    /**
+     * Get schedule expire value (moved from ACFWP).
+     *
+     * @since 4.5
+     * @access private
+     *
+     * @param array $meta_data Coupon meta data.
+     * @param string Date in Y-m-d format.
+     */
+    private function _get_schedule_expire($meta_data)
+    {
+        if (isset($meta_data['expiry_date'][0]) && $meta_data['expiry_date'][0]) {
+            return $meta_data['expiry_date'][0];
+        }
+
+        if (isset($meta_data['date_expires'][0]) && $meta_data['date_expires'][0]) {
+
+            $timezone = new \DateTimeZone($this->_helper_functions->get_site_current_timezone());
+            $datetime = new \DateTime("today", $timezone);
+
+            $datetime->setTimestamp($meta_data['date_expires'][0]);
+            return $datetime->format('Y-m-d H:i:s');
+        }
+
+        return '';
     }
 
 }

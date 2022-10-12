@@ -449,6 +449,13 @@ class API_Settings implements Model_Interface
                 'module' => Plugin_Constants::BOGO_DEALS_MODULE,
             ),
             array(
+                'id'     => 'scheduler_section',
+                'title'  => __('Scheduler', 'advanced-coupons-for-woocommerce-free'),
+                'fields' => 'scheduler_section' === $current_section ? $this->_get_single_section_fields($current_section) : array(),
+                'show'   => $this->_helper_functions->is_module(Plugin_Constants::SCHEDULER_MODULE),
+                'module' => Plugin_Constants::SCHEDULER_MODULE,
+            ),
+            array(
                 'id'     => 'role_restrictions_section',
                 'title'  => __('Role Restrictions', 'advanced-coupons-for-woocommerce-free'),
                 'fields' => 'role_restrictions_section' === $current_section ? $this->_get_single_section_fields($current_section) : array(),

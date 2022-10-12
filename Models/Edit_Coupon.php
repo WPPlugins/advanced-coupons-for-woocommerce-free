@@ -726,6 +726,116 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
         include $this->_constants->VIEWS_ROOT_PATH() . 'coupons' . DIRECTORY_SEPARATOR . 'view-bogo-deals-data-panel.php';
     }
 
+        /*
+    |--------------------------------------------------------------------------
+    | Scheduler Data
+    |--------------------------------------------------------------------------
+     */
+
+    /**
+     * Add new scheduler data tab to woocommerce coupon admin data tabs.
+     *
+     * @since 2.0
+     * @access public
+     *
+     * @param array $coupon_data_tabs Array of coupon admin data tabs.
+     * @return array Modified array of coupon admin data tabs.
+     */
+    public function scheduler_admin_data_tab($coupon_data_tabs)
+    {
+
+        $coupon_data_tabs['acfw_scheduler'] = array(
+            'label'  => __('Scheduler', 'advanced-coupons-for-woocommerce-free'),
+            'target' => 'acfw_scheduler',
+            'class'  => '',
+        );
+
+        return $coupon_data_tabs;
+    }
+
+    /**
+     * Add scheduler data panel to woocommerce coupon admin data panels.
+     *
+     * @since 2.0
+     * @access public
+     *
+     * @param int $coupon_id WC_Coupon ID.
+     */
+    public function scheduler_admin_data_panel($coupon_id)
+    {
+
+        $panel_id     = 'acfw_scheduler';
+        $coupon       = $this->get_shared_advanced_coupon($coupon_id);
+        $title        = __('Scheduler', 'advanced-coupons-for-woocommerce-free');
+        $descriptions = array(__("The scheduler gives you fine grained control over when this coupon is valid. Choose the start date & time, along with the end date & time. Optionally, show a WooCommerce notification message when the coupon is attempted to be applied outside of the allowed schedule.", 'advanced-coupons-for-woocommerce-free'));
+        $help_slug    = 'scheduler';
+        $is_enabled   = $coupon->get_advanced_prop('enable_date_range_schedule');
+        $fields       = apply_filters('acfw_scheduler_admin_data_panel_fields', array(
+            array(
+                'cb'   => array(\ACFWF()->Scheduler, 'scheduler_input_field'),
+                'args' => array(
+                    'id'                => Plugin_Constants::META_PREFIX . 'schedule_start',
+                    'label'             => __('Coupon start date', 'advanced-coupons-for-woocommerce-free'),
+                    'description'       => __("The exact date the coupon will be available from. Based on the timezone in this WordPress installation's settings.", 'advanced-coupons-for-woocommerce-free'),
+                    'desc_tip'          => true,
+                    'type'              => 'text',
+                    'value'             => $coupon->get_advanced_prop('schedule_start'),
+                    'placeholder'       => 'YYYY-MM-DD HH:MM AM/PM',
+                    'custom_attributes' => array('pattern' => '[0-9]{4}-(0[1-9]|1[012])-(0[1-9]|1[0-9]|2[0-9]|3[01])'),
+                ),
+            ),
+            array(
+                'cb'   => 'woocommerce_wp_textarea_input',
+                'args' => array(
+                    'id'          => Plugin_Constants::META_PREFIX . 'schedule_start_error_msg',
+                    'label'       => __('Coupon start error message', 'advanced-coupons-for-woocommerce-free'),
+                    'description' => __("Show a custom error message to customers that try to apply this coupon before it is available.", 'advanced-coupons-for-woocommerce-free'),
+                    'desc_tip'    => true,
+                    'type'        => 'text',
+                    'value'       => $coupon->get_advanced_prop('schedule_start_error_msg'),
+                    'placeholder' => $this->_helper_functions->get_option(Plugin_Constants::SCHEDULER_START_ERROR_MESSAGE, __("This coupon has not started yet.", 'advanced-coupons-for-woocommerce-free')),
+                ),
+            ),
+            array(
+                'cb'   => array(\ACFWF()->Scheduler, 'scheduler_input_field'),
+                'args' => array(
+                    'id'                => Plugin_Constants::META_PREFIX . 'schedule_expire',
+                    'label'             => __('Coupon expiry date', 'advanced-coupons-for-woocommerce-free'),
+                    'description'       => __("The exact date the coupon will be expired. Based on the timezone in this WordPress installation's settings.", 'advanced-coupons-for-woocommerce-free'),
+                    'desc_tip'          => true,
+                    'type'              => 'text',
+                    'value'             => $coupon->get_advanced_prop('schedule_end'),
+                    'placeholder'       => 'YYYY-MM-DD HH:MM AM/PM',
+                    'custom_attributes' => array('pattern' => '[0-9]{4}-(0[1-9]|1[012])-(0[1-9]|1[0-9]|2[0-9]|3[01])'),
+                ),
+            ),
+            array(
+                'cb'   => 'woocommerce_wp_textarea_input',
+                'args' => array(
+                    'id'          => Plugin_Constants::META_PREFIX . 'schedule_expire_error_msg',
+                    'label'       => __('Coupon expire error message', 'advanced-coupons-for-woocommerce-free'),
+                    'description' => __("Show a custom error message to customers that try to apply this coupon after it has expired.", 'advanced-coupons-for-woocommerce-free'),
+                    'desc_tip'    => true,
+                    'type'        => 'text',
+                    'value'       => $coupon->get_advanced_prop('schedule_expire_error_msg'),
+                    'placeholder' => $this->_helper_functions->get_option(Plugin_Constants::SCHEDULER_EXPIRE_ERROR_MESSAGE, __("This coupon has expired.", 'advanced-coupons-for-woocommerce-free')),
+                ),
+            ),
+        ));
+
+        /**
+         * Backwards compatibility: set toggle as enabled for coupons that already have scheduler data in them.
+         * 
+         * @since 4.5
+         */
+        if ('' === $is_enabled && ($coupon->get_advanced_prop('schedule_start') || $coupon->get_advanced_prop('schedule_end'))) {
+            $is_enabled = 'yes';
+        }
+
+        include $this->_constants->VIEWS_ROOT_PATH() . 'coupons' . DIRECTORY_SEPARATOR . 'view-scheduler-data-panel.php';
+
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Save Coupon
@@ -786,6 +896,41 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
                 $coupon->set_advanced_prop('role_restrictions', $role_restrictions);
                 $coupon->set_advanced_prop('role_restrictions_type', $role_restrictions_type);
                 $coupon->set_advanced_prop('role_restrictions_error_msg', $role_restrictions_error_msg);
+            }
+        }
+
+        $schedule_expire = isset($_POST['expiry_date']) ? sanitize_text_field($_POST['expiry_date']) : '';
+        update_post_meta($coupon_id, 'expiry_date', $schedule_expire);
+
+        // ACFWP-111: Delete _acfw_schedule_expire when coupon is saved. This is for cloned coupons that generated this meta due to a bug.
+        $check = delete_post_meta($coupon_id, '_acfw_schedule_expire');
+
+        // Scheduler module
+        if ($this->_helper_functions->is_module(Plugin_Constants::SCHEDULER_MODULE)) {
+
+            $enable_date_range_schedule = isset($_POST[Plugin_Constants::META_PREFIX . 'enable_date_range_schedule']) ? 'yes' : 'no';
+            $coupon->set_advanced_prop('enable_date_range_schedule', $enable_date_range_schedule);
+
+            if ('yes' === $enable_date_range_schedule) {
+                $schedule_start            = isset($_POST[Plugin_Constants::META_PREFIX . 'schedule_start']) ? sanitize_text_field($_POST[Plugin_Constants::META_PREFIX . 'schedule_start']) : '';
+                $schedule_expire           = isset($_POST[Plugin_Constants::META_PREFIX . 'schedule_expire']) ? sanitize_text_field($_POST[Plugin_Constants::META_PREFIX . 'schedule_expire']) : '';
+                $schedule_start_error_msg  = isset($_POST[Plugin_Constants::META_PREFIX . 'schedule_start_error_msg']) ? wp_kses_post($_POST[Plugin_Constants::META_PREFIX . 'schedule_start_error_msg']) : '';
+                $schedule_expire_error_msg = isset($_POST[Plugin_Constants::META_PREFIX . 'schedule_expire_error_msg']) ? wp_kses_post($_POST[Plugin_Constants::META_PREFIX . 'schedule_expire_error_msg']) : '';
+
+                $coupon->set_advanced_prop('schedule_start', $schedule_start);
+                $coupon->set_advanced_prop('schedule_end', $schedule_expire);
+                $coupon->set_advanced_prop('schedule_start_error_msg', $schedule_start_error_msg);
+                $coupon->set_advanced_prop('schedule_expire_error_msg', $schedule_expire_error_msg);
+
+                if ($schedule_expire) {
+                    $timezone = new \DateTimeZone($this->_helper_functions->get_site_current_timezone());
+                    $datetime = \DateTime::createFromFormat('Y-m-d H:i:s', $schedule_expire, $timezone);
+                    update_post_meta($coupon_id, 'date_expires', $datetime->getTimestamp());
+                    update_post_meta($coupon_id, 'expiry_date', $datetime->format('Y-m-d'));
+                } else {
+                    update_post_meta($coupon_id, 'date_expires', '');
+                    update_post_meta($coupon_id, 'expiry_date', '');
+                }
             }
         }
 
@@ -1579,6 +1724,13 @@ foreach ($field['options'] as $key => $value) {
 
             add_filter('woocommerce_coupon_data_tabs', array($this, 'role_restriction_admin_data_tab'), 50, 1);
             add_action('woocommerce_coupon_data_panels', array($this, 'role_restriction_admin_data_panel'));
+        }
+
+        // Scheduler module
+        if ($this->_helper_functions->is_module(Plugin_Constants::SCHEDULER_MODULE)) {
+
+            add_filter('woocommerce_coupon_data_tabs', array($this, 'scheduler_admin_data_tab'), 40, 1);
+            add_action('woocommerce_coupon_data_panels', array($this, 'scheduler_admin_data_panel'));
         }
 
         // Clone coupon

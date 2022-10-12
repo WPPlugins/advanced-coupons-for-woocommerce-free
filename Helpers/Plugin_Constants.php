@@ -32,7 +32,7 @@ class Plugin_Constants
     // Plugin configuration constants
     const TOKEN               = 'acfwf';
     const INSTALLED_VERSION   = 'acfwf_installed_version';
-    const VERSION             = '4.4.1';
+    const VERSION             = '4.5';
     const TEXT_DOMAIN         = 'advanced-coupons-for-woocommerce-free';
     const THEME_TEMPLATE_PATH = 'advanced-coupons-for-woocommerce-free';
     const META_PREFIX         = '_acfw_';
@@ -292,6 +292,7 @@ class Plugin_Constants
 
         return array(
             self::URL_COUPONS_MODULE,
+            self::SCHEDULER_MODULE,
             self::ROLE_RESTRICT_MODULE,
             self::CART_CONDITIONS_MODULE,
             self::BOGO_DEALS_MODULE,
@@ -304,6 +305,7 @@ class Plugin_Constants
 
         return array(
             self::URL_COUPONS_MODULE,
+            self::SCHEDULER_MODULE,
             self::ROLE_RESTRICT_MODULE,
             self::CART_CONDITIONS_MODULE,
             self::BOGO_DEALS_MODULE,

@@ -218,11 +218,6 @@ class Upsell implements Model_Interface, Initializable_Interface
                 'target' => 'acfw_add_products',
                 'class'  => '',
             ),
-            'acfw_scheduler'                   => array(
-                'label'  => __('Scheduler (Premium)', 'advanced-coupons-for-woocommerce-free'),
-                'target' => 'acfw_scheduler',
-                'class'  => '',
-            ),
             'acfw_payment_method_restrictions' => array(
                 'label'  => __('Payment Methods Restriction (Premium)', 'advanced-coupons-for-woocommerce-free'),
                 'target' => 'acfw_payment_methods_restriction',
@@ -248,7 +243,6 @@ class Upsell implements Model_Interface, Initializable_Interface
             // add panels after BOGO Deals
             if ('usage_limit' === $key) {
                 $filtered_panels['acfw_add_products'] = $upsell_panels['acfw_add_products'];
-                $filtered_panels['acfw_scheduler']    = $upsell_panels['acfw_scheduler'];
 
                 if (!$is_role_restrictions) {
                     $filtered_panels['acfw_payment_method_restrictions'] = $upsell_panels['acfw_payment_method_restrictions'];
@@ -283,7 +277,6 @@ class Upsell implements Model_Interface, Initializable_Interface
     {
         include $this->_constants->VIEWS_ROOT_PATH() . 'premium' . DIRECTORY_SEPARATOR . 'view-add-products-panel.php';
         include $this->_constants->VIEWS_ROOT_PATH() . 'premium' . DIRECTORY_SEPARATOR . 'view-payment-methods-restriction-panel.php';
-        include $this->_constants->VIEWS_ROOT_PATH() . 'premium' . DIRECTORY_SEPARATOR . 'view-scheduler-panel.php';
         include $this->_constants->VIEWS_ROOT_PATH() . 'premium' . DIRECTORY_SEPARATOR . 'view-apply-notifications-panel.php';
         include $this->_constants->VIEWS_ROOT_PATH() . 'premium' . DIRECTORY_SEPARATOR . 'view-shipping-overrides-panel.php';
     }
@@ -666,6 +659,29 @@ class Upsell implements Model_Interface, Initializable_Interface
         include $this->_constants->VIEWS_ROOT_PATH() . 'premium/view-coupon-bogo-additional-settings.php';
     }
 
+    /**
+     * Display the day/time scheduler user interface upsell.
+     * 
+     * @since 3.5
+     * @access public
+     * 
+     * @param Advanced_Coupon $coupon Coupon object.
+     */
+    public function display_day_time_scheduler_ui_upsell($coupon)
+    {
+        $day_time_fields = array(
+            'monday'    => __('Monday', 'advanced-coupons-for-woocommerce-free'),
+            'tuesday'   => __('Tuesday', 'advanced-coupons-for-woocommerce-free'),
+            'wednesday' => __('Wednesday', 'advanced-coupons-for-woocommerce-free'),
+            'thursday'  => __('Thursday', 'advanced-coupons-for-woocommerce-free'),
+            'friday'    => __('Friday', 'advanced-coupons-for-woocommerce-free'),
+            'saturday'  => __('Saturday', 'advanced-coupons-for-woocommerce-free'),
+            'sunday'    => __('Sunday', 'advanced-coupons-for-woocommerce-free'),
+        );
+
+        include $this->_constants->VIEWS_ROOT_PATH() . 'premium' . DIRECTORY_SEPARATOR . 'view-daytime-schedules-panel.php';
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Settings.
@@ -791,14 +807,6 @@ class Upsell implements Model_Interface, Initializable_Interface
             'type'    => 'premiummodule',
             'desc'    => __("Have your coupon automatically apply once it's able to be applied.", 'advanced-coupons-for-woocommerce-free'),
             'id'      => Plugin_Constants::AUTO_APPLY_MODULE,
-            'default' => 'yes',
-        );
-
-        $modules[] = array(
-            'title'   => __('Coupon Scheduler', 'advanced-coupons-for-woocommerce-free'),
-            'type'    => 'premiummodule',
-            'desc'    => __('Schedule start and end dates for coupons.', 'advanced-coupons-for-woocommerce-free'),
-            'id'      => Plugin_Constants::SCHEDULER_MODULE,
             'default' => 'yes',
         );
 
@@ -1151,6 +1159,14 @@ class Upsell implements Model_Interface, Initializable_Interface
                 <a href="%s" target="_blank">See all features & pricing &rarr;</a>', 'advanced-coupons-for-woocommerce-free'),
                 $this->_constants->IMAGES_ROOT_URL() . '/acfw-logo.png',
                 apply_filters('acfwp_upsell_link', 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=bogoautoadd')
+            ),
+            'day_time_schedules' => sprintf(
+                __('<img src="%s" alt="Advanced Coupons Premium" />
+                <h3>Day/Time Schedules</h3>
+                <p>Set more advanced day and time schedules to control exactly when your coupon is valid using Advanced Coupons Premium.</p>
+                <a href="%s" target="_blank">See all features & pricing &rarr;</a>', 'advanced-coupons-for-woocommerce-free'),
+                $this->_constants->IMAGES_ROOT_URL() . '/acfw-logo.png',
+                apply_filters('acfwp_upsell_link', 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=daytimeschedules')
             ),
         );
 
@@ -1644,6 +1660,7 @@ class Upsell implements Model_Interface, Initializable_Interface
             add_action('woocommerce_coupon_options_usage_restriction', array($this, 'upsell_allowed_customers_restriction'));
             add_action('woocommerce_coupon_options_usage_restriction', array($this, 'usage_restrictions_add_help_link'));
             add_action('woocommerce_coupon_options_usage_limit', array($this, 'usage_limits_add_help_link'));
+            add_action('acfw_after_scheduler_panel', array($this, 'display_day_time_scheduler_ui_upsell'));
 
             add_filter('acfw_edit_advanced_coupon_localize', array($this, 'add_upsell_localized_script_data_on_edit_advanced_coupon_js'));
             add_filter('plugin_action_links_' . $this->_constants->PLUGIN_BASENAME(), array($this, 'plugin_upgrade_action_link'), 20);

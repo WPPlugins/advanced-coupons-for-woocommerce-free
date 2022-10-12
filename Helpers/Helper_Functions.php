@@ -1244,4 +1244,23 @@ class Helper_Functions
 
         return 'https://wordpress.org/support/plugin/advanced-coupons-for-woocommerce-free/';
     }
+
+    /**
+     * Get scheduler date field value (moved from ACFWP).
+     *
+     * @since 4.5
+     * @access public
+     *
+     * @param array|string $field Field post value.
+     * @return string Date string value (Y-m-d H:i:s).
+     */
+    public function get_scheduler_date_field_value($field)
+    {
+        $date   = is_array($field) && isset($field['date']) ? $field['date'] : '';
+        $hour   = $date && isset($field['hour']) ? sprintf('%02d', (int) $field['hour']) : '00';
+        $minute = $date && isset($field['minute']) ? sprintf('%02d', (int) $field['minute']) : '00';
+        $second = $date && isset($field['second']) ? sprintf('%02d', (int) $field['second']) : '00';
+
+        return $date ? sanitize_text_field(sprintf('%s %s:%s:%s', $date, $hour, $minute, $second)) : '';
+    }
 }

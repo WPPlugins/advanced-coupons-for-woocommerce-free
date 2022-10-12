@@ -272,7 +272,7 @@ class API_Store_Credit_Entry implements Model_Interface
         if (!current_user_can('manage_woocommerce')) {
             return new \WP_Error(
                 'rest_forbidden_context',
-                __('Sorry, you are not allowed access to this endpoint.', 'advanced-coupons-for-woocommerce'), 
+                __('Sorry, you are not allowed access to this endpoint.', 'advanced-coupons-for-woocommerce-free'), 
                 array('status' => \rest_authorization_required_code())
             );
         }
