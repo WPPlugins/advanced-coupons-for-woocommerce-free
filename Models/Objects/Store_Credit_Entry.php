@@ -544,7 +544,7 @@ class Store_Credit_Entry
                 '%s',
                 '%s',
                 '%s',
-                '%d',
+                '%s',
                 '%d',
                 '%s',
             ),

@@ -19,7 +19,7 @@ declare var acfwAdminApp: any;
 
 interface IProps {
   notice: ISingleNotice;
-  onDismiss: (slug: string, response?: string) => void;
+  onDismiss: (slug: string, nonce: string, response?: string) => void;
 }
 
 // #endregion [Interfaces]
@@ -27,7 +27,7 @@ interface IProps {
 // #region [Component] =================================================================================================
 
 const SingleNotice = (props: IProps) => {
-  const {notice: {slug, content, type, actions, is_dismissable}, onDismiss} = props;
+  const {notice: {slug, content, type, nonce, actions, is_dismissable}, onDismiss} = props;
 
   const { 
     dashboard_page: {
@@ -43,14 +43,16 @@ const SingleNotice = (props: IProps) => {
       <div className="notice-actions">
         {actions.map(((action, i) => (
           <Button 
-            key={action.key} type={0 === i ? 'primary' : 'default'} 
-            href={action.link.replace(/&amp;/g, '&')} 
-            target={action?.is_external ? '_blank' : '' }
+            key={action.key}
+            type={0 === i ? 'primary' : 'default'} 
+            href={action.link ? action.link.replace(/&amp;/g, '&') : undefined} 
+            target={action?.is_external ? '_blank' : undefined}
+            onClick={action?.response ? () => onDismiss(slug, nonce, action.response) : undefined}
           >
             {action.text}
           </Button>)))}
-          {is_dismissable && (
-            <Button onClick={() => onDismiss(slug)}>
+          {is_dismissable && slug !== 'review_request' && (
+            <Button onClick={() => onDismiss(slug, nonce)}>
               {labels.dismiss}
             </Button>
           )}
@@ -62,7 +64,7 @@ const SingleNotice = (props: IProps) => {
           size="small" 
           type="text"
           shape="circle"
-          onClick={() => onDismiss(slug)}
+          onClick={() => onDismiss(slug, nonce, slug === 'review_request' ? 'snooze' : 'dismissed')}
         />
       )}
     </Card>

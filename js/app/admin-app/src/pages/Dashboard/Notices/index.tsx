@@ -60,13 +60,13 @@ const Notices = (props: IProps) => {
     }
   } = acfwAdminApp;
 
-  const handleDismiss = (noticeSlug: string, response: string = 'yes') => {
+  const handleDismiss = (noticeSlug: string, nonce: string, response: string = 'yes') => {
     actions.dismissAdminNotice({slug: noticeSlug});
 
     jQuery.ajax({
       method: "post",
         url: ajaxurl,
-        data: {action: 'acfw_dismiss_admin_notice', notice: noticeSlug, response: response},
+        data: {action: 'acfw_dismiss_admin_notice', notice: noticeSlug, nonce: nonce, response: response},
         dataType: "json"
     });
   }

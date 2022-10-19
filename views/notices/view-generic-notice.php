@@ -1,6 +1,6 @@
 <?php if ( !defined( 'ABSPATH' ) ) exit; // Exit if accessed directly ?>
 
-<div class="<?php echo $notice_class; ?> acfw-admin-notice notice-<?php echo $notice['type']; ?> is-dismissable" data-notice="<?php echo esc_attr($notice['slug']); ?>">
+<div class="<?php echo $notice_class; ?> acfw-admin-notice notice-<?php echo $notice['type']; ?> is-dismissable" data-notice="<?php echo esc_attr($notice['slug']); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce('acfw_dismiss_notice_' . $notice['slug']) ); ?>">
 
     <p class="<?Php echo $notice['heading'] ? 'heading' : ''; ?>">
         <img src="<?php echo esc_attr($notice['logo_img']); ?>">
@@ -31,6 +31,6 @@
     </p>
 
     <?php if ($notice['is_dismissable']) : ?>
-        <button type="button" class="notice-dismiss"><span class="screen-reader-text"><?php _e( 'Dismiss this notice..' , 'advanced-coupons-for-woocommerce-free' ); ?></span></button>
+        <button type="button" class="notice-dismiss"><span class="screen-reader-text"><?php _e( 'Dismiss this notice...' , 'advanced-coupons-for-woocommerce-free' ); ?></span></button>
     <?php endif; ?>
 </div>
