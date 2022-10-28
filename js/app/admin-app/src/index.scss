@@ -106,3 +106,10 @@ body {
 .ant-select-dropdown {
   z-index: 10500;
 }
+
+#license-placeholder .license-form .ant-form .ant-row {
+  width: auto !important;
+}
+#license-placeholder .license-form .ant-form-item {
+  width: calc(50% - 99px);
+}

@@ -1,9 +1,9 @@
-=== Advanced Coupons for WooCommerce Coupons ===
+=== Advanced Coupons – Better WooCommerce Coupons, Store Credit, Gift Cards, Loyalty Program & More ===
 Contributors: jkohlbach, RymeraWebCo, Rymera01, smub
 Tags: woocommerce coupons, bogo, store credit, url coupons, coupon rules, discounts, coupon discounts, coupon deals, bogo, woocommerce store credit, coupon urls, cart conditions, coupon role restrictions, coupon restrictions, auto apply, one-click apply, bulk coupons, virtual coupons, automation, coupon reports, coupon deals, bogo deals
 Requires at least: 5.2
 Tested up to: 6.0
-Stable tag: 4.5.0.1
+Stable tag: 4.5.0.2
 Requires PHP: 5.6
 License: GNU General Public License v2.0 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -326,6 +326,9 @@ Thanks,
 Josh Kohlbach (CEO of Rymera Web Co)
 
 == Changelog ==
+
+= 4.5.0.2 =
+* Bug Fix: The license field width is too small
 
 = 4.5.0.1 =
 * Bug Fix: The getting started notice dismiss AJAX request has no nonce value
