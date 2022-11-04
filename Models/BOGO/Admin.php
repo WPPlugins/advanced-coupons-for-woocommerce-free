@@ -264,6 +264,7 @@ class Admin implements Model_Interface, Initializable_Interface, Activatable_Int
      * Append BOGO discount to the coupon value popup on the edit order page.
      * 
      * @since 4.3.3
+     * @since 4.5.1 Apply precision functions to the discount value calculation.
      * @access public
      * 
      * @param string        $value      Discount value.
@@ -273,10 +274,10 @@ class Admin implements Model_Interface, Initializable_Interface, Activatable_Int
     public function append_bogo_discount_to_edit_order_coupon_value($value, $order_item)
     {
         if (is_admin() && isset($_GET['post']) && $order_item instanceof \WC_Order_Item_Coupon) {
-            $discount      = (float) $value;
-            $bogo_discount = (float) $order_item->get_meta(Plugin_Constants::ORDER_COUPON_BOGO_DISCOUNT);
+            $discount      = wc_add_number_precision( (float) $value );
+            $bogo_discount = wc_add_number_precision( (float) $order_item->get_meta(Plugin_Constants::ORDER_COUPON_BOGO_DISCOUNT) );
 
-            return (string) $discount + $bogo_discount;
+            return (string) wc_remove_number_precision( $discount + $bogo_discount );
         }
 
         return $value;

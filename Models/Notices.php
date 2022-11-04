@@ -181,7 +181,10 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
                     break;
             }
 
-            $this->_notices[ $notice_key ]['nonce'] = wp_create_nonce( 'acfw_dismiss_notice_' . $notice_key );
+            // add notice security nonce value.
+            if (isset($this->_notices[ $notice_key ])) {
+                $this->_notices[ $notice_key ]['nonce'] = wp_create_nonce( 'acfw_dismiss_notice_' . $notice_key );
+            }
         }
 
         return apply_filters( 'acfw_get_all_admin_notices', $this->_notices );
@@ -391,15 +394,20 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
 
         if ( isset( $this->get_all_admin_notices()[ $notice_key ] ) ) {
 
-            $notice = $this->get_all_admin_notices()[ $notice_key ];
+            $notice = $this->get_all_admin_notices()[ $notice_key ] ?? null;
 
-            if ( 'review_request' === $notice_key ) {
-                include $this->_constants->VIEWS_ROOT_PATH() . 'notices/view-acfw-review-request.php';
-            } else {
-                include $this->_constants->VIEWS_ROOT_PATH() . 'notices/view-generic-notice.php';
+            // don't display notice when data is not set.
+            if (! $notice) {
+                return;
             }
 
-            return;
+            // display custom view file for review request notice.
+            if ( 'review_request' === $notice_key ) {
+                include $this->_constants->VIEWS_ROOT_PATH() . 'notices/view-acfw-review-request.php';
+                return;
+            }
+
+            include $this->_constants->VIEWS_ROOT_PATH() . 'notices/view-generic-notice.php';
         }
 
         /**
@@ -617,8 +625,10 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
             && wp_verify_nonce( $_REQUEST['nonce'], 'acfw_dismiss_notice_' . $notice_key )
         ) {
             $response = isset( $_REQUEST['response'] ) ? sanitize_text_field( $_REQUEST['response'] ) : '';
-            $response = 'snooze' === $response ? 'snooze' : 'dismissed';
 
+            do_action( 'acfw_before_dismiss_admin_notice', $notice_key, $response );
+
+            $response = 'snooze' === $response ? 'snooze' : 'dismissed';
             $this->update_notice_option( $notice_key, $response );
         }
 

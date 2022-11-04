@@ -123,9 +123,7 @@ const SettingField = (props: IProps) => {
           ) : null}
         </div>
         {desc ? (
-          <p>
-            <Text>{desc}</Text>
-          </p>
+          <p dangerouslySetInnerHTML={{ __html: desc }} />
         ) : null}
       </Col>
     </Row>

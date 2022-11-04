@@ -31,7 +31,6 @@ class Amount_Discounted extends Abstract_Report_Widget
         $this->widget_name = __('Amount Discounted', 'advanced-coupons-for-woocommerce-free');
         $this->type        = 'big_number';
         $this->description = __('Amount Discounted', 'advanced-coupons-for-woocommerce-free');
-        $this->tooltip     = __('The calculated amount does not yet included discounts by <em>BOGO</em>, <em>Add Products</em> and <em>Shipping Overrides</em>.', 'advanced-coupons-for-woocommerce-free');
 
         // build report data.
         parent::__construct($report_period);
@@ -47,6 +46,7 @@ class Amount_Discounted extends Abstract_Report_Widget
      * Query report data freshly from the database.
      * 
      * @since 4.3
+     * @since 4.5.1 Add support for BOGO, Add Products and Shipping overrides discounts.
      * @access protected
      */
     protected function _query_report_data()
@@ -58,7 +58,8 @@ class Amount_Discounted extends Abstract_Report_Widget
         $site_currency = get_option('woocommerce_currency');
         $statuses      = implode("','wc-", array_map( 'esc_sql', wc_get_is_paid_statuses() ));
 
-        $query = "SELECT DISTINCT CONVERT(d.meta_value, DECIMAL(19,2)) AS discount_total, CONVERT(tax.meta_value, DECIMAL(19, 2)) AS discount_tax_total, om1.meta_value AS order_currency
+        $query = "SELECT DISTINCT d.order_item_id AS coupon_item_id, CONVERT(d.meta_value, DECIMAL(19,2)) AS discount_total, 
+            CONVERT(tax.meta_value, DECIMAL(19, 2)) AS discount_tax_total, om1.meta_value AS order_currency
             FROM {$wpdb->prefix}woocommerce_order_items AS oi
             INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta AS d ON (oi.order_item_id = d.order_item_id AND d.meta_key = 'discount_amount')
             INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta AS tax ON (oi.order_item_id = tax.order_item_id AND tax.meta_key = 'discount_amount_tax')
@@ -73,11 +74,12 @@ class Amount_Discounted extends Abstract_Report_Widget
         $results        = $wpdb->get_results($query, ARRAY_A);
         $this->raw_data = \wc_remove_number_precision(
             array_reduce($results, function($c, $r) {
-                $settings = array('user_currency' => $r['order_currency']);
-                $total    = apply_filters('acfw_filter_amount', floatval($r['discount_total']), true, $settings);
-                $tax      = apply_filters('acfw_filter_amount', floatval($r['discount_tax_total']), true, $settings);
+                $settings        = array('user_currency' => $r['order_currency']);
+                $total           = apply_filters('acfw_filter_amount', floatval($r['discount_total']), true, $settings);
+                $tax             = apply_filters('acfw_filter_amount', floatval($r['discount_tax_total']), true, $settings);
+                $extra_discounts = \ACFWF()->Helper_Functions->get_coupon_order_item_extra_discounts(absint($r['coupon_item_id']));
 
-                return $c + \wc_add_number_precision($total) + \wc_add_number_precision($tax);
+                return $c + \wc_add_number_precision($total) + \wc_add_number_precision($tax) + $extra_discounts;
             }, 0)
         );
     }

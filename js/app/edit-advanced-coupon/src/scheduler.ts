@@ -94,6 +94,8 @@ function initDateFields() {
         scheduleExpireField._flatpickr.set("minDate", dateObject);
 
         validate_date_range_field_values();
+      } else {
+        scheduleExpireField._flatpickr.set("minDate", null);
       }
     },
   });
@@ -113,6 +115,8 @@ function initDateFields() {
         scheduleStartField._flatpickr.set("maxDate", dateObject);
 
         validate_date_range_field_values();
+      } else {
+        scheduleStartField._flatpickr.set("maxDate", null);
       }
     },
   });
@@ -199,6 +203,7 @@ function clear_scheduler_fields_values() {
 
   const $datefield = $(this).siblings(".date-time-field");
   $datefield.find("input").prop("required", false).val("");
+  $datefield.find("input")[0]._flatpickr.clear();
 
   $(schedule_start_field).trigger("change");
   $(schedule_expire_field).trigger("change");

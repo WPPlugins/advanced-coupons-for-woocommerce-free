@@ -18,7 +18,7 @@
     "@babel/preset-env": "7.15.0",
     "@babel/preset-typescript": "7.15.0",
     "@types/react-router-dom": "^5.1.8",
-    "@woocommerce/components": "^10.0.0",
+    "@woocommerce/components": "^10.3.0",
     "@woocommerce/dependency-extraction-webpack-plugin": "^1.7.0",
     "@wordpress/babel-preset-default": "6.3.1",
     "@wordpress/dependency-extraction-webpack-plugin": "^3.2.1",

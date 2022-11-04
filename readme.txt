@@ -3,7 +3,7 @@ Contributors: jkohlbach, RymeraWebCo, Rymera01, smub
 Tags: woocommerce coupons, bogo, store credit, url coupons, coupon rules, discounts, coupon discounts, coupon deals, bogo, woocommerce store credit, coupon urls, cart conditions, coupon role restrictions, coupon restrictions, auto apply, one-click apply, bulk coupons, virtual coupons, automation, coupon reports, coupon deals, bogo deals
 Requires at least: 5.2
 Tested up to: 6.0
-Stable tag: 4.5.0.2
+Stable tag: 4.5.1
 Requires PHP: 5.6
 License: GNU General Public License v2.0 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -326,6 +326,16 @@ Thanks,
 Josh Kohlbach (CEO of Rymera Web Co)
 
 == Changelog ==
+
+= 4.5.1 =
+* Feature: URL Coupons: option to redirect back to origin page where link is present
+* Improvement: Change endpoint slug for store credit to the more succinct /my-account/store-credit/
+* Improvement: Dashboard: update relative report widgets to include BOGO, Add Products and Shipping Overrides discount values
+* Improvement: Add notice type field in cart condition non-qualifying settings for auto applied coupons
+* Improvement: checking if result is actually 0 or false when using wpdb::update
+* Bug Fix: Scheduler: the active date should updated when the start date or expiry date are updated
+* Bug Fix: Some texts on Store Credit UI are not translatable
+* Bug Fix: PHP logs exist for view-generic-notice when wwp plugin is active
 
 = 4.5.0.2 =
 * Bug Fix: The license field width is too small

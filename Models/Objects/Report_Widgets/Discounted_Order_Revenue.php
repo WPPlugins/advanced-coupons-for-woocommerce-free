@@ -31,7 +31,6 @@ class Discounted_Order_Revenue extends Abstract_Report_Widget
         $this->widget_name = __('Discounted Order Revenue', 'advanced-coupons-for-woocommerce-free');
         $this->type        = 'big_number';
         $this->description = __('Discounted Order Revenue', 'advanced-coupons-for-woocommerce-free');
-        $this->tooltip     = __('The calculated amount does not yet included discounts by <em>BOGO</em>, <em>Add Products</em> and <em>Shipping Overrides</em>.', 'advanced-coupons-for-woocommerce-free');
 
         // build report data.
         parent::__construct($report_period);

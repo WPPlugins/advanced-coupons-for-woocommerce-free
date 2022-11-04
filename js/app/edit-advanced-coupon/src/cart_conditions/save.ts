@@ -62,6 +62,9 @@ export function save_cart_conditions() {
     btn_url: $(module_block)
       .find(".text-input.non-qualifying-btn-url-field")
       .val(),
+    notice_type: $(module_block)
+      .find(".non-qualifying-notice-type-field")
+      .val(),
   };
   const auto_apply_display = $(module_block)
     .find(".display-notice-auto-apply-field")
@@ -82,6 +85,7 @@ export function save_cart_conditions() {
       cart_conditions: form_data,
       notice_settings: notice_settings,
       auto_apply_display: auto_apply_display,
+      nonce: $(module_block).data("nonce"),
     },
     (response: any) => {
       if (response.status == "success") {

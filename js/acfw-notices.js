@@ -5,8 +5,9 @@ jQuery(document).ready(function ($) {
 
   $adminNotices.on(
     "click",
-    "button.notice-dismiss,.acfw-notice-dismiss,.review-actions .snooze,.review-actions .dismissed",
-    function () {
+    "button.notice-dismiss,.acfw-notice-dismiss,.review-actions .snooze,.review-actions .dismissed,.action-button.with-response",
+    function (e) {
+      e.preventDefault();
       var $notice = $(this).closest(".acfw-admin-notice");
       var response = $(this).data("response");
       $notice.fadeOut("fast");

@@ -11,6 +11,7 @@ import {
   toggle_editing_mode,
   popuplate_taxonomy_term_options,
   popuplate_shipping_region_options,
+  toggleNoticeTypeField,
 } from "./toggles";
 import {
   trigger_add_table_row_form,
@@ -143,6 +144,15 @@ export default function cart_conditions_module_events() {
     });
 
   $(".acfw-cart-condition-tabs").on("click", "li a", navigate_tabs);
+
+  $(module_block).on(
+    "change",
+    "input.display-notice-auto-apply-field",
+    toggleNoticeTypeField
+  );
+  $(module_block)
+    .find("input.display-notice-auto-apply-field")
+    .trigger("change");
 
   setTimeout(init_cart_conditions, 500);
 }

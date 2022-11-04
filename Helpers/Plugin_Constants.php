@@ -37,7 +37,7 @@ class Plugin_Constants {
     // Plugin configuration constants.
     const TOKEN               = 'acfwf';
     const INSTALLED_VERSION   = 'acfwf_installed_version';
-    const VERSION             = '4.5.0.2';
+    const VERSION             = '4.5.1';
     const TEXT_DOMAIN         = 'advanced-coupons-for-woocommerce-free';
     const THEME_TEMPLATE_PATH = 'advanced-coupons-for-woocommerce-free';
     const META_PREFIX         = '_acfw_';
@@ -57,6 +57,7 @@ class Plugin_Constants {
     const SHOW_PROMOTE_WWS_NOTICE     = 'acfwf_show_promote_wws_notice';
     const SHOW_REVIEW_REQUEST_NOTICE  = 'acfwf_show_review_request_notice';
     const NOTICES_CRON                = 'acfwf_notices_cron';
+    const SHOW_ALLOW_USAGE_NOTICE     = 'acfwf_show_allow_usage_notice';
 
     // WC Admin.
     const REGISTER_WC_ADMIN_NOTE = 'acfwf_register_wc_admin_note';
@@ -92,7 +93,7 @@ class Plugin_Constants {
     const STORE_CREDITS_SESSION                    = 'acfw_store_credits_discount';
     const STORE_CREDITS_ORDER_META                 = 'acfw_store_credits_order_discount';
     const STORE_CREDITS_ORDER_PAID                 = 'acfw_store_credits_order_paid';
-    const STORE_CREDITS_ENDPOINT                   = 'acfw-store-credits';
+    const STORE_CREDITS_ENDPOINT                   = 'store-credit';
     const STORE_CREDITS_HIDE_CHECKOUT_ZERO_BALANCE = 'acfw_store_credits_hide_checkout_zero_balance';
     const REFUND_ORDER_STORE_CREDIT_ENTRY          = 'acfw_refund_order_store_credit_entry_id';
 
@@ -162,7 +163,11 @@ class Plugin_Constants {
     const CLEAN_UP_PLUGIN_OPTIONS = 'acfw_clean_up_plugin_options';
 
     // Reports.
-    const ACFW_REPORTS_TAB = 'acfw_reports';
+    const ACFW_REPORTS_TAB   = 'acfw_reports';
+    const USAGE_ALLOW        = 'acfw_anonymous_data';
+    const USAGE_CRON_ACTION  = 'acfw_usage_tracking_cron';
+    const USAGE_CRON_CONFIG  = 'acfw_usage_tracking_config';
+    const USAGE_LAST_CHECKIN = 'acfw_usage_tracking_last_checkin';
 
     // Marketing.
     const WWP_PLUGIN_BASENAME  = 'woocommerce-wholesale-prices/woocommerce-wholesale-prices.bootstrap.php';

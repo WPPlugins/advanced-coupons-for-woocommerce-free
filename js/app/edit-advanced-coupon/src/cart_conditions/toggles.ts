@@ -91,3 +91,22 @@ export function popuplate_shipping_region_options() {
 
   $shipping_region.val(regions).trigger("change");
 }
+
+/**
+ * Toggle the cart condition notice type field for auto apply.
+ *
+ * @since 4.5.1
+ */
+export function toggleNoticeTypeField() {
+  var $checkbox = $(this);
+  var $noticeTypeField = $("select.non-qualifying-notice-type-field");
+  var $wrapper = $noticeTypeField.closest(".condition-settings-field");
+
+  if ($checkbox.is(":checked")) {
+    $wrapper.show();
+    $noticeTypeField.prop("disabled", false);
+  } else {
+    $wrapper.hide();
+    $noticeTypeField.prop("disabled", true);
+  }
+}

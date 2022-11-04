@@ -31,7 +31,6 @@ class Recent_Coupons extends Abstract_Coupons_Report_Widget
         $this->widget_name = __('Recently Created Coupons', 'advanced-coupons-for-woocommerce-free');
         $this->type        = 'table';
         $this->title       = __('Recently Created Coupons', 'advanced-coupons-for-woocommerce-free');
-        $this->tooltip     = __('The calculated amount does not yet included discounts by <em>BOGO</em>, <em>Add Products</em> and <em>Shipping Overrides</em>.', 'advanced-coupons-for-woocommerce-free');
 
         // build report data.
         parent::__construct($report_period);
