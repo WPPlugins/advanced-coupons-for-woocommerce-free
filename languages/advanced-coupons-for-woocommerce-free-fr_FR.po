@@ -586,7 +586,7 @@ msgstr "Lié"
 #: Models/BOGO/Admin.php:301
 #: Models/BOGO/Admin.php:354
 #: Models/Cart_Conditions.php:625
-#: Models/Store_Credits/Checkout.php:567
+#: Models/Store_Credits/Checkout.php:653
 msgid "Invalid AJAX call"
 msgstr "Appel AJAX invalide"
 
@@ -621,7 +621,7 @@ msgstr "Afficher les offres"
 #: Models/BOGO/Admin.php:305
 #: Models/BOGO/Admin.php:358
 #: Models/Cart_Conditions.php:635
-#: Models/Store_Credits/Checkout.php:577
+#: Models/Store_Credits/Checkout.php:663
 msgid "Missing required post data"
 msgstr "Manque des données post"
 
@@ -1992,11 +1992,11 @@ msgstr "Aucun code promo trouvé."
 msgid "Done"
 msgstr "Fait"
 
-#: Models/Store_Credits/Admin.php:229
+#: Models/Store_Credits/Admin.php:250
 msgid "Pending amount to be paid"
 msgstr "Montant en attente d'être payé"
 
-#: Models/Store_Credits/Admin.php:297
+#: Models/Store_Credits/Admin.php:318
 #, fuzzy
 msgid "Refunded to Store Credits"
 msgstr "Gérer les crédits boutique"
@@ -2022,33 +2022,34 @@ msgstr "Une erreur est survenue lors de l’application de la réduction en cré
 msgid "The total of your order changed, please click here to <a class=\"acfw-reapply-sc-discount\" href=\"#\">reapply the store credit discount</a>."
 msgstr "Le total de votre commande a changé, veuillez cliquer ici pour <a class=\"acfw-reapply-sc-discount\" href=\"#\">réappliquer la réduction via crédit boutique</a>."
 
-#: Models/Store_Credits/Checkout.php:458
+#: Models/Store_Credits/Checkout.php:461
 msgid "Discount (Store Credit)"
 msgstr "Réduction (crédit boutique)"
 
-#: Models/Store_Credits/Checkout.php:496
+#: Models/Store_Credits/Checkout.php:512
+#: Models/Store_Credits/Checkout.php:550
 msgid "Paid with Store Credits"
 msgstr "Payé avec du Crédit Boutique"
 
-#: Models/Store_Credits/Checkout.php:505
+#: Models/Store_Credits/Checkout.php:559
 msgid "Pending Amount"
 msgstr "Montant en attente"
 
-#: Models/Store_Credits/Checkout.php:544
+#: Models/Store_Credits/Checkout.php:598
 #, fuzzy
 msgid "Refund (Store Credits):"
 msgstr "Réduction (Crédit Boutique):"
 
-#: Models/Store_Credits/Checkout.php:572
+#: Models/Store_Credits/Checkout.php:658
 #, fuzzy
 msgid "You are not allowed to do this."
 msgstr "Vous n'êtes pas autorisé à le faire"
 
-#: Models/Store_Credits/Checkout.php:591
+#: Models/Store_Credits/Checkout.php:677
 msgid "Store credit discount was applied successfully."
 msgstr "La réduction en crédit boutique a été appliquée avec succès."
 
-#: Models/Store_Credits/Checkout.php:591
+#: Models/Store_Credits/Checkout.php:677
 msgid "Store credit discount has been removed."
 msgstr "La réduction en crédit boutique a été supprimée."
 
@@ -3201,11 +3202,12 @@ msgstr "Voir la liste complète des fonctionnalités &rarr;"
 msgid "Discount (Store Credit):"
 msgstr "Réduction (Crédit Boutique):"
 
-#: views/store-credits/view-edit-order-store-credit-paid-row.php:11
+#: views/store-credits/view-edit-order-store-credit-paid-row.php:7
+#: views/store-credits/view-edit-order-store-credit-payment-summary.php:11
 msgid "Paid via Store Credits"
 msgstr "Payé via Crédit Boutique"
 
-#: views/store-credits/view-edit-order-store-credit-paid-row.php:31
+#: views/store-credits/view-edit-order-store-credit-payment-summary.php:31
 msgid "Total Paid"
 msgstr "Total payé"
 
@@ -3261,7 +3263,7 @@ msgstr "Total de le commande"
 msgid "Pay with Store Credits"
 msgstr "Payer avec du Crédit Boutique"
 
-#: Models/Store_Credits/Admin.php:354
+#: Models/Store_Credits/Admin.php:376
 msgid "Recalculate"
 msgstr "Recalculer"
 
@@ -3315,7 +3317,7 @@ msgid "Valid from %1$s until %2$s"
 msgstr "Valide du %1$s au %2$s"
 
 #. Translators: %1$s: Payment date, %2$s: Payment gateway
-#: Models/Store_Credits/Admin.php:224
+#: Models/Store_Credits/Admin.php:245
 msgctxt "Paid on {date} via {payment gateway}"
 msgid "Paid on %1$s via %2$s"
 msgstr "Payé le %1$s via %2$s"

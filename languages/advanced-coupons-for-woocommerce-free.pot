@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the Advanced Coupons for WooCommerce Free plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Advanced Coupons for WooCommerce Free 4.5.1\n"
+"Project-Id-Version: Advanced Coupons for WooCommerce Free 4.5.1.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/advanced-coupons-for-woocommerce-free\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2022-11-03T05:45:19+00:00\n"
+"POT-Creation-Date: 2022-11-11T02:41:42+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.7.1\n"
 "X-Domain: advanced-coupons-for-woocommerce-free\n"
@@ -601,7 +601,7 @@ msgstr ""
 #: Models/BOGO/Admin.php:301
 #: Models/BOGO/Admin.php:354
 #: Models/Cart_Conditions.php:625
-#: Models/Store_Credits/Checkout.php:567
+#: Models/Store_Credits/Checkout.php:653
 msgid "Invalid AJAX call"
 msgstr ""
 
@@ -636,7 +636,7 @@ msgstr ""
 #: Models/BOGO/Admin.php:305
 #: Models/BOGO/Admin.php:358
 #: Models/Cart_Conditions.php:635
-#: Models/Store_Credits/Checkout.php:577
+#: Models/Store_Credits/Checkout.php:663
 msgid "Missing required post data"
 msgstr ""
 
@@ -2021,20 +2021,20 @@ msgid "Done"
 msgstr ""
 
 #. Translators: %1$s: Payment date, %2$s: Payment gateway
-#: Models/Store_Credits/Admin.php:224
+#: Models/Store_Credits/Admin.php:245
 msgctxt "Paid on {date} via {payment gateway}"
 msgid "Paid on %1$s via %2$s"
 msgstr ""
 
-#: Models/Store_Credits/Admin.php:229
+#: Models/Store_Credits/Admin.php:250
 msgid "Pending amount to be paid"
 msgstr ""
 
-#: Models/Store_Credits/Admin.php:297
+#: Models/Store_Credits/Admin.php:318
 msgid "Refunded to Store Credits"
 msgstr ""
 
-#: Models/Store_Credits/Admin.php:354
+#: Models/Store_Credits/Admin.php:376
 msgid "Recalculate"
 msgstr ""
 
@@ -2058,31 +2058,32 @@ msgstr ""
 msgid "The total of your order changed, please click here to <a class=\"acfw-reapply-sc-discount\" href=\"#\">reapply the store credit discount</a>."
 msgstr ""
 
-#: Models/Store_Credits/Checkout.php:458
+#: Models/Store_Credits/Checkout.php:461
 msgid "Discount (Store Credit)"
 msgstr ""
 
-#: Models/Store_Credits/Checkout.php:496
+#: Models/Store_Credits/Checkout.php:512
+#: Models/Store_Credits/Checkout.php:550
 msgid "Paid with Store Credits"
 msgstr ""
 
-#: Models/Store_Credits/Checkout.php:505
+#: Models/Store_Credits/Checkout.php:559
 msgid "Pending Amount"
 msgstr ""
 
-#: Models/Store_Credits/Checkout.php:544
+#: Models/Store_Credits/Checkout.php:598
 msgid "Refund (Store Credits):"
 msgstr ""
 
-#: Models/Store_Credits/Checkout.php:572
+#: Models/Store_Credits/Checkout.php:658
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: Models/Store_Credits/Checkout.php:591
+#: Models/Store_Credits/Checkout.php:677
 msgid "Store credit discount was applied successfully."
 msgstr ""
 
-#: Models/Store_Credits/Checkout.php:591
+#: Models/Store_Credits/Checkout.php:677
 msgid "Store credit discount has been removed."
 msgstr ""
 
@@ -3376,10 +3377,11 @@ msgstr ""
 msgid "Discount (Store Credit):"
 msgstr ""
 
-#: views/store-credits/view-edit-order-store-credit-paid-row.php:11
+#: views/store-credits/view-edit-order-store-credit-paid-row.php:7
+#: views/store-credits/view-edit-order-store-credit-payment-summary.php:11
 msgid "Paid via Store Credits"
 msgstr ""
 
-#: views/store-credits/view-edit-order-store-credit-paid-row.php:31
+#: views/store-credits/view-edit-order-store-credit-payment-summary.php:31
 msgid "Total Paid"
 msgstr ""

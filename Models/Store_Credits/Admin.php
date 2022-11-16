@@ -203,6 +203,7 @@ class Admin implements Model_Interface, Activatable_Interface {
      * Display the amount paid via Store Credits in its own row in the admin order totals table.
      *
      * @since 4.2.1
+     * @since 4.5.1.1 Moved store credits payment summary to a separate function.
      * @access public
      *
      * @param int $order_id Order ID.
@@ -214,8 +215,28 @@ class Admin implements Model_Interface, Activatable_Interface {
             return;
         }
 
+        $order = wc_get_order( $order_id );
+
+        include $this->_constants->VIEWS_ROOT_PATH() . 'store-credits' . DIRECTORY_SEPARATOR . 'view-edit-order-store-credit-paid-row.php';
+    }
+
+    /**
+     * Display the store credits payment summary for the order.
+     *
+     * @since 4.5.1.1
+     * @access public
+     *
+     * @param int $order_id Order ID.
+     */
+    public function display_store_credits_payment_summary( $order_id ) {
+        $sc_data = get_post_meta( $order_id, Plugin_Constants::STORE_CREDITS_ORDER_PAID, true );
+
+        if ( ! $sc_data ) {
+            return;
+        }
+
         $order         = wc_get_order( $order_id );
-        $non_sc_amount = $order->get_total() - $sc_data['amount']; // amount after deducting store credits from the order total.
+        $non_sc_amount = wc_remove_number_precision( wc_add_number_precision( $sc_data['cart_total'] ) - wc_add_number_precision( $sc_data['amount'] ) ); // amount after deducting store credits from the order total.
         $is_order_paid = in_array( $order->get_status(), array( 'processing', 'completed', 'refunded' ), true ) && ! empty( $order->get_date_paid() );
 
         if ( $is_order_paid ) {
@@ -229,7 +250,7 @@ class Admin implements Model_Interface, Activatable_Interface {
             $non_sc_label = __( 'Pending amount to be paid', 'advanced-coupons-for-woocommerce-free' );
         }
 
-        include $this->_constants->VIEWS_ROOT_PATH() . 'store-credits' . DIRECTORY_SEPARATOR . 'view-edit-order-store-credit-paid-row.php';
+        include $this->_constants->VIEWS_ROOT_PATH() . 'store-credits' . DIRECTORY_SEPARATOR . 'view-edit-order-store-credit-payment-summary.php';
     }
 
     /**
@@ -331,6 +352,7 @@ class Admin implements Model_Interface, Activatable_Interface {
      * so store owners can manually recalculate this orders in order to correct the values.
      *
      * @since 4.2.1
+     * @since 4.5.1.1 Update condition to check store credits version meta instead.
      * @access public
      *
      * @param WC_Order $order      Order object.
@@ -342,10 +364,10 @@ class Admin implements Model_Interface, Activatable_Interface {
             return;
         }
 
-        $sc_discount = $order->get_meta( Plugin_Constants::STORE_CREDITS_ORDER_META, true );
+        $sc_version = $order->get_meta( Plugin_Constants::STORE_CREDITS_VERSION, true );
 
         // skip when order has no store credits discount data.
-        if ( ! is_array( $sc_discount ) || empty( $sc_discount ) ) {
+        if ( $sc_version && version_compare( $sc_version, '4.5.1.1', '>=' ) ) {
             return;
         }
 
@@ -353,6 +375,33 @@ class Admin implements Model_Interface, Activatable_Interface {
             '<button type="button" class="button button-primary calculate-action">%s</button>',
             esc_html__( 'Recalculate', 'advanced-coupons-for-woocommerce-free' )
         );
+    }
+
+    /**
+     * Deduct the store credit amount from the total discounts (Coupon(s): row) displayed in the edit order page.
+     *
+     * @since 4.5.1.1
+     * @access public
+     *
+     * @param float     $total_discount Order total discount.
+     * @param \WC_Order $order          Order object.
+     * @return float Filtered order total discount.
+     */
+    public function deduct_store_credit_amount_from_total_discounts_on_edit_order_page( $total_discount, $order ) {
+
+        if ( ! is_admin() || ! isset( $_GET['post'] ) || ! did_action( 'woocommerce_admin_order_items_after_line_items' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+            return $total_discount;
+        }
+
+        $sc_data    = $order->get_meta( Plugin_Constants::STORE_CREDITS_ORDER_PAID, true );
+        $sc_version = $order->get_meta( Plugin_Constants::STORE_CREDITS_VERSION, true );
+
+        // Only deduct for orders with store credits data and the calculation is of the latest version of store credits.
+        if ( $sc_version && is_array( $sc_data ) && ! empty( $sc_data ) ) {
+            $total_discount = wc_remove_number_precision( wc_add_number_precision( $total_discount ) - wc_add_number_precision( $sc_data['amount'] ) );
+        }
+
+        return $total_discount;
     }
 
     /*
@@ -389,8 +438,10 @@ class Admin implements Model_Interface, Activatable_Interface {
         add_action( 'woocommerce_order_refunded', array( $this, 'manual_refund_via_store_credits' ), 10, 2 );
         add_action( 'woocommerce_after_order_refund_item_name', array( $this, 'append_store_credits_to_refund_item_name' ) );
         add_action( 'woocommerce_order_after_calculate_totals', array( $this, 'order_recalculate_store_credit_discounts' ), 90, 2 ); // run late so it's calculated last.
-        add_action( 'woocommerce_admin_order_totals_after_total', array( $this, 'display_paid_in_store_credits_row' ) );
+        add_action( 'woocommerce_admin_order_totals_after_tax', array( $this, 'display_paid_in_store_credits_row' ) );
+        add_action( 'woocommerce_admin_order_totals_after_total', array( $this, 'display_store_credits_payment_summary' ) );
         add_filter( 'woocommerce_order_item_add_action_buttons', array( $this, 'display_recalculate_button_for_old_orders_store_credits_discount' ) );
+        add_filter( 'woocommerce_order_get_total_discount', array( $this, 'deduct_store_credit_amount_from_total_discounts_on_edit_order_page' ), 10, 2 );
     }
 
 }

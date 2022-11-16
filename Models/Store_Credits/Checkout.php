@@ -372,6 +372,9 @@ class Checkout implements Model_Interface, Initializable_Interface {
         $order->update_meta_data( Plugin_Constants::STORE_CREDITS_ORDER_PAID, $meta_data );
         $order->save_meta_data();
 
+        // recalculate order totals so the store credit payment is deducted from the order total.
+        $order->calculate_totals( true );
+
         $amount = floatval( $meta_data['raw_amount'] );
 
         // create store credit entry object.
@@ -473,6 +476,7 @@ class Checkout implements Model_Interface, Initializable_Interface {
      * Display store credits discount total in order review page.
      *
      * @since 4.2.1
+     * @since 4.5.1.1 Display paid with store credits row as a discount (before total).
      * @access public
      *
      * @param array    $total_rows Order review total rows.
@@ -480,7 +484,8 @@ class Checkout implements Model_Interface, Initializable_Interface {
      * @return array Filtered order review total rows.
      */
     public function display_order_review_paid_in_store_credits( $total_rows, $order ) {
-        $sc_data = $order->get_meta( Plugin_Constants::STORE_CREDITS_ORDER_PAID, true );
+        $sc_data    = $order->get_meta( Plugin_Constants::STORE_CREDITS_ORDER_PAID, true );
+        $sc_version = $order->get_meta( Plugin_Constants::STORE_CREDITS_VERSION, true );
 
         if ( ! is_array( $sc_data ) || empty( $sc_data ) ) {
             return $total_rows;
@@ -488,6 +493,55 @@ class Checkout implements Model_Interface, Initializable_Interface {
 
         $filtered_rows = array();
 
+        if ( $sc_version ) {
+
+            foreach ( $total_rows as $key => $row ) {
+
+                if ( 'discount' === $key ) {
+                    $discount_total = wc_remove_number_precision( wc_add_number_precision( $order->get_discount_total() ) - wc_add_number_precision( $sc_data['amount'] ) );
+
+                    if ( $discount_total <= 0 ) {
+                        continue;
+                    }
+
+                    $row['value'] = '-' . wc_price( $discount_total );
+                }
+
+                if ( 'order_total' === $key ) {
+                    $filtered_rows['acfw_store_credits_discount'] = array(
+                        'label' => __( 'Paid with Store Credits', 'advanced-coupons-for-woocommerce-free' ) . ':',
+                        'value' => '-' . wc_price(
+                            $sc_data['amount'],
+                            array( 'currency' => $order->get_currency() )
+                        ),
+                    );
+                }
+
+                $filtered_rows[ $key ] = $row;
+            }
+        } else {
+            $filtered_rows = $this->_old_display_order_review_paid_in_store_credits( $total_rows, $order, $sc_data );
+        }
+
+        return $filtered_rows;
+    }
+
+    /**
+     * Old way of displaying store credits discount total in order review page.
+     *
+     * NOTE: this is the old way of displaying the store credits payment line in the order review table,
+     *       where the store credit payment amount was not yet deducted as a discount in the order.
+     *
+     * @since 4.5.1.1
+     * @access private
+     *
+     * @param array    $total_rows Order review total rows.
+     * @param WC_Order $order      Order object.
+     * @param array    $sc_data    Store credits payment data for order.
+     * @return array Filtered order review total rows.
+     */
+    private function _old_display_order_review_paid_in_store_credits( $total_rows, $order, $sc_data ) {
+        $filtered_rows = array();
         foreach ( $total_rows as $key => $row ) {
             $filtered_rows[ $key ] = $row;
 
@@ -546,6 +600,38 @@ class Checkout implements Model_Interface, Initializable_Interface {
         }
 
         return $total_rows;
+    }
+
+    /**
+     * Deduct store credits from the order total (discount behaviour).
+     *
+     * @since 4.5.1.1
+     * @access public
+     *
+     * @param bool      $and_taxes Calc taxes if true.
+     * @param \WC_Order $order Order object.
+     */
+    public function deduct_store_credits_discount_from_order_total( $and_taxes, $order ) {
+
+        $sc_data = $order->get_meta( Plugin_Constants::STORE_CREDITS_ORDER_PAID, true );
+
+        // skip if order has no store credits data.
+        if ( ! is_array( $sc_data ) || empty( $sc_data ) ) {
+            return $total_rows;
+        }
+
+        // apply the changes made by WC during the calculation so we can re-use those data.
+        $order->apply_changes();
+
+        $precision_discount = wc_add_number_precision( $order->get_discount_total( 'edit' ) ) + wc_add_number_precision( $sc_data['amount'] );
+        $precision_total    = wc_add_number_precision( $order->get_total( 'edit' ) ) - wc_add_number_precision( $sc_data['amount'] );
+
+        $order->set_discount_total( wc_remove_number_precision( $precision_discount ) );
+        $order->set_total( wc_remove_number_precision( $precision_total ) );
+
+        // save plugin version of store credits when order is recalculated.
+        $order->add_meta_data( Plugin_Constants::STORE_CREDITS_VERSION, Plugin_Constants::VERSION, true );
+        $order->save_meta_data();
     }
 
     /*
@@ -687,6 +773,7 @@ class Checkout implements Model_Interface, Initializable_Interface {
         add_filter( 'woocommerce_get_order_item_totals', array( $this, 'display_order_review_paid_in_store_credits' ), 10, 2 );
         add_filter( 'woocommerce_get_order_item_totals', array( $this, 'update_order_refunded_as_store_credits_labels' ), 10, 2 );
         add_action( 'woocommerce_after_register_post_type', array( $this, 'recalculate_order_totals_after_checkout_complete' ) );
+        add_action( 'woocommerce_order_after_calculate_totals', array( $this, 'deduct_store_credits_discount_from_order_total' ), 10, 2 );
     }
 
 }
