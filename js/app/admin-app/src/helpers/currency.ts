@@ -23,11 +23,7 @@ interface INumberFormatProps {
 // #region [Functions] =================================================================================================
 
 export function numberFormat(
-  {
-    precision = null,
-    decimalSeparator = ".",
-    thousandSeparator = ",",
-  }: INumberFormatProps,
+  { precision = null, decimalSeparator = ".", thousandSeparator = "," }: INumberFormatProps,
   number: number
 ) {
   if (isNull(precision)) {
@@ -36,7 +32,7 @@ export function numberFormat(
   }
 
   let formatted = number.toFixed(precision);
-  let [whole, decimal] = formatted.split(decimalSeparator);
+  let [whole, decimal] = formatted.split(".");
   const regex = /(\d+)(\d{3})/;
   while (regex.test(whole)) {
     whole = whole.replace(regex, "$1" + thousandSeparator + "$2");
@@ -78,9 +74,7 @@ export function validatePrice(value: string): boolean {
     newvalue = newvalue.replace(decimalRegex, "");
   }
 
-  const floatVal = parseFloat(
-    newvalue.replace(currency.decimal_separator, ".")
-  );
+  const floatVal = parseFloat(newvalue.replace(currency.decimal_separator, "."));
 
   return value === newvalue && floatVal > 0.0;
 }

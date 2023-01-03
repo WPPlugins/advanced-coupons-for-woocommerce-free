@@ -62,6 +62,15 @@ class Checkout implements Model_Interface, Initializable_Interface {
      */
     private $_helper_functions;
 
+    /**
+     * Property that holds the override data for the store credit dynamic coupon.
+     *
+     * @since 4.5.2
+     * @access private
+     * @var null|array
+     */
+    private $_coupon_override_data = null;
+
     /*
     |--------------------------------------------------------------------------
     | Class Methods
@@ -124,7 +133,9 @@ class Checkout implements Model_Interface, Initializable_Interface {
             return;
         }
 
-        $sc_data = \WC()->session->get( Plugin_Constants::STORE_CREDITS_SESSION, null );
+        $is_apply_coupon = 'coupon' === get_option( Plugin_Constants::STORE_CREDIT_APPLY_TYPE, 'coupon' );
+        $session_name    = $is_apply_coupon ? Plugin_Constants::STORE_CREDITS_COUPON_SESSION : Plugin_Constants::STORE_CREDITS_SESSION;
+        $sc_data         = \WC()->session->get( $session_name, null );
 
         // skip displaying balance row if discount already applied.
         if ( null !== $sc_data ) {
@@ -243,10 +254,13 @@ class Checkout implements Model_Interface, Initializable_Interface {
             );
         }
 
-        $cart_total = $this->get_cart_total_before_store_credit_discounts();
+        $is_apply_coupon = 'coupon' === get_option( Plugin_Constants::STORE_CREDIT_APPLY_TYPE, 'coupon' );
+
+        // get the cart total to compare the store credits discount based on the store credit apply type setting.
+        $cart_total = $is_apply_coupon ? (float) \WC()->cart->get_subtotal() : $this->get_cart_total_before_store_credit_discounts();
 
         if ( 0 >= $cart_total ) {
-            \WC()->session->set( Plugin_Constants::STORE_CREDITS_SESSION, null );
+            $this->_clear_store_credit_session();
             return new \WP_Error(
                 'acfw_store_credits_zero_cart_total',
                 __( 'There was an error trying to apply the store credit discount. Please try again.', 'advanced-coupons-for-woocommerce-free' ),
@@ -264,10 +278,10 @@ class Checkout implements Model_Interface, Initializable_Interface {
          * NOTE: When currency switcher is active, the amounts saved in session will always be in the user based currency.
          */
         if ( 0 >= $amount ) {
-            \WC()->session->set( Plugin_Constants::STORE_CREDITS_SESSION, null );
+            $this->_clear_store_credit_session();
         } else {
             \WC()->session->set(
-                Plugin_Constants::STORE_CREDITS_SESSION,
+                $is_apply_coupon ? Plugin_Constants::STORE_CREDITS_COUPON_SESSION : Plugin_Constants::STORE_CREDITS_SESSION,
                 apply_filters(
                     'acfw_store_credits_discount_session',
                     array(
@@ -302,10 +316,196 @@ class Checkout implements Model_Interface, Initializable_Interface {
         return apply_filters( 'acfw_store_credits_get_cart_total', \WC()->cart->get_total( 'edit' ) );
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Apply store credits as coupon.
+    |--------------------------------------------------------------------------
+     */
+
+    /**
+     * Apply store credit discount on cart total calculation.
+     *
+     * @since 4.5.2
+     * @access public
+     */
+    public function apply_store_credits_as_coupon() {
+        $sc_data = \WC()->session->get( Plugin_Constants::STORE_CREDITS_COUPON_SESSION, null );
+
+        // skip if data is not valid.
+        if ( ! $sc_data
+            || ! isset( $sc_data['amount'] )
+            || get_woocommerce_currency() !== $sc_data['currency']
+        ) {
+            return;
+        }
+
+        // set coupon data for override.
+        $this->_coupon_override_data = apply_filters( 'acfw_before_apply_store_credit_discount', $sc_data );
+
+        // don't proceed when coupon already applied on cart.
+        if ( \WC()->cart->has_discount( $this->get_store_credit_coupon_code() ) ) {
+            return;
+        }
+
+        $applied_coupons   = \WC()->cart->get_applied_coupons();
+        $applied_coupons[] = $this->get_store_credit_coupon_code();
+
+        // Silently apply the store credit discount to prevent the "coupon applied successfully" notice to show up.
+        \WC()->cart->set_applied_coupons( $applied_coupons );
+    }
+
+    /**
+     * Override store credits coupon object data.
+     *
+     * @since 4.5.2
+     * @access public
+     *
+     * @param bool|array $filter_value Explicit false or list of coupon properties.
+     * @param mixed      $data         Coupon code, ID or object.
+     * @param \WC_Coupon $coupon       Coupon object.
+     */
+    public function override_store_credit_coupon_data( $filter_value, $data, $coupon ) {
+
+        // skip if coupon code is not valid.
+        if ( $data !== $this->get_store_credit_coupon_code() ) {
+            return $filter_value;
+        }
+
+        if ( is_null( $this->_coupon_override_data ) && is_object( \WC()->session ) ) {
+            $this->_coupon_override_data = apply_filters( 'acfw_before_apply_store_credit_discount', \WC()->session->get( Plugin_Constants::STORE_CREDITS_COUPON_SESSION, null ) );
+        }
+
+        // skip if store credits data is not valid.
+        if ( ! is_array( $this->_coupon_override_data ) || ! isset( $this->_coupon_override_data['amount'] ) ) {
+            return $filter_value;
+        }
+
+        // set store credits amount as coupon amount.
+        $filter_value = apply_filters(
+            'acfw_override_store_credit_coupon_data',
+            array(
+				'amount'        => $this->_coupon_override_data['amount'],
+				'discount_type' => 'fixed_cart',
+            ),
+            $this->_coupon_override_data
+        );
+
+        // clear property data.
+        $this->_coupon_override_data = null;
+
+        return $filter_value;
+    }
+
+    /**
+     * Apply the custom coupon label in the cart.
+     *
+     * @since 4.5.2
+     * @access public
+     *
+     * @param string    $label  Coupon label.
+     * @param WC_Coupon $coupon Coupon object.
+     * @return string Filtered coupon label.
+     */
+    public function apply_store_credit_discount_coupon_label( $label, $coupon ) {
+
+        if ( $coupon->get_code() === $this->get_store_credit_coupon_code() && $coupon->get_virtual() ) {
+            return apply_filters( 'acfw_store_credit_coupon_discount_label', __( 'Store Credit Discount', 'advanced-coupons-for-woocommerce-free' ) );
+        }
+
+        return $label;
+    }
+
+    /**
+     * Clear session data when store credit coupon is removed.
+     *
+     * @since 4.5.2
+     * @access public
+     *
+     * @param string $coupon_code Coupon Code.
+     */
+    public function store_credit_coupon_discount_removed( $coupon_code ) {
+
+        if ( $coupon_code !== $this->get_store_credit_coupon_code() ) {
+            return;
+        }
+
+        $this->_clear_store_credit_session();
+    }
+
+    /**
+     * Get the coupon code displayed for store credits discount.
+     *
+     * @since 4.5.2
+     * @access public
+     */
+    public function get_store_credit_coupon_code() {
+        return apply_filters( 'acfw_store_credit_coupon_code', 'store credit' );
+    }
+
+    /**
+     * Process order that has a store credit coupon discount applied.
+     *
+     * @since 4.5.2
+     * @access public
+     *
+     * @param int      $order_id    Order ID.
+     * @param array    $posted_data Posted data from checkout form.
+     * @param WC_Order $order       Order object.
+     */
+    public function process_order_with_store_credit_coupon( $order_id, $posted_data, $order ) {
+
+        $sc_data = \WC()->session->get( Plugin_Constants::STORE_CREDITS_COUPON_SESSION, null );
+
+        // skip if store credits data is not valid.
+        if ( ! $sc_data ) {
+            return;
+        }
+
+        // find coupon item object for store credit.
+        $coupon_item = $this->_helper_functions->get_order_applied_coupon_item_by_code( $this->get_store_credit_coupon_code(), $order );
+
+        // skip if there was no store credit coupon found in the order.
+        if ( ! $coupon_item instanceof \WC_Order_Item_Coupon ) {
+            return;
+        }
+
+        // don't proceed creating store credit entry when order status is failed/cancelled.
+        if ( $order->has_status( array( 'failed', 'cancelled' ) ) ) {
+            $order->remove_coupon( $this->get_store_credit_coupon_code() );
+            return;
+        }
+
+        $sc_data['amount'] = min( (float) $sc_data['amount'], (float) $coupon_item->get_discount() );
+        $amount            = apply_filters( 'acfw_filter_amount', $sc_data['amount'], true );
+
+        // create store credit entry object.
+        $store_credit_entry = $this->_create_discount_store_credit_entry( $amount, $order );
+
+        // update users cached balance value.
+        $new_balance = \ACFWF()->Store_Credits_Calculate->get_customer_balance( get_current_user_id(), true );
+
+        // save session data as coupon item metadata.
+        $sc_data['raw_amount'] = $amount;
+        $coupon_item->add_meta_data( Plugin_Constants::STORE_CREDITS_ORDER_COUPON_META, $sc_data );
+        $coupon_item->save_meta_data();
+
+        // clear session data.
+        $this->_clear_store_credit_session();
+
+        do_action( 'acfw_after_order_with_store_credit_coupon', $amount, $new_balance, $order, $store_credit_entry );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Apply store credits after tax.
+    |--------------------------------------------------------------------------
+     */
+
     /**
      * Apply store credit discount on cart total calculation.
      *
      * @since 4.0
+     * @since 4.5.2 Update session cart total amount when original cart total amount is changed.
      * @access public
      *
      * @param float $cart_total Cart Total.
@@ -317,7 +517,7 @@ class Checkout implements Model_Interface, Initializable_Interface {
          *       When the currency is switched by the user, the filter allows the currency converter plugin to convert
          *       the saved discount amount from the previous currency to the new selected currency.
          */
-        $sc_data = apply_filters( 'acfw_before_apply_store_credit_discount', \WC()->session->get( Plugin_Constants::STORE_CREDITS_SESSION, null ) );
+        $sc_data = apply_filters( 'acfw_before_apply_store_credit_discount', \WC()->session->get( Plugin_Constants::STORE_CREDITS_SESSION, null ), Plugin_Constants::STORE_CREDITS_SESSION );
 
         /**
          * Skip when currency in session is different with currency. This means that the newly selected currency hasn't
@@ -337,7 +537,14 @@ class Checkout implements Model_Interface, Initializable_Interface {
             return $cart_total;
         }
 
-        return $cart_total - $sc_data['amount'];
+        // update session cart total value when the cart total has been changed.
+        if ( $sc_data['cart_total'] !== $cart_total ) {
+            $sc_data['cart_total'] = $cart_total;
+            \WC()->session->set( Plugin_Constants::STORE_CREDITS_SESSION, $sc_data );
+        }
+
+        // return the original cart total when viewing it in the cart page.
+        return is_cart() ? $cart_total : $cart_total - $sc_data['amount'];
     }
 
     /**
@@ -354,8 +561,9 @@ class Checkout implements Model_Interface, Initializable_Interface {
     public function deduct_store_credits_discount_from_balance( $order_id, $posted_data, $order ) {
         $sc_data = \WC()->session->get( Plugin_Constants::STORE_CREDITS_SESSION, null );
 
-        if ( ! $sc_data ) {
-            return null;
+        // don't proceed when store credit session data is not available or when the order status is failed/cancelled.
+        if ( ! $sc_data || $order->has_status( array( 'failed', 'cancelled' ) ) ) {
+            return;
         }
 
         /**
@@ -378,16 +586,7 @@ class Checkout implements Model_Interface, Initializable_Interface {
         $amount = floatval( $meta_data['raw_amount'] );
 
         // create store credit entry object.
-        $store_credit_entry = new Store_Credit_Entry();
-
-        $store_credit_entry->set_prop( 'amount', $amount );
-        $store_credit_entry->set_prop( 'user_id', $order->get_customer_id() );
-        $store_credit_entry->set_prop( 'object_id', $order->get_id() );
-        $store_credit_entry->set_prop( 'type', 'decrease' );
-        $store_credit_entry->set_prop( 'action', 'discount' );
-
-        // save store credit entry to db.
-        $store_credit_entry->save();
+        $store_credit_entry = $this->_create_discount_store_credit_entry( $amount, $order );
 
         // update users cached balance value.
         $new_balance = \ACFWF()->Store_Credits_Calculate->get_customer_balance( get_current_user_id(), true );
@@ -395,7 +594,7 @@ class Checkout implements Model_Interface, Initializable_Interface {
         if ( is_object( \WC()->session ) ) {
 
             // clear session data.
-            \WC()->session->set( Plugin_Constants::STORE_CREDITS_SESSION, null );
+            $this->_clear_store_credit_session();
 
             // set order ID on session so we can recalculate the order totals when the page is reloaded.
             \WC()->session->set( 'acfw_calculate_order_totals', $order->get_id() );
@@ -617,7 +816,7 @@ class Checkout implements Model_Interface, Initializable_Interface {
 
         // skip if order has no store credits data.
         if ( ! is_array( $sc_data ) || empty( $sc_data ) ) {
-            return $total_rows;
+            return;
         }
 
         // apply the changes made by WC during the calculation so we can re-use those data.
@@ -632,6 +831,55 @@ class Checkout implements Model_Interface, Initializable_Interface {
         // save plugin version of store credits when order is recalculated.
         $order->add_meta_data( Plugin_Constants::STORE_CREDITS_VERSION, Plugin_Constants::VERSION, true );
         $order->save_meta_data();
+    }
+
+    /**
+     * Re-add the customer's store credits when the order status has been changed to failed or cancelled.
+     *
+     * @since 4.5.2
+     * @access public
+     *
+     * @param int       $order_id    Order ID.
+     * @param string    $prev_status Previous status.
+     * @param string    $new_status  New Status.
+     * @param \WC_Order $order       Order object.
+     */
+    public function readd_customer_store_credits_for_failed_orders( $order_id, $prev_status, $new_status, $order ) {
+
+        if ( ! in_array( $new_status, array( 'failed', 'cancelled' ), true ) ) {
+            return;
+        }
+
+        $sc_paid     = $order->get_meta( Plugin_Constants::STORE_CREDITS_ORDER_PAID, true );
+        $coupon_item = $this->_helper_functions->get_order_applied_coupon_item_by_code( $this->get_store_credit_coupon_code(), $order );
+        $is_updated  = false;
+
+        if ( is_array( $sc_paid ) && ! empty( $sc_paid ) ) {
+            $order->delete_meta_data( Plugin_Constants::STORE_CREDITS_ORDER_PAID );
+            $is_updated = true;
+        }
+
+        if ( $coupon_item instanceof \WC_Order_Item_Coupon ) {
+            $this->_coupon_override_data = $coupon_item->get_meta( Plugin_Constants::STORE_CREDITS_ORDER_COUPON_META, true );
+            $order->remove_coupon( $this->get_store_credit_coupon_code() );
+            $is_updated = true;
+        }
+
+        // skip if nothing was updated.
+        if ( ! $is_updated ) {
+            return;
+        }
+
+        // save order and metadata.
+        $order->save();
+        $order->save_meta_data();
+        $order->calculate_totals( true );
+
+        // create order cancelled store credit entry.
+        $this->_create_order_cancelled_store_credit_entry( $order );
+
+        // update users cached balance value.
+        \ACFWF()->Store_Credits_Calculate->get_customer_balance( get_current_user_id(), true );
     }
 
     /*
@@ -732,6 +980,67 @@ class Checkout implements Model_Interface, Initializable_Interface {
         return apply_filters( 'acfw_is_allow_store_credits', $check );
     }
 
+    /**
+     * Create discount store credit entry.
+     *
+     * @since 4.5.2
+     * @access private
+     *
+     * @param float     $amount Store credits amount.
+     * @param \WC_Order $order Order object.
+     * @return Store_Credit_Entry Store credit entry object.
+     */
+    private function _create_discount_store_credit_entry( float $amount, \WC_Order $order ) {
+        $store_credit_entry = new Store_Credit_Entry();
+
+        $store_credit_entry->set_prop( 'amount', $amount );
+        $store_credit_entry->set_prop( 'user_id', $order->get_customer_id() );
+        $store_credit_entry->set_prop( 'object_id', $order->get_id() );
+        $store_credit_entry->set_prop( 'type', 'decrease' );
+        $store_credit_entry->set_prop( 'action', 'discount' );
+
+        // save store credit entry to db.
+        $store_credit_entry->save();
+
+        return $store_credit_entry;
+    }
+
+    /**
+     * Create an order cancelled store credit entry.
+     *
+     * @since 4.5.2
+     * @access private
+     *
+     * @param \WC_Order $order Order object.
+     * @return Store_Credit_Entry Store credit entry object.
+     */
+    private function _create_order_cancelled_store_credit_entry( \WC_Order $order ) {
+        $store_credit_entry = new Store_Credit_Entry();
+        $amount             = \ACFWF()->Store_Credits_Calculate->get_total_store_credits_discount_for_order( $order->get_id() );
+
+        $store_credit_entry->set_prop( 'amount', $amount );
+        $store_credit_entry->set_prop( 'user_id', $order->get_customer_id() );
+        $store_credit_entry->set_prop( 'object_id', $order->get_id() );
+        $store_credit_entry->set_prop( 'type', 'increase' );
+        $store_credit_entry->set_prop( 'action', 'cancelled_order' );
+
+        // save store credit entry to db.
+        $store_credit_entry->save();
+
+        return $store_credit_entry;
+    }
+
+    /**
+     * Clear store credit session data.
+     *
+     * @since 4.5.2
+     * @access private
+     */
+    private function _clear_store_credit_session() {
+        \WC()->session->set( Plugin_Constants::STORE_CREDITS_SESSION, null );
+        \WC()->session->set( Plugin_Constants::STORE_CREDITS_COUPON_SESSION, null );
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Fulfill implemented interface contracts
@@ -767,6 +1076,13 @@ class Checkout implements Model_Interface, Initializable_Interface {
 
         add_action( 'woocommerce_review_order_after_order_total', array( $this, 'display_store_credits_checkout_redeem_form' ) );
         add_action( 'woocommerce_review_order_before_order_total', array( $this, 'display_store_credits_discount_row' ) );
+
+        add_action( 'woocommerce_before_calculate_totals', array( $this, 'apply_store_credits_as_coupon' ) );
+        add_filter( 'woocommerce_get_shop_coupon_data', array( $this, 'override_store_credit_coupon_data' ), 10, 3 );
+        add_action( 'woocommerce_removed_coupon', array( $this, 'store_credit_coupon_discount_removed' ) );
+        add_action( 'woocommerce_checkout_order_processed', array( $this, 'process_order_with_store_credit_coupon' ), 10, 3 );
+        add_action( 'woocommerce_cart_totals_coupon_label', array( $this, 'apply_store_credit_discount_coupon_label' ), 10, 2 );
+
         add_filter( 'woocommerce_calculated_total', array( $this, 'apply_store_credit_discount' ) );
         add_action( 'woocommerce_checkout_order_processed', array( $this, 'deduct_store_credits_discount_from_balance' ), 10, 3 );
         add_filter( 'woocommerce_get_order_item_totals', array( $this, 'display_order_review_store_credits_discount_total' ), 10, 2 );
@@ -774,6 +1090,7 @@ class Checkout implements Model_Interface, Initializable_Interface {
         add_filter( 'woocommerce_get_order_item_totals', array( $this, 'update_order_refunded_as_store_credits_labels' ), 10, 2 );
         add_action( 'woocommerce_after_register_post_type', array( $this, 'recalculate_order_totals_after_checkout_complete' ) );
         add_action( 'woocommerce_order_after_calculate_totals', array( $this, 'deduct_store_credits_discount_from_order_total' ), 10, 2 );
+        add_action( 'woocommerce_order_status_changed', array( $this, 'readd_customer_store_credits_for_failed_orders' ), 10, 4 );
     }
 
 }

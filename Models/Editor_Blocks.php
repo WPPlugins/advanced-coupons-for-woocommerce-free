@@ -8,10 +8,10 @@ use ACFWF\Interfaces\Initializable_Interface;
 use ACFWF\Interfaces\Model_Interface;
 use ACFWF\Models\Objects\Advanced_Coupon;
 
-if (!defined('ABSPATH')) {
+// Exit if accessed directly.
+if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
-// Exit if accessed directly
 
 /**
  * Model that houses the Editor_Blocks module logic.
@@ -19,9 +19,7 @@ if (!defined('ABSPATH')) {
  *
  * @since 1.1
  */
-class Editor_Blocks implements Model_Interface, Initializable_Interface
-{
-
+class Editor_Blocks implements Model_Interface, Initializable_Interface {
     /*
     |--------------------------------------------------------------------------
     | Class Properties
@@ -71,14 +69,12 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
      * @param Plugin_Constants           $constants        Plugin constants object.
      * @param Helper_Functions           $helper_functions Helper functions object.
      */
-    public function __construct(Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions)
-    {
-
+    public function __construct( Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions ) {
         $this->_constants        = $constants;
         $this->_helper_functions = $helper_functions;
 
-        $main_plugin->add_to_all_plugin_models($this);
-        $main_plugin->add_to_public_models($this);
+        $main_plugin->add_to_all_plugin_models( $this );
+        $main_plugin->add_to_public_models( $this );
 
     }
 
@@ -93,11 +89,9 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
      * @param Helper_Functions           $helper_functions Helper functions object.
      * @return Cart_Conditions
      */
-    public static function get_instance(Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions)
-    {
-
-        if (!self::$_instance instanceof self) {
-            self::$_instance = new self($main_plugin, $constants, $helper_functions);
+    public static function get_instance( Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions ) {
+        if ( ! self::$_instance instanceof self ) {
+            self::$_instance = new self( $main_plugin, $constants, $helper_functions );
         }
 
         return self::$_instance;
@@ -110,22 +104,21 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
      * @since 3.1
      * @access private
      */
-    private function _register_blocks()
-    {
+    private function _register_blocks() {
         wp_register_style(
             'acfw-blocks-frontend',
             $this->_constants->CSS_ROOT_URL() . 'acfw-blocks-frontend.css',
             array(),
             Plugin_Constants::VERSION,
-            "all"
+            'all'
         );
 
         // coupons by category block.
         \register_block_type(
             'acfw/coupons-category',
             array(
-                'description'     => __('Display a grid of advanced coupons from your selected categories.', 'advanced-coupons-for-woocommerce-free'),
-                'render_callback' => array($this, 'render_coupons_by_category_block'),
+                'description'     => __( 'Display a grid of advanced coupons from your selected categories.', 'advanced-coupons-for-woocommerce-free' ),
+                'render_callback' => array( $this, 'render_coupons_by_category_block' ),
                 'attributes'      => $this->_get_coupons_by_category_atts(),
                 'style'           => 'acfw-blocks-frontend',
             )
@@ -135,8 +128,8 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
         \register_block_type(
             'acfw/single-coupon',
             array(
-                'description'     => __("Display a single advanced coupon that you've selected.", 'advanced-coupons-for-woocommerce-free'),
-                'render_callback' => array($this, 'render_single_coupon_block'),
+                'description'     => __( "Display a single advanced coupon that you've selected.", 'advanced-coupons-for-woocommerce-free' ),
+                'render_callback' => array( $this, 'render_single_coupon_block' ),
                 'attributes'      => $this->_get_single_coupon_atts(),
                 'style'           => 'acfw-blocks-frontend',
             )
@@ -146,8 +139,8 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
         \register_block_type(
             'acfw/coupons-customer',
             array(
-                'description'     => __('Display a grid of coupons and/or virtual coupons that is assigned to a customer.', 'advanced-coupons-for-woocommerce-free'),
-                'render_callback' => array($this, 'render_coupons_by_customer_block'),
+                'description'     => __( 'Display a grid of coupons and/or virtual coupons that is assigned to a customer.', 'advanced-coupons-for-woocommerce-free' ),
+                'render_callback' => array( $this, 'render_coupons_by_customer_block' ),
                 'attributes'      => $this->_get_coupons_by_customer_atts(),
                 'style'           => 'acfw-blocks-frontend',
             )
@@ -163,10 +156,9 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
      * @param array $categories List of gutenberg block categories.
      * @return array Filtered list of gutenberg block categories.
      */
-    public function register_acfw_block_category($categories)
-    {
-        $cat_slugs = wp_list_pluck($categories, 'slug');
-        if (!in_array('advancedcoupons', $cat_slugs, true)) {
+    public function register_acfw_block_category( $categories ) {
+        $cat_slugs = wp_list_pluck( $categories, 'slug' );
+        if ( ! in_array( 'advancedcoupons', $cat_slugs, true ) ) {
             $categories[] = array(
                 'slug'  => 'advancedcoupons',
                 'title' => 'Advanced Coupons',
@@ -183,21 +175,20 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
      * @since 3.1
      * @access public
      *
-     * @param array $attributes Block attributes
+     * @param array $attributes Block attributes.
      * @return string HTML markup of block.
      */
-    public function render_coupons_by_category_block($attributes)
-    {
-        $defaults   = $this->_get_coupons_by_category_atts(true);
-        $attributes = wp_parse_args($attributes, $defaults);
-
+    public function render_coupons_by_category_block( $attributes ) {
         // don't proceed if there are no categories set.
-        if (empty($attributes['categories'])) {
-            return;
+        if ( ! is_array( $attributes ) || ! isset( $attributes['categories'] ) ) {
+            return '';
         }
 
+        $defaults   = $this->_get_coupons_by_category_atts( true );
+        $attributes = $this->_sanitize_parse_atts( $attributes, $defaults );
+
         // build query object.
-        $args = $this->_append_sort_arguments_for_query(
+        $args  = $this->_append_sort_arguments_for_query(
             array(
                 'post_type'           => 'shop_coupon',
                 'post_status'         => 'publish',
@@ -214,22 +205,22 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
             ),
             $attributes['order_by']
         );
-        $query = new \WP_Query($args);
+        $query = new \WP_Query( $args );
 
         // don't proceed if there are no coupons detected in loop.
-        if (empty($query->posts)) {
-            return;
+        if ( empty( $query->posts ) ) {
+            return '';
         }
 
         // map list of IDs to list of advanced coupon objects.
-        $coupons = $this->_get_coupons_from_queried_ids($query->posts);
+        $coupons = $this->_get_coupons_from_queried_ids( $query->posts );
 
         /**
-         * sort coupons by expiration when order by is set to 'expire/desc'.
+         * Sort coupons by expiration when order by is set to 'expire/desc'.
          * This needs to be handled via PHP so coupons with expiry are prioritized than coupons that have no expiry.
          */
-        if ('expire/asc' === $attributes['order_by']) {
-            $this->sort_coupons_list_by_expiry($coupons, 'asc');
+        if ( 'expire/asc' === $attributes['order_by'] ) {
+            $this->sort_coupons_list_by_expiry( $coupons, 'asc' );
         }
 
         ob_start();
@@ -252,25 +243,24 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
      * @since 3.1
      * @access public
      *
-     * @param array $attributes Block attributes
+     * @param array $attributes Block attributes.
      * @return string HTML markup of block.
      */
-    public function render_single_coupon_block($attributes)
-    {
-        $defaults   = $this->_get_single_coupon_atts(true);
-        $attributes = wp_parse_args($attributes, $defaults);
-        extract($attributes);
-
-        // don't proceed if there is no valid coupon ID.
-        if (!$coupon_id) {
-            return;
+    public function render_single_coupon_block( $attributes ) {
+        // don't proceed if there is no coupon ID.
+        if ( ! is_array( $attributes ) || ! isset( $attributes['coupon_id'] ) ) {
+            return '';
         }
 
-        $is_premium = $this->_helper_functions->is_plugin_active(Plugin_Constants::PREMIUM_PLUGIN);
-        $coupon     = $is_premium ? new \ACFWP\Models\Objects\Advanced_Coupon(absint($coupon_id)) : new Advanced_Coupon(absint($coupon_id));
+        $defaults   = $this->_get_single_coupon_atts( true );
+        $attributes = $this->_sanitize_parse_atts( $attributes, $defaults );
+        extract( $attributes ); // phpcs:ignore
+
+        $is_premium = $this->_helper_functions->is_plugin_active( Plugin_Constants::PREMIUM_PLUGIN );
+        $coupon     = $is_premium ? new \ACFWP\Models\Objects\Advanced_Coupon( absint( $coupon_id ) ) : new Advanced_Coupon( absint( $coupon_id ) );
 
         ob_start();
-        $this->_helper_functions->load_single_coupon_template($coupon, (object) $contentVisibility, $className);
+        $this->_helper_functions->load_single_coupon_template( $coupon, (object) $contentVisibility, $className );
         return ob_get_clean();
     }
 
@@ -280,15 +270,15 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
      * @since 3.1
      * @access public
      *
-     * @param array $attributes Block attributes
+     * @param array $attributes Block attributes.
      * @return string HTML markup of block.
      */
-    public function render_coupons_by_customer_block($attributes)
-    {
-        $defaults   = $this->_get_coupons_by_customer_atts(true);
-        $attributes = wp_parse_args($attributes, $defaults);
+    public function render_coupons_by_customer_block( $attributes ) {
+        $attributes = is_array( $attributes ) ? $attributes : array();
+        $defaults   = $this->_get_coupons_by_customer_atts( true );
+        $attributes = $this->_sanitize_parse_atts( $attributes, $defaults );
 
-        return apply_filters('acfw_render_coupons_by_customer_block', '', $attributes);
+        return apply_filters( 'acfw_render_coupons_by_customer_block', '', $attributes );
     }
 
     /*
@@ -303,23 +293,23 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
      * @since 3.1
      * @access public
      *
-     * @param array $coupons Coupons objects list.
-     * @param string $classname List unique classname.
+     * @param array $coupons     Coupons objects list.
+     * @param array $block_class List of classnames for the block.
+     * @param array $attributes  Block attributes.
      */
-    public function load_coupons_list_template($coupons, $block_class, $attributes)
-    {
-        extract($attributes);
+    public function load_coupons_list_template( $coupons, $block_class, $attributes ) {
+        extract( $attributes ); // phpcs:ignore
 
-        $classnames     = array('acfw-coupons-list-block');
+        $classnames     = array( 'acfw-coupons-list-block' );
         $classnames[]   = $block_class;
         $column_percent = 100 / $columns;
         $styles         = array(
-            'grid-template-columns:' . str_repeat(' ' . $column_percent . '%', $columns),
-            'max-width: ' . ($columns * 300) . 'px',
+            'grid-template-columns:' . str_repeat( ' ' . $column_percent . '%', $columns ),
+            'max-width: ' . ( $columns * 300 ) . 'px',
         );
 
         // add custom class value from "Advanced" panel.
-        if (isset($className)) {
+        if ( isset( $className ) ) {
             $classnames[] = $className;
         }
 
@@ -352,17 +342,16 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
      * @since 3.1
      * @access private
      *
-     * @param array $args Query args.
+     * @param array  $args Query args.
      * @param string $order_by_raw Order by attribute value.
      * @return array Query args with sort parameters.
      */
-    private function _append_sort_arguments_for_query($args, $order_by_raw)
-    {
-        list($order_by, $order) = explode('/', $order_by_raw);
+    private function _append_sort_arguments_for_query( $args, $order_by_raw ) {
+        list($order_by, $order) = explode( '/', $order_by_raw );
 
-        if ('expire' === $order_by) {
+        if ( 'expire' === $order_by ) {
 
-            if ($this->_helper_functions->is_plugin_active(Plugin_Constants::PREMIUM_PLUGIN)) {
+            if ( $this->_helper_functions->is_plugin_active( Plugin_Constants::PREMIUM_PLUGIN ) ) {
                 $args['orderby']   = 'meta_value';
                 $args['meta_key']  = Plugin_Constants::META_PREFIX . 'schedule_end';
                 $args['meta_type'] = 'DATETIME';
@@ -370,12 +359,11 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
                 $args['orderby']  = 'meta_value_num';
                 $args['meta_key'] = 'date_expires';
             }
-
         } else {
             $args['orderby'] = $order_by;
         }
 
-        $args['order'] = \strtoupper($order);
+        $args['order'] = \strtoupper( $order );
 
         return $args;
     }
@@ -388,29 +376,31 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
      * @access public
      *
      * @param array  $coupons Array of advanced coupon objects.
-     * @param string $order   Sort order
+     * @param string $order   Sort order.
      */
-    public function sort_coupons_list_by_expiry(&$coupons, $order)
-    {
-        usort($coupons, function ($a, $b) use ($order) {
-            $a_date = $a->get_date_expires('edit');
-            $b_date = $b->get_date_expires('edit');
+    public function sort_coupons_list_by_expiry( &$coupons, $order ) {
+        usort(
+            $coupons,
+            function ( $a, $b ) use ( $order ) {
+            $a_date = $a->get_date_expires( 'edit' );
+            $b_date = $b->get_date_expires( 'edit' );
 
-            if ($a_date === $b_date) {
+            if ( $a_date === $b_date ) {
                 return 0;
             }
 
-            if (!$a_date && $b_date) {
+            if ( ! $a_date && $b_date ) {
                 return 'desc' === $order ? -1 : 1;
             }
 
-            if ($a_date && !$b_date) {
+            if ( $a_date && ! $b_date ) {
                 return 'desc' === $order ? 1 : -1;
             }
 
             $condition = 'desc' === $order ? $a_date < $b_date : $a_date > $b_date;
-            return ($condition) ? 1 : -1;
-        });
+            return ( $condition ) ? 1 : -1;
+            }
+        );
     }
 
     /**
@@ -421,13 +411,15 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
      *
      * @param int[] $coupon_ids List of coupon IDs.
      */
-    private function _get_coupons_from_queried_ids($coupon_ids)
-    {
-        $is_premium = $this->_helper_functions->is_plugin_active(Plugin_Constants::PREMIUM_PLUGIN);
+    private function _get_coupons_from_queried_ids( $coupon_ids ) {
+        $is_premium = $this->_helper_functions->is_plugin_active( Plugin_Constants::PREMIUM_PLUGIN );
 
-        return array_map(function ($id) use ($is_premium) {
-            return $is_premium ? new \ACFWP\Models\Objects\Advanced_Coupon(absint($id)) : new Advanced_Coupon(absint($id));
-        }, $coupon_ids);
+        return array_map(
+            function ( $id ) use ( $is_premium ) {
+            return $is_premium ? new \ACFWP\Models\Objects\Advanced_Coupon( absint( $id ) ) : new Advanced_Coupon( absint( $id ) );
+            },
+            $coupon_ids
+        );
     }
 
     /**
@@ -438,11 +430,10 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
      *
      * @param int $coupon_id Coupon ID.
      */
-    private function _get_coupon_display_data($coupon_id)
-    {
+    private function _get_coupon_display_data( $coupon_id ) {
         return array(
             'coupon_id'   => $coupon_id,
-            'coupon_code' => wc_get_coupon_code_by_id($coupon_id),
+            'coupon_code' => wc_get_coupon_code_by_id( $coupon_id ),
         );
     }
 
@@ -455,12 +446,11 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
      * @param bool $defaults_only Set to true to only return default values.
      * @return array List of attributes or default values.
      */
-    private function _get_coupons_by_category_atts($defaults_only = false)
-    {
+    private function _get_coupons_by_category_atts( $defaults_only = false ) {
         $category_atts = array(
             'categories' => array(
                 'type'    => 'array',
-                'default' => []
+                'default' => array(),
             ),
         );
 
@@ -470,7 +460,7 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
             $this->_get_shared_atts()
         );
 
-        return $defaults_only ? $this->_get_attributes_default_values($attributes) : $attributes;
+        return $defaults_only ? $this->_get_attributes_default_values( $attributes ) : $attributes;
     }
 
     /**
@@ -482,8 +472,7 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
      * @param bool $defaults_only Set to true to only return default values.
      * @return array List of attributes or default values.
      */
-    private function _get_single_coupon_atts($defaults_only = false)
-    {
+    private function _get_single_coupon_atts( $defaults_only = false ) {
         $attributes = array_merge(
             array(
                 'coupon_id'   => array(
@@ -498,7 +487,7 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
             $this->_get_shared_atts()
         );
 
-        return $defaults_only ? $this->_get_attributes_default_values($attributes) : $attributes;
+        return $defaults_only ? $this->_get_attributes_default_values( $attributes ) : $attributes;
     }
 
     /**
@@ -510,8 +499,7 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
      * @param bool $defaults_only Set to true to only return default values.
      * @return array List of attributes or default values.
      */
-    private function _get_coupons_by_customer_atts($defaults_only = false)
-    {
+    private function _get_coupons_by_customer_atts( $defaults_only = false ) {
         $attributes = array_merge(
             array(
                 'display_type' => array(
@@ -523,7 +511,7 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
             $this->_get_shared_atts()
         );
 
-        return $defaults_only ? $this->_get_attributes_default_values($attributes) : $attributes;
+        return $defaults_only ? $this->_get_attributes_default_values( $attributes ) : $attributes;
     }
 
     /**
@@ -535,14 +523,16 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
      * @param array $attributes Gutenberg block attributes.
      * @return array List of default values for each attribute.
      */
-    private function _get_attributes_default_values($attributes)
-    {
+    private function _get_attributes_default_values( $attributes ) {
         // add default classname attribute from "Advanced" panel.
-        $attributes['className'] = array('default' => '');
+        $attributes['className'] = array( 'default' => '' );
 
-        return array_map(function ($a) {
+        return array_map(
+            function ( $a ) {
             return $a['default'];
-        }, $attributes);
+            },
+            $attributes
+        );
     }
 
     /**
@@ -551,8 +541,7 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
      * @since 3.1
      * @access private
      */
-    private function _get_layout_atts()
-    {
+    private function _get_layout_atts() {
         return array(
             'order_by' => array(
                 'type'    => 'string',
@@ -575,8 +564,7 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
      * @since 3.1
      * @access private
      */
-    private function _get_shared_atts()
-    {
+    private function _get_shared_atts() {
         return array(
             'contentVisibility' => array(
                 'type'    => 'object',
@@ -594,6 +582,73 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
         );
     }
 
+    /**
+     * Sanitize and parse block attributes.
+     *
+     * @since 4.5.2
+     * @access private
+     *
+     * @param array $attributes Block attributes.
+     * @param array $defaults   Block attribute default values.
+     * @return array Sanitized block attributes.
+     */
+    private function _sanitize_parse_atts( $attributes, $defaults ) {
+        $attributes = $this->_format_attributes_from_shortcode( $attributes );
+        $sanitized  = array();
+
+        foreach ( $attributes as $key => $value ) {
+
+            // skip if the attribute is not included in the defaults.
+            if ( ! isset( $defaults[ $key ] ) ) {
+                continue;
+            }
+
+            $type = gettype( $defaults[ $key ] );
+
+            // convert comma delimited string to array for categories value.
+            if ( 'categories' === $key && 'string' === gettype( $value ) ) {
+                $value = explode( ',', $value );
+            }
+
+            // prepare values for content visibility option.
+            if ( 'contentVisibility' === $key ) {
+                $type  = 'objectboolean';
+                $value = is_object( $value ) || is_array( $value ) ? (object) $value : json_decode( $value );
+
+                // skip if the value is still not valid.
+                if ( ! is_object( $value ) ) {
+                    continue;
+                }
+            }
+
+            $sanitized[ $key ] = $this->_helper_functions->api_sanitize_value( $value, $type );
+        }
+
+        return wp_parse_args( $sanitized, $defaults );
+    }
+
+    /**
+     * Format attributes from shortcode so it will be valid to be used by the render functions.
+     *
+     * @since 4.5.2
+     * @access private
+     *
+     * @param array $attributes Block attributes.
+     * @return array Filtered attributes.
+     */
+    private function _format_attributes_from_shortcode( $attributes ) {
+        if ( ! isset( $attributes['contentVisibility'] ) && ! empty( $attributes ) ) {
+            $attributes['contentVisibility'] = (object) array(
+                'discount_value' => isset( $attributes['show_discount_value'] ) ? rest_sanitize_boolean( $attributes['show_discount_value'] ) : true,
+                'description'    => isset( $attributes['show_description'] ) ? rest_sanitize_boolean( $attributes['show_description'] ) : true,
+                'usage_limit'    => isset( $attributes['show_usage_limit'] ) ? rest_sanitize_boolean( $attributes['show_usage_limit'] ) : true,
+                'schedule'       => isset( $attributes['show_schedule'] ) ? rest_sanitize_boolean( $attributes['show_schedule'] ) : true,
+            );
+        }
+
+        return $attributes;
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Fulfill implemented interface contracts
@@ -607,8 +662,7 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
      * @access public
      * @implements ACFWF\Interfaces\Initializable_Interface
      */
-    public function initialize()
-    {
+    public function initialize() {
         $this->_register_blocks();
 
     }
@@ -620,13 +674,16 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface
      * @access public
      * @inherit ACFWF\Interfaces\Model_Interface
      */
-    public function run()
-    {
-        if (version_compare($GLOBALS['wp_version'], '5.8', '<')) {
-            add_filter('block_categories', array($this, 'register_acfw_block_category'));
+    public function run() {
+        if ( version_compare( $GLOBALS['wp_version'], '5.8', '<' ) ) {
+            add_filter( 'block_categories', array( $this, 'register_acfw_block_category' ) );
         } else {
-            add_filter('block_categories_all', array($this, 'register_acfw_block_category'));
+            add_filter( 'block_categories_all', array( $this, 'register_acfw_block_category' ) );
         }
+
+        add_shortcode( 'acfw_coupon_by_categories', array( $this, 'render_coupons_by_category_block' ) );
+        add_shortcode( 'acfw_single_coupon', array( $this, 'render_single_coupon_block' ) );
+        add_shortcode( 'acfw_coupons_by_customer', array( $this, 'render_coupons_by_customer_block' ) );
     }
 
 }

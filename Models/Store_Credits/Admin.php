@@ -146,6 +146,23 @@ class Admin implements Model_Interface, Activatable_Interface {
         update_option( Plugin_Constants::STORE_CREDITS_DB_CREATED, 'yes' );
     }
 
+    /**
+     * Initialize settings during plugin activation/update.
+     *
+     * @since 4.5.2
+     * @access private
+     */
+    private function _init_settings() {
+
+        $apply_type        = get_option( Plugin_Constants::STORE_CREDIT_APPLY_TYPE );
+        $installed_version = get_site_option( Plugin_Constants::INSTALLED_VERSION );
+
+        // Set store credit apply type as "after_tax" when plugin is updated and not freshly installed.
+        if ( $installed_version && version_compare( '4.5.2', $installed_version, '>' ) && ! $apply_type ) {
+            update_option( Plugin_Constants::STORE_CREDIT_APPLY_TYPE, 'after_tax' );
+        }
+    }
+
     /*
     |--------------------------------------------------------------------------
     | User Balance
@@ -404,6 +421,23 @@ class Admin implements Model_Interface, Activatable_Interface {
         return $total_discount;
     }
 
+    /**
+     * Add store credit summary in order preview popup.
+     *
+     * @since 4.5.2
+     * @access public
+     *
+     * @param \WC_Order $order Order object.
+     */
+    public function display_store_credits_summary_in_order_preview_popup( $order ) {
+
+        $sc_data = $order->get_meta( Plugin_Constants::STORE_CREDITS_ORDER_PAID, true );
+
+        if ( is_array( $sc_data ) && isset( $sc_data['amount'] ) ) {
+            include $this->_constants->VIEWS_ROOT_PATH() . 'orders' . DIRECTORY_SEPARATOR . 'order-preview-popup-store-credit-summary.php';
+        }
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Fulfill implemented interface contracts
@@ -419,6 +453,7 @@ class Admin implements Model_Interface, Activatable_Interface {
      */
     public function activate() {
         $this->_create_db_table();
+        $this->_init_settings();
     }
 
     /**
@@ -442,6 +477,7 @@ class Admin implements Model_Interface, Activatable_Interface {
         add_action( 'woocommerce_admin_order_totals_after_total', array( $this, 'display_store_credits_payment_summary' ) );
         add_filter( 'woocommerce_order_item_add_action_buttons', array( $this, 'display_recalculate_button_for_old_orders_store_credits_discount' ) );
         add_filter( 'woocommerce_order_get_total_discount', array( $this, 'deduct_store_credit_amount_from_total_discounts_on_edit_order_page' ), 10, 2 );
+        add_filter( 'acfw_after_order_preview_popup_summary', array( $this, 'display_store_credits_summary_in_order_preview_popup' ), 10, 2 );
     }
 
 }

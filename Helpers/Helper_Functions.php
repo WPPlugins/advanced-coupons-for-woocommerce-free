@@ -870,12 +870,23 @@ class Helper_Functions {
                 $sanitized = wp_kses( $value, 'post' );
                 break;
 
+            case 'array':
             case 'arraystring':
                 $sanitized = array_map( 'sanitize_text_field', $value );
                 break;
 
             case 'arrayint':
                 $sanitized = array_map( 'intval', $value );
+                break;
+
+            case 'objectboolean':
+                $value     = (array) $value;
+                $sanitized = (object) array_map(
+                    function( $v ) {
+                        return (bool) $v;
+                    },
+                    $value
+                );
                 break;
 
             case 'url':
@@ -888,12 +899,18 @@ class Helper_Functions {
                 break;
 
             case 'number':
+            case 'integer':
                 $sanitized = intval( $value );
+                break;
+
+            case 'boolean':
+                $sanitized = (bool) $value;
                 break;
 
             case 'switch':
             case 'text':
             case 'textarea':
+            case 'string':
                 $sanitized = sanitize_text_field( $value );
                 break;
 
@@ -1171,6 +1188,11 @@ class Helper_Functions {
      * @param string          $classname  Custom classname.
      */
     public function load_single_coupon_template( $coupon, $visibility, $classname = '' ) {
+        // don't proceed if the coupon doesn't exist.
+        if ( ! $coupon->get_id() ) {
+            return;
+        }
+
         $schedule_string = $coupon->get_schedule_string();
 
         // make sure that content visibility values are not of type string.
@@ -1279,5 +1301,27 @@ class Helper_Functions {
         $discount += wc_add_number_precision( (float) $coupon_item->get_meta( Plugin_Constants::ORDER_COUPON_SHIPPING_OVERRIDES_DISCOUNT ) );
 
         return $precise ? $discount : wc_remove_number_precision( $discount );
+    }
+
+    /**
+     * Get the applied store credit coupon for a given order.
+     *
+     * @since 4.5.2
+     * @access private
+     *
+     * @param string    $coupon_code Coupon code.
+     * @param \WC_Order $order       Order object.
+     * @return \WC_Order_Item_Coupon|null Order coupon item object or null.
+     */
+    public function get_order_applied_coupon_item_by_code( string $coupon_code, \WC_Order $order ) {
+        $coupon_item = null;
+        foreach ( $order->get_coupons() as $item ) {
+            if ( $item->get_code() === $coupon_code ) {
+                $coupon_item = $item;
+                break;
+            }
+        }
+
+        return $coupon_item;
     }
 }

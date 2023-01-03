@@ -603,6 +603,18 @@ class ACFW_Settings extends \WC_Settings_Page {
                 'id'    => Plugin_Constants::STORE_CREDITS_HIDE_CHECKOUT_ZERO_BALANCE,
             ),
 
+            array(
+                'title'    => __( 'Store credit apply type', 'advanced-coupons-for-woocommerce-free' ),
+                'type'     => 'radio',
+                'desc_tip' => __( 'Lets you choose how Store Credit is applied on the checkout based on your local tax regulations. By default most countries are fine to apply Store Credit as a discount before taxes and shipping, but some countries may require you do apply it similar to a payment after taxes and shipping.', 'advanced-coupons-for-woocommerce-free' ),
+                'id'       => Plugin_Constants::STORE_CREDIT_APPLY_TYPE,
+                'default'  => 'coupon',
+                'options'  => array(
+                    'coupon'    => __( 'Apply store credit on checkout before tax and shipping.', 'advanced-coupons-for-woocommerce-free' ),
+                    'after_tax' => __( 'Apply store credit on checkout after tax and shipping.', 'advanced-coupons-for-woocommerce-free' ),
+                ),
+            ),
+
         );
     }
 

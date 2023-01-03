@@ -4,7 +4,7 @@
  * Plugin Name: Advanced Coupons for WooCommerce Free
  * Plugin URI: https://advancedcouponsplugin.com
  * Description: Advanced Coupons for WooCommerce (Free Version) gives WooCommerce store owners extra coupon features so they can market their stores better.
- * Version: 4.5.1.1
+ * Version: 4.5.2
  * Author: Rymera Web Co
  * Author URI: https://rymera.com.au
  * Requires at least: 5.2
@@ -48,6 +48,7 @@ use ACFWF\Models\REST_API\API_Store_Credit_Entry;
 use ACFWF\Models\Role_Restrictions;
 use ACFWF\Models\Script_Loader;
 use ACFWF\Models\Usage;
+use ACFWF\Models\Network_Admin;
 use ACFWF\Models\Store_Credits\Admin as Store_Credits_Admin;
 use ACFWF\Models\Store_Credits\Calculate as Store_Credits_Calculate;
 use ACFWF\Models\Store_Credits\Checkout as Store_Credits_Checkout;
@@ -472,6 +473,8 @@ class ACFWF extends Abstract_Main_Plugin_Class { // phpcs:ignore
         API_Store_Credit_Entry::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
         API_Store_Credit_Customer::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
         API_Reports::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+
+        Network_Admin::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
 
         // deprecated.
         BOGO_Deals::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );

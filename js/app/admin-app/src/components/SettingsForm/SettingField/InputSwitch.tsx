@@ -4,7 +4,7 @@
 import React, { useState } from "react";
 import { bindActionCreators, Dispatch } from "redux";
 import { connect } from "react-redux";
-import { Input, Switch, Select, message } from "antd";
+import { Input, Switch, Select, Radio, Space, message } from "antd";
 
 // Components
 import PremiumModule from "./PremiumModule";
@@ -30,16 +30,16 @@ const { action_notices } = acfwAdminApp;
 // #region [Interfaces] ================================================================================================
 
 interface IActions {
-    updateSetting: typeof updateSetting;
-    setStoreSettingItem: typeof setStoreSettingItem;
+  updateSetting: typeof updateSetting;
+  setStoreSettingItem: typeof setStoreSettingItem;
 }
 
 interface IProps {
-    field: ISectionField;
-    setShowSpinner: any;
-    validateInput: any;
-    value: any;
-    actions: IActions;
+  field: ISectionField;
+  setShowSpinner: any;
+  validateInput: any;
+  value: any;
+  actions: IActions;
 }
 
 // #endregion [Interfaces]
@@ -48,120 +48,131 @@ interface IProps {
 
 const InputSwitch = (props: IProps) => {
 
-    const { field, setShowSpinner, validateInput, value: savedValue, actions } = props;
-    const { id, type, placeholder, default: defaultValue } = field;
-    const [saveTimeout, setSaveTimeout]: [any, any] = useState(null);
-    const value = savedValue !== undefined && savedValue !== false ? savedValue : defaultValue;
+  const { field, setShowSpinner, validateInput, value: savedValue, actions } = props;
+  const { id, type, placeholder, default: defaultValue } = field;
+  const [saveTimeout, setSaveTimeout]: [any, any] = useState(null);
+  const value = savedValue !== undefined && savedValue !== false ? savedValue : defaultValue;
 
-    const handleValueChange = (inputValue: unknown, needTimeout: boolean = false ) => {
+  const handleValueChange = (inputValue: unknown, needTimeout: boolean = false ) => {
 
-        const updateValue = () => {
+  const updateValue = () => {
 
-            // validate value
-            if ( ! validateInput( inputValue ) ) return;
+    // validate value
+    if ( ! validateInput( inputValue ) ) return;
 
-            // set state early to prevent rerenders.
-            actions.setStoreSettingItem({ data: {id: id, value: inputValue} });
+    // set state early to prevent rerenders.
+    actions.setStoreSettingItem({ data: {id: id, value: inputValue} });
 
-            // update setting value via api
-            actions.updateSetting({ 
-                data: {id: id, value: inputValue, type: type},
-                processingCB: () => setShowSpinner(true),
-                successCB: () => {
-                    message.success(<><strong>{field.title}</strong> {action_notices.success}</>);
-                    setShowSpinner(false);
-                },
-                failCB: () => {
-                    message.error(<><strong>{field.title}</strong> {action_notices.fail}</>);
-                    setShowSpinner(false);
-                },
-            });
-        };
+    // update setting value via api
+    actions.updateSetting({ 
+      data: {id: id, value: inputValue, type: type},
+      processingCB: () => setShowSpinner(true),
+      successCB: () => {
+        message.success(<><strong>{field.title}</strong> {action_notices.success}</>);
+        setShowSpinner(false);
+      },
+      failCB: () => {
+        message.error(<><strong>{field.title}</strong> {action_notices.fail}</>);
+        setShowSpinner(false);
+      },
+    });
+  };
 
-        // we add timeout for fields that requires users to update value by typing.
-        if ( needTimeout ) {
+  // we add timeout for fields that requires users to update value by typing.
+  if ( needTimeout ) {
 
-            // clear timeout when user is still editing
-            if ( saveTimeout ) {
-                clearTimeout( saveTimeout );
-                setSaveTimeout( null );
-            }
-
-            // set 1 second delay before updating value.
-            setSaveTimeout( setTimeout( updateValue , 1000 ) );
-
-        } else
-            updateValue();        
-    }
-    
-    if ( "checkbox" === type || "module" === type ) {
-        return <Switch 
-            key={ id }
-            checked={ value === "yes" } 
-            defaultChecked={ value === "yes" } 
-            onChange={ inputValue => handleValueChange(inputValue ? "yes" : "") } 
-        />;
+    // clear timeout when user is still editing
+    if ( saveTimeout ) {
+      clearTimeout( saveTimeout );
+      setSaveTimeout( null );
     }
 
-    if ( "premiummodule" === type) {
-        return <PremiumModule field={field} />
-    }
+    // set 1 second delay before updating value.
+    setSaveTimeout( setTimeout( updateValue , 1000 ) );
 
-    if ( "textarea" === type ) {
-        return <Input.TextArea 
-            key={ id }
-            rows={3} 
-            placeholder={ placeholder } 
-            defaultValue={ value } 
-            onChange={ (event) => handleValueChange( event.target.value , true ) }
-        />;
-    }
+  } else
+    updateValue();        
+  }
+  
+  if ( "checkbox" === type || "module" === type ) {
+    return <Switch 
+      key={ id }
+      checked={ value === "yes" } 
+      defaultChecked={ value === "yes" } 
+      onChange={ inputValue => handleValueChange(inputValue ? "yes" : "") } 
+    />;
+  }
 
-    if ( "select" === type ) {
-        const { options } = field;
-        return (
-            <Select 
-                key={ id } 
-                defaultValue={ value.toString() }
-                style={ { width: `50%` } }
-                placeholder={ placeholder } 
-                onSelect={ (inputvalue: any) => handleValueChange( inputvalue ) }
-            >
-                { options ? options.map( ({key, label}) => <Select.Option key={ key.toString() } value={ key.toString() }>{ label }</Select.Option> ) : null }
-            </Select>
-        );
-    }
+  if ( "premiummodule" === type) {
+    return <PremiumModule field={field} />
+  }
 
-    if ( [ "text", "url", "number" ].indexOf( type ) > -1 )
-        return <Input 
-            key={ id }
-            type={ type } 
-            name={ id } 
-            placeholder={ placeholder } 
-            defaultValue={ value } 
-            onChange={ event => handleValueChange( event.target.value, true ) }
-        />;
+  if ( "textarea" === type ) {
+    return <Input.TextArea 
+      key={ id }
+      rows={3} 
+      placeholder={ placeholder } 
+      defaultValue={ value } 
+      onChange={ (event) => handleValueChange( event.target.value , true ) }
+    />;
+  }
 
-    if ( "price" === type )
-        return <Input 
-                type="text" 
-                className="wc_input_price"
-                name={ id } 
-                placeholder={ placeholder } 
-                defaultValue={ value } 
-                onChange={ (event: any) => handleValueChange( event.target.value, true ) }
-            />;
-   
-    if ("acfwflicense" === type) {
-        const {licenseContent} = field;
-        return (
-            <div className="acfw-license-field">
-                {licenseContent?.map((text) => <p dangerouslySetInnerHTML={{__html: text}} />)}
-            </div>
-        );
-    }
+  if ( "radio" === type ) {
+    const { options } = field;
+    return (
+      <Radio.Group onChange={ (event) => handleValueChange( event.target.value ) } value={ value }>
+        <Space direction="vertical">
+          { options?.length && options.map(({key, label}) => <Radio key={ key.toString() } value={ key.toString() }>{ label }</Radio> ) }
+        </Space>
+      </Radio.Group>
+    );
+  }
 
-    return null;
+  if ( "select" === type ) {
+    const { options } = field;
+    return (
+      <Select 
+        key={ id } 
+        defaultValue={ value.toString() }
+        style={ { width: `50%` } }
+        placeholder={ placeholder } 
+        onSelect={ (inputvalue: any) => handleValueChange( inputvalue ) }
+    >
+        { options ? options.map( ({key, label}) => <Select.Option key={ key.toString() } value={ key.toString() }>{ label }</Select.Option> ) : null }
+      </Select>
+    );
+  }
+
+  if ( [ "text", "url", "number" ].indexOf( type ) > -1 )
+    return <Input 
+      key={ id }
+      type={ type } 
+      name={ id } 
+      placeholder={ placeholder } 
+      defaultValue={ value } 
+      onChange={ event => handleValueChange( event.target.value, true ) }
+    />;
+
+  if ( "price" === type )
+    return <Input 
+      type="text" 
+      className="wc_input_price"
+      name={ id } 
+      placeholder={ placeholder } 
+      defaultValue={ value } 
+      onChange={ (event: any) => handleValueChange( event.target.value, true ) }
+    />;
+  
+  if ("acfwflicense" === type) {
+    const {licenseContent} = field;
+    return (
+      <div className="acfw-license-field">
+        {licenseContent?.map((text) => <p dangerouslySetInnerHTML={{__html: text}} />)}
+      </div>
+    );
+  }
+
+  return null;
 };
 
 const mapStateToProps = (store: IStore, props: any) => {

@@ -3,7 +3,7 @@ Contributors: jkohlbach, RymeraWebCo, Rymera01, smub
 Tags: woocommerce coupons, bogo, store credit, url coupons, coupon rules, discounts, coupon discounts, coupon deals, bogo, woocommerce store credit, coupon urls, cart conditions, coupon role restrictions, coupon restrictions, auto apply, one-click apply, bulk coupons, virtual coupons, automation, coupon reports, coupon deals, bogo deals
 Requires at least: 5.2
 Tested up to: 6.1
-Stable tag: 4.5.1.1
+Stable tag: 4.5.2
 Requires PHP: 5.6
 License: GNU General Public License v2.0 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -326,6 +326,16 @@ Thanks,
 Josh Kohlbach (CEO of Rymera Web Co)
 
 == Changelog ==
+
+= 4.5.2 =
+* Improvement: Store Credits: add a filter for store credit decrease action types
+* Improvement: Add store credit to order quick view
+* Improvement: Store credit: add a setting to set when store credits payment are applied (before or after tax)
+* Improvement: Create equivalent shortcodes for all coupon gutenberg blocks
+* Bug Fix: The Store Credit tab on global coupon settings should be hidden when the Store Credit module is disabled
+* Bug Fix: Store Credit: Undefined text appears when using comma as decimal separator
+* Bug Fix: The store credits total paid amount is wrong when removing a product from the cart after applying the store credits discount
+* Bug Fix: Failed and cancelled orders should not deduct store credit
 
 = 4.5.1.1 =
 * Improvement: Deduct store credits payment from the set order total

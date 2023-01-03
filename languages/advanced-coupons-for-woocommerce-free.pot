@@ -2,16 +2,16 @@
 # This file is distributed under the same license as the Advanced Coupons for WooCommerce Free plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Advanced Coupons for WooCommerce Free 4.5.1.1\n"
+"Project-Id-Version: Advanced Coupons for WooCommerce Free 4.5.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/advanced-coupons-for-woocommerce-free\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2022-11-11T02:41:42+00:00\n"
+"POT-Creation-Date: 2022-12-12T07:10:00+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.7.1\n"
+"X-Generator: WP-CLI 2.6.0\n"
 "X-Domain: advanced-coupons-for-woocommerce-free\n"
 
 #. Plugin Name of the plugin
@@ -40,29 +40,29 @@ msgid_plural "%s uses"
 msgstr[0] ""
 msgstr[1] ""
 
-#: advanced-coupons-for-woocommerce-free.php:257
+#: advanced-coupons-for-woocommerce-free.php:258
 msgid "Activate this plugin"
 msgstr ""
 
-#: advanced-coupons-for-woocommerce-free.php:257
+#: advanced-coupons-for-woocommerce-free.php:258
 msgid "Click here to activate &rarr;"
 msgstr ""
 
-#: advanced-coupons-for-woocommerce-free.php:258
+#: advanced-coupons-for-woocommerce-free.php:259
 #: Models/Upsell.php:1359
 msgid "Plugin detected"
 msgstr ""
 
-#: advanced-coupons-for-woocommerce-free.php:260
+#: advanced-coupons-for-woocommerce-free.php:261
 msgid "Install this plugin"
 msgstr ""
 
-#: advanced-coupons-for-woocommerce-free.php:260
+#: advanced-coupons-for-woocommerce-free.php:261
 msgid "Click here to install from WordPress.org repo &rarr;"
 msgstr ""
 
 #. Translators: %1$s: Plugin link. %2$s: Plugin name.
-#: advanced-coupons-for-woocommerce-free.php:265
+#: advanced-coupons-for-woocommerce-free.php:266
 msgid "Please ensure you have the <a href=\"%1$s\" target=\"_blank\">%2$s</a> plugin installed and activated.<br/>"
 msgstr ""
 
@@ -71,7 +71,7 @@ msgstr ""
 msgid "Guest"
 msgstr ""
 
-#: Helpers/Helper_Functions.php:1073
+#: Helpers/Helper_Functions.php:1090
 #: Models/REST_API/API_Store_Credit_Customer.php:231
 #: Models/REST_API/API_Store_Credit_Customer.php:253
 #: Models/REST_API/API_Store_Credit_Entry.php:253
@@ -99,7 +99,7 @@ msgstr ""
 
 #: Models/Admin_App.php:152
 #: Models/Objects/ACFW_Settings.php:114
-#: Models/Objects/ACFW_Settings.php:626
+#: Models/Objects/ACFW_Settings.php:638
 #: Models/Script_Loader.php:357
 msgid "Help"
 msgstr ""
@@ -112,6 +112,8 @@ msgstr ""
 #: Models/Admin_App.php:254
 #: Models/Edit_Coupon.php:266
 #: Models/Edit_Coupon.php:276
+#: Models/Network_Admin.php:121
+#: Models/Network_Admin.php:122
 #: Models/Objects/ACFW_Settings.php:62
 msgid "Advanced Coupons"
 msgstr ""
@@ -123,7 +125,7 @@ msgstr ""
 #: Models/Admin_App.php:260
 #: Models/Edit_Coupon.php:219
 #: Models/Edit_Coupon.php:220
-#: views/orders/order-preview-popup-coupons-list.php:7
+#: views/orders/order-preview-popup-coupons-list.php:11
 msgid "Coupons"
 msgstr ""
 
@@ -311,8 +313,8 @@ msgid "We’re here to help you get the most out of Advanced Coupons for WooComm
 msgstr ""
 
 #: Models/Admin_App.php:370
-#: Models/Objects/ACFW_Settings.php:633
-#: Models/Objects/ACFW_Settings.php:642
+#: Models/Objects/ACFW_Settings.php:645
+#: Models/Objects/ACFW_Settings.php:654
 msgid "Knowledge Base"
 msgstr ""
 
@@ -601,7 +603,7 @@ msgstr ""
 #: Models/BOGO/Admin.php:301
 #: Models/BOGO/Admin.php:354
 #: Models/Cart_Conditions.php:625
-#: Models/Store_Credits/Checkout.php:653
+#: Models/Store_Credits/Checkout.php:901
 msgid "Invalid AJAX call"
 msgstr ""
 
@@ -636,7 +638,7 @@ msgstr ""
 #: Models/BOGO/Admin.php:305
 #: Models/BOGO/Admin.php:358
 #: Models/Cart_Conditions.php:635
-#: Models/Store_Credits/Checkout.php:663
+#: Models/Store_Credits/Checkout.php:911
 msgid "Missing required post data"
 msgstr ""
 
@@ -752,17 +754,17 @@ msgstr ""
 msgid "Others"
 msgstr ""
 
-#: Models/Editor_Blocks.php:127
+#: Models/Editor_Blocks.php:120
 #: Models/Script_Loader.php:498
 msgid "Display a grid of advanced coupons from your selected categories."
 msgstr ""
 
-#: Models/Editor_Blocks.php:138
+#: Models/Editor_Blocks.php:131
 #: Models/Script_Loader.php:516
 msgid "Display a single advanced coupon that you've selected."
 msgstr ""
 
-#: Models/Editor_Blocks.php:149
+#: Models/Editor_Blocks.php:142
 #: Models/Script_Loader.php:511
 msgid "Display a grid of coupons and/or virtual coupons that is assigned to a customer."
 msgstr ""
@@ -780,7 +782,7 @@ msgstr ""
 #: Models/Objects/ACFW_Settings.php:107
 #: Models/Objects/ACFW_Settings.php:236
 #: Models/Objects/ACFW_Settings.php:478
-#: Models/REST_API/API_Settings.php:467
+#: Models/REST_API/API_Settings.php:461
 msgid "URL Coupons"
 msgstr ""
 
@@ -863,7 +865,7 @@ msgstr ""
 #: Models/Edit_Coupon.php:541
 #: Models/Objects/ACFW_Settings.php:103
 #: Models/Objects/ACFW_Settings.php:244
-#: Models/REST_API/API_Settings.php:460
+#: Models/REST_API/API_Settings.php:454
 msgid "Role Restrictions"
 msgstr ""
 
@@ -960,7 +962,7 @@ msgstr ""
 #: Models/Objects/ACFW_Settings.php:99
 #: Models/Objects/ACFW_Settings.php:276
 #: Models/Objects/ACFW_Settings.php:431
-#: Models/REST_API/API_Settings.php:453
+#: Models/REST_API/API_Settings.php:447
 msgid "Scheduler"
 msgstr ""
 
@@ -1182,27 +1184,27 @@ msgstr ""
 
 #: Models/Objects/ACFW_Settings.php:90
 #: Models/Objects/ACFW_Settings.php:289
-#: Models/REST_API/API_Settings.php:481
+#: Models/REST_API/API_Settings.php:475
 msgid "Modules"
 msgstr ""
 
 #: Models/Objects/ACFW_Settings.php:91
 #: Models/Objects/ACFW_Settings.php:387
-#: Models/REST_API/API_Settings.php:439
+#: Models/REST_API/API_Settings.php:433
 msgid "General"
 msgstr ""
 
 #: Models/Objects/ACFW_Settings.php:95
 #: Models/Objects/ACFW_Settings.php:260
 #: Models/Objects/ACFW_Settings.php:319
-#: Models/REST_API/API_Settings.php:446
+#: Models/REST_API/API_Settings.php:440
 msgid "BOGO Deals"
 msgstr ""
 
 #: Models/Objects/ACFW_Settings.php:111
 #: Models/Objects/ACFW_Settings.php:268
 #: Models/Objects/ACFW_Settings.php:593
-#: Models/REST_API/API_Settings.php:474
+#: Models/REST_API/API_Settings.php:468
 #: Models/Store_Credits/My_Account.php:139
 #: Models/Store_Credits/My_Account.php:188
 msgid "Store Credits"
@@ -1371,39 +1373,55 @@ msgstr ""
 msgid "Hides the store credit section on the checkout totals box if the logged in customer has zero balance."
 msgstr ""
 
-#: Models/Objects/ACFW_Settings.php:639
-msgid "Documentation"
+#: Models/Objects/ACFW_Settings.php:607
+msgid "Store credit apply type"
 msgstr ""
 
-#: Models/Objects/ACFW_Settings.php:641
-msgid "Guides, troubleshooting, FAQ and more."
+#: Models/Objects/ACFW_Settings.php:609
+msgid "Lets you choose how Store Credit is applied on the checkout based on your local tax regulations. By default most countries are fine to apply Store Credit as a discount before taxes and shipping, but some countries may require you do apply it similar to a payment after taxes and shipping."
 msgstr ""
 
-#: Models/Objects/ACFW_Settings.php:647
-msgid "Our Blog"
+#: Models/Objects/ACFW_Settings.php:613
+msgid "Apply store credit on checkout before tax and shipping."
 msgstr ""
 
-#: Models/Objects/ACFW_Settings.php:649
-msgid "Learn & grow your store – covering coupon marketing ideas, strategies, management, tutorials & more."
+#: Models/Objects/ACFW_Settings.php:614
+msgid "Apply store credit on checkout after tax and shipping."
 msgstr ""
 
 #: Models/Objects/ACFW_Settings.php:651
+msgid "Documentation"
+msgstr ""
+
+#: Models/Objects/ACFW_Settings.php:653
+msgid "Guides, troubleshooting, FAQ and more."
+msgstr ""
+
+#: Models/Objects/ACFW_Settings.php:659
+msgid "Our Blog"
+msgstr ""
+
+#: Models/Objects/ACFW_Settings.php:661
+msgid "Learn & grow your store – covering coupon marketing ideas, strategies, management, tutorials & more."
+msgstr ""
+
+#: Models/Objects/ACFW_Settings.php:663
 msgid "Advanced Coupons Marketing Blog"
 msgstr ""
 
-#: Models/Objects/ACFW_Settings.php:656
+#: Models/Objects/ACFW_Settings.php:668
 msgid "Join the Community"
 msgstr ""
 
-#: Models/Objects/ACFW_Settings.php:741
+#: Models/Objects/ACFW_Settings.php:753
 msgid "Like us on Facebook"
 msgstr ""
 
-#: Models/Objects/ACFW_Settings.php:745
+#: Models/Objects/ACFW_Settings.php:757
 msgid "Follow us on Twitter"
 msgstr ""
 
-#: Models/Objects/ACFW_Settings.php:749
+#: Models/Objects/ACFW_Settings.php:761
 msgid "Follow us on Linkedin"
 msgstr ""
 
@@ -1513,8 +1531,8 @@ msgid "Coupons:"
 msgstr ""
 
 #: Models/REST_API/API_Reports.php:199
-#: Models/REST_API/API_Settings.php:245
-#: Models/REST_API/API_Settings.php:263
+#: Models/REST_API/API_Settings.php:238
+#: Models/REST_API/API_Settings.php:255
 msgid "Sorry, you are not allowed to edit settings options."
 msgstr ""
 
@@ -1542,17 +1560,17 @@ msgstr ""
 msgid "Store Credits Activity"
 msgstr ""
 
-#: Models/REST_API/API_Settings.php:202
+#: Models/REST_API/API_Settings.php:196
 msgid "Unique identified for the settings option"
 msgstr ""
 
-#: Models/REST_API/API_Settings.php:332
-#: Models/REST_API/API_Settings.php:364
-#: Models/REST_API/API_Settings.php:404
+#: Models/REST_API/API_Settings.php:323
+#: Models/REST_API/API_Settings.php:356
+#: Models/REST_API/API_Settings.php:397
 msgid "The provided ID is not a valid Advanced Coupons setting."
 msgstr ""
 
-#: Models/REST_API/API_Settings.php:544
+#: Models/REST_API/API_Settings.php:535
 msgid "Order sort attribute ascending or descending."
 msgstr ""
 
@@ -2021,195 +2039,206 @@ msgid "Done"
 msgstr ""
 
 #. Translators: %1$s: Payment date, %2$s: Payment gateway
-#: Models/Store_Credits/Admin.php:245
+#: Models/Store_Credits/Admin.php:262
 msgctxt "Paid on {date} via {payment gateway}"
 msgid "Paid on %1$s via %2$s"
 msgstr ""
 
-#: Models/Store_Credits/Admin.php:250
+#: Models/Store_Credits/Admin.php:267
 msgid "Pending amount to be paid"
 msgstr ""
 
-#: Models/Store_Credits/Admin.php:318
+#: Models/Store_Credits/Admin.php:335
 msgid "Refunded to Store Credits"
 msgstr ""
 
-#: Models/Store_Credits/Admin.php:376
+#: Models/Store_Credits/Admin.php:393
 msgid "Recalculate"
 msgstr ""
 
-#: Models/Store_Credits/Calculate.php:480
+#: Models/Store_Credits/Calculate.php:475
 msgid "There was an error loading store credits data."
 msgstr ""
 
-#: Models/Store_Credits/Checkout.php:227
+#: Models/Store_Credits/Checkout.php:238
 msgid "Some of the items in your cart are not allowed to be paid via store credit."
 msgstr ""
 
-#: Models/Store_Credits/Checkout.php:238
+#: Models/Store_Credits/Checkout.php:249
 msgid "The provided amount is invalid or the store credits balance is insufficient."
 msgstr ""
 
-#: Models/Store_Credits/Checkout.php:252
+#: Models/Store_Credits/Checkout.php:266
 msgid "There was an error trying to apply the store credit discount. Please try again."
 msgstr ""
 
-#: Models/Store_Credits/Checkout.php:334
+#: Models/Store_Credits/Checkout.php:412
+msgid "Store Credit Discount"
+msgstr ""
+
+#: Models/Store_Credits/Checkout.php:534
 msgid "The total of your order changed, please click here to <a class=\"acfw-reapply-sc-discount\" href=\"#\">reapply the store credit discount</a>."
 msgstr ""
 
-#: Models/Store_Credits/Checkout.php:461
+#: Models/Store_Credits/Checkout.php:660
 msgid "Discount (Store Credit)"
 msgstr ""
 
-#: Models/Store_Credits/Checkout.php:512
-#: Models/Store_Credits/Checkout.php:550
+#: Models/Store_Credits/Checkout.php:711
+#: Models/Store_Credits/Checkout.php:749
 msgid "Paid with Store Credits"
 msgstr ""
 
-#: Models/Store_Credits/Checkout.php:559
+#: Models/Store_Credits/Checkout.php:758
 msgid "Pending Amount"
 msgstr ""
 
-#: Models/Store_Credits/Checkout.php:598
+#: Models/Store_Credits/Checkout.php:797
 msgid "Refund (Store Credits):"
 msgstr ""
 
-#: Models/Store_Credits/Checkout.php:658
+#: Models/Store_Credits/Checkout.php:906
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: Models/Store_Credits/Checkout.php:677
+#: Models/Store_Credits/Checkout.php:925
 msgid "Store credit discount was applied successfully."
 msgstr ""
 
-#: Models/Store_Credits/Checkout.php:677
+#: Models/Store_Credits/Checkout.php:925
 msgid "Store credit discount has been removed."
 msgstr ""
 
-#: Models/Store_Credits/Registry.php:128
+#: Models/Store_Credits/Registry.php:123
 msgid "Total Credits"
 msgstr ""
 
-#: Models/Store_Credits/Registry.php:129
+#: Models/Store_Credits/Registry.php:124
 msgid "Unclaimed Credits"
 msgstr ""
 
-#: Models/Store_Credits/Registry.php:130
+#: Models/Store_Credits/Registry.php:125
 msgid "Claimed Credits"
 msgstr ""
 
-#: Models/Store_Credits/Registry.php:131
+#: Models/Store_Credits/Registry.php:126
 msgid "Expired Credits"
 msgstr ""
 
-#: Models/Store_Credits/Registry.php:132
+#: Models/Store_Credits/Registry.php:127
 msgid "Deducted Credits"
 msgstr ""
 
-#: Models/Store_Credits/Registry.php:156
+#: Models/Store_Credits/Registry.php:150
 msgid "Purchased gift cards"
 msgstr ""
 
-#: Models/Store_Credits/Registry.php:160
-#: Models/Store_Credits/Registry.php:161
-#: Models/Store_Credits/Registry.php:171
-#: Models/Store_Credits/Registry.php:172
-#: Models/Store_Credits/Registry.php:215
-#: Models/Store_Credits/Registry.php:216
+#: Models/Store_Credits/Registry.php:154
+#: Models/Store_Credits/Registry.php:155
+#: Models/Store_Credits/Registry.php:165
+#: Models/Store_Credits/Registry.php:166
+#: Models/Store_Credits/Registry.php:187
+#: Models/Store_Credits/Registry.php:188
+#: Models/Store_Credits/Registry.php:221
+#: Models/Store_Credits/Registry.php:222
 msgid "View Order"
 msgstr ""
 
-#: Models/Store_Credits/Registry.php:167
+#: Models/Store_Credits/Registry.php:161
 msgid "Refunded order"
 msgstr ""
 
-#: Models/Store_Credits/Registry.php:178
+#: Models/Store_Credits/Registry.php:172
 msgid "Admin adjustment (increase)"
 msgstr ""
 
-#: Models/Store_Credits/Registry.php:182
-#: Models/Store_Credits/Registry.php:230
+#. Translators: %s: User's display name.
+#: Models/Store_Credits/Registry.php:177
+#: Models/Store_Credits/Registry.php:237
 msgid "Admin: %s"
 msgstr ""
 
-#: Models/Store_Credits/Registry.php:211
+#: Models/Store_Credits/Registry.php:183
+msgid "Cancelled order"
+msgstr ""
+
+#: Models/Store_Credits/Registry.php:217
 msgid "Order Discount"
 msgstr ""
 
-#: Models/Store_Credits/Registry.php:222
+#: Models/Store_Credits/Registry.php:228
 msgid "Credits expired"
 msgstr ""
 
-#: Models/Store_Credits/Registry.php:226
+#: Models/Store_Credits/Registry.php:232
 msgid "Admin adjustment (decrease)"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:168
+#: Models/Third_Party_Integrations/WPML_Support.php:167
 msgid "URL Coupon: success message"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:178
+#: Models/Third_Party_Integrations/WPML_Support.php:177
 msgid "URL Coupon: Redirect To URL"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:188
+#: Models/Third_Party_Integrations/WPML_Support.php:187
 msgid "Role restrictions error message"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:201
+#: Models/Third_Party_Integrations/WPML_Support.php:200
 msgid "Cart Conditions: Non-qualifying message"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:210
+#: Models/Third_Party_Integrations/WPML_Support.php:209
 msgid "Cart Conditions: Non-qualifying button text"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:219
+#: Models/Third_Party_Integrations/WPML_Support.php:218
 msgid "Cart Conditions: Non-qualifying button URL"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:234
+#: Models/Third_Party_Integrations/WPML_Support.php:232
 msgid "BOGO Deals: Notice message"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:243
+#: Models/Third_Party_Integrations/WPML_Support.php:241
 msgid "BOGO Deals: Notice button text"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:252
+#: Models/Third_Party_Integrations/WPML_Support.php:250
 msgid "BOGO Deals: Notice button url"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:312
+#: Models/Third_Party_Integrations/WPML_Support.php:309
 msgid "BOGO Deals: Global notice message"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:318
+#: Models/Third_Party_Integrations/WPML_Support.php:315
 msgid "BOGO Deals: Global notice button text"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:324
+#: Models/Third_Party_Integrations/WPML_Support.php:321
 msgid "BOGO Deals: Global notice button URL"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:330
+#: Models/Third_Party_Integrations/WPML_Support.php:327
 msgid "Role Restrictions: Invalid user role error message (global)"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:336
+#: Models/Third_Party_Integrations/WPML_Support.php:333
 msgid "URL Coupons: Custom success message"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:342
+#: Models/Third_Party_Integrations/WPML_Support.php:339
 msgid "URL Coupons: Custom disable message"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:348
+#: Models/Third_Party_Integrations/WPML_Support.php:345
 msgid "URL Coupons: Redirect to URL after applying coupon"
 msgstr ""
 
-#: Models/Third_Party_Integrations/WPML_Support.php:354
+#: Models/Third_Party_Integrations/WPML_Support.php:351
 msgid "URL Coupons: Redirect to URL if invalid coupon is visited"
 msgstr ""
 
@@ -3199,6 +3228,14 @@ msgstr ""
 msgid "Clear field values"
 msgstr ""
 
+#: views/network/view-network-licenses-page.php:9
+msgid "Advanced Coupons logo"
+msgstr ""
+
+#: views/network/view-network-licenses-page.php:10
+msgid "Advanced Coupons Licenses"
+msgstr ""
+
 #: views/notices/view-acfw-review-request.php:29
 #: views/notices/view-generic-notice.php:39
 msgid "Dismiss this notice..."
@@ -3266,8 +3303,12 @@ msgstr ""
 msgid "Please install a license so you can update, or deactivate this plugin."
 msgstr ""
 
-#: views/orders/order-preview-popup-coupons-list.php:11
+#: views/orders/order-preview-popup-coupons-list.php:15
 msgid "No coupons used"
+msgstr ""
+
+#: views/orders/order-preview-popup-store-credit-summary.php:8
+msgid "Store Credit Used"
 msgstr ""
 
 #: views/premium/view-add-products-panel.php:12
