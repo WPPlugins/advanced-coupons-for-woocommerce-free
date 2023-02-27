@@ -568,8 +568,8 @@ class Helper_Functions {
             return true;
         }
 
-        $protocol = ( ( ! empty( $_SERVER['HTTPS'] ) && 'off' !== $_SERVER['HTTPS'] ) || 443 === $_SERVER['SERVER_PORT'] ) ? 'https://' : 'http://';
-        $url      = $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
+        $protocol = ( ( ! empty( $_SERVER['HTTPS'] ) && 'off' !== $_SERVER['HTTPS'] ) || 443 === $_SERVER['SERVER_PORT'] ) ? 'https://' : 'http://'; // phpcs:ignore
+        $url      = $protocol . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI']; // phpcs:ignore
 
         return wc_get_cart_url() === $url;
     }
@@ -1164,6 +1164,40 @@ class Helper_Functions {
     }
 
     /**
+     * Get the customer object.
+     *
+     * @since 4.5.3
+     * @access private
+     *
+     * @param int|string $user_id User ID or email.
+     * @return \WC_Customer|WP_Error Customer object on success, error on failure.
+     */
+    public function get_customer_object( $user_id ) {
+        $customer = null;
+
+        if ( \is_email( $user_id ) ) {
+            $customer = new \WC_Customer();
+            $customer->set_email( $user_id );
+            $customer->apply_changes();
+        } else {
+            $customer = new \WC_Customer( (int) $user_id );
+        }
+
+        if ( ! $customer || ! $customer->get_email() ) {
+            return new \WP_Error(
+                'acfw_invalid_customer',
+                __( 'Invalid customer or email', 'advanced-coupons-for-woocommerce-free' ),
+                array(
+					'status' => 400,
+					'data'   => $params,
+                )
+            );
+        }
+
+        return $customer;
+    }
+
+    /**
      * Get order frontend link.
      *
      * @since 4.0
@@ -1323,5 +1357,27 @@ class Helper_Functions {
         }
 
         return $coupon_item;
+    }
+
+    /**
+     * Get \WC_Coupon object instances for all coupons that are applied in an order.
+     *
+     * @since 4.5.3
+     * @access private
+     *
+     * @param \WC_Order $order Order object.
+     * @return \WC_Coupon[] List of coupon object instances.
+     */
+    public function get_coupon_objects_from_order( \WC_Order $order ) {
+        return array_map(
+            function( $coupon_item ) {
+                $coupon = new \WC_Coupon();
+                $coupon->set_props( $coupon_item->get_meta( 'coupon_data' ) );
+                $coupon->apply_changes();
+
+                return $coupon;
+            },
+            $order->get_coupons()
+        );
     }
 }

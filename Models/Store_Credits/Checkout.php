@@ -340,7 +340,7 @@ class Checkout implements Model_Interface, Initializable_Interface {
         }
 
         // set coupon data for override.
-        $this->_coupon_override_data = apply_filters( 'acfw_before_apply_store_credit_discount', $sc_data );
+        $this->_coupon_override_data = apply_filters( 'acfw_before_apply_store_credit_discount', $sc_data, Plugin_Constants::STORE_CREDITS_COUPON_SESSION );
 
         // don't proceed when coupon already applied on cart.
         if ( \WC()->cart->has_discount( $this->get_store_credit_coupon_code() ) ) {
@@ -372,7 +372,7 @@ class Checkout implements Model_Interface, Initializable_Interface {
         }
 
         if ( is_null( $this->_coupon_override_data ) && is_object( \WC()->session ) ) {
-            $this->_coupon_override_data = apply_filters( 'acfw_before_apply_store_credit_discount', \WC()->session->get( Plugin_Constants::STORE_CREDITS_COUPON_SESSION, null ) );
+            $this->_coupon_override_data = apply_filters( 'acfw_before_apply_store_credit_discount', \WC()->session->get( Plugin_Constants::STORE_CREDITS_COUPON_SESSION, null ), Plugin_Constants::STORE_CREDITS_COUPON_SESSION );
         }
 
         // skip if store credits data is not valid.
@@ -779,6 +779,13 @@ class Checkout implements Model_Interface, Initializable_Interface {
      * @return array Filtered order review total rows.
      */
     public function update_order_refunded_as_store_credits_labels( $total_rows, $order ) {
+
+        // Get parent order if this is a refund.
+        // This is needed because the $order object passed to this filter is the refund order.
+        // We need the parent order to get the refund order object.
+        if ( $order->get_parent_id() ) {
+            $order = wc_get_order( $order->get_parent_id() );
+        }
 
         $refunds = $order->get_refunds();
 

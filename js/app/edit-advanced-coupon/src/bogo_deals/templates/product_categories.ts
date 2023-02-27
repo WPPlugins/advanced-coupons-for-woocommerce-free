@@ -10,10 +10,7 @@ declare var acfw_edit_coupon: any;
  *
  * @since 1.1.0
  */
-export default function product_categories_template(
-  data: any,
-  is_deals = false
-) {
+export default function product_categories_template(data: any, is_deals = false) {
   const { categories, quantity, discount_type, discount_value } = data;
   const { bogo_form_fields, bogo_instructions } = acfw_edit_coupon;
   const {
@@ -24,16 +21,10 @@ export default function product_categories_template(
   } = bogo_form_fields;
 
   const priceType: string = discount_type ? data.discount_type : "override";
-  const priceCol: string = is_deals
-    ? get_price_column(priceType, discount_value)
-    : "";
-  const priceTh: string = is_deals
-    ? `<th class="price">${priceDiscountLabel}</th>`
-    : "";
+  const priceCol: string = is_deals ? get_price_column(priceType, discount_value) : "";
+  const priceTh: string = is_deals ? `<th class="price">${priceDiscountLabel}</th>` : "";
   const options: string = get_options(categories);
-  const instructions: string = is_deals
-    ? `${bogo_instructions.apply_default} ${bogo_instructions.multiple_items}`
-    : bogo_instructions.trigger_default;
+  const instructions: string = is_deals ? `${bogo_instructions.categories_get}` : bogo_instructions.categories_buy;
 
   const markup = `
       <p class="instructions">${instructions}</p>
@@ -77,10 +68,7 @@ export default function product_categories_template(
  * @param priceType
  * @param discount_value
  */
-function get_price_column(
-  priceType: string,
-  discount_value: string = "0"
-): string {
+function get_price_column(priceType: string, discount_value: string = "0"): string {
   const { currency_symbol, discount_field_options } = acfw_edit_coupon;
   const { override, percent, fixed } = discount_field_options;
 
@@ -91,12 +79,8 @@ function get_price_column(
             <option value="override" ${
               priceType == "override" ? "selected" : ""
             }>${currency_symbol} : ${override}</option>
-            <option value="percent" ${
-              priceType == "percent" ? "selected" : ""
-            }>% : ${percent}</option>
-            <option value="fixed" ${
-              priceType == "fixed" ? "selected" : ""
-            }>-${currency_symbol} : ${fixed}</option>
+            <option value="percent" ${priceType == "percent" ? "selected" : ""}>% : ${percent}</option>
+            <option value="fixed" ${priceType == "fixed" ? "selected" : ""}>-${currency_symbol} : ${fixed}</option>
         </select>
         <input type="text" class="discount_value short wc_input_price" value="${discount_value}">
         </div>
@@ -115,8 +99,7 @@ function get_options(categories: any): string {
   if (typeof categories != "object" || !categories.length) return;
 
   let options = "";
-  for (let c of categories)
-    options += `<option value="${c.category_id}" selected>${c.label}</option>`;
+  for (let c of categories) options += `<option value="${c.category_id}" selected>${c.label}</option>`;
 
   return options;
 }

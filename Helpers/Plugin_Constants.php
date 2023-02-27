@@ -37,7 +37,7 @@ class Plugin_Constants {
     // Plugin configuration constants.
     const TOKEN               = 'acfwf';
     const INSTALLED_VERSION   = 'acfwf_installed_version';
-    const VERSION             = '4.5.2';
+    const VERSION             = '4.5.3';
     const TEXT_DOMAIN         = 'advanced-coupons-for-woocommerce-free';
     const THEME_TEMPLATE_PATH = 'advanced-coupons-for-woocommerce-free';
     const META_PREFIX         = '_acfw_';
@@ -172,6 +172,9 @@ class Plugin_Constants {
     const USAGE_CRON_ACTION  = 'acfw_usage_tracking_cron';
     const USAGE_CRON_CONFIG  = 'acfw_usage_tracking_config';
     const USAGE_LAST_CHECKIN = 'acfw_usage_tracking_last_checkin';
+
+    // Emails.
+    const SEND_COUPON_ACTION_SCHEDULE = 'acfwf_send_coupon_action_schedule';
 
     // Marketing.
     const WWP_PLUGIN_BASENAME  = 'woocommerce-wholesale-prices/woocommerce-wholesale-prices.bootstrap.php';

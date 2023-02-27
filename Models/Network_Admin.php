@@ -136,9 +136,19 @@ class Network_Admin implements Model_Interface {
      */
     public function display_advanced_coupons_network_licenses_page() {
         $license_plugins = $this->_get_license_plugins();
-        $current_tab     = isset( $_GET['tab'] ) ? sanitize_text_field( $_GET['tab'] ) : 'acfwp_license'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $current_tab     = isset( $_GET['tab'] ) ? sanitize_text_field( $_GET['tab'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         $acfw_logo       = $this->_constants->IMAGES_ROOT_URL() . 'acfw-logo.png';
 
+        // Automatically Set default view
+        if ( $current_tab === '' ) {
+            // Redirect to 1st tab if current tab is empty.
+            if( is_array( $license_plugins ) && !empty( $license_plugins ) ){
+                wp_safe_redirect( $license_plugins[ array_key_first($license_plugins) ]['url'] );
+                exit;
+            }
+        }
+
+        // Load tab view and content
         include $this->_constants->VIEWS_ROOT_PATH() . 'network' . DIRECTORY_SEPARATOR . 'view-network-licenses-page.php';
     }
 

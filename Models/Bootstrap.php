@@ -220,7 +220,7 @@ class Bootstrap implements Model_Interface {
      * @param array  $meta Meta data. Used to set initial site options.
      */
     public function new_mu_site_init( $blog_id, $user_id, $domain, $path, $site_id, $meta ) {
-        if ( is_plugin_active_for_network( 'advanced-coupons-for-woocommerce/advanced-coupons-for-woocommerce.php' ) ) {
+        if ( is_plugin_active_for_network( 'advanced-coupons-for-woocommerce-free/advanced-coupons-for-woocommerce-free.php' ) ) {
 
             switch_to_blog( $blog_id );
             $this->_activate_plugin( $blog_id );

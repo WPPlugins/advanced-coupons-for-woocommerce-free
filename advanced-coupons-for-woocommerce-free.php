@@ -4,13 +4,13 @@
  * Plugin Name: Advanced Coupons for WooCommerce Free
  * Plugin URI: https://advancedcouponsplugin.com
  * Description: Advanced Coupons for WooCommerce (Free Version) gives WooCommerce store owners extra coupon features so they can market their stores better.
- * Version: 4.5.2
+ * Version: 4.5.3
  * Author: Rymera Web Co
  * Author URI: https://rymera.com.au
  * Requires at least: 5.2
- * Tested up to: 6.1
+ * Tested up to: 6.1.1
  * WC requires at least: 4.0
- * WC tested up to: 7.0
+ * WC tested up to: 7.3.0
  *
  * Text Domain: advanced-coupons-for-woocommerce-free
  * Domain Path: /languages/
@@ -34,6 +34,7 @@ use ACFWF\Models\BOGO\Admin as BOGO_Admin;
 use ACFWF\Models\BOGO\Frontend as BOGO_Frontend;
 use ACFWF\Models\BOGO_Deals; // deprecated.
 use ACFWF\Models\Bootstrap;
+use ACFWF\Models\General;
 use ACFWF\Models\Cart_Conditions;
 use ACFWF\Models\Scheduler;
 use ACFWF\Models\Editor_Blocks;
@@ -45,7 +46,9 @@ use ACFWF\Models\REST_API\API_Reports;
 use ACFWF\Models\REST_API\API_Settings;
 use ACFWF\Models\REST_API\API_Store_Credit_Customer;
 use ACFWF\Models\REST_API\API_Store_Credit_Entry;
+use ACFWF\Models\REST_API\API_Emails;
 use ACFWF\Models\Role_Restrictions;
+use ACFWF\Models\Emails;
 use ACFWF\Models\Script_Loader;
 use ACFWF\Models\Usage;
 use ACFWF\Models\Network_Admin;
@@ -364,7 +367,7 @@ class ACFWF extends Abstract_Main_Plugin_Class { // phpcs:ignore
             if ( get_option( 'acfw_option_update_data' ) || ( is_multisite() && get_site_option( 'acfw_option_update_data' ) ) ) {
                 header( 'Refresh:0' );
             }
-}
+        }
 
         include $this->Plugin_Constants->VIEWS_ROOT_PATH() . 'notices/' . $notice_filename;
     }
@@ -452,6 +455,9 @@ class ACFWF extends Abstract_Main_Plugin_Class { // phpcs:ignore
         $store_credits_checkout  = Store_Credits_Checkout::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
         $store_credits_myaccount = Store_Credits_My_Account::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
         $usage                   = Usage::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        $emails                  = Emails::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+
+        General::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
 
         $store_credits_calculate = Store_Credits_Calculate::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
         Store_Credits_Registry::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
@@ -462,7 +468,7 @@ class ACFWF extends Abstract_Main_Plugin_Class { // phpcs:ignore
         Woocs::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
 
         // boostrap args.
-        $initiables     = array( $cart_conditions, $admin_app, $edit_coupon, $bogo_admin, $notices, $upsell, $admin_notes, $help_links, $editor_blocks, $store_credits_checkout, $store_credits_myaccount, $usage );
+        $initiables     = array( $cart_conditions, $admin_app, $edit_coupon, $bogo_admin, $notices, $upsell, $admin_notes, $help_links, $editor_blocks, $store_credits_checkout, $store_credits_myaccount, $usage, $emails );
         $activatables   = array( $edit_coupon, $bogo_admin, $notices, $admin_notes, $store_credits_admin, $store_credits_calculate, $usage );
         $deactivatables = array( $admin_app );
 
@@ -473,6 +479,7 @@ class ACFWF extends Abstract_Main_Plugin_Class { // phpcs:ignore
         API_Store_Credit_Entry::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
         API_Store_Credit_Customer::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
         API_Reports::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        API_Emails::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
 
         Network_Admin::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
 

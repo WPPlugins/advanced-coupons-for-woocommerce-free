@@ -71,9 +71,7 @@ export function array_to_select_options(
   return options
     .map(
       (option: any) =>
-        `<option value="${option[key]}" ${
-          option[key] == value ? "selected" : ""
-        }>${option[label]}</option>`
+        `<option value="${option[key]}" ${option[key] == value ? "selected" : ""}>${option[label]}</option>`
     )
     .toString()
     .replace(/>,</g, "><");
@@ -112,27 +110,14 @@ export function selected_multiple(array: any[], value: string) {
  *
  * @param value
  */
-export function discount_type_options(
-  value: string = "",
-  show_nodiscount: boolean = false
-): string {
-  const { nodiscount, override, percent, fixed } =
-    acfw_edit_coupon.discount_field_options;
-  const nodiscount_markup = `<option value="nodiscount" ${selected(
-    value,
-    "nodiscount"
-  )}>= : ${nodiscount}</option>`;
+export function discount_type_options(value: string = "", show_nodiscount: boolean = false): string {
+  const { nodiscount, override, percent, fixed } = acfw_edit_coupon.discount_field_options;
+  const nodiscount_markup = `<option value="nodiscount" ${selected(value, "nodiscount")}>= : ${nodiscount}</option>`;
 
   return `
         ${show_nodiscount ? nodiscount_markup : ""}
-        <option value="override" ${selected(
-          value,
-          "override"
-        )}>$ : ${override}</option>
-        <option value="percent" ${selected(
-          value,
-          "percent"
-        )}>% : ${percent}</option>
+        <option value="override" ${selected(value, "override")}>$ : ${override}</option>
+        <option value="percent" ${selected(value, "percent")}>% : ${percent}</option>
         <option value="fixed" ${selected(value, "fixed")}>-$ : ${fixed}</option>
     `;
 }
@@ -144,8 +129,7 @@ export function discount_type_options(
  * @param condition
  */
 export function condition_options(condition: string = ""): string {
-  const { exactly, anyexcept, morethan, lessthan } =
-    acfw_edit_coupon.condition_field_options;
+  const { exactly, anyexcept, morethan, lessthan } = acfw_edit_coupon.condition_field_options;
 
   return `
         <option value="=" ${selected(condition, "=")}>${exactly}</option>
@@ -161,8 +145,7 @@ export function condition_options(condition: string = ""): string {
  * @since 1.15
  */
 export function validate_url(url: string): boolean {
-  const pattern =
-    /(ftp|http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!\-\/]))?/;
+  const pattern = /(ftp|http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!\-\/]))?/;
 
   return pattern.test(url);
 }
@@ -191,4 +174,18 @@ export function validateDiscount(type: string, value: string): boolean {
   }
 
   return true;
+}
+
+/**
+ * Validate email address.
+ *
+ * @param {string} email
+ * @returns {boolean}
+ */
+export function validateEmail(email: string) {
+  const pattern = new RegExp(
+    /^([a-z\d!#$%&'*+\-\/=?^_`{|}~\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]+(\.[a-z\d!#$%&'*+\-\/=?^_`{|}~\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]+)*|"((([ \t]*\r\n)?[ \t]+)?([\x01-\x08\x0b\x0c\x0e-\x1f\x7f\x21\x23-\x5b\x5d-\x7e\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]|\\[\x01-\x09\x0b\x0c\x0d-\x7f\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]))*(([ \t]*\r\n)?[ \t]+)?")@(([a-z\d\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]|[a-z\d\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF][a-z\d\-._~\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]*[a-z\d\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF])\.)+([a-z\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]|[a-z\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF][a-z\d\-._~\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]*[0-9a-z\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF])\.?$/i
+  );
+
+  return pattern.test(email);
 }

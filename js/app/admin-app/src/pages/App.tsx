@@ -15,6 +15,7 @@ import About from "./About";
 import PremiumUpsell from "./Premium";
 import Help from "./Help";
 import LoyaltyProgram from "./LoyaltyProgram";
+import AdvancedGiftCards from "./AdvancedGiftCards";
 
 // Actions
 import { PageActions } from "../store/actions/page";
@@ -34,6 +35,7 @@ declare var acfwpElements: any;
 const { LicensePremium } = acfwpElements;
 const is_acfwp_active = parseInt(acfwpElements.is_acfwp_active);
 const is_lpfw_active = parseInt(acfwpElements.is_lpfw_active);
+const is_agc_active = parseInt(acfwpElements.is_agc_active);
 const { setStorePage } = PageActions;
 
 acfwpElements.axiosInstance = axiosInstance;
@@ -86,6 +88,8 @@ const App = (props: IProps) => {
       {page === "acfw-about" ? <About /> : null}
 
       {page === "acfw-loyalty-program" && !is_lpfw_active ? <LoyaltyProgram /> : null}
+
+      {page === "acfw-advanced-gift-cards" && !is_agc_active ? <AdvancedGiftCards /> : null}
     </div>
   );
 };

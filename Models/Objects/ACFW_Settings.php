@@ -403,9 +403,15 @@ class ACFW_Settings extends \WC_Settings_Page {
 
             array(
                 'title'    => __( 'Always use regular price', 'advanced-coupons-for-woocommerce-free' ),
-                'type'     => 'checkbox',
-                'desc_tip' => __( 'When calculating for BOGO Deals and/or Add Products discount, always ensure the Regular Price is used and ignore the Sale Price if present.', 'advanced-coupons-for-woocommerce-free' ),
+                'type'     => 'radio',
+                'desc_tip' => __( 'Always ensure the Regular Price is used and ignore the Sale Price if present.', 'advanced-coupons-for-woocommerce-free' ),
                 'id'       => Plugin_Constants::ALWAYS_USE_REGULAR_PRICE,
+                'default'  => 'no',
+                'options'  => array(
+                    'no'        => __( 'Use the sale price, if present (default).', 'advanced-coupons-for-woocommerce-free' ),
+                    'yes'       => __( 'Always use the regular price, but only for products discounted via BOGO and Add Products coupons.', 'advanced-coupons-for-woocommerce-free' ),
+                    'all_valid' => __( 'Always use the regular price, for all coupon types.', 'advanced-coupons-for-woocommerce-free' ),
+                ),
             ),
 
             array(

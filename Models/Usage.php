@@ -244,7 +244,7 @@ class Usage implements Model_Interface, Initializable_Interface, Activatable_Int
         $data['php_version']    = phpversion();
         $data['wp_version']     = get_bloginfo( 'version' );
         $data['wc_version']     = \WC()->version;
-        $data['server']         = isset( $_SERVER['SERVER_SOFTWARE'] ) ? $_SERVER['SERVER_SOFTWARE'] : '';
+        $data['server']         = isset( $_SERVER['SERVER_SOFTWARE'] ) ? $_SERVER['SERVER_SOFTWARE'] : ''; // phpcs:ignore
         $data['multisite']      = is_multisite();
         $data['sites']          = $count_blogs;
         $data['usercount']      = function_exists( 'count_users' ) ? count_users() : 'Not Set';
@@ -312,6 +312,64 @@ class Usage implements Model_Interface, Initializable_Interface, Activatable_Int
 
             $data[ $row['key'] ] = $row['raw_data'];
         }
+
+        // append coupon emails sent report data.
+        $data = array_merge( $data, $this->_get_coupon_emails_sent_data( $report_period ) );
+
+        return $data;
+    }
+
+    /**
+     * Get the coupon emails sent report data.
+     *
+     * @since 4.5.3
+     * @access private
+     *
+     * @param Date_Period_Range $report_period Report period object.
+     * @return array Coupon emails sent report data.
+     */
+    private function _get_coupon_emails_sent_data( Date_Period_Range $report_period ) {
+        global $wpdb;
+
+        $start_period = $report_period->start_period->format( 'Y-m-d H:i:s' );
+        $end_period   = $report_period->end_period->format( 'Y-m-d H:i:s' );
+
+        $raw_data = $wpdb->get_col(
+            $wpdb->prepare(
+                "SELECT args FROM {$wpdb->actionscheduler_actions}
+                WHERE hook = 'acfwf_send_coupon_action_schedule'
+                AND status = 'complete'
+                AND  CONVERT(last_attempt_gmt, DATETIME) BETWEEN %s AND %s
+                ",
+                $start_period,
+                $end_period
+            )
+        );
+
+        // count email sent for both existing and new customers.
+        $data = array_reduce(
+            $raw_data,
+            function( $c, $r ) {
+                list( $coupon_id, $customer ) = json_decode( $r, true );
+
+                // skip when the customer data is not valid.
+                if ( ! is_array( $customer ) || ! isset( $customer['id'] ) ) {
+                    return $c;
+                }
+
+                if ( (int) $customer['id'] > 0 ) {
+                    $c['coupons_sent_existing_customers']++;
+                } else {
+                    $c['coupons_sent_new_customers']++;
+                }
+
+                return $c;
+            },
+            array(
+				'coupons_sent_existing_customers' => 0,
+				'coupons_sent_new_customers'      => 0,
+            )
+        );
 
         return $data;
     }

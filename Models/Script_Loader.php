@@ -314,12 +314,18 @@ class Script_Loader implements Model_Interface {
                             'or'  => __( 'OR', 'advanced-coupons-for-woocommerce-free' ),
                         ),
                         'bogo_instructions'               => array(
-                            'trigger_default'     => __( 'When all of the following products and quantities are matched, trigger the deal.', 'advanced-coupons-for-woocommerce-free' ),
-                            'apply_default'       => __( 'Once the deal is triggered, apply the following products to the cart.', 'advanced-coupons-for-woocommerce-free' ),
-                            'multiple_items'      => __( 'If multiple items are eligible, the cheapest will be given.', 'advanced-coupons-for-woocommerce-free' ),
-                            'anyproducts_trigger' => __( 'The BOGO deal will trigger when the products are detected in the cart.', 'advanced-coupons-for-woocommerce-free' ),
-                            'anyproducts_apply'   => __( 'When the deal is triggered, the customer can add the following quantity of any items in the store and they will be discounted. The cheapest eligible items will be the ones discounted.', 'advanced-coupons-for-woocommerce-free' ),
-                            'same_apply'          => __( 'Once the deal is triggered, get the same items listed on trigger table/block on per product basis.', 'advanced-coupons-for-woocommerce-free' ),
+                            'trigger_default'   => __( 'When all of the following products and quantities are matched, trigger the deal.', 'advanced-coupons-for-woocommerce-free' ),
+                            'apply_default'     => __( 'Once the deal is triggered, apply the following products to the cart.', 'advanced-coupons-for-woocommerce-free' ),
+                            'multiple_items'    => __( 'If multiple items are eligible, the cheapest will be given.', 'advanced-coupons-for-woocommerce-free' ),
+                            'specific_buy'      => __( 'If a customer adds all of the products from the following list to the cart, they will be eligible for "Get" portion of the BOGO deal.', 'advanced-coupons-for-woocommerce-free' ),
+                            'specific_get'      => __( 'Once the "Buy" portion of the BOGO deal is satisfied, grant the following discounts on specific product/s in the cart. Since the products are known, if you wish to automatically add the products, simply select the checkbox below and they will be added once the "Buy" portion is satisfied.', 'advanced-coupons-for-woocommerce-free' ),
+                            'combination_buy'   => __( 'If any products from the following list are in the cart, they will be eligible for "Get" portion of the BOGO deal.', 'advanced-coupons-for-woocommerce-free' ),
+                            'combination_get'   => __( 'Once the "Buy" portion of the BOGO deal is satisfied, grant the following discounts on any of the listed products if they appear in the cart. If multiple items are present and eligible for the discount, the cheapest product will get the discount first.', 'advanced-coupons-for-woocommerce-free' ),
+                            'combination_get_2' => __( 'Since it\'s not known which the products the customer wishes to use for the "Get" portion of the deal, they will need to add the products to the cart. You can communicate this with the Notice settings below which will be shown if they haven\'t added them yet.', 'advanced-coupons-for-woocommerce-free' ),
+                            'categories_buy'    => __( 'If any products from the following categories are in the cart, they will be eligible for "Get" portion of the BOGO deal.', 'advanced-coupons-for-woocommerce-free' ),
+                            'categories_get'    => __( 'Once the "Buy" portion of the BOGO deal is satisfied, grant the following discounts on additional products belonging to the following categories in the cart. If multiple items are present and eligible for the discount, the cheapest product will get the discount first.', 'advanced-coupons-for-woocommerce-free' ),
+                            'anyproducts_buy'   => __( 'If the quantity of all products in the cart is met, they will be eligible for "Get" portion of the BOGO deal.', 'advanced-coupons-for-woocommerce-free' ),
+                            'anyproducts_get'   => __( 'Once the "Buy" portion of the BOGO deal is satisfied, grant the following discount on any product in the cart. If multiple items are present and eligible for the discount, the cheapest product will get the discount first.', 'advanced-coupons-for-woocommerce-free' ),
                         ),
                         'bogo_form_fields'                => array(
                             'product_in_cart'     => __( 'Product in cart', 'advanced-coupons-for-woocommerce-free' ),
@@ -376,7 +382,6 @@ class Script_Loader implements Model_Interface {
                     )
                 )
             );
-
         }
 
         // enqueue script to replace icons in wc-admin marketing.

@@ -3,7 +3,7 @@ Contributors: jkohlbach, RymeraWebCo, Rymera01, smub
 Tags: woocommerce coupons, bogo, store credit, url coupons, coupon rules, discounts, coupon discounts, coupon deals, bogo, woocommerce store credit, coupon urls, cart conditions, coupon role restrictions, coupon restrictions, auto apply, one-click apply, bulk coupons, virtual coupons, automation, coupon reports, coupon deals, bogo deals
 Requires at least: 5.2
 Tested up to: 6.1
-Stable tag: 4.5.2
+Stable tag: 4.5.3
 Requires PHP: 5.6
 License: GNU General Public License v2.0 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -326,6 +326,17 @@ Thanks,
 Josh Kohlbach (CEO of Rymera Web Co)
 
 == Changelog ==
+
+= 4.5.3 =
+* Feature: Add option to always use regular price for general percentage discount when sale price exists
+* Feature: Send a Coupon
+* Improvement: BOGO: improve text descriptions for all "Buy" and "Get" types
+* Improvement: Advanced Gift Cards upsell admin page
+* Bug Fix: Fatal Error when using WooCommerce REST API
+* Bug Fix: Compatibility with WooCommerce PDF Invoices & Packing Slips
+* Bug Fix: Fatal error when applying store credits before tax and a currency conversion plugin is active
+* Bug Fix: The store credit admin adjustment increase should add the sources to the related field only
+* Bug Fix: Multisite: license page is empty when only Loyalty Program tab is available
 
 = 4.5.2 =
 * Improvement: Store Credits: add a filter for store credit decrease action types

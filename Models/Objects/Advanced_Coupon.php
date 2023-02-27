@@ -419,7 +419,7 @@ class Advanced_Coupon extends \WC_Coupon {
      */
     public function get_coupon_url() {
         if ( get_post_status( $this->id ) === 'auto-draft' ) {
-            return;
+            return '';
         }
 
         $coupon_permalink = get_permalink( $this->id, true );

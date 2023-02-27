@@ -1017,7 +1017,7 @@ class Upsell implements Model_Interface, Initializable_Interface {
      * @param string    $post_type Screen post type.
      */
     public function enqueue_upgrade_settings_scripts( $screen, $post_type ) {
-        $section = isset( $_GET['section'] ) ? $_GET['section'] : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $section = isset( $_GET['section'] ) ? sanitize_text_field( wp_unslash( $_GET['section'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         if ( 'woocommerce_page_wc-settings' === $screen->id && in_array( $section, array( 'acfw_premium', 'acfw_slmw_settings_section' ), true ) ) {
             wp_enqueue_style( 'acfwf_upgrade_settings', $this->_constants->CSS_ROOT_URL() . 'acfw-upgrade-settings.css', array(), Plugin_Constants::VERSION, 'all' );
         }
@@ -1250,6 +1250,12 @@ class Upsell implements Model_Interface, Initializable_Interface {
 
         $data['upsell'] = array();
         foreach ( $popup_upsells as $popup_upsell ) {
+
+            if ( 'bogo_deals_type' === $popup_upsell['key'] ) {
+                $data['upsell']['bogo_deals_type'] = $popup_upsell['contents'];
+                continue;
+            }
+
             $data['upsell'][ $popup_upsell['key'] ] = $this->_generate_upsell_popup_content( $popup_upsell );
         }
 
@@ -1328,8 +1334,8 @@ class Upsell implements Model_Interface, Initializable_Interface {
      * @return array Filtered list of notice options.
      */
     public function register_upgrade_notice_option( $notice_options ) {
-        $tab     = isset( $_GET['tab'] ) ? $_GET['tab'] : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-        $section = isset( $_GET['section'] ) ? $_GET['section'] : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $tab     = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $section = isset( $_GET['section'] ) ? sanitize_text_field( wp_unslash( $_GET['section'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
         if ( 'acfw_settings' !== $tab || 'acfw_premium' !== $section ) {
             $notice_options['upgrade'] = Plugin_Constants::SHOW_UPGRADE_NOTICE;
@@ -1414,6 +1420,7 @@ class Upsell implements Model_Interface, Initializable_Interface {
      *
      * @since 1.1
      * @since 1.2.3 Add transient parameter.
+     * @since 4.5.3 Remove force fetch WC knowledge base data if its not yet avaiable or when transient has expired.
      * @access public
      *
      * @param array $knowledge_base List of WC kb articles.
@@ -1421,13 +1428,13 @@ class Upsell implements Model_Interface, Initializable_Interface {
      * @return array Filtered list of WC kb articles.
      */
     public function filter_wc_marketing_knowledge_base( $knowledge_base, $transient ) {
-        // force fetch WC knowledge base data if its not yet avaiable or when transient has expired.
-        $category = strpos( $transient, 'coupon' ) !== false ? 'coupons' : 'marketing';
+
+        // Skip if knowledge base is not yet available.
         if ( false === $knowledge_base ) {
-            remove_filter( 'transient_' . $transient, array( $this, 'filter_wc_marketing_knowledge_base' ) );
-            $wcmarketing    = new \Automattic\WooCommerce\Admin\Features\Marketing();
-            $knowledge_base = $wcmarketing->get_knowledge_base_posts( $category );
+            return $knowledge_base;
         }
+
+        $category = strpos( $transient, 'coupon' ) !== false ? 'coupons' : 'marketing';
 
         $wws_ebook_check = ! empty( $knowledge_base ) ? array_filter(
             $knowledge_base,
@@ -1652,7 +1659,7 @@ class Upsell implements Model_Interface, Initializable_Interface {
                 'alt' => __( 'Loyalty Program plugin icon', 'advanced-coupons-for-woocommerce-free' ),
             ),
             'features_list' => array(
-                __( '❤️ Trusted by over 10,000+ stores', 'advanced-coupons-for-woocommerce-free' ),
+                __( '❤️ Trusted by over 15,000+ stores', 'advanced-coupons-for-woocommerce-free' ),
                 __( '⭐ 5-star customer satisfaction rating', 'advanced-coupons-for-woocommerce-free' ),
                 __( '🚀️ Lots of options for customer to earn points', 'advanced-coupons-for-woocommerce-free' ),
                 __( '📱 Control how points are valued', 'advanced-coupons-for-woocommerce-free' ),
@@ -1675,6 +1682,85 @@ class Upsell implements Model_Interface, Initializable_Interface {
                     'is_active'   => $this->_helper_functions->is_plugin_installed( Plugin_Constants::LOYALTY_PLUGIN ),
                     'action_text' => __( 'Start Setup', 'advanced-coupons-for-woocommerce-free' ),
                     'link'        => sprintf( 'plugins.php?action=activate&plugin=%s&plugin_status=all&s&_wpnonce=%s', 'loyalty-program-for-woocommerce%2Floyalty-program-for-woocommerce.php', wp_create_nonce( 'activate-plugin_' . Plugin_Constants::LOYALTY_PLUGIN ) ),
+                    'is_external' => false,
+                ),
+            ),
+        );
+
+        return $data;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Advanced Gift Cards Upsell
+    |--------------------------------------------------------------------------
+     */
+
+    /**
+     * Register Advanced Gift Cards upsell page.
+     *
+     * @since 4.3.1
+     * @access public
+     *
+     * @param array $app_pages List of app pages.
+     * @return array Filtered list of app pages.
+     */
+    public function register_advanced_gift_cards_menu( $app_pages ) {
+        $merged = array_merge(
+            array(
+				'acfw-advanced-gift-cards' => array(
+					'slug'  => 'acfw-advanced-gift-cards',
+					'label' => __( 'Advanced Gift Cards', 'advanced-coupons-for-woocommerce-free' ),
+					'page'  => 'advanced_gift_cards',
+				),
+            ),
+            $app_pages
+        );
+
+        return $merged;
+    }
+
+    /**
+     * Register loyalty program upsell localized data on admin app.
+     *
+     * @since 4.3.1
+     * @access public
+     *
+     * @param array $data Localized data.
+     * @return array Filtered localized data.
+     */
+    public function register_advanced_gift_cards_upsell_localized_data( $data ) {
+        $data['advanced_gift_cards'] = array(
+            'title'         => __( 'Sell WooCommerce Gift Cards On Your Store Easily', 'advanced-coupons-for-woocommerce-free' ),
+            'description'   => __( 'Advanced Gift Cards for WooCommerce lets you sell digital gift cards on your WooCommerce store that are redeemable for store credits. It’s a great way to virally spread your store plus gain guaranteed sales.', 'advanced-coupons-for-woocommerce-free' ),
+            'plugin_image'  => array(
+                'src' => $this->_constants->IMAGES_ROOT_URL() . 'agc-icon.png',
+                'alt' => __( 'Advanced Gift Cards plugin icon', 'advanced-coupons-for-woocommerce-free' ),
+            ),
+            'features_list' => array(
+                __( '❤️ Trusted plugin, 5-star rating over 15,000+ stores', 'advanced-coupons-for-woocommerce-free' ),
+                __( '💳 Sell digital gift cards for your store easily', 'advanced-coupons-for-woocommerce-free' ),
+                __( '👩🏻‍❤️‍👨🏽 Let customers send gift cards to friends', 'advanced-coupons-for-woocommerce-free' ),
+                __( '💝 Timed delivery option for special occasions', 'advanced-coupons-for-woocommerce-free' ),
+                __( '🔥 Bonus: 85+ extra gift card designs', 'advanced-coupons-for-woocommerce-free' ),
+            ),
+            'steps_list'    => array(
+                array(
+                    'step_count'  => '1',
+                    'title'       => __( 'Purchase & Install Advanced Gift Cards plugin', 'advanced-coupons-for-woocommerce-free' ),
+                    'description' => __( 'Your customers will love being able to purchase gift cards for their friends and family. It’s also a great way to virally spread your store while guaranteeing a future sale today.', 'advanced-coupons-for-woocommerce-free' ),
+                    'is_active'   => ! $this->_helper_functions->is_plugin_installed( Plugin_Constants::GIFT_CARDS_PLUGIN ),
+                    'action_text' => __( 'Get Advanced Gift Cards', 'advanced-coupons-for-woocommerce-free' ),
+                    'link'        => 'https://advancedcouponsplugin.com/pricing/?tab=gift-cards&utm_source=acfwf&utm_medium=upsell&utm_campaign=advancedgiftcardspage',
+                    'is_external' => true,
+                ),
+                array(
+                    'step_count'  => '2',
+                    'title'       => __( 'Create A Gift Card Product', 'advanced-coupons-for-woocommerce-free' ),
+                    'description' => __( 'Advanced Gift Cards for WooCommerce lets you create new digital gift card products in minutes. You’ll be selling gift cards redeemable for store credit in no time.', 'advanced-coupons-for-woocommerce-free' ),
+                    'is_active'   => $this->_helper_functions->is_plugin_installed( Plugin_Constants::GIFT_CARDS_PLUGIN ),
+                    'action_text' => __( 'Start Setup', 'advanced-coupons-for-woocommerce-free' ),
+                    'link'        => sprintf( 'plugins.php?action=activate&plugin=%s&plugin_status=all&s&_wpnonce=%s', 'advanced-gift-cards-for-woocommerce%2Fadvanced-gift-cards-for-woocommerce.php', wp_create_nonce( 'activate-plugin_' . Plugin_Constants::GIFT_CARDS_PLUGIN ) ),
                     'is_external' => false,
                 ),
             ),
@@ -1759,10 +1845,17 @@ class Upsell implements Model_Interface, Initializable_Interface {
         }
 
         add_action( 'admin_footer', array( $this, 'highlight_upgrade_to_premium_submenu_link' ) );
+
         // only run when loyalty plugin is not active.
         if ( ! $this->_helper_functions->is_plugin_active( Plugin_Constants::LOYALTY_PLUGIN ) ) {
             add_filter( 'acfw_admin_app_pages', array( $this, 'register_loyalty_program_menu' ) );
             add_filter( 'acfwf_admin_app_localized', array( $this, 'register_loyalty_program_upsell_localized_data' ) );
+        }
+
+        // only run when advanced gift cards plugin is not active.
+        if ( ! $this->_helper_functions->is_plugin_active( Plugin_Constants::GIFT_CARDS_PLUGIN ) ) {
+            add_filter( 'acfw_admin_app_pages', array( $this, 'register_advanced_gift_cards_menu' ) );
+            add_filter( 'acfwf_admin_app_localized', array( $this, 'register_advanced_gift_cards_upsell_localized_data' ) );
         }
     }
 

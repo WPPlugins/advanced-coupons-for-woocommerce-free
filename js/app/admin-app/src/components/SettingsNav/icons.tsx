@@ -12,7 +12,8 @@ import {
   ApiOutlined,
   StarOutlined,
   RocketOutlined,
-  DollarCircleOutlined
+  DollarCircleOutlined,
+  GiftOutlined
 } from "@ant-design/icons";
 
 // #endregion [Imports]
@@ -64,6 +65,9 @@ const MenuIcon = (props: IProps) => {
     case "loyalty_program_section":
     case "loyalty_program":
       return <RocketOutlined />;
+
+    case "advanced_gift_cards":
+      return <GiftOutlined />;
 
     case "store_credits_page":
       return (

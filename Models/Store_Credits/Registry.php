@@ -181,7 +181,7 @@ class Registry implements Model_Interface {
                 ),
                 'cancelled_order' => array(
                     'name'    => __( 'Cancelled order', 'advanced-coupons-for-woocommerce-free' ),
-                    'slug'    => 'admin_increase',
+                    'slug'    => 'cancelled_order',
                     'related' => array(
                         'object_type'         => 'order',
                         'admin_label'         => __( 'View Order', 'advanced-coupons-for-woocommerce-free' ),

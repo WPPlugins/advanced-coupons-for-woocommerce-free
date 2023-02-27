@@ -5,6 +5,7 @@ import url_coupon_events from "./url_coupons";
 import edit_link_scheduler_fields from "./scheduler";
 import upsell_events from "./upsell";
 import helpLinkRegisterEvents, { generateHelpLinks } from "./help_modal/index";
+import sendCouponEvents from "./send_coupon/index";
 
 import "./assets/styles/index.scss";
 
@@ -14,16 +15,13 @@ declare var acfw_edit_coupon: any;
 const { modules, upsell } = acfw_edit_coupon;
 
 jQuery(document).ready(($: any) => {
-  if (modules.indexOf("acfw_cart_conditions_module") > -1)
-    cart_conditions_module_events();
+  if (modules.indexOf("acfw_cart_conditions_module") > -1) cart_conditions_module_events();
 
-  if (modules.indexOf("acfw_bogo_deals_module") > -1)
-    bogo_deals_module_events();
+  if (modules.indexOf("acfw_bogo_deals_module") > -1) bogo_deals_module_events();
 
   if (modules.indexOf("acfw_url_coupons_module") > -1) url_coupon_events();
 
-  if (modules.indexOf("acfw_scheduler_module") > -1)
-    edit_link_scheduler_fields();
+  if (modules.indexOf("acfw_scheduler_module") > -1) edit_link_scheduler_fields();
 
   if (upsell) upsell_events();
 
@@ -32,6 +30,7 @@ jQuery(document).ready(($: any) => {
   generateHelpLinks();
   helpLinkRegisterEvents();
   preSelectCouponTypeFromUrl();
+  sendCouponEvents();
 });
 
 /**
