@@ -7,10 +7,10 @@ use ACFWF\Helpers\Plugin_Constants;
 use ACFWF\Interfaces\Model_Interface;
 use ACFWF\Models\Objects\ACFW_Settings;
 
-if (!defined('ABSPATH')) {
+// Exit if accessed directly.
+if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
-// Exit if accessed directly
 
 /**
  * Model that houses the Settings module logic.
@@ -18,9 +18,7 @@ if (!defined('ABSPATH')) {
  *
  * @since 1.2
  */
-class API_Settings implements Model_Interface
-{
-
+class API_Settings implements Model_Interface {
     /*
     |--------------------------------------------------------------------------
     | Class Properties
@@ -106,16 +104,12 @@ class API_Settings implements Model_Interface
      * @param Plugin_Constants           $constants        Plugin constants object.
      * @param Helper_Functions           $helper_functions Helper functions object.
      */
-    public function __construct(Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions)
-    {
-
+    public function __construct( Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions ) {
         $this->_constants        = $constants;
         $this->_helper_functions = $helper_functions;
-        $this->_coupon_endpoint  = $this->_helper_functions->get_coupon_url_endpoint();
 
-        $main_plugin->add_to_all_plugin_models($this);
-        $main_plugin->add_to_public_models($this);
-
+        $main_plugin->add_to_all_plugin_models( $this );
+        $main_plugin->add_to_public_models( $this );
     }
 
     /**
@@ -129,15 +123,12 @@ class API_Settings implements Model_Interface
      * @param Helper_Functions           $helper_functions Helper functions object.
      * @return Cart_Conditions
      */
-    public static function get_instance(Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions)
-    {
-
-        if (!self::$_instance instanceof self) {
-            self::$_instance = new self($main_plugin, $constants, $helper_functions);
+    public static function get_instance( Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions ) {
+        if ( ! self::$_instance instanceof self ) {
+            self::$_instance = new self( $main_plugin, $constants, $helper_functions );
         }
 
         return self::$_instance;
-
     }
 
     /*
@@ -152,14 +143,12 @@ class API_Settings implements Model_Interface
      * @since 1.2
      * @access private
      */
-    private function _init_acfw_settings()
-    {
-
-        if (!class_exists('WC_Settings_Page', false)) {
+    private function _init_acfw_settings() {
+        if ( ! class_exists( 'WC_Settings_Page', false ) ) {
             include_once WP_PLUGIN_DIR . '/woocommerce/includes/admin/settings/class-wc-settings-page.php';
         }
 
-        $this->_acfw_settings = new ACFW_Settings($this->_constants, $this->_helper_functions);
+        $this->_acfw_settings = new ACFW_Settings( $this->_constants, $this->_helper_functions );
     }
 
     /**
@@ -168,9 +157,7 @@ class API_Settings implements Model_Interface
      * @since 1.2
      * @access public
      */
-    public function register_routes()
-    {
-
+    public function register_routes() {
         $this->_init_acfw_settings();
 
         \register_rest_route(
@@ -179,8 +166,8 @@ class API_Settings implements Model_Interface
             array(
                 array(
                     'methods'             => \WP_REST_Server::READABLE,
-                    'permission_callback' => array($this, 'get_settings_admin_permissions_check'),
-                    'callback'            => array($this, 'get_settings_sections'),
+                    'permission_callback' => array( $this, 'get_settings_admin_permissions_check' ),
+                    'callback'            => array( $this, 'get_settings_sections' ),
                     'args'                => $this->get_settings_admin_collection_params(),
                 ),
             )
@@ -192,8 +179,8 @@ class API_Settings implements Model_Interface
             array(
                 array(
                     'methods'             => \WP_REST_Server::READABLE,
-                    'permission_callback' => array($this, 'get_settings_admin_permissions_check'),
-                    'callback'            => array($this, 'get_settings_section_options'),
+                    'permission_callback' => array( $this, 'get_settings_admin_permissions_check' ),
+                    'callback'            => array( $this, 'get_settings_section_options' ),
                 ),
             )
         );
@@ -204,29 +191,39 @@ class API_Settings implements Model_Interface
             array(
                 'args' => array(
                     'id' => array(
-                        'description' => __('Unique identified for the settings option', 'advanced-coupons-for-woocommerce-free'),
+                        'description' => __( 'Unique identified for the settings option', 'advanced-coupons-for-woocommerce-free' ),
                         'type'        => 'string',
                     ),
                 ),
                 array(
                     'methods'             => \WP_REST_Server::READABLE,
-                    'permission_callback' => array($this, 'check_if_valid_request'),
-                    'callback'            => array($this, 'get_setting_option'),
+                    'permission_callback' => '__return_true',
+                    'callback'            => array( $this, 'get_setting_option' ),
                 ),
                 array(
                     'methods'             => \WP_REST_Server::EDITABLE,
-                    'permission_callback' => array($this, 'update_setting_option_permissions_check'),
-                    'callback'            => array($this, 'update_setting_option'),
+                    'permission_callback' => array( $this, 'update_setting_option_permissions_check' ),
+                    'callback'            => array( $this, 'update_setting_option' ),
                 ),
                 array(
                     'methods'             => \WP_REST_Server::DELETABLE,
-                    'permission_callback' => array($this, 'update_setting_option_permissions_check'),
-                    'callback'            => array($this, 'delete_setting_option'),
+                    'permission_callback' => array( $this, 'update_setting_option_permissions_check' ),
+                    'callback'            => array( $this, 'delete_setting_option' ),
                 ),
             )
         );
 
-        do_action('acfw_after_register_routes');
+        \register_rest_route(
+            Plugin_Constants::REST_API_NAMESPACE,
+            '/clear-detached-store-credits',
+            array(
+                'methods'             => \WP_REST_Server::CREATABLE,
+                'permission_callback' => array( $this, 'get_settings_admin_permissions_check' ),
+                'callback'            => array( $this, 'start_clear_detached_store_credit_entries' ),
+            ),
+        );
+
+        do_action( 'acfw_after_register_routes' );
     }
 
     /*
@@ -244,14 +241,12 @@ class API_Settings implements Model_Interface
      * @param WP_REST_Request $request Full details about the request.
      * @return true|WP_Error True if the request has read access, WP_Error object otherwise.
      */
-    public function get_settings_admin_permissions_check($request)
-    {
-
-        if (!current_user_can('manage_woocommerce')) {
-            return new \WP_Error('rest_forbidden_context', __('Sorry, you are not allowed to edit settings options.', 'advanced-coupons-for-woocommerce-free'), array('status' => \rest_authorization_required_code()));
+    public function get_settings_admin_permissions_check( $request ) {
+        if ( ! current_user_can( 'manage_woocommerce' ) ) {
+            return new \WP_Error( 'rest_forbidden_context', __( 'Sorry, you are not allowed to edit settings options.', 'advanced-coupons-for-woocommerce-free' ), array( 'status' => \rest_authorization_required_code() ) );
         }
 
-        return apply_filters('acfw_get_settings_admin_permissions_check', $this->check_if_valid_request($request));
+        return apply_filters( 'acfw_get_settings_admin_permissions_check', true, $request );
     }
 
     /**
@@ -263,14 +258,12 @@ class API_Settings implements Model_Interface
      * @param WP_REST_Request $request Full details about the request.
      * @return true|WP_Error True if the request has read access, WP_Error object otherwise.
      */
-    public function update_setting_option_permissions_check($request)
-    {
-
-        if (!current_user_can('manage_woocommerce')) {
-            return new \WP_Error('rest_forbidden_context', __('Sorry, you are not allowed to edit settings options.', 'advanced-coupons-for-woocommerce-free'), array('status' => \rest_authorization_required_code()));
+    public function update_setting_option_permissions_check( $request ) {
+        if ( ! current_user_can( 'manage_woocommerce' ) ) {
+            return new \WP_Error( 'rest_forbidden_context', __( 'Sorry, you are not allowed to edit settings options.', 'advanced-coupons-for-woocommerce-free' ), array( 'status' => \rest_authorization_required_code() ) );
         }
 
-        return apply_filters('acfw_get_settings_admin_permissions_check', $this->check_if_valid_request($request));
+        return apply_filters( 'acfw_get_settings_admin_permissions_check', true, $request );
     }
 
     /*
@@ -288,15 +281,13 @@ class API_Settings implements Model_Interface
      * @param WP_REST_Request $request Full details about the request.
      * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
      */
-    public function get_settings_sections($request)
-    {
+    public function get_settings_sections( $request ) {
+        do_action( 'acfw_before_get_setting_fields' );
 
-        do_action('acfw_before_get_setting_fields');
+        $current_section = $request->get_header( 'section' );
+        $response        = \rest_ensure_response( $this->_get_settings_sections( $current_section ) );
 
-        $current_section = $request->get_header('section');
-        $response        = \rest_ensure_response($this->_get_settings_sections($current_section));
-
-        return apply_filters('acfw_filter_get_settings_admin', $response);
+        return apply_filters( 'acfw_filter_get_settings_admin', $response );
     }
 
     /**
@@ -308,18 +299,18 @@ class API_Settings implements Model_Interface
      * @param WP_REST_Request $request Full details about the request.
      * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
      */
-    public function get_settings_section_options($request)
-    {
+    public function get_settings_section_options( $request ) {
+        do_action( 'acfw_before_get_setting_fields' );
 
-        do_action('acfw_before_get_setting_fields');
+        $section  = sanitize_text_field( $request['section'] );
+        $response = \rest_ensure_response(
+            array(
+                'id'     => $section,
+                'fields' => $this->_get_single_section_fields( $section ),
+            )
+        );
 
-        $section  = sanitize_text_field($request['section']);
-        $response = \rest_ensure_response(array(
-            'id'     => $section,
-            'fields' => $this->_get_single_section_fields($section),
-        ));
-
-        return apply_filters('acfw_get_settings_section_options', $response, $section);
+        return apply_filters( 'acfw_get_settings_section_options', $response, $section );
     }
 
     /**
@@ -331,16 +322,28 @@ class API_Settings implements Model_Interface
      * @param WP_REST_Request $request Full details about the request.
      * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
      */
-    public function get_setting_option($request)
-    {
+    public function get_setting_option( $request ) {
+        $option = sanitize_text_field( $request['id'] );
 
-        $option   = sanitize_text_field($request['id']);
-        $response = \rest_ensure_response(array(
-            'id'    => $option,
-            'value' => get_option($option),
-        ));
+        if ( ! $this->_is_setting_valid( $option ) ) {
+            return new \WP_Error(
+                'rest_forbidden_context',
+                __( 'The provided ID is not a valid Advanced Coupons setting.', 'advanced-coupons-for-woocommerce-free' ),
+                array(
+                    'status' => 400,
+                    'data'   => $option,
+                )
+            );
+        }
 
-        return apply_filters('acfw_get_setting_option', $response, $option);
+        $response = \rest_ensure_response(
+            array(
+                'id'    => $option,
+                'value' => get_option( $option ),
+            )
+        );
+
+        return apply_filters( 'acfw_get_setting_option', $response, $option );
     }
 
     /**
@@ -352,24 +355,57 @@ class API_Settings implements Model_Interface
      * @param WP_REST_Request $request Full details about the request.
      * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
      */
-    public function update_setting_option($request)
-    {
+    public function update_setting_option( $request ) {
+        $option = sanitize_text_field( $request['id'] );
 
-        $option = sanitize_text_field($request['id']);
-        $type   = sanitize_text_field($request->get_param('type'));
-        $value  = $this->_helper_functions->api_sanitize_value($request->get_param('value'), $type);
-
-        if (update_option($option, $value)) {
-            $value = get_option($option);
+        if ( ! $this->_is_setting_valid( $option ) ) {
+            return new \WP_Error(
+                'rest_forbidden_context',
+                __( 'The provided ID is not a valid Advanced Coupons setting.', 'advanced-coupons-for-woocommerce-free' ),
+                array(
+                    'status' => 400,
+                    'data'   => $option,
+                )
+            );
         }
 
-        $response = \rest_ensure_response(array(
-            'id'    => $option,
-            'value' => $value,
-        ));
+        // Check if the option is valid if it is a URL, If it's not return an error.
+        $option_is_url = in_array(
+            $option,
+            array(
+                Plugin_Constants::AFTER_APPLY_COUPON_REDIRECT_URL_GLOBAL,
+                Plugin_Constants::INVALID_COUPON_REDIRECT_URL,
+            ),
+            true
+        );
+        $value         = $request->get_param( 'value' );
+        $url_is_valid  = filter_var( $value, FILTER_VALIDATE_URL );
+        if ( $option_is_url && '' !== $value && ! $url_is_valid ) {
+            return new \WP_Error(
+                'rest_forbidden_context',
+                __( 'The provided URL is not valid.', 'advanced-coupons-for-woocommerce-free' ),
+                array(
+                    'status' => 400,
+                    'data'   => $option,
+                )
+            );
+        }
 
-        return apply_filters('acfw_update_setting_option', $response);
+        $type  = sanitize_text_field( $request->get_param( 'type' ) );
+        $value = $this->_helper_functions->api_sanitize_value( $request->get_param( 'value' ), $type );
 
+        if ( update_option( $option, $value ) ) {
+            $value = get_option( $option );
+        }
+
+        $response = \rest_ensure_response(
+            array(
+                'id'    => $option,
+                'value' => $value,
+            )
+        );
+
+        return apply_filters( 'acfw_update_setting_option', $response );
     }
 
     /**
@@ -381,21 +417,33 @@ class API_Settings implements Model_Interface
      * @param WP_REST_Request $request Full details about the request.
      * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
      */
-    public function delete_setting_option($request)
-    {
+    public function delete_setting_option( $request ) {
+        $option = sanitize_text_field( $request['id'] );
 
-        $option   = sanitize_text_field($request['id']);
+        if ( ! $this->_is_setting_valid( $option ) ) {
+            return new \WP_Error(
+                'rest_forbidden_context',
+                __( 'The provided ID is not a valid Advanced Coupons setting.', 'advanced-coupons-for-woocommerce-free' ),
+                array(
+                    'status' => 400,
+                    'data'   => $option,
+                )
+            );
+        }
+
         $previous = array(
             'id'    => $option,
-            'value' => get_option($option),
+            'value' => get_option( $option ),
         );
 
-        $response = \rest_ensure_response(array(
-            'updated'  => delete_option($option),
-            'previous' => $previous,
-        ));
+        $response = \rest_ensure_response(
+            array(
+                'updated'  => delete_option( $option ),
+                'previous' => $previous,
+            )
+        );
 
-        return apply_filters('acfw_delete_setting_option', $response, $data);
+        return apply_filters( 'acfw_delete_setting_option', $response, $option, $previous );
     }
 
     /**
@@ -407,48 +455,82 @@ class API_Settings implements Model_Interface
      * @param string $current_section Current section id.
      * @return array List of sections and its readable names.
      */
-    private function _get_settings_sections($current_section = null)
-    {
-
+    private function _get_settings_sections( $current_section = null ) {
         $sections = array(
             array(
                 'id'     => 'general_section',
-                'title'  => __('General', 'advanced-coupons-for-woocommerce-free'),
-                'fields' => 'general_section' === $current_section ? $this->_get_single_section_fields($current_section) : array(),
+                'title'  => __( 'General', 'advanced-coupons-for-woocommerce-free' ),
+                'fields' => 'general_section' === $current_section ? $this->_get_single_section_fields( $current_section ) : array(),
+                'show'   => true,
+                'module' => false,
+            ),
+            array(
+                'id'     => 'checkout_section',
+                'title'  => __( 'Checkout', 'advanced-coupons-for-woocommerce-free' ),
+                'fields' => 'checkout_section' === $current_section ? $this->_get_single_section_fields( $current_section ) : array(),
                 'show'   => true,
                 'module' => false,
             ),
             array(
                 'id'     => 'bogo_deals_section',
-                'title'  => __('BOGO Deals', 'advanced-coupons-for-woocommerce-free'),
-                'fields' => 'bogo_deals_section' === $current_section ? $this->_get_single_section_fields($current_section) : array(),
-                'show'   => $this->_helper_functions->is_module(Plugin_Constants::BOGO_DEALS_MODULE),
+                'title'  => __( 'BOGO Deals', 'advanced-coupons-for-woocommerce-free' ),
+                'fields' => 'bogo_deals_section' === $current_section ? $this->_get_single_section_fields( $current_section ) : array(),
+                'show'   => $this->_helper_functions->is_module( Plugin_Constants::BOGO_DEALS_MODULE ),
                 'module' => Plugin_Constants::BOGO_DEALS_MODULE,
             ),
             array(
+                'id'     => 'scheduler_section',
+                'title'  => __( 'Scheduler', 'advanced-coupons-for-woocommerce-free' ),
+                'fields' => 'scheduler_section' === $current_section ? $this->_get_single_section_fields( $current_section ) : array(),
+                'show'   => $this->_helper_functions->is_module( Plugin_Constants::SCHEDULER_MODULE ),
+                'module' => Plugin_Constants::SCHEDULER_MODULE,
+            ),
+            array(
                 'id'     => 'role_restrictions_section',
-                'title'  => __('Role Restrictions', 'advanced-coupons-for-woocommerce-free'),
-                'fields' => 'role_restrictions_section' === $current_section ? $this->_get_single_section_fields($current_section) : array(),
-                'show'   => $this->_helper_functions->is_module(Plugin_Constants::ROLE_RESTRICT_MODULE),
+                'title'  => __( 'Role Restrictions', 'advanced-coupons-for-woocommerce-free' ),
+                'fields' => 'role_restrictions_section' === $current_section ? $this->_get_single_section_fields( $current_section ) : array(),
+                'show'   => $this->_helper_functions->is_module( Plugin_Constants::ROLE_RESTRICT_MODULE ),
                 'module' => Plugin_Constants::ROLE_RESTRICT_MODULE,
             ),
             array(
                 'id'     => 'url_coupons_section',
-                'title'  => __('URL Coupons', 'advanced-coupons-for-woocommerce-free'),
-                'fields' => 'url_coupons_section' === $current_section ? $this->_get_single_section_fields($current_section) : array(),
-                'show'   => $this->_helper_functions->is_module(Plugin_Constants::URL_COUPONS_MODULE),
+                'title'  => __( 'URL Coupons', 'advanced-coupons-for-woocommerce-free' ),
+                'fields' => 'url_coupons_section' === $current_section ? $this->_get_single_section_fields( $current_section ) : array(),
+                'show'   => $this->_helper_functions->is_module( Plugin_Constants::URL_COUPONS_MODULE ),
                 'module' => Plugin_Constants::URL_COUPONS_MODULE,
             ),
             array(
+                'id'     => 'store_credits_section',
+                'title'  => __( 'Store Credits', 'advanced-coupons-for-woocommerce-free' ),
+                'fields' => 'store_credits_section' === $current_section ? $this->_get_single_section_fields( $current_section ) : array(),
+                'show'   => $this->_helper_functions->is_module( Plugin_Constants::STORE_CREDITS_MODULE ),
+                'module' => Plugin_Constants::STORE_CREDITS_MODULE,
+            ),
+            array(
+                'id'     => 'ai_mcp_section',
+                'title'  => __( 'AI / MCP', 'advanced-coupons-for-woocommerce-free' ),
+                'badge'  => __( 'New', 'advanced-coupons-for-woocommerce-free' ),
+                'fields' => 'ai_mcp_section' === $current_section ? $this->_get_single_section_fields( $current_section ) : array(),
+                'show'   => true,
+                'module' => false,
+            ),
+            array(
                 'id'     => 'modules_section',
-                'title'  => __('Modules', 'advanced-coupons-for-woocommerce-free'),
-                'fields' => 'modules_section' === $current_section ? $this->_get_single_section_fields($current_section) : array(),
+                'title'  => __( 'Modules', 'advanced-coupons-for-woocommerce-free' ),
+                'fields' => 'modules_section' === $current_section ? $this->_get_single_section_fields( $current_section ) : array(),
+                'show'   => true,
+                'module' => false,
+            ),
+            array(
+                'id'     => 'advanced_section',
+                'title'  => __( 'Advanced', 'advanced-coupons-for-woocommerce-free' ),
+                'fields' => 'advanced_section' === $current_section ? $this->_get_single_section_fields( $current_section ) : array(),
                 'show'   => true,
                 'module' => false,
             ),
         );
 
-        return apply_filters('acfw_api_settings_get_sections', $sections, $current_section);
+        return apply_filters( 'acfw_api_settings_get_sections', $sections, $current_section );
     }
 
     /**
@@ -460,12 +542,10 @@ class API_Settings implements Model_Interface
      * @param string $section Section id.
      * @return array Section fields.
      */
-    private function _get_single_section_fields($section)
-    {
+    private function _get_single_section_fields( $section ) {
+        $raw = $this->_acfw_settings->get_settings( 'acfw_setting_' . $section );
 
-        $raw = $this->_acfw_settings->get_settings('acfw_setting_' . $section);
-
-        return $this->_helper_functions->prepare_setting_fields_for_api($raw, $section);
+        return $this->_helper_functions->prepare_setting_fields_for_api( $raw, $section );
     }
 
     /*
@@ -475,37 +555,6 @@ class API_Settings implements Model_Interface
      */
 
     /**
-     * Check if REST API request is valid.
-     * 1.) Does the request came from the same site (not external site or any external requests)
-     * 2.) Does the nonce provided is valid (CSRF protection)
-     *
-     * @since 1.2
-     * @access public
-     *
-     * @param WP_REST_Request $request Full details about the request.
-     * @return bool|WP_Error True if the request has read access for the item, WP_Error object otherwise.
-     */
-    public function check_if_valid_request($request)
-    {
-        $headers = $request->get_headers();
-
-        if (isset($headers['x_wp_nonce']) || apply_filters('acfwf_restrict_api_access_to_site_only', false, $headers, $request)) {
-
-            if (
-                !is_array($headers) || !isset($headers['referer']) || // Make sure headers are set and necessary data are present
-                strpos($headers['referer'][0], \home_url()) !== 0 || // We only allow requests originating from our own site
-                !\wp_verify_nonce($headers['x_wp_nonce'][0], 'wp_rest') // We verify the REST API nonce
-            ) {
-                return new \WP_Error('rest_forbidden_context', __('Sorry, you are not allowed to access this api endpoint', 'advanced-coupons-for-woocommerce-free'), array('status' => \rest_authorization_required_code()));
-            }
-
-        }
-
-        return true;
-
-    }
-
-    /**
      * Retrieves the query params for the settings admin collection.
      *
      * @since 1.2
@@ -513,21 +562,134 @@ class API_Settings implements Model_Interface
      *
      * @return array Collection parameters.
      */
-    public function get_settings_admin_collection_params()
-    {
-
+    public function get_settings_admin_collection_params() {
         $query_params = array(
             'settings_sections' => array(
-                'description' => __('Order sort attribute ascending or descending.', 'advanced-coupons-for-woocommerce-free'),
+                'description' => __( 'Order sort attribute ascending or descending.', 'advanced-coupons-for-woocommerce-free' ),
                 'type'        => 'array',
                 'items'       => array(
                     'type' => 'string',
-                    'enum' => array_keys($this->_get_settings_sections()),
+                    'enum' => array_keys( $this->_get_settings_sections() ),
                 ),
             ),
         );
 
-        return \apply_filters("wpb_filter_settings_admin_collection_params", $query_params);
+        return \apply_filters( 'wpb_filter_settings_admin_collection_params', $query_params );
+    }
+
+    /**
+     * Check if setting is valid.
+     *
+     * @since 3.1.1
+     * @access private
+     *
+     * @param string $setting Setting name to validate.
+     * @return bool True if valid, false othewise.
+     */
+    private function _is_setting_valid( $setting ) {
+        $sections       = array_keys( $this->_acfw_settings->get_sections() );
+        $valid_settings = array_reduce(
+            $sections,
+            function ( $c, $section ) {
+                return array_merge(
+                    $c,
+                    array_column( $this->_acfw_settings->get_settings( $section ), 'id' )
+                );
+            },
+            array()
+        );
+
+        return in_array( $setting, $valid_settings, true );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Clear detached store credit entries (Advanced tool)
+    |--------------------------------------------------------------------------
+     */
+
+    /**
+     * Check whether the store credits table exists in the database.
+     *
+     * @since 4.7.2
+     * @access private
+     *
+     * @return bool True if the table exists, false otherwise.
+     */
+    private function _is_store_credits_table_present() {
+        global $wpdb;
+        $table = $wpdb->prefix . Plugin_Constants::STORE_CREDITS_DB_NAME;
+        return $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) === $table;
+    }
+
+    /**
+     * Start clearing detached store credit entries in the background.
+     *
+     * @since 4.7.2
+     * @access public
+     *
+     * @param \WP_REST_Request $request Full details about the request.
+     * @return \WP_REST_Response|\WP_Error Response object on success, or WP_Error on failure.
+     */
+    public function start_clear_detached_store_credit_entries( $request ) {
+        if ( ! $this->_is_store_credits_table_present() ) {
+            return new \WP_Error(
+                'acfw_store_credits_table_missing',
+                __( 'Store credits table does not exist.', 'advanced-coupons-for-woocommerce-free' ),
+                array( 'status' => 400 )
+            );
+        }
+
+        if ( function_exists( 'as_schedule_single_action' ) ) {
+            as_schedule_single_action(
+                time(),
+                Plugin_Constants::CLEAR_DETACHED_STORE_CREDITS_SCHEDULE_HOOK,
+                array(),
+                'acfw-clear-detached-store-credit-entries'
+            );
+            $message = __( 'The cleanup has been started and is running in the background.', 'advanced-coupons-for-woocommerce-free' );
+        } else {
+            // No Action Scheduler: run synchronously.
+            $this->run_clear_detached_store_credit_entries();
+            $message = __( 'The cleanup has been completed.', 'advanced-coupons-for-woocommerce-free' );
+        }
+
+        return \rest_ensure_response(
+            array(
+                'status'  => 'success',
+                'message' => $message,
+            )
+        );
+    }
+
+    /**
+     * Run the actual delete of detached store credit entries (callback for Action Scheduler or sync fallback).
+     * Deletes in batches to avoid long table locks on large datasets.
+     *
+     * @since 4.7.2
+     * @access public
+     */
+    public function run_clear_detached_store_credit_entries() {
+        global $wpdb;
+
+        if ( ! $this->_is_store_credits_table_present() ) {
+            return;
+        }
+
+        $table_store_credits = $wpdb->prefix . Plugin_Constants::STORE_CREDITS_DB_NAME;
+        $table_users         = $wpdb->users;
+        $batch_size          = 500;
+
+        do {
+            $deleted = $wpdb->query(
+                $wpdb->prepare(
+                    'DELETE FROM %i WHERE user_id NOT IN (SELECT ID FROM %i) LIMIT %d',
+                    $table_store_credits,
+                    $table_users,
+                    $batch_size
+                )
+            );
+        } while ( $batch_size === $deleted );
     }
 
     /*
@@ -543,10 +705,8 @@ class API_Settings implements Model_Interface
      * @access public
      * @inherit ACFWF\Interfaces\Model_Interface
      */
-    public function run()
-    {
-
-        add_action('rest_api_init', array($this, 'register_routes'));
+    public function run() {
+        add_action( 'rest_api_init', array( $this, 'register_routes' ) );
+        add_action( Plugin_Constants::CLEAR_DETACHED_STORE_CREDITS_SCHEDULE_HOOK, array( $this, 'run_clear_detached_store_credit_entries' ) );
     }
-
 }

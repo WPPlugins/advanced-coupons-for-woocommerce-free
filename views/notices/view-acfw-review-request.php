@@ -1,18 +1,31 @@
-<?php if ( !defined( 'ABSPATH' ) ) exit; // Exit if accessed directly ?>
+<?php if ( ! defined( 'ABSPATH' ) ) {
+exit;} // Exit if accessed directly ?>
 
-<div class="acfw-review-request">
-    <p class="acfw-logo"><img src="<?php echo $img_logo; ?>" alt="ACFW Logo" /></p>
+<div 
+    class="<?php echo esc_attr( $notice_class ); ?> acfw-admin-notice notice-<?php echo esc_attr( $notice['type'] ); ?> is-dismissable"
+    data-notice="<?php echo esc_attr( $notice['slug'] ); ?>"
+    data-nonce="<?php echo esc_attr( wp_create_nonce( 'acfw_dismiss_notice_' . $notice['slug'] ) ); ?>"
+    >
 
-    <p><?php _e( 'We see you have been using Advanced Coupons for a couple of weeks now — thank you once again for choosing us and we hope you’re enjoying the plugin so far!' , 'advanced-coupons-for-woocommerce-free' ); ?></p>
+    <?php foreach ( $notice['content'] as $paragraph ) : ?>
+        <p><?php echo wp_kses_post( $paragraph ); ?></p>
+    <?php endforeach; ?>
 
-    <p><?php _e( 'We’d really appreciate it if you could take a few minutes to write a 5-star review of our Advanced Coupons for WooCommerce plugin on WordPress.org!', 'advanced-coupons-for-woocommerce-free' ); ?></p>
+    <p class="review-actions">
+        <?php foreach ( $notice['actions'] as $action_link ) : ?>
+            <a 
+                class="<?php echo esc_attr( $action_link['key'] ); ?>"
+                data-response="<?php echo esc_attr( $action_link['key'] ); ?>"
+                href="<?php echo $action_link['link'] ? esc_attr( $action_link['link'] ) : 'javascript:void(0);'; ?>"
+                <?php echo isset( $action_link['link'] ) && $action_link['link'] ? 'target="_blank"' : ''; ?>
+            >
+                <?php echo esc_html( $action_link['text'] ); ?>
+            </a>
+            <br>
+        <?php endforeach; ?>
+    </p>
 
-    <p><?php _e( 'Your comment will go a long way to helping us grow and giving new users the confidence to give us a try.' , 'advanced-coupons-for-woocommerce-free' ); ?></p>
-
-    <p><?php _e( 'Thanks in advance, the whole team is looking forward to reading your review!' , 'advanced-coupons-for-woocommerce-free' ); ?></p>
-
-    <p><?php echo sprintf( 
-        __( 'PS. If you even need support, please just <a href="%s" target="_blank">get in touch here</a>.' , 'advanced-coupons-for-woocommerce-free'),
-        'https://advancedcouponsplugin.com/support/?utm_source=acfwf&utm_medium=kb&utm_campaign=acfwfreviewpopupsupportlink'
-    ); ?></p>
+    <?php if ( $notice['is_dismissable'] ) : ?>
+        <button type="button" class="notice-dismiss" data-response="snooze"><span class="screen-reader-text"><?php esc_html_e( 'Dismiss this notice...', 'advanced-coupons-for-woocommerce-free' ); ?></span></button>
+    <?php endif; ?>
 </div>

@@ -7,10 +7,10 @@ use ACFWF\Helpers\Plugin_Constants;
 use ACFWF\Interfaces\Initializable_Interface;
 use ACFWF\Interfaces\Model_Interface;
 
-if (!defined('ABSPATH')) {
+// Exit if accessed directly.
+if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
-// Exit if accessed directly
 
 /**
  * Model that houses the logic of handling the interface of adding/editng the Advanced Coupon features.
@@ -18,9 +18,7 @@ if (!defined('ABSPATH')) {
  *
  * @since 1.5
  */
-class Help_Links implements Model_Interface, Initializable_Interface
-{
-
+class Help_Links implements Model_Interface, Initializable_Interface {
     /*
     |--------------------------------------------------------------------------
     | Class Properties
@@ -70,15 +68,13 @@ class Help_Links implements Model_Interface, Initializable_Interface
      * @param Plugin_Constants           $constants        Plugin constants object.
      * @param Helper_Functions           $helper_functions Helper functions object.
      */
-    public function __construct(Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions)
-    {
+    public function __construct( Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions ) {
 
         $this->_constants        = $constants;
         $this->_helper_functions = $helper_functions;
 
-        $main_plugin->add_to_all_plugin_models($this);
-        $main_plugin->add_to_public_models($this);
-
+        $main_plugin->add_to_all_plugin_models( $this );
+        $main_plugin->add_to_public_models( $this );
     }
 
     /**
@@ -92,15 +88,13 @@ class Help_Links implements Model_Interface, Initializable_Interface
      * @param Helper_Functions           $helper_functions Helper functions object.
      * @return Help_Links
      */
-    public static function get_instance(Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions)
-    {
+    public static function get_instance( Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions ) {
 
-        if (!self::$_instance instanceof self) {
-            self::$_instance = new self($main_plugin, $constants, $helper_functions);
+        if ( ! self::$_instance instanceof self ) {
+            self::$_instance = new self( $main_plugin, $constants, $helper_functions );
         }
 
         return self::$_instance;
-
     }
 
     /**
@@ -112,15 +106,14 @@ class Help_Links implements Model_Interface, Initializable_Interface
      * @param string $module Module slug.
      * @return array|WP_Error Remote get data if successful, error object on fail.
      */
-    private function _fetch_json_file_data($module)
-    {
-        if ("yes" !== get_option(Plugin_Constants::ALLOW_FETCH_CONTENT_REMOTE)) {
-            return new \WP_Error(401, "permission_error");
+    private function _fetch_json_file_data( $module ) {
+        if ( 'yes' !== get_option( Plugin_Constants::ALLOW_FETCH_CONTENT_REMOTE ) ) {
+            return new \WP_Error( 401, 'permission_error' );
         }
 
-        $mode      = defined('ACFW_TEST_MODE') && ACFW_TEST_MODE ? 'draft' : 'live';
-        $fetch_url = sprintf('https://plugin.advancedcouponsplugin.com/help/%s/%s.json', $module, $mode);
-        return wp_remote_get($fetch_url);
+        $mode      = defined( 'ACFW_TEST_MODE' ) && ACFW_TEST_MODE ? 'draft' : 'live';
+        $fetch_url = sprintf( 'https://plugin.advancedcouponsplugin.com/help/%s/%s.json', $module, $mode );
+        return wp_remote_get( $fetch_url );
     }
 
     /**
@@ -128,37 +121,42 @@ class Help_Links implements Model_Interface, Initializable_Interface
      *
      * @since 1.5
      * @access private
+     *
+     * @param number $code Error code.
+     * @param array  $data Error data.
+     * @return array Error data.
      */
-    private function _get_error_data($code, $data = array())
-    {
+    private function _get_error_data( $code, $data = array() ) {
         $error_texts = array(
-            __('There was an error trying to load the content.', 'advanced-coupons-for-woocommerce-free'),
+            __( 'There was an error trying to load the content.', 'advanced-coupons-for-woocommerce-free' ),
             sprintf(
-                __('Please make sure <a href="%s"><strong>%s</strong> is working on your server</a>.', 'advanced-coupons-for-woocommerce-free'),
-                admin_url('admin.php?page=wc-status'),
-                'cURL'
+                /* Translators: %1$s: opening anchor tag linking to the WC status page. %2$s: 'cURL' feature name (non-translatable) wrapped in bold. %3$s: closing anchor tag. */
+                __( 'Please make sure %1$s%2$s is working on your server%3$s.', 'advanced-coupons-for-woocommerce-free' ),
+                '<a href="' . esc_url( admin_url( 'admin.php?page=wc-status' ) ) . '">',
+                '<strong>cURL</strong>',
+                '</a>'
             ),
-            __('Refresh the page and try again.', 'advanced-coupons-for-woocommerce-free'),
-            __('An administrator or shop manager account is required to do this action.', 'advanced-coupons-for-woocommerce-free'),
+            __( 'Refresh the page and try again.', 'advanced-coupons-for-woocommerce-free' ),
+            __( 'An administrator or shop manager account is required to do this action.', 'advanced-coupons-for-woocommerce-free' ),
         );
 
-        switch ($code) {
+        switch ( $code ) {
 
             case 401:
                 $error_mssg = $error_texts[3];
                 break;
 
             case 404:
-                $error_msg = sprintf('%s %s %s', $error_texts[0], $error_texts[1], $error_texts[2]);
+                $error_msg = sprintf( '%s %s %s', $error_texts[0], $error_texts[1], $error_texts[2] );
                 break;
 
             case 400:
             default:
-                $error_msg = sprintf('%s %s', $error_texts[0], $error_texts[2]);
+                $error_msg = sprintf( '%s %s', $error_texts[0], $error_texts[2] );
                 break;
         }
 
-        return array_merge(array('errorMsg' => $error_msg), $data);
+        return array_merge( array( 'errorMsg' => $error_msg ), $data );
     }
 
     /**
@@ -167,15 +165,14 @@ class Help_Links implements Model_Interface, Initializable_Interface
      * @since 1.5
      * @access private
      *
-     * @param string $url Vide URL
+     * @param string $url Vide URL.
      * @return string Video ID.
      */
-    private function _get_youtube_video_id($url)
-    {
+    private function _get_youtube_video_id( $url ) {
         // convert the url query string into an array and store on $video_query variable.
-        parse_str(parse_url($url, PHP_URL_QUERY), $video_query);
+        parse_str( parse_url( $url, PHP_URL_QUERY ), $video_query ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url
 
-        return isset($video_query['v']) ? sanitize_text_field($video_query['v']) : '';
+        return isset( $video_query['v'] ) ? sanitize_text_field( $video_query['v'] ) : '';
     }
 
     /**
@@ -184,12 +181,11 @@ class Help_Links implements Model_Interface, Initializable_Interface
      * @since 1.5
      * @access public
      *
-     * @param string $url Video ID.
+     * @param string $video_id Video ID.
      * @return string Video thumbnail src.
      */
-    private function _get_youtube_thumbnail_image($video_id)
-    {
-        return $video_id ? sprintf('https://img.youtube.com/vi/%s/0.jpg', $video_id) : '';
+    private function _get_youtube_thumbnail_image( $video_id ) {
+        return $video_id ? sprintf( 'https://img.youtube.com/vi/%s/0.jpg', $video_id ) : '';
     }
 
     /**
@@ -201,20 +197,22 @@ class Help_Links implements Model_Interface, Initializable_Interface
      * @param array $video_urls List of video urls.
      * @return string Video gallery markup.
      */
-    private function _get_video_gallery_markup($video_urls)
-    {
-        $video_embeds = array_map(function ($url) {
-            $video_id = $this->_get_youtube_video_id($url);
+    private function _get_video_gallery_markup( $video_urls ) {
+        $video_embeds = array_map(
+            function ( $url ) {
+            $video_id = $this->_get_youtube_video_id( $url );
             return array(
                 'url'       => $url,
                 'video_id'  => $video_id,
-                'embed'     => wp_oembed_get($url),
-                'thumbnail' => $this->_get_youtube_thumbnail_image($video_id),
+                'embed'     => wp_oembed_get( $url ),
+                'thumbnail' => $this->_get_youtube_thumbnail_image( $video_id ),
             );
-        }, $video_urls);
+            },
+            $video_urls
+        );
 
         ob_start();
-        include $this->_constants->VIEWS_ROOT_PATH() . 'help' . DIRECTORY_SEPARATOR . 'view-video-gallery.php';
+        include $this->_constants->VIEWS_ROOT_PATH . 'help' . DIRECTORY_SEPARATOR . 'view-video-gallery.php';
         return ob_get_clean();
     }
 
@@ -230,20 +228,19 @@ class Help_Links implements Model_Interface, Initializable_Interface
      * @since 1.5
      * @access public
      */
-    public function ajax_save_permission()
-    {
-        check_ajax_referer('acfw_fetch_help_data', '_nonce');
+    public function ajax_save_permission() {
+        check_ajax_referer( 'acfw_fetch_help_data', '_nonce' );
 
         // restrict permission save for administrator and shop manager accounts.
-        if (!current_user_can('manage_woocommerce')) {
-            wp_send_json($this->_get_error_data(401), 401);
+        if ( ! current_user_can( 'manage_woocommerce' ) ) {
+            wp_send_json( $this->_get_error_data( 401 ), 401 );
         }
 
         // save permission option.
-        update_option(Plugin_Constants::ALLOW_FETCH_CONTENT_REMOTE, "yes");
+        update_option( Plugin_Constants::ALLOW_FETCH_CONTENT_REMOTE, 'yes', false );
 
         // return success response.
-        wp_send_json(array('success' => true));
+        wp_send_json( array( 'success' => true ) );
     }
 
     /**
@@ -252,38 +249,45 @@ class Help_Links implements Model_Interface, Initializable_Interface
      * @since 1.5
      * @access public
      */
-    public function ajax_fetch_help_data()
-    {
-        check_ajax_referer('acfw_fetch_help_data', '_nonce');
+    public function ajax_fetch_help_data() {
+        check_ajax_referer( 'acfw_fetch_help_data', '_nonce' );
 
         // validate module slug.
-        if (!isset($_REQUEST['module']) || empty($_REQUEST['module'])) {
-            wp_send_json($this->_get_error_data(400), 400);
+        if ( ! isset( $_REQUEST['module'] ) || empty( $_REQUEST['module'] ) ) {
+            wp_send_json( $this->_get_error_data( 400 ), 400 );
         }
 
         // fetch content data.
-        $module   = sanitize_text_field($_REQUEST['module']);
-        $response = $this->_fetch_json_file_data($module);
+        $module   = sanitize_text_field( wp_unslash( $_REQUEST['module'] ) );
+        $response = $this->_fetch_json_file_data( $module );
 
         // validate fetch response data.
-        if (is_wp_error($response)) {
-            wp_send_json($this->_get_error_data(404), 404);
+        if ( is_wp_error( $response ) ) {
+            wp_send_json( $this->_get_error_data( 404 ), 404 );
         }
 
-        $response = apply_filters('acfwf_help_modal_content_response', $response, $module);
+        $response = apply_filters( 'acfwf_help_modal_content_response', $response, $module );
 
         // validate response status code.
         if (
-            200 !== wp_remote_retrieve_response_code($response) ||
-            'application/json' !== wp_remote_retrieve_header($response, 'content-type')
+            200 !== wp_remote_retrieve_response_code( $response ) ||
+            'application/json' !== wp_remote_retrieve_header( $response, 'content-type' )
         ) {
-            wp_send_json($this->_get_error_data(400), 400);
+            wp_send_json( $this->_get_error_data( 400 ), 400 );
         }
 
-        // serve response body directly as JSON format.
-        @header('Content-Type: application/json; charset=' . get_option('blog_charset'));
-        echo wp_remote_retrieve_body($response);
-        exit;
+        // Parse and validate JSON before outputting to prevent XSS.
+        $body = wp_remote_retrieve_body( $response );
+        $data = json_decode( $body, true );
+
+        // Validate JSON parsing was successful.
+        if ( json_last_error() !== JSON_ERROR_NONE ) {
+            wp_send_json( $this->_get_error_data( 400 ), 400 );
+            return;
+        }
+
+        // Re-encode and send JSON safely.
+        wp_send_json( $data );
     }
 
     /**
@@ -292,27 +296,29 @@ class Help_Links implements Model_Interface, Initializable_Interface
      * @since 1.5
      * @access public
      */
-    public function ajax_get_help_videos_gallery()
-    {
-        check_ajax_referer('acfw_fetch_help_data', '_nonce');
+    public function ajax_get_help_videos_gallery() {
+        check_ajax_referer( 'acfw_fetch_help_data', '_nonce' );
 
-        if (!isset($_REQUEST['urls']) || empty($_REQUEST['urls'])) {
-            wp_send_json($this->_get_error_data(400), 400);
+        if ( ! isset( $_REQUEST['urls'] ) || empty( $_REQUEST['urls'] ) ) {
+            wp_send_json( $this->_get_error_data( 400 ), 400 );
         }
 
-        $video_urls   = array_map('esc_url_raw', $_REQUEST['urls']);
-        $video_width  = isset($_REQUEST['width']) ? intval($_REQUEST['width']) : 620;
-        $video_embeds = array_map(function ($url) use ($video_width) {
-            $video_id = $this->_get_youtube_video_id($url);
-            return array(
-                'url'       => $url,
-                'videoid'   => $video_id,
-                'embed'     => wp_oembed_get($url, array('width' => $video_width)),
-                'thumbnail' => $this->_get_youtube_thumbnail_image($video_id),
-            );
-        }, $video_urls);
+        $video_urls   = array_map( 'esc_url_raw', wp_unslash( $_REQUEST['urls'] ) );
+        $video_width  = isset( $_REQUEST['width'] ) ? intval( $_REQUEST['width'] ) : 620;
+        $video_embeds = array_map(
+            function ( $url ) use ( $video_width ) {
+                $video_id = $this->_get_youtube_video_id( $url );
+                return array(
+                    'url'       => $url,
+                    'videoid'   => $video_id,
+                    'embed'     => wp_oembed_get( $url, array( 'width' => $video_width ) ),
+                    'thumbnail' => $this->_get_youtube_thumbnail_image( $video_id ),
+                );
+            },
+            $video_urls
+        );
 
-        wp_send_json($video_embeds);
+        wp_send_json( $video_embeds );
     }
 
     /**
@@ -321,32 +327,34 @@ class Help_Links implements Model_Interface, Initializable_Interface
      * @since 1.5
      * @access public
      */
-    public function ajax_search_help_kb_articles()
-    {
-        check_ajax_referer('acfw_fetch_help_data', '_nonce');
+    public function ajax_search_help_kb_articles() {
+        check_ajax_referer( 'acfw_fetch_help_data', '_nonce' );
 
-        if (!isset($_REQUEST['term']) || empty($_REQUEST['term']) || "yes" !== get_option(Plugin_Constants::ALLOW_FETCH_CONTENT_REMOTE)) {
+        if ( ! isset( $_REQUEST['term'] ) || empty( $_REQUEST['term'] ) || 'yes' !== get_option( Plugin_Constants::ALLOW_FETCH_CONTENT_REMOTE ) ) {
             wp_die();
         }
 
-        $search    = sanitize_text_field($_REQUEST['term']);
-        $fetch_url = sprintf('https://advancedcouponsplugin.com/wp-json/wp/v2/knowledgebase?search=%s', $search);
-        $response  = wp_remote_get($fetch_url);
+        $search    = sanitize_text_field( wp_unslash( $_REQUEST['term'] ) );
+        $fetch_url = sprintf( 'https://advancedcouponsplugin.com/wp-json/wp/v2/ht-kb/?search=%s', $search );
+        $response  = wp_remote_get( $fetch_url );
 
         // validate fetch response data.
-        if (is_wp_error($response)) {
+        if ( is_wp_error( $response ) ) {
             wp_die();
         }
 
-        $results = json_decode(wp_remote_retrieve_body($response), ARRAY_A);
-        $options = array_map(function ($r) {
+        $results = json_decode( wp_remote_retrieve_body( $response ), ARRAY_A );
+        $options = array_map(
+            function ( $r ) {
             return array(
                 'url'   => $r['link'],
                 'title' => $r['title']['rendered'],
             );
-        }, $results);
+            },
+            $results
+        );
 
-        wp_send_json($options);
+        wp_send_json( $options );
     }
 
     /*
@@ -362,12 +370,11 @@ class Help_Links implements Model_Interface, Initializable_Interface
      * @access public
      * @implements ACFWF\Interfaces\Initializable_Interface
      */
-    public function initialize()
-    {
-        add_action('wp_ajax_acfw_save_fetch_help_permission', array($this, 'ajax_save_permission'));
-        add_action('wp_ajax_acfw_fetch_help_data', array($this, 'ajax_fetch_help_data'));
-        add_action('wp_ajax_acfw_get_help_videos_oembed', array($this, 'ajax_get_help_videos_gallery'));
-        add_action('wp_ajax_acfw_search_help_kb_articles', array($this, 'ajax_search_help_kb_articles'));
+    public function initialize() {
+        add_action( 'wp_ajax_acfw_save_fetch_help_permission', array( $this, 'ajax_save_permission' ) );
+        add_action( 'wp_ajax_acfw_fetch_help_data', array( $this, 'ajax_fetch_help_data' ) );
+        add_action( 'wp_ajax_acfw_get_help_videos_oembed', array( $this, 'ajax_get_help_videos_gallery' ) );
+        add_action( 'wp_ajax_acfw_search_help_kb_articles', array( $this, 'ajax_search_help_kb_articles' ) );
     }
 
     /**
@@ -377,7 +384,6 @@ class Help_Links implements Model_Interface, Initializable_Interface
      * @access public
      * @inherit ACFWF\Interfaces\Model_Interface
      */
-    public function run()
-    {
+    public function run() {
     }
 }

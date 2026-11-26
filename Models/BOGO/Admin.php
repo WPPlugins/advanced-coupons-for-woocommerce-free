@@ -7,11 +7,12 @@ use ACFWF\Helpers\Plugin_Constants;
 use ACFWF\Interfaces\Activatable_Interface;
 use ACFWF\Interfaces\Initializable_Interface;
 use ACFWF\Interfaces\Model_Interface;
+use ACFWF\Models\Objects\Advanced_Coupon;
 
-if (!defined('ABSPATH')) {
+// Exit if accessed directly.
+if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
-// Exit if accessed directly
 
 /**
  * Model that houses the logic of extending the coupon system of woocommerce.
@@ -20,9 +21,7 @@ if (!defined('ABSPATH')) {
  *
  * @since 1.4
  */
-class Admin implements Model_Interface, Initializable_Interface, Activatable_Interface
-{
-
+class Admin implements Model_Interface, Initializable_Interface, Activatable_Interface {
     /*
     |--------------------------------------------------------------------------
     | Class Properties
@@ -81,14 +80,12 @@ class Admin implements Model_Interface, Initializable_Interface, Activatable_Int
      * @param Plugin_Constants           $constants        Plugin constants object.
      * @param Helper_Functions           $helper_functions Helper functions object.
      */
-    public function __construct(Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions)
-    {
+    public function __construct( Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions ) {
         $this->_constants        = $constants;
         $this->_helper_functions = $helper_functions;
 
-        $main_plugin->add_to_all_plugin_models($this, $this->_model_name);
-        $main_plugin->add_to_public_models($this, $this->_model_name);
-
+        $main_plugin->add_to_all_plugin_models( $this, $this->_model_name );
+        $main_plugin->add_to_public_models( $this, $this->_model_name );
     }
 
     /**
@@ -102,14 +99,12 @@ class Admin implements Model_Interface, Initializable_Interface, Activatable_Int
      * @param Helper_Functions           $helper_functions Helper functions object.
      * @return Admin
      */
-    public static function get_instance(Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions)
-    {
-        if (!self::$_instance instanceof self) {
-            self::$_instance = new self($main_plugin, $constants, $helper_functions);
+    public static function get_instance( Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions ) {
+        if ( ! self::$_instance instanceof self ) {
+            self::$_instance = new self( $main_plugin, $constants, $helper_functions );
         }
 
         return self::$_instance;
-
     }
 
     /**
@@ -118,11 +113,10 @@ class Admin implements Model_Interface, Initializable_Interface, Activatable_Int
      * @since 3.0
      * @access private
      */
-    private function _migrate_coupon_types_to_bogo_on_activate()
-    {
+    private function _migrate_coupon_types_to_bogo_on_activate() {
         global $wpdb;
 
-        if ('NO' === get_option('acfwf_bogo_migrate_coupon_type', 'NO')) {
+        if ( 'NO' === get_option( 'acfwf_bogo_migrate_coupon_type', 'NO' ) ) {
 
             /**
              * This query will update the discount type for all coupons that have valid BOGO deals datato "Buy X, Get X (BOGO)" type.
@@ -141,7 +135,7 @@ class Admin implements Model_Interface, Initializable_Interface, Activatable_Int
                 WHERE t1.meta_key = 'discount_type'"
             );
 
-            update_option('acfwf_bogo_migrate_coupon_type', Plugin_Constants::VERSION);
+            update_option( 'acfwf_bogo_migrate_coupon_type', Plugin_Constants::VERSION, false );
         }
     }
 
@@ -154,9 +148,8 @@ class Admin implements Model_Interface, Initializable_Interface, Activatable_Int
      * @param array $types Coupon types.
      * @return array Filtered coupon types.
      */
-    public function register_bogo_coupon_type($types)
-    {
-        $types['acfw_bogo'] = __('Buy X Get X Deal (BOGO)', 'advanced-coupons-for-woocommerce-free');
+    public function register_bogo_coupon_type( $types ) {
+        $types['acfw_bogo'] = __( 'Buy X Get X Deal (BOGO)', 'advanced-coupons-for-woocommerce-free' );
 
         return $types;
     }
@@ -167,51 +160,50 @@ class Admin implements Model_Interface, Initializable_Interface, Activatable_Int
      * @since 1.4
      * @access private
      *
-     * @param array $data Product data.
+     * @param array  $data Product data.
+     * @param string $type "Buy" or "Get" type.
      * @return array Sanitized product data.
      */
-    private function _sanitize_product_data($data, $type)
-    {
-        $sanitized = apply_filters('acfw_sanitize_bogo_deals_data', array(), $data, $type);
+    private function _sanitize_product_data( $data, $type ) {
+        $sanitized = apply_filters( 'acfw_sanitize_bogo_deals_data', array(), $data, $type );
 
         // if sanitized via filter then return early.
-        if (is_array($sanitized) && !empty($sanitized)) {
+        if ( is_array( $sanitized ) && ! empty( $sanitized ) ) {
             return $sanitized;
         }
 
         // default sanitization script.
-        if (is_array($data)) {
+        if ( is_array( $data ) ) {
 
-            foreach ($data as $key => $row) {
+            foreach ( $data as $key => $row ) {
 
-                if (!isset($row['product_id']) || !isset($row['quantity'])) {
+                if ( ! isset( $row['product_id'] ) || ! isset( $row['quantity'] ) ) {
                     continue;
                 }
 
-                $product_id      = intval($row['product_id']);
-                $sanitized[$key] = array(
+                $product_id        = intval( $row['product_id'] );
+                $sanitized[ $key ] = array(
                     'product_id'    => $product_id,
-                    'quantity'      => intval($row['quantity']) > 1 ? absint($row['quantity']) : 1,
-                    'product_label' => sanitize_text_field($row['product_label']),
+                    'quantity'      => intval( $row['quantity'] ) > 1 ? absint( $row['quantity'] ) : 1,
+                    'product_label' => sanitize_text_field( $row['product_label'] ),
                 );
 
-                if (isset($row['discount_type'])) {
-                    $sanitized[$key]['discount_type'] = sanitize_text_field($row['discount_type']);
+                if ( isset( $row['discount_type'] ) ) {
+                    $sanitized[ $key ]['discount_type'] = sanitize_text_field( $row['discount_type'] );
                 }
 
-                if (isset($row['discount_value'])) {
-                    $sanitized[$key]['discount_value'] = $this->_helper_functions->sanitize_discount_value($row['discount_value'], $row['discount_type'], $product_id);
+                if ( isset( $row['discount_value'] ) ) {
+                    $sanitized[ $key ]['discount_value'] = $this->_helper_functions->sanitize_discount_value( $row['discount_value'], $row['discount_type'], $product_id );
                 }
 
-                if (isset($row['condition'])) {
-                    $sanitized[$key]['condition'] = sanitize_text_field($row['condition']);
+                if ( isset( $row['condition'] ) ) {
+                    $sanitized[ $key ]['condition'] = sanitize_text_field( $row['condition'] );
                 }
 
-                if (isset($row['condition_label'])) {
-                    $sanitized[$key]['condition_label'] = sanitize_text_field($row['condition_label']);
+                if ( isset( $row['condition_label'] ) ) {
+                    $sanitized[ $key ]['condition_label'] = sanitize_text_field( $row['condition_label'] );
                 }
-
-            }
+}
         }
 
         return $sanitized;
@@ -224,13 +216,13 @@ class Admin implements Model_Interface, Initializable_Interface, Activatable_Int
      * @access private
      *
      * @param int   $coupon_id  Coupon ID.
-     * @param array $conditions Conditions list.
-     * @param array $deals      Dealslist.
+     * @param array $bogo_deals BOGO Deals data.
      * @return mixed WP_Error on failure, otherwise the coupon id.
      */
-    private function _save_bogo_deals($coupon_id, $bogo_deals)
-    {
-        return update_post_meta($coupon_id, Plugin_Constants::META_PREFIX . 'bogo_deals', $bogo_deals);
+    private function _save_bogo_deals( $coupon_id, $bogo_deals ) {
+        $coupon = new Advanced_Coupon( $coupon_id );
+        $coupon->set_advanced_prop( 'bogo_deals', $bogo_deals );
+        return $coupon->advanced_save();
     }
 
     /**
@@ -239,25 +231,75 @@ class Admin implements Model_Interface, Initializable_Interface, Activatable_Int
      * @since 1.1.0
      * @access private
      */
-    private function _set_notice_settings_default_values()
-    {
-        if (get_option(Plugin_Constants::BOGO_DEALS_DEFAULT_VALUES) === 'yes') {
+    private function _set_notice_settings_default_values() {
+        if ( get_option( Plugin_Constants::BOGO_DEALS_DEFAULT_VALUES ) === 'yes' ) {
             return;
         }
 
-        if (get_option(Plugin_Constants::BOGO_DEALS_NOTICE_MESSAGE, 'no_value') === 'no_value') {
-            update_option(Plugin_Constants::BOGO_DEALS_NOTICE_MESSAGE, __("Your current cart is eligible to redeem deals", 'advanced-coupons-for-woocommerce-free'));
+        if ( get_option( Plugin_Constants::BOGO_DEALS_NOTICE_MESSAGE, 'no_value' ) === 'no_value' ) {
+            update_option( Plugin_Constants::BOGO_DEALS_NOTICE_MESSAGE, __( 'Your current cart is eligible to redeem deals', 'advanced-coupons-for-woocommerce-free' ) );
         }
 
-        if (get_option(Plugin_Constants::BOGO_DEALS_NOTICE_BTN_TEXT, 'no_value') === 'no_value') {
-            update_option(Plugin_Constants::BOGO_DEALS_NOTICE_BTN_TEXT, __("View Deals", 'advanced-coupons-for-woocommerce-free'));
+        if ( get_option( Plugin_Constants::BOGO_DEALS_NOTICE_BTN_TEXT, 'no_value' ) === 'no_value' ) {
+            update_option( Plugin_Constants::BOGO_DEALS_NOTICE_BTN_TEXT, __( 'View Deals', 'advanced-coupons-for-woocommerce-free' ) );
         }
 
-        if (get_option(Plugin_Constants::BOGO_DEALS_NOTICE_TYPE, 'no_value') === 'no_value') {
-            update_option(Plugin_Constants::BOGO_DEALS_NOTICE_TYPE, 'notice');
+        if ( get_option( Plugin_Constants::BOGO_DEALS_NOTICE_TYPE, 'no_value' ) === 'no_value' ) {
+            update_option( Plugin_Constants::BOGO_DEALS_NOTICE_TYPE, 'notice' );
         }
 
-        update_option('acfw_bogo_deals_default_values_set', 'yes');
+        update_option( 'acfw_bogo_deals_default_values_set', 'yes' );
+    }
+
+    /**
+     * Append BOGO discount to the coupon value popup on the edit order page.
+     *
+     * @since 4.3.3
+     * @since 4.5.1 Apply precision functions to the discount value calculation.
+     * @since 4.7.7 Recognise the HPOS edit order screen as well as the legacy one.
+     * @access public
+     *
+     * @param string        $value      Discount value.
+     * @param WC_Order_Item $order_item Order item object.
+     * @return string
+     */
+    public function append_bogo_discount_to_edit_order_coupon_value( $value, $order_item ) {
+        if ( is_admin() && $this->_is_edit_order_screen() && $order_item instanceof \WC_Order_Item_Coupon ) {
+            $discount      = wc_add_number_precision( (float) $value );
+            $bogo_discount = wc_add_number_precision( (float) $order_item->get_meta( Plugin_Constants::ORDER_COUPON_BOGO_DISCOUNT ) );
+
+            return (string) wc_remove_number_precision( $discount + $bogo_discount );
+        }
+
+        return $value;
+    }
+
+    /**
+     * Check if the current request is an edit order screen.
+     *
+     * Covers the legacy post based screen (`post.php?post=<id>&action=edit`) and the HPOS one
+     * (`admin.php?page=wc-orders&action=edit&id=<id>`). The HPOS URL carries no `post` query var,
+     * so checking for that alone left the BOGO discount out of the coupon value popup on every
+     * store running HPOS.
+     *
+     * @since 4.7.7
+     * @access private
+     *
+     * @return bool
+     */
+    private function _is_edit_order_screen() {
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended
+        if ( isset( $_GET['post'] ) ) {
+            return true;
+        }
+
+        if ( ! isset( $_GET['page'], $_GET['action'], $_GET['id'] ) ) {
+            return false;
+        }
+
+        return 'wc-orders' === sanitize_key( wp_unslash( $_GET['page'] ) )
+            && 'edit' === sanitize_key( wp_unslash( $_GET['action'] ) );
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     /*
@@ -272,51 +314,68 @@ class Admin implements Model_Interface, Initializable_Interface, Activatable_Int
      * @since 1.4
      * @access public
      */
-    public function ajax_save_bogo_deals()
-    {
-        if (!defined('DOING_AJAX') || !DOING_AJAX) {
-            $response = array('status' => 'fail', 'error_msg' => __('Invalid AJAX call', 'advanced-coupons-for-woocommerce-free'));
-        } elseif (!current_user_can(apply_filters('acfw_ajax_save_bogo_deals', 'manage_woocommerce'))) {
-            $response = array('status' => 'fail', 'error_msg' => __('You are not allowed to do this', 'advanced-coupons-for-woocommerce-free'));
-        } elseif (!isset($_POST['coupon_id']) || !isset($_POST['conditions']) || !isset($_POST['deals']) || !isset($_POST['type'])) {
-            $response = array('status' => 'fail', 'error_msg' => __('Missing required post data', 'advanced-coupons-for-woocommerce-free'));
+    public function ajax_save_bogo_deals() {
+
+        $post_data = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+
+        if ( ! defined( 'DOING_AJAX' ) || ! DOING_AJAX ) {
+            $response = array(
+                'status'    => 'fail',
+                'error_msg' => __( 'Invalid AJAX call', 'advanced-coupons-for-woocommerce-free' ),
+            );
+        } elseif ( ! current_user_can( apply_filters( 'acfw_ajax_save_bogo_deals', 'manage_woocommerce' ) ) || ! wp_verify_nonce( sanitize_key( $post_data['nonce'] ), 'acfw_save_bogo_deals' ) ) {
+            $response = array(
+                'status'    => 'fail',
+                'error_msg' => __( 'You are not allowed to do this', 'advanced-coupons-for-woocommerce-free' ),
+            );
+        } elseif ( ! isset( $post_data['coupon_id'] ) || ! isset( $post_data['conditions'] ) || ! isset( $post_data['deals'] ) || ! isset( $post_data['type'] ) ) {
+            $response = array(
+                'status'    => 'fail',
+                'error_msg' => __( 'Missing required post data', 'advanced-coupons-for-woocommerce-free' ),
+            );
         } else {
 
             // get function to use for sanitizing data.
-            $conditions_type = isset($_POST['conditions_type']) ? sanitize_text_field($_POST['conditions_type']) : '';
-            $deals_type      = isset($_POST['deals_type']) ? sanitize_text_field($_POST['deals_type']) : '';
-            $notice_settings = isset($_POST['notice_settings']) && is_array($_POST['notice_settings']) ? $_POST['notice_settings'] : array();
+            $conditions_type = sanitize_text_field( $post_data['conditions_type'] ?? '' );
+            $deals_type      = sanitize_text_field( $post_data['deals_type'] ?? '' );
+            $notice_settings = (array) $post_data['notice_settings'] ?? array();
+
+            // behaviour when the deal no longer applies: 'keep' (default) or 'remove'.
+            $remove_unqualified_deal = sanitize_text_field( $post_data['remove_unqualified_deal'] ?? 'keep' );
+            $remove_unqualified_deal = in_array( $remove_unqualified_deal, array( 'keep', 'remove' ), true ) ? $remove_unqualified_deal : 'keep';
 
             // prepare bogo deals data.
-            $coupon_id  = intval($_POST['coupon_id']);
+            $coupon_id  = intval( $post_data['coupon_id'] );
             $bogo_deals = array(
-                'conditions'      => $this->_sanitize_product_data($_POST['conditions'], $conditions_type),
-                'deals'           => $this->_sanitize_product_data($_POST['deals'], $deals_type),
-                'conditions_type' => $conditions_type,
-                'deals_type'      => $deals_type,
-                'type'            => sanitize_text_field($_POST['type']),
-                'notice_settings' => array(
-                    'message'     => isset($notice_settings['message']) && $notice_settings['message'] ? sanitize_text_field($notice_settings['message']) : '',
-                    'button_text' => isset($notice_settings['button_text']) && $notice_settings['button_text'] ? sanitize_text_field($notice_settings['button_text']) : '',
-                    'button_url'  => isset($notice_settings['button_url']) && $notice_settings['button_url'] ? esc_url_raw($notice_settings['button_url']) : '',
-                    'notice_type' => isset($notice_settings['notice_type']) && $notice_settings['notice_type'] ? $this->_helper_functions->sanitize_notice_type($notice_settings['notice_type']) : '',
+                'conditions'              => $this->_sanitize_product_data( $post_data['conditions'], $conditions_type ),
+                'deals'                   => $this->_sanitize_product_data( $post_data['deals'], $deals_type ),
+                'conditions_type'         => $conditions_type,
+                'deals_type'              => $deals_type,
+                'repeat_limit'            => intval( $post_data['repeat_limit'] ?? 0 ),
+                'type'                    => sanitize_text_field( $post_data['type'] ),
+                'remove_unqualified_deal' => $remove_unqualified_deal,
+                'notice_settings'         => array(
+                    'message'     => sanitize_text_field( $notice_settings['message'] ) ?? '',
+                    'button_text' => sanitize_text_field( $notice_settings['button_text'] ) ?? '',
+                    'button_url'  => esc_url_raw( $notice_settings['button_url'] ?? '' ),
+                    'notice_type' => $this->_helper_functions->sanitize_notice_type( $notice_settings['notice_type'] ?? '' ),
                 ),
             );
 
             // save bogo deals.
-            $save_check = $this->_save_bogo_deals($coupon_id, $bogo_deals);
+            $save_check = $this->_save_bogo_deals( $coupon_id, $bogo_deals );
 
-            if ($save_check) {
-                $response = array('status' => 'success', 'message' => __('BOGO deals has been saved successfully!', 'advanced-coupons-for-woocommerce-free'));
+            if ( $save_check ) {
+                $response = array(
+                    'status'  => 'success',
+                    'message' => __( 'BOGO deals has been saved successfully!', 'advanced-coupons-for-woocommerce-free' ),
+                );
             } else {
-                $response = array('status' => 'fail');
+                $response = array( 'status' => 'fail' );
             }
-
         }
 
-        @header('Content-Type: application/json; charset=' . get_option('blog_charset'));
-        echo wp_json_encode($response);
-        wp_die();
+        wp_send_json( $response );
     }
 
     /**
@@ -325,32 +384,43 @@ class Admin implements Model_Interface, Initializable_Interface, Activatable_Int
      * @since 1.4
      * @access public
      */
-    public function ajax_clear_bogo_deals()
-    {
-        if (!defined('DOING_AJAX') || !DOING_AJAX) {
-            $response = array('status' => 'fail', 'error_msg' => __('Invalid AJAX call', 'advanced-coupons-for-woocommerce-free'));
-        } elseif (!isset($_POST['_wpnonce']) || !wp_verify_nonce($_POST['_wpnonce'], 'acfw_clear_bogo_deals') || !current_user_can(apply_filters('acfw_ajax_clear_bogo_deals', 'manage_woocommerce'))) {
-            $response = array('status' => 'fail', 'error_msg' => __('You are not allowed to do this', 'advanced-coupons-for-woocommerce-free'));
-        } elseif (!isset($_POST['coupon_id'])) {
-            $response = array('status' => 'fail', 'error_msg' => __('Missing required post data', 'advanced-coupons-for-woocommerce-free'));
+    public function ajax_clear_bogo_deals() {
+        if ( ! defined( 'DOING_AJAX' ) || ! DOING_AJAX ) {
+            $response = array(
+                'status'    => 'fail',
+                'error_msg' => __( 'Invalid AJAX call', 'advanced-coupons-for-woocommerce-free' ),
+            );
+        } elseif ( ! isset( $_POST['_wpnonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['_wpnonce'] ), 'acfw_clear_bogo_deals' ) || ! current_user_can( apply_filters( 'acfw_ajax_clear_bogo_deals', 'manage_woocommerce' ) ) ) {
+            $response = array(
+                'status'    => 'fail',
+                'error_msg' => __( 'You are not allowed to do this', 'advanced-coupons-for-woocommerce-free' ),
+            );
+        } elseif ( ! isset( $_POST['coupon_id'] ) ) {
+            $response = array(
+                'status'    => 'fail',
+                'error_msg' => __( 'Missing required post data', 'advanced-coupons-for-woocommerce-free' ),
+            );
         } else {
 
-            $coupon_id  = intval($_POST['coupon_id']);
+            $coupon_id  = intval( $_POST['coupon_id'] );
             $bogo_deals = array();
 
-            $save_check = $this->_save_bogo_deals($coupon_id, $bogo_deals);
+            $save_check = $this->_save_bogo_deals( $coupon_id, $bogo_deals );
 
-            if ($save_check) {
-                $response = array('status' => 'success', 'message' => __('BOGO deals has been cleared successfully!', 'advanced-coupons-for-woocommerce-free'));
+            if ( $save_check ) {
+                $response = array(
+                    'status'  => 'success',
+                    'message' => __( 'BOGO deals has been cleared successfully!', 'advanced-coupons-for-woocommerce-free' ),
+                );
             } else {
-                $response = array('status' => 'fail', 'error_msg' => __('Failed on clearing or there were no changes to save.', 'advanced-coupons-for-woocommerce-free'));
+                $response = array(
+                    'status'    => 'fail',
+                    'error_msg' => __( 'Failed on clearing or there were no changes to save.', 'advanced-coupons-for-woocommerce-free' ),
+                );
             }
-
         }
 
-        @header('Content-Type: application/json; charset=' . get_option('blog_charset'));
-        echo wp_json_encode($response);
-        wp_die();
+        wp_send_json( $response );
     }
 
     /*
@@ -366,8 +436,7 @@ class Admin implements Model_Interface, Initializable_Interface, Activatable_Int
      * @access public
      * @implements ACFWF\Interfaces\Activatable_Interface
      */
-    public function activate()
-    {
+    public function activate() {
         $this->_migrate_coupon_types_to_bogo_on_activate();
     }
 
@@ -378,16 +447,15 @@ class Admin implements Model_Interface, Initializable_Interface, Activatable_Int
      * @access public
      * @implements ACFWF\Interfaces\Initializable_Interface
      */
-    public function initialize()
-    {
-        if (!$this->_helper_functions->is_module(Plugin_Constants::BOGO_DEALS_MODULE)) {
+    public function initialize() {
+        if ( ! $this->_helper_functions->is_module( Plugin_Constants::BOGO_DEALS_MODULE ) ) {
             return;
         }
 
         $this->_set_notice_settings_default_values();
 
-        add_action('wp_ajax_acfw_save_bogo_deals', array($this, 'ajax_save_bogo_deals'));
-        add_action('wp_ajax_acfw_clear_bogo_deals', array($this, 'ajax_clear_bogo_deals'));
+        add_action( 'wp_ajax_acfw_save_bogo_deals', array( $this, 'ajax_save_bogo_deals' ) );
+        add_action( 'wp_ajax_acfw_clear_bogo_deals', array( $this, 'ajax_clear_bogo_deals' ) );
     }
 
     /**
@@ -397,13 +465,12 @@ class Admin implements Model_Interface, Initializable_Interface, Activatable_Int
      * @access public
      * @inherit ACFWF\Interfaces\Model_Interface
      */
-    public function run()
-    {
-        if (!$this->_helper_functions->is_module(Plugin_Constants::BOGO_DEALS_MODULE)) {
+    public function run() {
+        if ( ! $this->_helper_functions->is_module( Plugin_Constants::BOGO_DEALS_MODULE ) ) {
             return;
         }
 
-        add_filter('woocommerce_coupon_discount_types', array($this, 'register_bogo_coupon_type'));
+        add_filter( 'woocommerce_coupon_discount_types', array( $this, 'register_bogo_coupon_type' ) );
+        add_action( 'woocommerce_order_item_get_discount', array( $this, 'append_bogo_discount_to_edit_order_coupon_value' ), 10, 2 );
     }
-
 }

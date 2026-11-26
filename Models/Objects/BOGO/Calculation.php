@@ -4,29 +4,28 @@ namespace ACFWF\Models\Objects\BOGO;
 
 use ACFWF\Abstracts\Abstract_BOGO_Deal;
 use ACFWF\Models\Objects\Advanced_Coupon;
-use ACFWF\Models\Objects\BOGO\Advanced;
 
-// Exit if accessed directly
-if (!defined('ABSPATH')) {
+// Exit if accessed directly.
+if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-class Calculation
-{
+/**
+ * Class that houses the calculation instance for BOGO Deals feature implementation.
+ */
+class Calculation {
+    /*
+    |--------------------------------------------------------------------------
+    | Traits
+    |--------------------------------------------------------------------------
+     */
+    use \ACFWF\Traits\Singleton;
+
     /*
     |--------------------------------------------------------------------------
     | Class Properties
     |--------------------------------------------------------------------------
      */
-
-    /**
-     * Property that holds the single main instance of URL_Coupon.
-     *
-     * @since 1.4
-     * @access private
-     * @var Calculation
-     */
-    private static $_instance;
 
     /**
      * Property that houses data of matched triggers/deals in cart.
@@ -69,18 +68,35 @@ class Calculation
      *
      * @since 1.4
      * @access private
+     * @var Abstract_BOGO_Deal|null
+     */
+    private $_bogo_deal = null;
+
+    /**
+     * Property that houses the code of the BOGO Coupon.
+     *
+     * @since 4.1
      * @var string
      */
-    private $_bogo_deal;
+    private $_bogo_coupon_code = '';
 
     /**
      * Property that houses all BOGO Deals in cart.
      *
-     * @since 1.4
+     * @since 4.5.8
      * @access private
      * @var array
      */
     private $_all_bogo_deals = array();
+
+    /**
+     * Property that houses all of the BOGO Coupon codes.
+     *
+     * @since 4.5.8
+     * @access private
+     * @var string[]
+     */
+    private $_bogo_coupon_codes = array();
 
     /**
      * Trigger/deal entry default and allowed prop values.
@@ -91,14 +107,24 @@ class Calculation
      * @var array
      */
     private $_default_entry = array(
-        'key'      => '',
-        'coupon'   => '',
-        'entry_id' => '',
-        'type'     => 'deal',
-        'quantity' => 0,
-        'discount' => 0,
-        'name'     => '',
+        'key'           => '',
+        'coupon'        => '',
+        'entry_id'      => '',
+        'type'          => 'deal',
+        'quantity'      => 0,
+        'discount'      => 0,
+        'discount_type' => '',
+        'name'          => '',
     );
+
+    /**
+     * Flag to identify if the BOGO calculation has already been done on the cart.
+     *
+     * @since 4.1
+     * @access private
+     * @var boolean
+     */
+    private $_calculation_done = false;
 
     /*
     |--------------------------------------------------------------------------
@@ -110,37 +136,44 @@ class Calculation
      * Class constructor.
      *
      * @since 1.4
+     * @since 4.7.7 Added the `$refresh` parameter so a validator can build an isolated
+     *              instance without reading/mutating the cart (e.g. `remove_coupons()` inside
+     *              `refresh_bogo_deals()` -> `get_bogo_deals_from_cart()`). Every existing
+     *              `get_instance()` call site passes no arguments, so the default `true` keeps
+     *              that path byte-for-byte unchanged. Note the Singleton trait forwards its
+     *              arguments, so `get_instance( false )` would cache an unrefreshed singleton for
+     *              the rest of the request — always build an unrefreshed instance with `new`.
      * @access public
+     *
+     * @param boolean $refresh Whether to refresh the BOGO deals list from the current cart state.
      */
-    public function __construct()
-    {
-        foreach (\WC()->cart->get_applied_coupons() as $coupon_code) {
-
-            $coupon    = new Advanced_Coupon($coupon_code);
-            $bogo_deal = $coupon->is_type('acfw_bogo') ? $this->_get_bogo_deal_object($coupon) : null;
-
-            // skip if coupon has no BOGO deal.
-            if (!$bogo_deal || !$bogo_deal->is_bogo_deal) {
-                continue;
-            }
-
-            $this->_all_bogo_deals[$coupon->get_code()] = $bogo_deal;
+    public function __construct( $refresh = true ) {
+        if ( $refresh ) {
+            $this->refresh_bogo_deals();
         }
     }
 
     /**
-     * Get calculation object instance (singleton pattern).
+     * Refresh the list of BOGO Deals and BOGO Coupon codes from the current cart state.
      *
-     * @since 1.4
+     * The Calculation singleton can be instantiated by any early consumer (e.g. price filters)
+     * before the BOGO coupons are applied to the cart, leaving $_all_bogo_deals empty for the
+     * rest of the request. Re-reading the current cart here lets the implementation loop
+     * process every applied BOGO deal. (Before 4.7.6 the coupon-validity restriction was one
+     * such early consumer; it now reads the applied-coupons list directly.)
+     *
+     * @since 4.7.4
      * @access public
      */
-    public static function get_instance()
-    {
-        if (!self::$_instance instanceof self) {
-            self::$_instance = new self();
-        }
+    public function refresh_bogo_deals() {
+        $this->_all_bogo_deals    = array();
+        $this->_bogo_coupon_codes = array();
 
-        return self::$_instance;
+        // assign BOGO Deals to class properties.
+        foreach ( $this->get_bogo_deals_from_cart() as $coupon_code => $bogo_deal ) {
+            $this->_bogo_coupon_codes[] = (string) $coupon_code; // force type to string to support numerical coupon codes.
+            $this->_all_bogo_deals[]    = $bogo_deal;
+        }
     }
 
     /*
@@ -157,23 +190,29 @@ class Calculation
      *
      * @return string BOGO cart hash.
      */
-    public function get_cart_session_hash()
-    {
+    public function get_cart_session_hash() {
         $cart_session = array(
-            'bogo_data' => array_map(function ($b) {
-                return $b->get_data_for_session();
-            }, $this->_all_bogo_deals),
-            'items'     => array_map(function ($i) {
+            'bogo_data' => array_map(
+                function ( $b ) {
+                    return $b->get_data_for_session();
+                },
+                $this->_all_bogo_deals
+            ),
+            'items'     => array_map(
+                function ( $i ) {
                 return array(
                     'key'          => $i['key'],
                     'product_id'   => $i['product_id'],
                     'variation_id' => $i['variation_id'],
                     'quantity'     => $i['quantity'],
                 );
-            }, \WC()->cart->get_cart()),
+                },
+                \WC()->cart->get_cart()
+            ),
+            'currency'  => get_woocommerce_currency(),
         );
 
-        return !empty($cart_session) ? md5(wp_json_encode($cart_session)) : '';
+        return ! empty( $cart_session ) ? md5( wp_json_encode( $cart_session ) ) : '';
     }
 
     /**
@@ -184,23 +223,22 @@ class Calculation
      *
      * @return bool True if session data is available, false otherwise.
      */
-    public function is_calculated_from_session()
-    {
+    public function is_calculated_from_session() {
         // compare bogo cart hash session from actual cart hash session.
-        $bogo_hash = \WC()->session->get('acfw_bogo_cart_hash');
-        if (!$bogo_hash || $this->get_cart_session_hash() !== $bogo_hash) {
+        $bogo_hash = \WC()->session->get( 'acfw_bogo_cart_hash' );
+        if ( ! $bogo_hash || $this->get_cart_session_hash() !== $bogo_hash ) {
             return false;
         }
 
         // make sure matched entries data are available.
-        $session_entries = \WC()->session->get('acfw_bogo_entries');
-        if (!is_array($session_entries) || !isset($session_entries['matched']) || empty($session_entries['matched'])) {
+        $session_entries = \WC()->session->get( 'acfw_bogo_entries' );
+        if ( ! is_array( $session_entries ) || ! isset( $session_entries['matched'] ) || empty( $session_entries['matched'] ) ) {
             return false;
         }
 
         // load data from session.
         $this->_matched_entries = $session_entries['matched'];
-        $this->_notices         = isset($session_entries['notices']) ? $session_entries['notices'] : array();
+        $this->_notices         = isset( $session_entries['notices'] ) ? $session_entries['notices'] : array();
 
         return true;
     }
@@ -211,13 +249,15 @@ class Calculation
      * @since 1.4
      * @access public
      */
-    public function set_session_data()
-    {
-        \WC()->session->set('acfw_bogo_cart_hash', $this->get_cart_session_hash());
-        \WC()->session->set('acfw_bogo_entries', array(
-            'matched' => $this->_matched_entries,
-            'notices' => $this->_notices,
-        ));
+    public function set_session_data() {
+        \WC()->session->set( 'acfw_bogo_cart_hash', $this->get_cart_session_hash() );
+        \WC()->session->set(
+            'acfw_bogo_entries',
+            array(
+                'matched' => $this->_matched_entries,
+                'notices' => $this->_notices,
+            )
+        );
     }
 
     /**
@@ -226,10 +266,30 @@ class Calculation
      * @since 1.4
      * @access public
      */
-    public static function clear_session_data()
-    {
-        \WC()->session->set('acfw_bogo_cart_hash', null);
-        \WC()->session->set('acfw_bogo_entries', null);
+    public static function clear_session_data() {
+        \WC()->session->set( 'acfw_bogo_cart_hash', null );
+        \WC()->session->set( 'acfw_bogo_entries', null );
+    }
+
+    /**
+     * Invalidate BOGO session data, but keep the matched entries.
+     *
+     * Clears the cart hash, so the next calculation runs again, and clears the notices. Keeps the
+     * matched entries, so the next calculation still knows which deal items the cart had. The
+     * "Remove the free item from the cart" option needs them to remove those items (issue #1640).
+     *
+     * @since 4.8
+     * @access public
+     */
+    public static function invalidate_session_data() {
+        \WC()->session->set( 'acfw_bogo_cart_hash', null );
+
+        $session_entries = \WC()->session->get( 'acfw_bogo_entries' );
+
+        if ( is_array( $session_entries ) ) {
+            $session_entries['notices'] = array();
+            \WC()->session->set( 'acfw_bogo_entries', $session_entries );
+        }
     }
 
     /*
@@ -247,9 +307,8 @@ class Calculation
      * @param string $db Entries db.
      * @return array Matched/allowed entries.
      */
-    public function get_all_entries($db = 'matched')
-    {
-        switch ($db) {
+    public function get_all_entries( $db = 'matched' ) {
+        switch ( $db ) {
             case 'matched':
                 return $this->_matched_entries;
             case 'allowed':
@@ -257,7 +316,7 @@ class Calculation
             case 'temp':
                 return $this->_temp_entries;
             case 'all_matched':
-                return array_merge(array_values($this->_matched_entries), array_values($this->_temp_entries));
+                return array_merge( array_values( $this->_matched_entries ), array_values( $this->_temp_entries ) );
         }
 
         return array();
@@ -270,14 +329,17 @@ class Calculation
      * @access public
      *
      * @param string $coupon_code Coupon code.
+     * @param string $type        trigger/deal/both.
      * @param string $db          Entries db.
      * @return array Matched/allowed entries.
      */
-    public function get_entries_by_coupon($coupon_code, $type = 'deal', $db = 'matched')
-    {
-        return array_filter($this->get_all_entries($db), function ($e) use ($coupon_code, $type) {
+    public function get_entries_by_coupon( $coupon_code, $type = 'deal', $db = 'matched' ) {
+        return array_filter(
+            $this->get_all_entries( $db ),
+            function ( $e ) use ( $coupon_code, $type ) {
             return $e['coupon'] === $coupon_code && $e['type'] === $type;
-        });
+            }
+        );
     }
 
     /**
@@ -291,11 +353,13 @@ class Calculation
      * @param string $db          Entries db.
      * @return array Matched/allowed entries.
      */
-    public function get_entries_by_id_and_coupon($entry_id, $coupon_code, $db = 'matched')
-    {
-        return array_filter($this->get_all_entries($db), function ($e) use ($entry_id, $coupon_code) {
+    public function get_entries_by_id_and_coupon( $entry_id, $coupon_code, $db = 'matched' ) {
+        return array_filter(
+            $this->get_all_entries( $db ),
+            function ( $e ) use ( $entry_id, $coupon_code ) {
             return $e['entry_id'] === $entry_id && $e['coupon'] === $coupon_code;
-        });
+            }
+        );
     }
 
     /**
@@ -308,12 +372,11 @@ class Calculation
      * @param string $type          trigger/deal/both.
      * @return array Matched/allowed entries.
      */
-    public function get_entries_by_cart_item($cart_item_key, $type = 'both')
-    {
+    public function get_entries_by_cart_item( $cart_item_key, $type = 'both' ) {
         return array_filter(
-            $this->get_all_entries('all_matched'),
-            function ($e) use ($cart_item_key, $type) {
-                if ('both' === $type) {
+            $this->get_all_entries( 'all_matched' ),
+            function ( $e ) use ( $cart_item_key, $type ) {
+                if ( 'both' === $type ) {
                     return $e['key'] === $cart_item_key;
                 }
 
@@ -330,8 +393,7 @@ class Calculation
      *
      * @return array
      */
-    public function get_notices()
-    {
+    public function get_notices() {
         return $this->_notices;
     }
 
@@ -343,9 +405,9 @@ class Calculation
      *
      * @return Abstract_BOGO_Deal $bogo_deal
      */
-    public function get_current_bogo_deal()
-    {
-        return $this->_bogo_deal;
+    public function get_current_bogo_deal() {
+        \wc_deprecated_function( 'ACFWF\Models\Objects\BOGO\Calculation::' . __FUNCTION__, '4.1', 'ACFWF\Models\Objects\BOGO\Calculation::get_bogo_deal' );
+        return $this->get_bogo_deal();
     }
 
     /**
@@ -356,9 +418,44 @@ class Calculation
      *
      * @return array List of all BOGO Deals
      */
-    public function get_all_bogo_deals()
-    {
+    public function get_all_bogo_deals() {
         return $this->_all_bogo_deals;
+    }
+
+    /**
+     * Get BOGO Deal object.
+     *
+     * @since 4.1
+     * @access public
+     *
+     * @return Abstract_BOGO_Deal BOGO deal object.
+     */
+    public function get_bogo_deal() {
+        return $this->_bogo_deal;
+    }
+
+    /**
+     * Get the code of the BOGO coupon being processed.
+     *
+     * @since 4.1
+     * @access public
+     *
+     * @return string Coupon code.
+     */
+    public function get_bogo_coupon_code() {
+        return $this->_bogo_coupon_code;
+    }
+
+    /**
+     * Get the code of the BOGO coupon being processed.
+     *
+     * @since 4.5.8
+     * @access public
+     *
+     * @return string[] Coupon codes.
+     */
+    public function get_bogo_coupon_codes() {
+        return $this->_bogo_coupon_codes;
     }
 
     /*
@@ -374,11 +471,10 @@ class Calculation
      * @access public
      *
      * @param Abstract_BOGO_Deal $bogo_deal   BOGO Deal object.
-     * @param string             $coupon_code Coupon code.
      */
-    public function set_bogo_deal(Abstract_BOGO_Deal $bogo_deal)
-    {
-        $this->_bogo_deal = $bogo_deal;
+    public function set_bogo_deal( Abstract_BOGO_Deal $bogo_deal ) {
+        $this->_bogo_deal        = $bogo_deal;
+        $this->_bogo_coupon_code = $bogo_deal->get_coupon()->get_code();
     }
 
     /**
@@ -391,25 +487,24 @@ class Calculation
      * @param string $db        Entries property.
      * @param string $entry_key Entry key (if provided, then skip matching defaults and generating new key).
      */
-    public function append_entry($args, $db = 'matched', $entry_key = '')
-    {
+    public function append_entry( $args, $db = 'matched', $entry_key = '' ) {
         // get values from arguments that only exists in the default entry.
-        $args = $entry_key ? $args : shortcode_atts($this->_default_entry, $args);
+        $args = $entry_key ? $args : shortcode_atts( $this->_default_entry, $args );
 
         // if required data is missing, then skip.
-        if (!$args['key'] || !$args['coupon'] || !$args['entry_id']) {
+        if ( ! $args['key'] || ! $args['coupon'] || ! $args['entry_id'] ) {
             return false;
         }
 
         // generate a unique hash key based on the arguments.
-        $entry_key = $entry_key ? $entry_key : $this->_generate_entry_key($args);
+        $entry_key = $entry_key ? $entry_key : $this->_generate_entry_key( $args );
 
-        if ('allowed' === $db) {
-            $this->_allowed_entries[$entry_key] = $args;
-        } elseif ('temp' === $db) {
-            $this->_temp_entries[$entry_key] = $args;
+        if ( 'allowed' === $db ) {
+            $this->_allowed_entries[ $entry_key ] = $args;
+        } elseif ( 'temp' === $db ) {
+            $this->_temp_entries[ $entry_key ] = $args;
         } else {
-            $this->_matched_entries[$entry_key] = $args;
+            $this->_matched_entries[ $entry_key ] = $args;
         }
 
         return true;
@@ -425,22 +520,21 @@ class Calculation
      * @param array  $args Entry arguments.
      * @param string $db   Entries property.
      */
-    public function update_entry($args, $db = 'matched')
-    {
+    public function update_entry( $args, $db = 'matched' ) {
         // get values from arguments that only exists in the default entry.
-        $args = shortcode_atts($this->_default_entry, $args);
+        $args = shortcode_atts( $this->_default_entry, $args );
 
         // generate a unique hash key based on the arguments.
-        $entry_key = $this->_generate_entry_key($args);
+        $entry_key = $this->_generate_entry_key( $args );
 
-        if ('allowed' === $db && array_key_exists($entry_key, $this->_allowed_entries)) {
-            $this->_allowed_entries[$entry_key]['quantity'] += $args['quantity']; // increment quantity in allowed.
-        } elseif ('temp' === $db && array_key_exists($entry_key, $this->_temp_entries)) {
-            $this->_temp_entries[$entry_key]['quantity'] += $args['quantity']; // increment quantity in temp.
-        } elseif ('matched' === $db && array_key_exists($entry_key, $this->_matched_entries)) {
-            $this->_matched_entries[$entry_key]['quantity'] += $args['quantity']; // increment quantity in matched.
+        if ( 'allowed' === $db && array_key_exists( $entry_key, $this->_allowed_entries ) ) {
+            $this->_allowed_entries[ $entry_key ]['quantity'] += $args['quantity']; // increment quantity in allowed.
+        } elseif ( 'temp' === $db && array_key_exists( $entry_key, $this->_temp_entries ) ) {
+            $this->_temp_entries[ $entry_key ]['quantity'] += $args['quantity']; // increment quantity in temp.
+        } elseif ( 'matched' === $db && array_key_exists( $entry_key, $this->_matched_entries ) ) {
+            $this->_matched_entries[ $entry_key ]['quantity'] += $args['quantity']; // increment quantity in matched.
         } else {
-            $this->append_entry($args, $db, $entry_key); // create new entry.
+            $this->append_entry( $args, $db, $entry_key ); // create new entry.
         }
     }
 
@@ -449,14 +543,20 @@ class Calculation
      *
      * @since 1.4
      * @access public
+     *
+     * @param string $message     Notice message.
+     * @param string $type        Notice type.
+     * @param string $coupon_code Coupon code.
      */
-    public function add_notice($message, $type, $coupon_code)
-    {
-        $this->_notices[$coupon_code] = array(
-            'message'     => $message,
-            'type'        => $type,
-            'coupon_code' => $coupon_code,
-        );
+    public function add_notice( $message, $type, $coupon_code ) {
+        $duplicate = array_search( $message, array_column( $this->_notices, 'message' ), true );
+        if ( false === $duplicate ) {
+            $this->_notices[ $coupon_code ] = array(
+                'message'     => $message,
+                'type'        => $type,
+                'coupon_code' => $coupon_code,
+            );
+        }
     }
 
     /*
@@ -474,17 +574,54 @@ class Calculation
      * @param array $cart_item Cart item data.
      * @return int Cart item spare quantity.
      */
-    public function calculate_cart_item_spare_quantity($cart_item)
-    {
-        if (!is_array($cart_item) || empty($cart_item)) {
+    public function calculate_cart_item_spare_quantity( $cart_item ) {
+        if ( ! is_array( $cart_item ) || empty( $cart_item ) ) {
             return 0;
         }
 
         $key          = $cart_item['key'];
         $quantity     = $cart_item['quantity'];
-        $item_entries = $this->get_entries_by_cart_item($cart_item['key']);
+        $item_entries = $this->get_entries_by_cart_item( $cart_item['key'] );
 
-        return max(0, $quantity - array_sum(array_column($item_entries, 'quantity')));
+        return max( 0, $quantity - array_sum( array_column( $item_entries, 'quantity' ) ) );
+    }
+
+    /**
+     * Get how much of a cart item's spare quantity may be counted towards a trigger.
+     *
+     * The same spare quantity as calculate_cart_item_spare_quantity(), narrowed to what the
+     * customer can actually be said to have bought. A line can hold units that are only in the
+     * cart because a deal put them there, and those must not earn the deal that handed them over:
+     * left countable, a repeating deal grants a reward, the reward's own line satisfies the
+     * trigger again, and the cart loops until PHP runs out of time
+     * (Rymera-Web-Co/advanced-coupons-for-woocommerce#1636).
+     *
+     * Deal matching deliberately keeps the full spare quantity -- a reward the customer is holding
+     * is still the thing the deal is being applied to. Only the trigger side is narrowed, and only
+     * through this filter, so the quantity a line contributes can be reduced without hiding the
+     * line: a line that is part reward and part bought still counts the part that was bought.
+     *
+     * @since 4.7.7
+     * @access public
+     *
+     * @param array $cart_item Cart item data.
+     * @return int Quantity of the cart item that may be counted towards a trigger.
+     */
+    public function calculate_cart_item_trigger_quantity( $cart_item ) {
+        $spare_qty = $this->calculate_cart_item_spare_quantity( $cart_item );
+
+        /**
+         * Filter the quantity of a cart item that may be counted towards a BOGO trigger.
+         *
+         * @since 4.7.7
+         *
+         * @param int                $spare_qty Quantity available to the trigger.
+         * @param array              $cart_item Cart item data.
+         * @param Abstract_BOGO_Deal $bogo_deal BOGO Deal object being verified.
+         */
+        $trigger_qty = apply_filters( 'acfw_bogo_cart_item_trigger_quantity', $spare_qty, $cart_item, $this->_bogo_deal );
+
+        return max( 0, min( (int) $trigger_qty, $spare_qty ) );
     }
 
     /**
@@ -493,52 +630,112 @@ class Calculation
      * @since 1.4
      * @access public
      *
-     * @param boolean $save_temp Toggle if we need to save temporary matched triggers or not.
+     * @param boolean $trigger_only Toggle if we need to verify triggers only or not.
+     * @param boolean $save_temp    Toggle if we need to save temporary matched triggers or not.
      * @return boolean True if verified, false otherwise.
      */
-    public function verify_triggers($trigger_only = false, $save_temp = true)
-    {
+    public function verify_triggers( $trigger_only = false, $save_temp = true ) {
         $context    = $trigger_only ? 'trigger_only' : 'trigger';
-        $cart_items = $this->get_sorted_cart_items_by_price($context); // sort prices from highest to lowest.
+        $cart_items = $this->get_sorted_cart_items_by_price( $context ); // sort prices from highest to lowest.
 
-        foreach ($this->_bogo_deal->triggers as $trigger) {
+        // For same-products without repeat, track how many triggers have been verified.
+        // Without repeat, we should only verify ONE trigger (for one product).
+        $same_products_verified_count = 0;
 
-            $entry_id = $trigger['entry_id'];
+        // For same-products, swap loop order to leverage sorted cart items.
+        // Cart items are already sorted by price (most expensive first for triggers).
+        if ( 'same-products' === $this->_bogo_deal->deal_type ) {
 
-            foreach ($cart_items as $key => $cart_item) {
+            foreach ( $cart_items as $key => $cart_item ) {
 
-                if (
-                    $this->is_item_valid($cart_item) // make sure item is not already discounted by other ACFW features.
-                     && $this->_bogo_deal->is_cart_item_match_entries($cart_item, $trigger) // check if item matches the trigger ids.
-                ) {
-                    $needed_qty = $this->_bogo_deal->get_needed_trigger_quantity($entry_id);
-                    $quantity   = min($needed_qty, $this->calculate_cart_item_spare_quantity($cart_item));
+                // Stop after verifying ONE trigger (without repeat).
+                if ( ! $this->_bogo_deal->is_repeat && $same_products_verified_count >= 1 ) {
+                    break;
+                }
 
-                    if ($quantity) {
-                        $this->_bogo_deal->set_needed_triggers_quantity($entry_id, max(0, $needed_qty - $quantity));
+                foreach ( $this->_bogo_deal->triggers as $trigger ) {
+                    $entry_id = $trigger['entry_id'];
 
-                        if ($save_temp) {
-                            $this->update_entry(
-                                array(
-                                    'key'      => $cart_item['key'],
-                                    'coupon'   => $this->_bogo_deal->get_coupon()->get_code(),
-                                    'entry_id' => $entry_id,
-                                    'type'     => 'trigger',
-                                    'quantity' => $quantity,
-                                    'name'     => $cart_item['data']->get_name(),
-                                ),
-                                'temp'
-                            );
+                    if (
+                        $this->is_item_valid( $cart_item )
+                        && $this->_bogo_deal->is_cart_item_match_entries( $cart_item, $trigger )
+                    ) {
+                        $needed_qty = $this->_bogo_deal->get_needed_trigger_quantity( $entry_id );
+                        $spare_qty  = $this->calculate_cart_item_trigger_quantity( $cart_item );
+                        $quantity   = min( $needed_qty, $spare_qty );
+
+                        if ( $quantity ) {
+                            $this->_bogo_deal->set_needed_triggers_quantity( $entry_id, max( 0, $needed_qty - $quantity ) );
+
+                            if ( $save_temp ) {
+                                $this->update_entry(
+                                    array(
+                                        'key'      => $cart_item['key'],
+                                        'coupon'   => $this->_bogo_deal->get_coupon()->get_code(),
+                                        'entry_id' => $entry_id,
+                                        'type'     => 'trigger',
+                                        'quantity' => $quantity,
+                                        'name'     => $cart_item['data']->get_name(),
+                                    ),
+                                    'temp'
+                                );
+                            }
+
+                            // Trigger verified for this product.
+                            if ( 0 >= $this->_bogo_deal->get_needed_trigger_quantity( $entry_id ) ) {
+                                ++$same_products_verified_count; // Increment counter.
+                                break; // Exit inner triggers loop, move to next cart item.
+                            }
                         }
                     }
-                }
-            } // endforeach cart items
+                } // endforeach triggers
+            } // endforeach cart items (same-products)
+        } else {
+            // Original logic for other BOGO types.
+            foreach ( $this->_bogo_deal->triggers as $trigger ) {
 
-            // if a single row trigger wasn't fully met for this instance then skip other rows.
-            if (0 < $this->_bogo_deal->get_needed_trigger_quantity($entry_id)) {
-                break;
-            }
-        } // endforeach triggers
+                $entry_id = $trigger['entry_id'];
+
+                foreach ( $cart_items as $key => $cart_item ) {
+
+                    if (
+                        $this->is_item_valid( $cart_item )
+                        && $this->_bogo_deal->is_cart_item_match_entries( $cart_item, $trigger )
+                    ) {
+                        $needed_qty = $this->_bogo_deal->get_needed_trigger_quantity( $entry_id );
+                        $spare_qty  = $this->calculate_cart_item_trigger_quantity( $cart_item );
+                        $quantity   = min( $needed_qty, $spare_qty );
+
+                        if ( $quantity ) {
+                            $this->_bogo_deal->set_needed_triggers_quantity( $entry_id, max( 0, $needed_qty - $quantity ) );
+
+                            if ( $save_temp ) {
+                                $this->update_entry(
+                                    array(
+                                        'key'      => $cart_item['key'],
+                                        'coupon'   => $this->_bogo_deal->get_coupon()->get_code(),
+                                        'entry_id' => $entry_id,
+                                        'type'     => 'trigger',
+                                        'quantity' => $quantity,
+                                        'name'     => $cart_item['data']->get_name(),
+                                    ),
+                                    'temp'
+                                );
+                            }
+
+                            if ( 0 >= $this->_bogo_deal->get_needed_trigger_quantity( $entry_id ) ) {
+                                break; // Exit cart items loop.
+                            }
+                        }
+                    }
+                } // endforeach cart items
+
+                // If a single row trigger wasn't fully met for this instance then skip other rows.
+                if ( 0 < $this->_bogo_deal->get_needed_trigger_quantity( $entry_id ) ) {
+                    break;
+                }
+            } // endforeach triggers
+        } // endif same-products
 
         /**
          * When sum of the needed quantity for all triggers is 0, then it means trigger for the BOGO deal is verified.
@@ -553,45 +750,100 @@ class Calculation
      * @since 1.4
      * @access public
      */
-    public function verify_deals()
-    {
-        $cart_items = $this->get_sorted_cart_items_by_price('deal'); // sort prices from lowest to highest.
+    public function verify_deals() {
+        $cart_items = $this->get_sorted_cart_items_by_price( 'deal' ); // sort prices from lowest to highest.
 
-        foreach ($this->_bogo_deal->deals as $deal) {
+        // For same-products without repeat, track how many deals have been verified.
+        // Without repeat, we should only verify ONE deal (for one product).
+        $same_products_verified_count = 0;
 
-            $entry_id = $deal['entry_id'];
+        // For same-products, swap loop order to leverage sorted cart items.
+        // Cart items are already sorted by price (cheapest first for deals).
+        if ( 'same-products' === $this->_bogo_deal->deal_type ) {
 
-            foreach ($cart_items as $cart_item) {
+            foreach ( $cart_items as $cart_item ) {
 
-                if (
-                    $this->is_item_valid($cart_item) // make sure item is not already discounted by other ACFW features.
-                     && $this->_bogo_deal->is_cart_item_match_entries($cart_item, $deal, true) // check if item matches the trigger ids.
-                ) {
-                    $allowed_qty = $this->_bogo_deal->get_allowed_deal_quantity($entry_id);
-                    $quantity    = min($allowed_qty, $this->calculate_cart_item_spare_quantity($cart_item));
-                    $price       = \ACFWF()->Helper_Functions->get_price($cart_item['data']);
-                    $discount    = \ACFWF()->Helper_Functions->calculate_discount_by_type($deal['type'], $deal['discount'], $price);
-
-                    if ($quantity) {
-                        $this->_bogo_deal->set_allowed_deal_quantity($entry_id, max(0, $allowed_qty - $quantity));
-                        $this->update_entry(
-                            array(
-                                'key'      => $cart_item['key'],
-                                'coupon'   => $this->_bogo_deal->get_coupon()->get_code(),
-                                'entry_id' => $entry_id,
-                                'type'     => 'deal',
-                                'quantity' => $quantity,
-                                'discount' => $discount,
-                                'name'     => $cart_item['data']->get_name(),
-                            ),
-                            'temp'
-                        );
-                    }
+                // Stop after verifying ONE deal (without repeat).
+                if ( ! $this->_bogo_deal->is_repeat && $same_products_verified_count >= 1 ) {
+                    break;
                 }
 
-            } // endforeach cart items
+                foreach ( $this->_bogo_deal->deals as $deal ) {
+                    $entry_id = $deal['entry_id'];
 
-        } // endforeach deals
+                    if (
+                        $this->is_item_valid( $cart_item )
+                        && $this->_bogo_deal->is_cart_item_match_entries( $cart_item, $deal, true )
+                    ) {
+                        $allowed_qty = $this->_bogo_deal->get_allowed_deal_quantity( $entry_id );
+                        $spare_qty   = $this->calculate_cart_item_spare_quantity( $cart_item );
+                        $quantity    = min( $allowed_qty, $spare_qty );
+
+                        if ( $quantity ) {
+                            $this->_bogo_deal->set_allowed_deal_quantity( $entry_id, max( 0, $allowed_qty - $quantity ) );
+                            $this->update_entry(
+                                array(
+                                    'key'           => $cart_item['key'],
+                                    'coupon'        => $this->_bogo_deal->get_coupon()->get_code(),
+                                    'entry_id'      => $entry_id,
+                                    'type'          => 'deal',
+                                    'quantity'      => $quantity,
+                                    'discount_type' => $deal['type'],
+                                    'discount'      => $deal['discount'],
+                                    'name'          => $cart_item['data']->get_name(),
+                                ),
+                                'temp'
+                            );
+
+                            // Deal verified for this product.
+                            if ( 0 >= $this->_bogo_deal->get_allowed_deal_quantity( $entry_id ) ) {
+                                ++$same_products_verified_count; // Increment counter.
+                                break; // Exit inner deals loop, move to next cart item.
+                            }
+                        }
+                    }
+                } // endforeach deals
+            } // endforeach cart items (same-products)
+        } else {
+            // Original logic for other BOGO types.
+            foreach ( $this->_bogo_deal->deals as $deal ) {
+
+                $entry_id = $deal['entry_id'];
+
+                foreach ( $cart_items as $cart_item ) {
+
+                    if (
+                        $this->is_item_valid( $cart_item )
+                        && $this->_bogo_deal->is_cart_item_match_entries( $cart_item, $deal, true )
+                    ) {
+                        $allowed_qty = $this->_bogo_deal->get_allowed_deal_quantity( $entry_id );
+                        $spare_qty   = $this->calculate_cart_item_spare_quantity( $cart_item );
+                        $quantity    = min( $allowed_qty, $spare_qty );
+
+                        if ( $quantity ) {
+                            $this->_bogo_deal->set_allowed_deal_quantity( $entry_id, max( 0, $allowed_qty - $quantity ) );
+                            $this->update_entry(
+                                array(
+                                    'key'           => $cart_item['key'],
+                                    'coupon'        => $this->_bogo_deal->get_coupon()->get_code(),
+                                    'entry_id'      => $entry_id,
+                                    'type'          => 'deal',
+                                    'quantity'      => $quantity,
+                                    'discount_type' => $deal['type'],
+                                    'discount'      => $deal['discount'],
+                                    'name'          => $cart_item['data']->get_name(),
+                                ),
+                                'temp'
+                            );
+
+                            if ( 0 >= $this->_bogo_deal->get_allowed_deal_quantity( $entry_id ) ) {
+                                break; // Exit cart items loop.
+                            }
+                        }
+                    }
+                } // endforeach cart items
+            } // endforeach deals
+        } // endif same-products
 
         return $this->_bogo_deal->has_deal_fulfilled();
     }
@@ -602,10 +854,9 @@ class Calculation
      * @since 1.4
      * @access public
      */
-    public function process_allowed_deals_data()
-    {
-        foreach ($this->_bogo_deal->allowed_deals as $entry_id => $allowed_quantity) {
-            if ($allowed_quantity) {
+    public function process_allowed_deals_data() {
+        foreach ( $this->_bogo_deal->allowed_deals as $entry_id => $allowed_quantity ) {
+            if ( $allowed_quantity ) {
                 $this->update_entry(
                     array(
                         'key'      => 'allowed',
@@ -626,10 +877,9 @@ class Calculation
      * @since 1.4
      * @access public
      */
-    public function confirm_matched_triggers()
-    {
-        foreach ($this->_temp_entries as $temp_entry) {
-            $this->update_entry($temp_entry);
+    public function confirm_matched_triggers() {
+        foreach ( $this->_temp_entries as $temp_entry ) {
+            $this->update_entry( $temp_entry );
         }
     }
 
@@ -641,15 +891,39 @@ class Calculation
      *
      * @param string $type Type of entries to clear.
      */
-    public function clear_temp_entries($type = 'both')
-    {
-        if ('both' === $type) {
+    public function clear_temp_entries( $type = 'both' ) {
+        if ( 'both' === $type ) {
             $this->_temp_entries = array();
         } else {
-            $this->_temp_entries = array_filter($this->_temp_entries, function ($e) use ($type) {
+            $this->_temp_entries = array_filter(
+                $this->_temp_entries,
+                function ( $e ) use ( $type ) {
                 return $e['type'] !== $type;
-            });
+                }
+            );
         }
+    }
+
+    /**
+     * Check if BOGO calculation is done or not.
+     *
+     * @since 4.1
+     * @access public
+     *
+     * @return bool True if done, false otherwise.
+     */
+    public function is_calculation_done() {
+        return $this->_calculation_done;
+    }
+
+    /**
+     * Set calculation done flag to true.
+     *
+     * @since 4.1
+     * @access public
+     */
+    public function done_calculation() {
+        $this->_calculation_done = true;
     }
 
     /*
@@ -667,9 +941,8 @@ class Calculation
      * @param Advanced_Coupon $coupon Coupon object.
      * @return Abstract_BOGO_Deal BOGO Deal object.
      */
-    private function _get_bogo_deal_object(Advanced_Coupon $coupon)
-    {
-        return new Advanced($coupon);
+    private function _get_bogo_deal_for_coupon( Advanced_Coupon $coupon ) {
+        return new Advanced( $coupon );
     }
 
     /**
@@ -678,32 +951,40 @@ class Calculation
      * @since 1.4
      * @access public
      *
-     * @param string $order Sort order.
+     * @param string $context    Context of the cart items to be sorted.
      * @param array  $cart_items Cart items.
      * @return array Cart items data.
      */
-    public function get_sorted_cart_items_by_price($context = 'trigger', $cart_items = array())
-    {
-        if (!$cart_items || empty($cart_items)) {
+    public function get_sorted_cart_items_by_price( $context = 'trigger', $cart_items = array() ) {
+        if ( ! $cart_items || empty( $cart_items ) ) {
             $cart_items = \WC()->cart->get_cart();
         }
 
         $order = 'deal' === $context ? 'asc' : 'desc';
-        $order = apply_filters('acfw_bogo_sort_cart_items_order', $order, $context, $this->_bogo_deal);
+        $order = apply_filters( 'acfw_bogo_sort_cart_items_order', $order, $context, $this->_bogo_deal );
 
-        $sorted = \ACFWF()->Helper_Functions->sort_cart_items_by_price($cart_items, $order);
+        $sorted = \ACFWF()->Helper_Functions->sort_cart_items_by_price( $cart_items, $order );
 
         // return cart items that can only be matched as triggers.
-        if ('trigger_only' === $context) {
+        if ( 'trigger_only' === $context ) {
 
-            $deal_ids = array_unique(array_reduce($this->_bogo_deal->deals, function ($c, $d) {
-                return array_merge($c, $d['ids']);
-            }, array()));
+            $deal_ids = array_unique(
+                array_reduce(
+                    $this->_bogo_deal->deals,
+                    function ( $c, $d ) {
+                        return array_merge( $c, $d['ids'] );
+                    },
+                    array()
+                )
+            );
 
-            $trigger_items = array_filter($sorted, function ($i) use ($deal_ids) {
-                $intersect = array_intersect(array($i['product_id'], $i['variation_id']), $deal_ids);
-                return empty($intersect);
-            });
+            $trigger_items = array_filter(
+                $sorted,
+                function ( $i ) use ( $deal_ids ) {
+                $intersect = array_intersect( array( $i['product_id'], $i['variation_id'] ), $deal_ids );
+                return empty( $intersect );
+                }
+            );
 
             return $trigger_items;
         }
@@ -720,10 +1001,14 @@ class Calculation
      * @param array $entry Trigger/deal entry.
      * @return string Entry key hash value.
      */
-    private function _generate_entry_key($entry)
-    {
-        extract($entry);
-        return md5(sprintf('%s_%s_%s_%s', $key, $coupon, $entry_id, $type));
+    private function _generate_entry_key( $entry ) {
+        // Replace extract() with explicit variable assignment for security.
+        $key      = isset( $entry['key'] ) ? $entry['key'] : '';
+        $coupon   = isset( $entry['coupon'] ) ? $entry['coupon'] : '';
+        $entry_id = isset( $entry['entry_id'] ) ? $entry['entry_id'] : '';
+        $type     = isset( $entry['type'] ) ? $entry['type'] : '';
+
+        return md5( sprintf( '%s_%s_%s_%s', $key, $coupon, $entry_id, $type ) );
     }
 
     /**
@@ -735,8 +1020,48 @@ class Calculation
      * @param array $cart_item Cart item data.
      * @return bool True if valid, false otherwise.
      */
-    public function is_item_valid($cart_item)
-    {
-        return apply_filters('acfw_bogo_is_item_valid', true, $cart_item);
+    public function is_item_valid( $cart_item ) {
+        return apply_filters( 'acfw_bogo_is_item_valid', true, $cart_item );
+    }
+
+    /**
+     * Get BOGO deals from cart.
+     *
+     * @since 4.6.1
+     * @access public
+     *
+     * @return array BOGO coupons.
+     */
+    public function get_bogo_deals_from_cart() {
+        $bogo_deals      = array();
+        $invalid_coupons = array();
+        $counter         = 0;
+
+        foreach ( \WC()->cart->get_applied_coupons() as $coupon_code ) {
+
+            $coupon    = new Advanced_Coupon( (string) $coupon_code );
+            $bogo_deal = $coupon->is_type( 'acfw_bogo' ) ? $this->_get_bogo_deal_for_coupon( $coupon ) : null;
+
+            // Skip if coupon has no BOGO deal.
+            if ( ! $bogo_deal || ! $bogo_deal->is_bogo_deal ) {
+                continue;
+            }
+
+            // Set bogo deal coupons as invalid if the limit is reached.
+            if ( $counter >= get_option( ACFWF()->Plugin_Constants->ALLOWED_BOGO_COUPONS_COUNT, 1 ) ) {
+                $invalid_coupons[] = $coupon_code;
+                continue;
+            }
+
+            $bogo_deals[ $coupon_code ] = $bogo_deal;
+            ++$counter;
+        }
+
+        // remove BOGO Deal coupons that are invalidated due to the limit.
+        if ( ! empty( $invalid_coupons ) ) {
+            \WC()->cart->remove_coupons( $invalid_coupons );
+        }
+
+        return $bogo_deals;
     }
 }

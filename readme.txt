@@ -1,54 +1,60 @@
-=== Advanced Coupons for WooCommerce Coupons ===
-Contributors: jkohlbach, RymeraWebCo, Rymera01
-Donate link:
-Tags: coupons, woocommerce coupons, coupon plugin, bogo, url coupons, advanced coupons
-Requires at least: 5.2
-Tested up to: 5.8
-Stable tag: 3.1
-License: GPLv2 or later
+=== Advanced Coupons for WooCommerce – BOGO, Store Credit & WooCommerce Coupons ===
+Contributors: jkohlbach, RymeraWebCo, Rymera01, smub
+Tags: woocommerce coupons, bogo, store credit, coupon plugin, discount codes
+Requires at least: 5.9
+Tested up to: 7.1.5
+Stable tag: 4.7.7
+Requires PHP: 5.6
+License: GNU General Public License v2.0 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Smart WooCommerce coupons with Advanced Coupons for WooCommerce. Add extra WooCommerce coupon features like WooCommerce BOGO, url coupons & more.
+WooCommerce coupon plugin for BOGO deals, store credit, URL coupons, discount codes, coupon rules, gift cards & loyalty program. Free & powerful.
 
 == DESCRIPTION ==
 
-Get extra smart WooCommerce coupons features with Advanced Coupons for WooCommerce! The free plugin that makes your WooCommerce coupons better.
+**🏆 Highly rated WooCommerce coupon plugin for BOGO deals, store credit, URL coupons & smart coupon rules.**
 
-= Best & Smartest WooCommerce Coupons Plugin =
+Trusted by 20,000+ store owners with 180+ reviews. It's the free plugin that makes your WooCommerce coupons better.
 
-Every store owner deserves to have the best features on their WooCommerce coupons - it's the key to marketing your store better!
+= The best WooCommerce Coupons plugin for BOGO, store credit, url coupons + more! =
 
-That's why we built this 100% free WooCommerce coupon plugin.
+Every store owner deserves to have the best coupon features - it's the key to marketing your store better!
 
-**WOOCOMMERCE ADVANCED COUPONS – FREE COUPON PLUGIN**
+That's why we built this 100% free Advanced Coupons plugin so you can get features like BOGO coupons, url coupons, cart conditions, coupon role restrictions, store credit, and more totally free.
+
+**ADVANCED COUPONS – THE FREE WOOCOMMERCE COUPON PLUGIN**
 
 ***<a href="https://advancedcouponsplugin.com/?utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend">Advanced Coupons for WooCommerce</a> (Free Version)*** gives you extra features on your WooCommerce coupons so they can market your store better.
 
-= ADVANCED COUPONS MAKES YOUR WOOCOMMERCE COUPONS BETTER =
+= FREE SMART WOOCOMMERCE COUPON FEATURES =
 
-We've made WooCommerce coupons better so you can:
+We made WooCommerce coupons better so you can:
 
-1. Run WooCommerce BOGO deals (new BOGO coupon type)
-1. Protect against accidental discount usage with Cart Conditions (coupon rules)
+1. Run WooCommerce BOGO deals (adds a new BOGO coupon type)
+1. Protect against accidental discounts via Cart Conditions (coupon rules)
+1. Grant customers WooCommerce store credit to use for future purchases
+1. Create coupons quickly with 100's of coupon templates
+1. Refund orders to store credit to help retain customers
 1. Organize your WooCommerce coupons with coupon categories
-1. Apply coupons with a URL easily (WooCommerce URL coupons)
+1. Apply WooCommerce coupons with a URL easily (adds coupon URL capabilities)
 1. Restrict WooCommerce coupons by user role
 1. Show WooCommerce coupons on the quick order preview box
+1. Send coupons quickly via email or push notifications
 
 > <strong>ADVANCED COUPONS PREMIUM ADD-ON</strong><br />
-> This plugin is the free version of the highly rated Advanced Coupons Premium plugin. The premium version adds EVEN MORE WooCommerce coupon enhancements and features.<br /><br />Click here to compare features and purchase the <a href="https://advancedcouponsplugin.com/?utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend">Advanced Coupons for WooCommerce Premium Add-on</a>.
+> This plugin is the free version of the highly rated Advanced Coupons Premium plugin. If you want more extended coupon features the premium version adds EVEN MORE to your WooCommerce coupons!<br /><br />Click here to compare features and purchase the <a href="https://advancedcouponsplugin.com/?utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend">Advanced Coupons for WooCommerce Premium Add-on</a>.
 
-Here are some FREE VERSION features at a glance:
+Learn more about our FREE VERSION coupon features:
 
-= Make WooCommerce BOGO Deal Coupons Easily =
+= WooCommerce BOGO Coupon Deals =
 
-***WooCommerce BOGO coupons***, otherwise known as Buy One Get One deals, are VERY common in the offline world. So why can't you run those kinds of deals on your WooCommerce store as well?!
+***WooCommerce BOGO coupons***, otherwise known as Buy One Get One coupon deals, are VERY common in the offline world. So why can't you run those kinds of deals on your WooCommerce store as well?!
 
-Now you can – Advanced Coupons WooCommerce BOGO coupons let you easily run a BOGO deal (Buy One Get One deal) on your store.
+Now you can – Advanced Coupons WooCommerce BOGO coupon type let you easily run a Buy One Get One deal on your store.
 
 It's a much more flexible WooCommerce coupon type compared to straight discounts that your customers will love! It's also much more profitable for your store as well when compared to standard discount coupons (read on).
 
-= Protect Your Profits With Cart Conditions (Coupon Rules) =
+= Protect Your Profits With Cart Conditions (Smart Coupon Rules) =
 
 WooCommerce coupon misuse is a huge problem for store owners worldwide. Smart store owners are using coupon rules, what we call "Cart Conditions", to reduce this significantly. By setting the right conditions on your WooCommerce coupons you can control exactly when they are allowed to be used.
 
@@ -60,47 +66,126 @@ For example:
 
 And there's dozens more! You can also combine and mix and match cart conditions to create more specific coupon rules.
 
-= WooCommerce URL Coupons (Apply WooCommerce Coupons With A Link) =
+= WooCommerce Store Credit =
 
-***WooCommerce URL coupons*** let you give your customers a coupon link to apply a coupon.
+***Store Credit*** can be given to any customer on your store via Coupons->Store Credit menu and in this free version of Advanced Coupons we support multiple ways to use this:
+
+* Maintain a store credit balance per customer
+* Refund orders to store credit instead of having to refund money
+* Grant store credit manually to a customer via an "admin ajustment"
+* Let customers use store credit on the checkout
+* Customers can view their store credit balance on their My Account page
+
+Manually granting store credit is easy! Under Coupons->Store Credit you'll see a full dashboard showing the store credit in the system. Under Customers you can lookup a particular customer account and grant store credit to them with an "Admin Adjustment". This is excellent to use in customer service situations where you might want to grant some extra credit to keep customers happy.
+
+Refunding orders to store credit is a great way to grant a refund without having to part with actual money. They can then use the store credit towards future orders which almost guarantees you will be able to retain the customer going forward.
+
+Finally, logged in customers will see an option on the checkout to utilize the store credit toward their order, this appears on the checkout totals box with an easy to use interface that works well with any theme and even support the legacy cart/checkout or the new WooCommerce blocks cart & checkout experience.
+
+We're building a smarter store credit system for WooCommerce with Advanced Coupons and there will be many new free and premium features that will utilize store credit going into the future.
+
+> <strong>ADVANCED GIFT CARDS</strong><br />
+> Are you looking to sell WooCommerce gift cards? We have a sister plugin called Advanced Gift Cards plugin which integrates perfectly with this free Advanced Coupons plugin. Customers redeem gift cards directly to this free plugin's store credit feature.<br /><br />Click here to view the features and purchase the <a href="https://advancedcouponsplugin.com/?utm_source=wprepo&utm_medium=link&utm_campaign=agc" rel="friend">Advanced Gift Cards</a> plugin.
+
+> <strong>ADVANCED LOYALTY PROGRAM</strong><br />
+> Want to run a loyalty program for your WooCommerce store? Our Advanced Loyalty Program add-on lets customers earn points for their orders and redeem them for coupons on future orders.<br /><br />Click here to view the features and purchase the <a href="https://advancedcouponsplugin.com/pricing/loyalty/?utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend">Advanced Loyalty Program</a>.
+
+= WooCommerce Discount Rules & Coupon Rules (Cart Conditions) =
+
+Have you ever wanted to apply rules to your coupons? That's where Cart Conditions come in. Cart Conditions are like giving coupons rules to follow before it will let your customers apply them.
+
+You can test for all sorts of coupon rules with Cart Conditions:
+
+***Cart Items***
+* Cart Quantity
+* Cart Subtotal
+* Cart Weight (Premium)
+
+***Products***
+* Product Quantities Exists In Cart (Premium)
+* Product Stock Availability Exists In Cart (Premium)
+* Customer Has Ordered Products Before (Premium)
+
+***Product Categories***
+* Product Categories Exists In Cart
+* Total Customer Spend On A Certain Product Category (Premium)
+* Has Ordered Product Categories Before (Premium)
+* Custom Taxonomy Exists In Cart (Premium)
+
+***Customers***
+* Customer Logged In Status
+* Allowed Customer User Roles
+* Disallowed Customer User Roles
+* Within Hours After Customer Registered (Premium)
+* Within Hours After Customer Last Order (Premium)
+* Total Customer Spend (Premium)
+* Shipping Zone And Region (Premium)
+
+***Advanced***
+* Custom User Meta (Premium)
+* Custom Cart Item Meta (Premium)
+
+And the great thing is that you can chain coupon rules together to create complex Cart Conditions groups.
+
+Advanced Coupons has the most powerful coupon rules engine for WooCommerce.
+
+= WooCommerce URL Coupons (Easily Apply WooCommerce Coupons With A Link) =
+
+The ***URL coupons*** feature lets you give your customers a coupon link to apply a coupon.
 
 When they click the coupon URL it will apply the coupon to the cart so they don't have to type it.
 
 Use WooCommerce URL coupons on buttons, images and text. Show them on your sidebar, ads, email marketing, blog posts – basically wherever you can put a link you can put a URL coupon!
 
+= WooCommerce Discount Codes & Promo Codes =
+
+WooCommerce coupons are your store's discount codes and promo codes. Advanced Coupons extends every WooCommerce coupon code with cart conditions, BOGO deals, URL coupons, store credit and coupon categories.
+
+Run your WooCommerce promotions with confidence. Set exactly when a discount code applies, who can use it, and what happens when the customer's cart no longer qualifies.
+
+In the Premium version you can also auto apply promo codes so customers never have to type a coupon code at all.
+
+Need bulk coupons? Premium also lets you bulk generate 100's or 1000's of unique coupon codes for a single coupon (Virtual Coupons), ideal for welcome emails and abandoned cart sequences.
+
 = Smart Coupons Categories =
 
-If you've been running a store for a while chances are you have dozens, if not hundreds, of WooCommerce coupons!
+If you've been running a store for a while chances are you have dozens, if not hundreds or thousands, of WooCommerce coupons!
 
-WooCommerce Advanced Coupons lets you get smart about how you organise your WooCommerce coupons by giving you the ability to put them into coupon categories. 
+Advanced Coupons lets you get smart about how you organise your coupons by giving you the ability to put them into coupon categories.
 
-You can name categories anything, such as "Support Coupons", "Site wide coupon deals", "WooCommerce BOGO deals", "Affiliate Coupons", "Partner Offers" and more.
+You can name categories anything, such as "Support Coupons", "Site wide coupon deals", "BOGO coupons", "Affiliate Coupons", "Partner Coupons", "Black Friday Coupons", "Cyber Monday Coupons", "Christmas Coupons" and more.
 
 = Restrict WooCommerce Coupons By Role =
 
-If you run a store with multiple user roles, (for example if you're using [WooCommerce Wholesale Prices](https://wordpress.org/plugins/woocommerce-wholesale-prices/) and have wholesale customers to worry about, you will be please to know you can now create coupons that are just for those users.
+If you run a store with multiple user roles, (for example if you're using [WooCommerce Wholesale Prices](https://wordpress.org/plugins/woocommerce-wholesale-prices/) and have wholesale customers to worry about, you can now create coupons that are just for those users.
 
-Likewise, you can exclude certain user roles from being able to use WooCommerce coupons. It's very flexible!
+Likewise, you can also exclude certain user roles from being able to use WooCommerce coupons. It's very flexible!
 
 = Show WooCommerce Coupons On Order Preview Popup =
 
-The new quick order preview button on the Orders List in WooCommerce is great, but it doesn't show coupons that were used on the order.
+The quick order preview button on the Orders List in WooCommerce is great, but it doesn't show coupons that were used on the order.
 
-Advanced Coupons will add a list of the WooCommerce coupons that were used on an order so you can quickly see without having to go into the Order edit screen. 
+Advanced Coupons adds a list of the WooCommerce coupons that were used on that order so you can quickly see without having to go into the Order edit screen. 
 
 These small but helpful enhancements speed up your processes dramatically. We're always looking for ways to improve people's workflow.
 
+= Send Coupons Quickly & Easily =
+
+It's now easy to send coupons to your customer quickly via the Send Coupon button at the top of each coupon's edit screen.
+
+Choose to send coupons via email (complete with a preview option so you can see what this looks like) or send coupons via push notification via our first-party PushEngage integration.
+
 = Advanced Coupons Is Compatible With Other Plugins =
 
-Not only is Advanced Coupons compatible with standard WooCommerce coupons, it's also compatible with lots of complementary plugins. Hundreds of shipping and payment gateways, WooCommerce Currency Switcher by Aelia (even with our free Advanced Coupons plugin!), Wholesale Suite, WPML, WooCommerce Subscriptions coupons, plus loads more.
+Not only is Advanced Coupons compatible with standard WooCommerce coupons, it's also compatible with lots of complementary plugins. Hundreds of shipping and payment gateways, WooCommerce Currency Switcher by Aelia (even with our free Advanced Coupons plugin!), Wholesale Suite, WPML, WooCommerce Subscriptions coupons, PushEngage push notifications, plus loads more.
 
 If you want WooCommerce coupons that are advanced AND compatible with all the existing tools you are using then Advanced Coupons is the tool for you.
 
-= The Best WooCommerce Coupon Plugin (3 Reasons) =
+= The Best WooCommerce Coupon Plugin (2 Reasons) =
 
 When it comes to marketing your store, standard WooCommerce coupons are too underpowered to be useful. That why you need extra WooCommerce coupons features.
 
-The mission of Advanced Coupons is to be the undisputed BEST WooCommerce coupons features extender on the market. Here are 3 top reasons you need Advanced Coupons:
+The mission of Advanced Coupons is to be the undisputed BEST WooCommerce coupons features extender on the market. Here are 2 top reasons you need Advanced Coupons:
 
 **Reason #1: WooCommerce BOGO coupons are more PROFITABLE (It's simple math!)**
 
@@ -121,7 +206,7 @@ Standard WooCommerce coupons for a “30% off deal” would take 30% off the rev
 
 Each time the customer takes the WooCommerce BOGO deal you make $110 profit. I’ll take that any day of the week.
 
-**Reason #2: Cart Conditions save your money**
+**Reason #2: Cart Conditions save you money by adding smart restrictions on coupon deals**
 
 Have you ever had a customer use a coupon they weren't meant to? Did they get more discount than they were suppose to? 
 
@@ -129,17 +214,32 @@ Cart conditions are like a set of rules your customer needs to abide by before t
 
 Gone are the days of losing out by having to put up with customers looking to scrape something extra. You can set up complex rules for your WooCommerce Coupons to abide by which, over time, will save you bucket loads.
 
-**Reason #3: A WooCommerce coupons plugin dedicated to your success!**
+= Other Great Uses For Advanced Coupons =
 
-There's lots of other "features" that I could give you as reasons of why this is the best WooCommerce coupons extender plugin. But really there's only one more reason you should care about.
+We've had a few people asking what kinds of deals & offers you can use Advanced Coupons for, here's a few ideas!
 
-Unlike many others WooCommerce coupons plugins on the market our company, Rymera Web Co, is a professional WooCommerce extension company.
+* Welcome offers
+* BOGO deals
+* Black Friday coupons
+* Cyber Monday coupons
+* Christmas coupons
+* Influencer coupons
+* Easter coupons
+* Valentines coupons
+* Free gift coupons
+* Bonus item coupons
+* Sample coupons
+* The options are endless, here's another <a href="https://advancedcouponsplugin.com/21-ways-to-use-offers-and-coupon-deals-to-get-more-sales/?utm_source=wprepo&utm_medium=link&utm_campaign=acfwf">21 ways to use coupons to get more sales!</a>
 
-We are 100% dedicated to helping STORE OWNERS. These are people just like you who are out there trying to make a living selling online via WooCommerce.
+= Black Friday, Cyber Monday =
 
-We believe in this industry so much that we've dedicated our entire company's existence to helping WooCommerce store owners.
+Advanced Coupons is your secret weapon when it comes to running timed Black Friday/Cyber Monday campaigns (or any other special holiday period!).
 
-Our mission is "To help store owners succeed with professional-grade tools that help them grow". Installing this *WooCommerce coupons* tool is just the first step in us helping you get to the next level.
+Start and end date scheduling can be controlled down to the hour, enabling things like flash sales, special limited time offers, and more.
+
+You can control exactly who can get these offers with loads of Cart Conditions, letting you make coupon rules for extreme targeting.
+
+Finally, in the Premium version, you can auto apply your offers, making it super easy for your customers to smash that purchase button.
 
 == Installation ==
 
@@ -147,13 +247,23 @@ Our mission is "To help store owners succeed with professional-grade tools that 
 1. Activate the plugin through the 'Plugins' menu in WordPress
 1. Visit our <a href="https://advancedcouponsplugin.com/knowledgebase/getting-started-features-overview/?utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend">getting started guide</a> to help you get up to speed
 
+== More Plugins From Our Team ==
+
+We build tools to help store owners succeed. Check out our other free plugins on WordPress.org:
+
+* [Wholesale Suite](https://wordpress.org/plugins/woocommerce-wholesale-prices/) - The #1 wholesale pricing plugin for WooCommerce.
+* [SaveTo Wishlist](https://wordpress.org/plugins/saveto-wishlist-lite-for-woocommerce/) - A fast, lightweight wishlist plugin to boost your store's conversions.
+* [StoreAgent](https://wordpress.org/plugins/storeagent-ai-for-woocommerce/) - A powerful WooCommerce AI toolkit featuring an AI Chatbot and automated content tools.
+* [Product Feed Pro by AdTribes](https://wordpress.org/plugins/woo-product-feed-pro/) - Generate optimized product feeds for Google Shopping, Facebook, Bing, and more.
+* [WC Vendors Marketplace](https://wordpress.org/plugins/wc-vendors/) - The easiest way to create your own thriving multivendor marketplace and earn commissions.
+
 == Frequently asked questions ==
 
 We have hundreds of guides and frequently asked questions answered in our online <a href="https://advancedcouponsplugin.com/knowledge-base/?utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend">knowledge base</a>.
 
 = Who should use Advanced Coupons? =
 
-Advanced Coupons is perfect for store owners using WooCommerce that want more advanced features on their WooCommercec upon. If you need to run more interesting deals like BOGO deals and you want features like being able to restrict when and how a coupon is applied then Advanced Coupons is for you.
+Advanced Coupons is perfect for store owners using WooCommerce that want more advanced features on their WooCommerce coupons. If you need to run more interesting deals like BOGO deals and you want features like being able to restrict when and how a coupon is applied then Advanced Coupons is for you.
 
 = Do I need to have coding skills to use Advanced Coupons? =
 
@@ -163,18 +273,20 @@ That said, there are a few features that are designed specifically to help devel
 
 = What extra things can I do with my WooCommerce coupons with Advanced Coupons? =
 
-Advanced Coupons lets you create lots of new and interesting WooCommerce deals. Here are some extra features you can expect on your WooCommerce coupons:
+Advanced Coupons lets you create lots of new and interesting WooCommerce deals. Here are some extra features you can expect on your WooCommerce coupons with our full range of tools:
 
 * WooCommerce BOGO coupons
 * Add Products on apply
-* Cart conditions (coupon rules)
-* Schedule coupons
-* Auto apply coupons
+* Cart conditions (advance coupon rules)
+* WooCommerce Store Credits
+* Schedule WooCommerce coupons
+* Auto apply WooCommerce coupons
 * URL coupons
 * Shipping coupons
 * Run a loyalty program
+* Sell WooCommerce gift cards
 
-= What kinds of things can I test for with Cart Conditions (Coupon Rules)? =
+= What Cart Conditions or Coupon Rules can I add to my WooCommerce coupons? =
 
 You can use Cart Conditions to test the current customer's shopping cart, their past interactions with your store and things about their user account. All of this happens as the customer attempts to apply the WooCommerce coupons to their cart.
 
@@ -204,9 +316,10 @@ In the free version you can only run WooCommerce BOGO deals with a single produc
 
 In the premium version you get much more advanced WooCommerce BOGO functionality with the ability to apply BOGO deals across multiple products as the trigger and apply type and even whole product categories.
 
-* BOGO Deal Coupons (Specific Products)
-* BOGO Deal Coupons (Any Combination Of Products)
-* BOGO Deal Coupons (Product Categories)
+* WooCommerce BOGO using a Specific Product
+* WooCommerce BOGO using Any Combination Of Products
+* WooCommerce BOGO using Product Categories
+* WooCommerce BOGO using Any Product
 
 Combined, these different BOGO features can make running WooCommerce BOGO deals across large amounts of products a breeze.
 
@@ -220,176 +333,90 @@ Yes, coupon categories let you organise you coupons into distinct categories whi
 
 We suggest creating as many WooCommerce coupons categories as you need to separate the different types of coupons you and your team create.
 
+= How do I give store credit to a customer? =
+
+Store credits are extremely easy to grant from an admin perspective. Simply visit Coupons->Store Credits, then click on the Customers tab. You'll see an option there to search for your customer.
+
+Once you have the customer, you can adjust their store credit balance. This is called an "Admin Adjustment" and is just one way to give store credits to your customers.
+
+In this free plugin, you can also grant store credit to a customer via refunds.
+
+Simply choose the "Refund to Store Credit" option when on the Order Edit screen as you're refunding an order. The customer will then be able to utilize this store credit on their next order with you.
+
 = Is Advanced Coupons translation ready? =
 
-Yes, Advanced Coupons for WooCommerce is fully i18n compliant and ready for translation.
+Yes, Advanced Coupons for WooCommerce is fully i18n compliant and ready for translation. We have a number of translations included with the plugin. We're also fully integrated with WPML multi-lingual plugin.
 
 = I'd like access to all features, how can I get them? =
 
 Purchasing an Advanced Coupons Premium license gives you access to the full feature set of Advanced Coupons. This includes automatic updates, priority support, and more!
 
-<a href="https://advancedcouponsplugin.com/pricing/?utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend">Click here to compare the features and buy Advanced Coupons Premium</a>
+You can also explore our other compatible extensions as well:
+
+* <a href="https://advancedcouponsplugin.com/pricing/?utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend">Advanced Coupons Premium</a>
+* <a href="https://advancedcouponsplugin.com/pricing/loyalty/?utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend">Advanced Loyalty Program</a>
+* <a href="https://advancedcouponsplugin.com/pricing/gift-cards/?utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend">Advanced Gift Cards</a>
+
+= Where can I find more help and business advice? =
+
+For expert advice, tutorials, and strategies specifically for store marketing, coupon campaigns, and conversion optimization, visit our resource hub at [Store Owner Tips](https://storeownertips.com/).
+
+= How can I report security bugs? =
+
+You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team helps validate, triage and handle any security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/9e5fb91f-72fc-4bfa-afe5-949d9d02c27e)
 
 == Screenshots ==
 
-1. BOGO deals are the best WooCommerce Coupons
-2. WooCommerce coupon roles
-3. Settings
+1. Advanced Coupons Dashboard Statistics
+2. New BOGO deal coupon type
+3. Coupon role restrictions
+4. URL Coupons
+5. Advanced Coupons Settings
+6. Store Credits dashboard
+7. Store Credits My Account area
+8. Coupon categories
+9. Cart Conditions (Coupon Rules)
+10. Custom Non-qualifying Messages
+11. Advanced scheduling
+12. Exclude coupons from working with each other
+13. Exclude specific customers from using coupons
 
 == Notes ==
 
-Advanced Coupons is absolutely, positively the best <a href="https://advancedcouponsplugin.com/?utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend" title="Best WooCommerce Coupons Plugin">WooCommerce coupons plugin</a> on the market. It is both easy and powerful.
+Advanced Coupons is absolutely, positively the <a href="https://advancedcouponsplugin.com/?utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend" title="Best WooCommerce Coupons Plugin">best WooCommerce coupons plugin</a> on the market. It is both easy and powerful.
 
-We took the pain out of creating advanced coupon deals in WooCommerce and made it easy. Check out all <a href="https://advancedcouponsplugin.com/pricing/?utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend">Advanced Coupons features</a>.
+We took the pain out of creating advanced WooCommerce coupon deals and made it easy to achieve your marketing goals. Check out all <a href="https://advancedcouponsplugin.com/pricing/?utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend">Advanced Coupons features</a>.
 
 Also, I'm the founder of <a href="https://wholesalesuiteplugin.com/?utm_source=wprepo&utm_medium=link&utm_campaign=acfwf" rel="friend">Wholesale Suite</a>, the biggest wholesale solution for WooCommerce. I'm obsessed with helping store owners grow their stores and I hope you enjoy using Advanced Coupons.
 
 Thanks,
-Josh Kohlbach
+Josh Kohlbach (CEO of Rymera Web Co)
 
 == Changelog ==
 
-= 3.1 =
-* Feature: Gutenberg Block: Single Advanced Coupon
-* Feature: Gutenberg Block: Advanced Coupons by Category
-* Feature: Gutenberg block: Advanced Coupons by Customer 
-* Bug Fix: Compatibility issue with Google listings and ads plugin
+= 4.7.7 =
+* Improvement: Prevent coupon from applying if BOGO trigger is not met
+* Improvement: Show admin notices when the stored ACFWP licence key is cracked or not valid
+* Improvement: Show store credits info on checkout page for guest users that it should be available for logged-in users
+* Improvement: Update bundled third-party libraries
+* Integration: AI / MCP settings section that promotes StoreAgent and controls MCP write access
+* Bug Fix: BOGO "Remove the free item from the cart" doesn't remove deal items when an auto-applied coupon's cart condition fails
+* Bug Fix: BOGO deal notice always renders as "Info" on the cart and checkout blocks, ignoring the per-coupon notice type
+* Bug Fix: BOGO: priced-individually bundles get no discount breakdown row and empty order BOGO meta
+* Bug Fix: Cart conditions non-qualifying notice button renders as plain text on classic cart and checkout
+* Bug Fix: Cart conditions non-qualifying notice fires for unrelated coupon invalidity reasons (scheduler, role restrictions)
+* Bug Fix: Coupon templates and Advanced Promo Kit settings menu items have no icons
+* Bug Fix: Saved coupon settings silently don't apply: duplicate _acfw_* meta rows when rest_api_init fires before a coupon save
+* Bug Fix: Scheduler shifts coupon start/expiry date by one minute when the other date is set
+* Bug Fix: Security: data validation hardening
+* Bug Fix: Store credits page returns 404 for all customers when "Hide store credits on My Account if zero balance" is on and rewrite rules are rebuilt by a user with no store credit
+* Bug Fix: Store credit returned on cancel can be re-applied or refunded again from the order screen without deducting the customer's balance
+* Bug Fix: WooCommerce 11: BOGO deal notice markup is stripped on cart and checkout blocks
 
-= 3.0.2 =
-* Improvement: Add styling to the license activation notification on the Coupon Settings page
-* Bug Fix: Plugin not installing due to a file in the plugin repo. Remove the unused file.
-* Bug Fix: BOGO deal not saving Sort Priority in Cart
+= 4.7.6.1 =
+* Bug Fix: Store credit (after tax) lets a resumed failed order complete without payment or without deducting credit
 
-= 3.0.1 =
-* Improvement: Remove code related to old ACFW settings
-* Bug Fix: Add warning notice when BOGO deal notice fixed and percentage discount is set to zero
-* Bug Fix: Remove un-necessary console logs
-* Bug Fix: Fixup Cart Conditions & Role Restrictions issues when running via WC REST API
-* Bug Fix: Coupon url should support special character or symbols and all of them has the same behavior
-* Bug Fix: Admin app related pages not loading for AWS hosted sites
-
-= 3.0 =
-* Improvement: BOGO: Create a BOGO coupon type "Buy X Get X Deal (BOGO)" 
-* Improvement: BOGO: Move the existing interface to the general tab and remove the BOGO tab 
-* Improvement: Change word "Trigger" to "Buy" and "Apply" to "Get" to make BOGO mechanics easy to understand
-* Bug Fix: Use correct variable for title in prevent_multiple_spaces_in_coupon_code function 
-
-= 1.6.1 =
-* Bug Fix: Plugin could not be activated with PHP 7.2 environment due to a fatal error
-
-= 1.6 =
-* Improvement: Set Max value for "Percentage and Fixed Discounts".
-* Improvement: Add a "Did you know?" tip to the General tab on the Coupon edit screen.
-* Improvement: Add "More Cart Conditions (Premium)" tab to the Cart Conditions meta box.
-* Improvement: Add a tip to the URL Coupons tab to ensure users know about auto-apply and one-click apply features as well.
-* Improvement: Add a tip to the BOGO global settings tab to explain about advanced BOGO types available.
-* Improvement: Add tip to Usage limits section to educate users and make premium options clearer.
-* Improvement: Code improvements.
-* Bug Fix: When empty boxes are exist on cart conditions, it should shows a warning and should not be saved as coupon settings.
-
-= 1.5 =
-* Feature: Add help links for each Advanced Coupons module (top right of tab content panel)
-* Improvement: Group cart condition select options and make select field searchable
-* Improvement: URL Coupons: Reverse condition to enable/disable to match other modules and update description
-* Improvement: Cart Conditions: make condition field borders less aggressive on the eyes
-* Improvement: Clone Coupon: Put clone button/link above "move to trash" in Publish metabox and remove sidebar metabox
-* Improvement: Add descriptions to Cart Conditions, Role Restrictions and URL Coupons
-* Bug Fix: Show all the coupon edit screen tabs that are in the Premium version with information describing their function
-
-= 1.4.3 =
-* Improvement: Make WC install link more obvious on plugin missing dependency notice
-* Bug Fix: Rename jQuery timepicker javascript handle to prevent conflicts
-* Bug Fix: Site Crashing when updating ACFWF for stores that have disabled WC admin notes
-* Bug Fix: PHP Log occurs when multiple bogo deals added with discounted and no discount
-* Bug Fix: Set the in_array to strict mode for the code for preventing default coupon category deletion
-
-= 1.4.2 =
-* Bug Fix: Multiple BOGO notification messages when WooCommerce Stripe Gateway enabled
-* Bug Fix: Ensure WC API response don't include empty meta data
-* Bug Fix: Make all text translatable
-* Bug Fix: The product from Add Products is not removed when a Cart Condition of Product Categories Exists In Cart MORE THAN 0 is no longer fulfilled
-* Bug Fix: User can add duplicate products in Cart Condition
-* Bug Fix: Coupon URL: Support special characters, e.g ziaodangjia/小当家
-* Bug Fix: PHP Log critical error on website when updating WPML Multilingual to 4.11.5
-
-= 1.4.1 =
-* Bug Fix: PHP 7.2 & lower: Issue with second param not present on function calls causing PHP fatal error
-
-= 1.4 =
-* Feature: BOGO Deals: Necessary changes to support new 'Any Products' trigger and apply type (premium) 
-* Improvement: Improve BOGO Deals implementation logic (code optimization)
-* Improvement: Improve BOGO discount display in cart table row
-* Bug Fix: Change new cloned coupon date with current date, not using the original coupon date
-
-= 1.3.7 =
-* Feature: Add coupons used list to Admin New Order admin email
-* Improvement: Add KB Article link in Coupon URL tab
-* Improvement: Improve codebase
-* Bug Fix: User can add duplicate products in BOGO specific & BOGO categories setting
-* Bug Fix: Sub-sub categories are not being recognized on the Cart Condition "Product Category Exist In Cart"
-* Bug Fix: Make BOGO and Add Product has same discounted price when Override Price discount is higher than product price
-
-= 1.3.6 =
-* Bug Fix: Critical error in Roles Restriction when loading guest session cleanup function on admin
-* Bug Fix: [Bogo Product Categories] Product counted twice as bogo trigger product, when product under more than 1 parent category
-* Bug Fix: The Advanced_Coupons object causes slow queries due to the wc_get_coupon_code_by_id function call
-
-= 1.3.5 =
-* Improvement: Code improvements
-* Bug Fix: Display notice when auto applied setting field is hidden in subfolder installs
-* Bug Fix: URL Force Apply generates an issue on cart when two auto apply individual use coupons are active
-* Bug Fix: When Multiple BOGO Coupon are applied at the same time, it keeps the coupon active when the apply condition isn't met
-
-= 1.3.4 =
-* Bug Fix: BOGO Deals apply table data is empty for combination products and product categories types after version 1.3.3
-
-= 1.3.3 =
-* Improvement: WooCommerce 4.8 compatibility
-* Improvement: Add French Translation (props <a href="https://wordpress.org/support/users/madmax4ever/" rel="nofollow">@madmax4ever</a>)
-* Bug Fix: Fix deprecated error with WooCommerce Admin Note function due to changes in WooCommerce 4.8
-* Bug Fix: Can't save comma as decimal separator on cart Sub-total condition
-
-= 1.3.2 =
-* Improvement: Add method to force URL coupon even when excluded with an auto apply coupon
-* Improvement: Update and improve translation file
-
-= 1.3.1 =
-* Bug Fix: Coupon with combination of BOGO and ADD PRODUCT with the same product name has incorrect discount
-
-= 1.3 =
-* Feature: Integration: WPML compatibility
-* Improvement: Add filter to all ACFWP upsell links
-* Improvement: Big code improvements
-* Bug Fix: Coupon code with Ampersand '&' does not apply to guest users
-* Bug Fix: PHP Notice error when ACFWF and WooCommerce Zapier is both activated
-
-= 1.2.3 =
-* Improvement: WC 4.4 compatibility
-* Improvement: WP 5.5 compatibility
-* Improvement: Code improvements
-
-= 1.2.2 =
-* Bug Fix: Minor code issues with WC Admin.
-
-= 1.2.1 =
-* Bug Fix: Compatibility with User Switching plugin
-* Bug Fix: Add placeholder values for BOGO and URL coupon settings
-
-= 1.2 =
-* Feature: Add Suggestions and actions to WC Inbox
-* Feature: WooCommerce Subscriptions Integration
-* Improvement: Allow quantity check for product categories cart condition
-* Improvement: Code improvements
-* Bug Fix: Able to set negative value in a BOGO specific product discounts
-* Bug Fix: Premium plugin upsell notice still showing when ACFWP added but not installed
-
-= 1.1 =
-* Improvement: Add getting started guide on activation
-* Improvement: Fix naming on shipping zone/region cart condition
-* Bug Fix: Duplicate BOGO notices in certain environments
-
-= 1.0 =
-* Initial release
+View changelog.txt for previous versions.
 
 == Upgrade notice ==
 
