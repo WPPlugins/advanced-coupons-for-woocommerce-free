@@ -17,18 +17,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Helper_Functions {
     /*
     |--------------------------------------------------------------------------
+    | Traits
+    |--------------------------------------------------------------------------
+     */
+    use \ACFWF\Helpers\Traits\Block;
+    use \ACFWF\Helpers\Traits\Coupon;
+    use \ACFWF\Helpers\Traits\DateTime;
+    use \ACFWF\Traits\Singleton;
+
+    /*
+    |--------------------------------------------------------------------------
     | Class Properties
     |--------------------------------------------------------------------------
      */
-
-    /**
-     * Property that holds the single main instance of Helper_Functions.
-     *
-     * @since 1.0
-     * @access private
-     * @var Helper_Functions
-     */
-    private static $_instance;
 
     /**
      * Model that houses all the plugin constants.
@@ -38,6 +39,18 @@ class Helper_Functions {
      * @var Plugin_Constants
      */
     private $_constants;
+
+    /**
+     * Wholesale sale price data, keyed by product id and wholesale role.
+     *
+     * The get_price() method runs several times per cart line per request, so the WWPP
+     * lookup is cached for the request (issue #1622).
+     *
+     * @since 4.7.6
+     * @access private
+     * @var array
+     */
+    private $_wholesale_sale_price_cache = array();
 
     /*
     |--------------------------------------------------------------------------
@@ -57,26 +70,6 @@ class Helper_Functions {
     public function __construct( Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants ) {
         $this->_constants = $constants;
         $main_plugin->add_to_public_helpers( $this );
-
-    }
-
-    /**
-     * Ensure that only one instance of this class is loaded or can be loaded ( Singleton Pattern ).
-     *
-     * @since 1.0
-     * @access public
-     *
-     * @param Abstract_Main_Plugin_Class $main_plugin      Main plugin object.
-     * @param Plugin_Constants           $constants Plugin constants object.
-     * @return Helper_Functions
-     */
-    public static function get_instance( Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants ) {
-        if ( ! self::$_instance instanceof self ) {
-            self::$_instance = new self( $main_plugin, $constants );
-        }
-
-        return self::$_instance;
-
     }
 
     /*
@@ -94,7 +87,7 @@ class Helper_Functions {
      * @param mixed $log Data to log.
      */
     public function write_debug_log( $log ) {
-        error_log( "\n[" . current_time( 'mysql' ) . "]\n" . $log . "\n--------------------------------------------------\n", 3, $this->_constants->LOGS_ROOT_PATH() . 'debug.log' ); // phpcs:ignore
+        error_log( "\n[" . current_time( 'mysql' ) . "]\n" . $log . "\n--------------------------------------------------\n", 3, $this->_constants->LOGS_ROOT_PATH . 'debug.log' ); // phpcs:ignore
     }
 
     /**
@@ -119,72 +112,6 @@ class Helper_Functions {
         } else {
             return false;
         }
-
-    }
-
-    /**
-     * Returns the timezone string for a site, even if it's set to a UTC offset
-     *
-     * Adapted from http://www.php.net/manual/en/function.timezone-name-from-abbr.php#89155
-     *
-     * Reference:
-     * http://www.skyverge.com/blog/down-the-rabbit-hole-wordpress-and-timezones/
-     *
-     * @since 1.0
-     * @access public
-     *
-     * @return string Valid PHP timezone string
-     */
-    public function get_site_current_timezone() {
-        // if site timezone string exists, return it.
-        $timezone = trim( get_option( 'timezone_string' ) );
-        if ( $timezone ) {
-            return $timezone;
-        }
-
-        // get UTC offset, if it isn't set then return UTC.
-        $utc_offset = trim( get_option( 'gmt_offset', 0 ) );
-
-        if ( filter_var( $utc_offset, FILTER_VALIDATE_INT ) === 0 || '' === $utc_offset || is_null( $utc_offset ) ) {
-            return 'UTC';
-        }
-
-        return $this->convert_utc_offset_to_timezone( $utc_offset );
-
-    }
-
-    /**
-     * Conver UTC offset to timezone.
-     *
-     * @since 1.2.0
-     * @access public
-     *
-     * @param float/int/string $utc_offset UTC offset.
-     * @return string valid PHP timezone string
-     */
-    public function convert_utc_offset_to_timezone( $utc_offset ) {
-        // adjust UTC offset from hours to seconds.
-        $utc_offset *= 3600;
-
-        // attempt to guess the timezone string from the UTC offset.
-        $timezone = timezone_name_from_abbr( '', $utc_offset, 0 );
-        if ( $timezone ) {
-            return $timezone;
-        }
-
-        // last try, guess timezone string manually.
-        $is_dst = gmdate( 'I' );
-
-        foreach ( timezone_abbreviations_list() as $abbr ) {
-            foreach ( $abbr as $city ) {
-                if ( $city['dst'] === $is_dst && $city['offset'] === $utc_offset ) {
-                    return $city['timezone_id'];
-                }
-            }
-        }
-
-        // fallback to UTC.
-        return 'UTC';
     }
 
     /**
@@ -218,7 +145,6 @@ class Helper_Functions {
         } else {
             return true;
         }
-
     }
 
     /**
@@ -237,7 +163,6 @@ class Helper_Functions {
         }
 
         return is_plugin_active( $plugin_basename );
-
     }
 
     /**
@@ -297,7 +222,6 @@ class Helper_Functions {
     public function get_coupon_url_endpoint() {
         $endpoint = trim( get_option( Plugin_Constants::COUPON_ENDPOINT, 'coupon' ) );
         return $endpoint ? $endpoint : 'coupon';
-
     }
 
     /**
@@ -315,6 +239,53 @@ class Helper_Functions {
         $default         = in_array( $module, $default_modules, true ) ? 'yes' : '';
 
         return apply_filters( 'acfw_is_module_enabled', get_option( $module, $default ) === 'yes', $module, $default );
+    }
+
+    /**
+     * Get the discount application mode for a given feature.
+     *
+     * Resolves the store-owner setting that controls how a feature's discount is applied:
+     * - 'price'  : bake the discount into the item/shipping rate price directly (default, legacy behavior).
+     * - 'coupon' : keep prices unchanged and attribute the discount to the coupon amount instead.
+     *
+     * Premium features register their feature => option ID mapping via the
+     * `acfw_discount_application_mode_options_map` filter.
+     *
+     * @since 4.8
+     * @access public
+     *
+     * @param string          $feature Feature slug (e.g. 'bogo_deals', 'add_products', 'shipping_overrides').
+     * @param \WC_Coupon|null $coupon  Coupon object context (reserved for future per-coupon overrides).
+     * @return string Discount application mode ('price' or 'coupon').
+     */
+    public function get_discount_application_mode( $feature, $coupon = null ) {
+        /**
+         * Filter the feature => option ID map used to resolve discount application modes.
+         *
+         * @since 4.8
+         *
+         * @param array $options_map Feature slug keyed list of option IDs.
+         */
+        $options_map = apply_filters(
+            'acfw_discount_application_mode_options_map',
+            array(
+                'bogo_deals' => Plugin_Constants::BOGO_DISCOUNT_APPLICATION_MODE,
+            )
+        );
+
+        $mode = isset( $options_map[ $feature ] ) ? get_option( $options_map[ $feature ], 'price' ) : 'price';
+        $mode = in_array( $mode, array( 'price', 'coupon' ), true ) ? $mode : 'price';
+
+        /**
+         * Filter the resolved discount application mode for a feature.
+         *
+         * @since 4.8
+         *
+         * @param string          $mode    Discount application mode ('price' or 'coupon').
+         * @param string          $feature Feature slug.
+         * @param \WC_Coupon|null $coupon  Coupon object context.
+         */
+        return apply_filters( 'acfw_discount_application_mode', $mode, $feature, $coupon );
     }
 
     /**
@@ -351,7 +322,40 @@ class Helper_Functions {
         $guest = array( 'guest' => __( 'Guest', 'advanced-coupons-for-woocommerce-free' ) );
 
         return apply_filters( 'acfw_default_allowed_user_roles', array_merge( $guest, $roles ) );
+    }
 
+    /**
+     * Get the active product brand taxonomy slug.
+     *
+     * Detects the registered brand taxonomy used by the store, checking the common
+     * brand plugin slugs in priority order. Returns an empty string when none is found.
+     *
+     * @since 4.7.4
+     * @access public
+     *
+     * @return string Registered brand taxonomy slug, or empty string if none is detected.
+     */
+    public function get_product_brand_taxonomy() {
+        $candidates = apply_filters(
+            'acfw_product_brand_taxonomy_candidates',
+            array(
+                'product_brand',        // WooCommerce core brands & WooCommerce Brands extension.
+                'pwb-brand',            // Perfect Brands for WooCommerce.
+                'yith_product_brand',   // YITH WooCommerce Brands Add-on.
+                'product_brands',       // Brands for WooCommerce.
+                'berocket_brand',       // BeRocket Brands.
+            )
+        );
+
+        $taxonomy = '';
+        foreach ( $candidates as $candidate ) {
+            if ( taxonomy_exists( $candidate ) ) {
+                $taxonomy = $candidate;
+                break;
+            }
+        }
+
+        return apply_filters( 'acfw_product_brand_taxonomy', $taxonomy );
     }
 
     /**
@@ -399,7 +403,6 @@ class Helper_Functions {
 
         // phpcs is ignored as the query is prepared above.
         return $wpdb->get_results( $query ); // phpcs:ignore
-
     }
 
     /**
@@ -494,8 +497,8 @@ class Helper_Functions {
     public function get_all_coupon_categories_as_options() {
         $terms = get_terms(
             array(
-				'taxonomy'   => Plugin_Constants::COUPON_CAT_TAXONOMY,
-				'hide_empty' => false,
+                'taxonomy'   => Plugin_Constants::COUPON_CAT_TAXONOMY,
+                'hide_empty' => false,
             )
         );
 
@@ -693,13 +696,26 @@ class Helper_Functions {
      *
      * @since 1.0
      * @since 4.2 Add "Always use regular price" setting
+     * @since 4.7.6 Apply the wholesale sale price when one is active (issue #1622)
      * @access private
      *
      * @param WC_Product $product Product object.
+     * @param array      $settings Settings array.
      * @return float Product price.
      */
-    public function get_price( $product ) {
-        global $wc_wholesale_prices;
+    public function get_price( $product, $settings = array() ) {
+        global $wc_wholesale_prices, $wc_wholesale_prices_premium;
+
+        $settings = wp_parse_args(
+            $settings,
+            array(
+                'ignore_always_use_regular_price' => false,
+                'cart_item'                       => array(),
+            )
+        );
+
+        $always_regular_price_option = get_option( Plugin_Constants::ALWAYS_USE_REGULAR_PRICE );
+        $use_regular_price           = in_array( $always_regular_price_option, array( 'yes', 'all_valid' ), true ) && ! $settings['ignore_always_use_regular_price'];
 
         // get wholesale price if present.
         if ( is_object( $wc_wholesale_prices ) && class_exists( 'WWP_Wholesale_Prices' ) ) {
@@ -710,6 +726,42 @@ class Helper_Functions {
 
                 $data = \WWP_Wholesale_Prices::get_product_wholesale_price_on_shop_v3( $product->get_id(), $wwp_wholesale_roles );
 
+                // Apply the wholesale sale price when the role has an active one. The
+                // "Always use regular price" setting suppresses it, the same way it
+                // suppresses the shop sale price further down.
+                if ( ! $use_regular_price ) {
+                    $data = $this->_maybe_apply_wholesale_sale_price( $data, $product, $wwp_wholesale_roles );
+                }
+
+                // Get Product level mapping price.
+                if ( class_exists( 'WWPP_Helper_Functions' ) && $settings['cart_item'] ) {
+                    $quantity_discount = \WWPP_Helper_Functions::get_quantity_discount_mapping_price( $product, $wwp_wholesale_roles, $settings['cart_item'] );
+                    if ( ! empty( $quantity_discount ) ) {
+                        $data = $quantity_discount;
+                    }
+
+                    // Get Category level mapping price.
+                    if ( is_cart() ) {
+                        $cart_object           = \WC()->cart;
+                        $product_category_data = array(
+                            'source'                   => 'product_category_level_qty_based',
+                            'wholesale_price_with_tax' => $data['wholesale_price_with_tax'],
+                            'discount'                 => 0,
+                            'wholesale_price'          => $data['wholesale_price'],
+                        );
+                        $category_discount     = $wc_wholesale_prices_premium->wwpp_wholesale_price_product_category->apply_product_category_level_wholesale_discount( $product_category_data, $product->get_id(), $wwp_wholesale_roles, $settings['cart_item'], $cart_object, true );
+
+                        if ( ! empty( $category_discount ) ) {
+                            $data = $category_discount;
+                        }
+                    }
+                }
+
+                // Use wholesale_price_with_tax when setting tax is set to yes and tax display cart is excl.
+                if ( $data['wholesale_price_with_tax'] && \wc_tax_enabled() && 'yes' === get_option( 'woocommerce_prices_include_tax' ) && 'excl' === get_option( 'woocommerce_tax_display_cart' ) ) {
+                    return (float) $data['wholesale_price_with_tax'];
+                }
+
                 if ( $data['wholesale_price'] ) {
                     return (float) $data['wholesale_price'];
                 }
@@ -717,11 +769,77 @@ class Helper_Functions {
         }
 
         // return regular price when setting is set to yes.
-        if ( get_option( Plugin_Constants::ALWAYS_USE_REGULAR_PRICE ) === 'yes' ) {
+        if ( $use_regular_price ) {
             return (float) $product->get_regular_price();
         }
 
         return $product->is_on_sale() ? (float) $product->get_sale_price() : (float) $product->get_regular_price();
+    }
+
+    /**
+     * Replace the wholesale price with the wholesale sale price when one is active.
+     *
+     * WWP's shop level lookup is not sale price aware. WWPP applies the wholesale sale
+     * price only on its cart level filter, so a price resolved from the shop level lookup
+     * shows the wholesale regular price on the cart. This mirrors WWPP's own cart rule
+     * (issue #1622).
+     *
+     * @since 4.7.6
+     * @access private
+     *
+     * @param array      $data            Wholesale price data from WWP.
+     * @param WC_Product $product         Product object.
+     * @param array      $wholesale_roles Wholesale roles of the current user.
+     * @return array|mixed Wholesale price data, or the original $data when it is not a wholesale price array.
+     */
+    private function _maybe_apply_wholesale_sale_price( $data, $product, $wholesale_roles ) {
+        if ( ! is_array( $data ) || empty( $data['wholesale_price'] ) || empty( $wholesale_roles ) ) {
+            return $data;
+        }
+
+        if ( ! class_exists( 'WWPP_Wholesale_Prices' ) || ! method_exists( 'WWPP_Wholesale_Prices', 'get_product_wholesale_sale_price' ) ) {
+            return $data;
+        }
+
+        // Read the switch first. It keeps the more expensive WWPP lookup off every cart
+        // item that has no wholesale sale price.
+        $role = reset( $wholesale_roles );
+        if ( 'yes' !== $product->get_meta( $role . '_have_on_sale_wholesale_sale_price', true ) ) {
+            return $data;
+        }
+
+        $cache_key = $product->get_id() . '|' . $role;
+
+        if ( ! isset( $this->_wholesale_sale_price_cache[ $cache_key ] ) ) {
+            $this->_wholesale_sale_price_cache[ $cache_key ] = \WWPP_Wholesale_Prices::get_product_wholesale_sale_price( $product->get_id(), $wholesale_roles );
+        }
+
+        $sale_data = $this->_wholesale_sale_price_cache[ $cache_key ];
+
+        // WWPP admits any set value here, 0 included. Note that get_price() below still
+        // falls through on a 0 price, because it tests the value for truthiness.
+        if ( ! is_array( $sale_data ) || empty( $sale_data['is_on_sale'] ) || ! isset( $sale_data['wholesale_sale_price'] ) || '' === (string) $sale_data['wholesale_sale_price'] ) {
+            return $data;
+        }
+
+        $sale_price_with_tax = isset( $sale_data['wholesale_sale_price_with_tax'] ) ? (string) $sale_data['wholesale_sale_price_with_tax'] : '';
+
+        // Keep both keys in one price domain. get_price() reads wholesale_price_with_tax
+        // before wholesale_price on a tax inclusive store, so a sale price paired with the
+        // regular price with tax would silently return the regular price.
+        if ( ! empty( $data['wholesale_price_with_tax'] ) && '' === $sale_price_with_tax ) {
+            return $data;
+        }
+
+        // Only these two keys are read back, here and by get_price(). The raw and
+        // no-tax keys keep the wholesale regular values.
+        $data['wholesale_price'] = $sale_data['wholesale_sale_price'];
+
+        if ( '' !== $sale_price_with_tax ) {
+            $data['wholesale_price_with_tax'] = $sale_price_with_tax;
+        }
+
+        return $data;
     }
 
     /**
@@ -730,15 +848,35 @@ class Helper_Functions {
      * @since 1.0.0
      * @access public
      *
-     * @param string $value   Condition select user inputted value.
-     * @param string $default Default value.
+     * @param string $value    Condition select user inputted value.
+     * @param string $fallback Default value.
      * @return string Sanitized condition select value.
      */
-    public function sanitize_condition_select_value( $value, $default = 'and' ) {
+    public function sanitize_condition_select_value( $value, $fallback = 'and' ) {
         $allowed_values = apply_filters( 'acfw_condition_select_allowed_values', array( '=', '!=', '>', '<', 'and', 'or' ) );
         $key            = array_search( $value, $allowed_values, true );
 
-        return $key > -1 && isset( $allowed_values[ $key ] ) ? $allowed_values[ $key ] : $default;
+        return $key > -1 && isset( $allowed_values[ $key ] ) ? $allowed_values[ $key ] : $fallback;
+    }
+
+    /**
+     * Sanitize condition array.
+     * - this function will also automatically parse value if it's a number.
+     *
+     * @since 4.5.4
+     * @access public
+     *
+     * @param array $data Array of conditions.
+     */
+    public function sanitize_condition_array( $data ) {
+        foreach ( $data as $key => $value ) {
+            if ( is_array( $value ) ) {
+                $data[ $key ] = $this->sanitize_condition_array( $value );
+            } else {
+                $data[ $key ] = is_numeric( $value ) ? floatval( $value ) : sanitize_text_field( $value );
+            }
+        }
+        return $data;
     }
 
     /**
@@ -767,6 +905,19 @@ class Helper_Functions {
     }
 
     /**
+     * Sanitize a space-separated string of CSS class names.
+     *
+     * @since 4.6.2
+     * @access public
+     *
+     * @param string $classes Space-separated CSS class names.
+     * @return array Array of sanitized class names.
+     */
+    public function sanitize_css_classes( $classes ) {
+        return array_map( 'sanitize_html_class', explode( ' ', $classes ) );
+    }
+
+    /**
      * Prepare setting fields for API.
      *
      * @since 1.2
@@ -782,7 +933,7 @@ class Helper_Functions {
             function ( $o ) {
 
                 // fetch current setting value for field.
-                $o['value'] = 'title' !== $o['type'] || 'sectionend' !== $o['type'] ? get_option( $o['id'] ) : null;
+                $o['value'] = isset( $o['id'] ) && ( 'title' !== $o['type'] || 'sectionend' !== $o['type'] ) ? get_option( $o['id'] ) : null;
 
                 // if field has options then propragate it.
                 if ( isset( $o['options'] ) ) {
@@ -790,7 +941,7 @@ class Helper_Functions {
                     $temp = array();
                     foreach ( $o['options'] as $key => $label ) {
                         $temp[] = array(
-                            'key'   => $key,
+                            'key'   => (string) $key,
                             'label' => $label,
                         );
                     }
@@ -798,7 +949,7 @@ class Helper_Functions {
                     $o['options'] = $temp;
                 }
 
-                if ( isset( $o['class'] ) && strpos( $o['class'], 'wc_input_price' ) !== false ) {
+                if ( isset( $o['class'] ) && str_contains( $o['class'], 'wc_input_price' ) ) {
                     $o['type'] = 'price';
                 }
 
@@ -850,7 +1001,6 @@ class Helper_Functions {
         }
 
         return $package_active;
-
     }
 
     /**
@@ -882,7 +1032,7 @@ class Helper_Functions {
             case 'objectboolean':
                 $value     = (array) $value;
                 $sanitized = (object) array_map(
-                    function( $v ) {
+                    function ( $v ) {
                         return (bool) $v;
                     },
                     $value
@@ -891,6 +1041,10 @@ class Helper_Functions {
 
             case 'url':
                 $sanitized = esc_url_raw( $value );
+                break;
+
+            case 'customurl':
+                $sanitized = $this->_sanitize_custom_url( $value );
                 break;
 
             case 'price':
@@ -912,6 +1066,10 @@ class Helper_Functions {
             case 'textarea':
             case 'string':
                 $sanitized = sanitize_text_field( $value );
+                break;
+
+            case 'permalink':
+                $sanitized = wc_sanitize_permalink( $value );
                 break;
 
             default:
@@ -950,7 +1108,18 @@ class Helper_Functions {
 
                 case 'user_id':
                 case 'object_id':
+                case 'coupon_id':
                     $sanitized[ $param ] = absint( $value );
+                    break;
+
+                case 'segments':
+                case 'segment_ids':
+                    $sanitized[ $param ] = array_map( 'sanitize_text_field', (array) $value );
+                    break;
+
+                case 'subscribers':
+                case 'subscriber_ids':
+                    $sanitized[ $param ] = array_map( 'sanitize_text_field', (array) $value );
                     break;
 
                 default:
@@ -972,8 +1141,11 @@ class Helper_Functions {
      * @return array Formatted BOGO trigger/deal entry.
      */
     public function format_bogo_trigger_deal_entry( $args, $is_deal = false ) {
-        // Extracted variable outputs: $ids, $quantity, $discount and $type.
-        extract( $args ); // phpcs:ignore
+        // Replace extract() with explicit variable assignment for security.
+        $ids      = isset( $args['ids'] ) ? $args['ids'] : array();
+        $quantity = isset( $args['quantity'] ) ? $args['quantity'] : 0;
+        $discount = isset( $args['discount'] ) ? $args['discount'] : 0;
+        $type     = isset( $args['type'] ) ? $args['type'] : '';
 
         $id_prefix = $is_deal ? 'deal_' : 'trigger_';
         $formatted = array(
@@ -1060,14 +1232,14 @@ class Helper_Functions {
      * @param string $path     Default template path.
      */
     public function load_template( $template, $args = array(), $path = '' ) {
-        $path = $path ? $path : $this->_constants->TEMPLATES_ROOT_PATH();
+        $path = $path ? $path : $this->_constants->TEMPLATES_ROOT_PATH;
         wc_get_template( $template, $args, '', $path );
     }
 
     /**
      * Check if REST API request is valid.
-     * 1.) Does the request came from the same site (not external site or any external requests)
-     * 2.) Does the nonce provided is valid (CSRF protection)
+     *
+     * @deprecated 4.5.7
      *
      * @since 4.0
      * @access public
@@ -1075,24 +1247,8 @@ class Helper_Functions {
      * @param \WP_REST_Request $request Full details about the request.
      * @return bool|WP_Error True if the request has read access for the item, WP_Error object otherwise.
      */
-    public function check_if_valid_api_request( \WP_REST_Request $request ) {
-        $headers = $request->get_headers();
-
-        if ( isset( $headers['x_wp_nonce'] ) || apply_filters( 'acfwf_restrict_api_access_to_site_only', false, $headers, $request ) ) {
-
-            if (
-                ! is_array( $headers ) || ! isset( $headers['referer'] ) || // Make sure headers are set and necessary data are present.
-                strpos( $headers['referer'][0], \get_site_url() ) !== 0 || // We only allow requests originating from our own site.
-                ! \wp_verify_nonce( $headers['x_wp_nonce'][0], 'wp_rest' ) // We verify the REST API nonce.
-            ) {
-                return new \WP_Error(
-                    'rest_forbidden_context',
-                    __( 'Sorry, you are not allowed access to this endpoint.', 'advanced-coupons-for-woocommerce-free' ),
-                    array( 'status' => \rest_authorization_required_code() )
-                );
-            }
-}
-
+    public function check_if_valid_api_request( \WP_REST_Request $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found
+        wc_deprecated_function( __METHOD__, '4.5.7' );
         return true;
     }
 
@@ -1109,7 +1265,7 @@ class Helper_Functions {
     public function api_wc_price( $price, $settings = array() ) {
         // ensure that default currency is always set to site currency when displaying prices.
         if ( ! isset( $settings['currency'] ) ) {
-            $settings['currency'] = get_option( 'woocommerce_currency' );
+            $settings['currency'] = get_woocommerce_currency();
         }
 
         return html_entity_decode( wc_clean( wc_price( $price, $settings ) ) );
@@ -1188,8 +1344,8 @@ class Helper_Functions {
                 'acfw_invalid_customer',
                 __( 'Invalid customer or email', 'advanced-coupons-for-woocommerce-free' ),
                 array(
-					'status' => 400,
-					'data'   => $params,
+                    'status' => 400,
+                    'data'   => $customer,
                 )
             );
         }
@@ -1218,7 +1374,7 @@ class Helper_Functions {
      * @access public
      *
      * @param Advanced_Coupon $coupon     Coupon object.
-     * @param array           $visibility Coupon visibility options.
+     * @param object          $visibility Coupon visibility options.
      * @param string          $classname  Custom classname.
      */
     public function load_single_coupon_template( $coupon, $visibility, $classname = '' ) {
@@ -1244,14 +1400,13 @@ class Helper_Functions {
         );
 
         if ( $classname ) {
-            $classnames[] = $classname;
+            $classnames = array_merge( $classnames, $this->sanitize_css_classes( $classname ) );
         }
 
         $this->load_template(
             'acfw-blocks/single-coupon.php',
             array(
                 'coupon'             => $coupon,
-                'has_discount_value' => $visibility->discount_value && $coupon->get_amount(),
                 'has_usage_limit'    => $visibility->usage_limit && (int) $coupon->get_usage_limit(),
                 'has_description'    => $visibility->description && $coupon->get_description(),
                 'has_discount_value' => $visibility->discount_value && ( $coupon->get_amount() || 'acfw_bogo' === $coupon->get_discount_type() ),
@@ -1273,7 +1428,8 @@ class Helper_Functions {
      */
     public function get_contact_support_link() {
         if ( $this->has_paid_plugin_active() ) {
-            return 'https://advancedcouponsplugin.com/support/?utm_source=acfwf&utm_medium=dashboard&utm_campaign=contactsupportlink';
+            // Use 'contact-us/' path as 'support/' redirects to the Knowledge Base page.
+            return $this->get_utm_url( 'contact-us/', 'acfwf', 'dashboard', 'contactsupportlink' );
         }
 
         return 'https://wordpress.org/support/plugin/advanced-coupons-for-woocommerce-free/';
@@ -1370,7 +1526,7 @@ class Helper_Functions {
      */
     public function get_coupon_objects_from_order( \WC_Order $order ) {
         return array_map(
-            function( $coupon_item ) {
+            function ( $coupon_item ) {
                 $coupon = new \WC_Coupon();
                 $coupon->set_props( $coupon_item->get_meta( 'coupon_data' ) );
                 $coupon->apply_changes();
@@ -1379,5 +1535,388 @@ class Helper_Functions {
             },
             $order->get_coupons()
         );
+    }
+
+    /**
+     * Sanitize custom url.
+     *
+     * @since 4.5.4
+     * @access private
+     *
+     * @param string $url Custom url.
+     */
+    private function _sanitize_custom_url( $url ) {
+        $characters = array(
+            '{' => '__placeholder_start__',
+            '}' => '__placeholder_end__',
+        );
+
+        // Replace `{` and `}` characters with a placeholder string.
+        foreach ( $characters as $character => $placeholder ) {
+            $url = str_replace( $character, $placeholder, $url );
+        }
+
+        // Sanitize the URL using WordPress' built-in function.
+        $url = esc_url_raw( $url );
+
+        // Replace the placeholder string with `{` and `}` characters.
+        foreach ( $characters as $character => $placeholder ) {
+            $url = str_replace( $placeholder, $character, $url );
+        }
+
+        return $url;
+    }
+
+    /**
+     * Check if current screen is Advanced Coupons screen.
+     *
+     * @since 4.5.4
+     * @access public
+     *
+     * @return bool True if advanced coupons screen, false otherwise.
+     */
+    public function is_advanced_coupons_screen() {
+        $screen    = get_current_screen();
+        $post_type = get_post_type();
+
+        if ( ! $post_type && isset( $_GET['post_type'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+            $post_type = sanitize_text_field( wp_unslash( $_GET['post_type'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        }
+
+        return str_contains( $screen->id, 'coupons_page_acfw' ) || 'shop_coupon' === $post_type;
+    }
+
+    /**
+     * Remove duplicate entries in a multidimensional array.
+     *
+     * @since 4.6.0
+     * @access public
+     *
+     * @param array $input Multidimensional array.
+     * @return array Array with unique entries.
+     */
+    public function array_unique_multidimensional( $input ) {
+        $serialized = array_map( 'serialize', $input );
+        $unique     = array_unique( $serialized );
+        return array_values( array_intersect_key( $input, $unique ) );
+    }
+
+    /**
+     * Get the number of days since the installation of the plugin.
+     *
+     * @since 4.6.2
+     * @access public
+     *
+     * @return int The number of days since installation.
+     */
+    public function get_days_since_install() {
+        // Get the installation date from the options table.
+        $installation_date = get_option( Plugin_Constants::INSTALLATION_DATE );
+
+        if ( ! $installation_date ) {
+            return 0; // Return 0 if installation date is not set.
+        }
+
+        // Calculate the difference between installation date and current date.
+        $current_date      = new \WC_DateTime( 'now', new \DateTimeZone( $this->get_site_current_timezone() ) );
+        $installation_date = new \WC_DateTime( $installation_date, new \DateTimeZone( $this->get_site_current_timezone() ) );
+        $interval          = $current_date->diff( $installation_date );
+
+        // Return the difference in days.
+        return $interval->days;
+    }
+
+    /**
+     * Get the count of coupons created.
+     *
+     * @since 4.6.2
+     * @access public
+     *
+     * @return int The count of coupons created.
+     */
+    public function get_coupons_created_count() {
+        $args = array(
+            'post_type'      => 'shop_coupon',
+            'no_found_rows'  => true, // optimize for count retrieval.
+            'fields'         => 'ids', // only retrieve post IDs.
+            'posts_per_page' => -1, // get all coupons.
+        );
+
+        $query = new \WP_Query( $args );
+
+        return count( $query->posts );
+    }
+
+    /**
+     * Get the count of orders that used coupons.
+     *
+     * @since 4.6.2
+     * @access public
+     *
+     * @return int The count of orders that used coupons.
+     */
+    public function get_coupon_orders_processed_count() {
+        $args = array(
+            'type'   => 'shop_order', // Target shop orders.
+            'return' => 'objects', // Retrieve WC_Order objects.
+            'status' => array( 'wc-completed', 'wc-processing' ), // Desired order statuses.
+        );
+
+        $query             = new \WC_Order_Query( $args );
+        $orders            = $query->get_orders();
+        $order_with_coupon = 0;
+
+        // No args available to get order with coupon applied only in WC_Order_Query.
+        // So we need to loop ther orders, and check if order have coupon code applied.
+        if ( ! empty( $orders ) ) {
+            foreach ( $orders as $order ) {
+                if ( count( $order->get_coupon_codes() ) > 0 ) {
+                    ++$order_with_coupon;
+                }
+            }
+        }
+
+        return $order_with_coupon;
+    }
+
+    /**
+     * Get WC Admin Note object.
+     *
+     * @since 4.6.2
+     * @access private
+     *
+     * @param mixed $data Note data, object or ID.
+     * @return object Admin note.
+     */
+    public function wc_admin_note( $data = '' ) {
+
+        if ( version_compare( WC()->version, '4.8.0', '>=' ) ) {
+            return new \Automattic\WooCommerce\Admin\Notes\Note( $data );
+        }
+
+        return new \Automattic\WooCommerce\Admin\Notes\WC_Admin_Note( $data );
+    }
+
+    /**
+     * Get the relative time from a given date and time.
+     *
+     * Converts a given datetime to a relative time string such as "1 year ago", "3 months ago", "5 days ago", etc.,
+     * based on the site's current timezone.
+     *
+     * @since 4.6.2
+     * @access public
+     *
+     * @param string $date_time The datetime string to convert.
+     * @return string The relative time string.
+     */
+    public function get_relative_time( $date_time ) {
+        $timezone = new \DateTimeZone( $this->get_site_current_timezone() );
+        $date     = new \DateTime( $date_time, new \DateTimeZone( $this->get_site_current_timezone() ) );
+        $date->setTimezone( $timezone );
+        $now  = new \DateTime( 'now', $timezone );
+        $diff = $now->diff( $date );
+
+        if ( $diff->y > 0 ) {
+            // Translators: %d is the number of years.
+            return sprintf( _n( '%d year ago', '%d years ago', $diff->y, 'advanced-coupons-for-woocommerce-free' ), $diff->y );
+        }
+        if ( $diff->m > 0 ) {
+            // Translators: %d is the number of months.
+            return sprintf( _n( '%d month ago', '%d months ago', $diff->m, 'advanced-coupons-for-woocommerce-free' ), $diff->m );
+        }
+        if ( $diff->d > 0 ) {
+            // Translators: %d is the number of days.
+            return sprintf( _n( '%d day ago', '%d days ago', $diff->d, 'advanced-coupons-for-woocommerce-free' ), $diff->d );
+        }
+        if ( $diff->h > 0 ) {
+            // Translators: %d is the number of hours.
+            return sprintf( _n( '%d hour ago', '%d hours ago', $diff->h, 'advanced-coupons-for-woocommerce-free' ), $diff->h );
+        }
+        if ( $diff->i > 0 ) {
+            // Translators: %d is the number of minutes.
+            return sprintf( _n( '%d minute ago', '%d minutes ago', $diff->i, 'advanced-coupons-for-woocommerce-free' ), $diff->i );
+        }
+        // Translators: This refers to a very short time interval (less than a minute).
+        return __( 'just now', 'advanced-coupons-for-woocommerce-free' );
+    }
+
+    /**
+     * Decode HTML entities in an array or string recursively.
+     *
+     * This method traverses an array and decodes HTML entities in all string elements,
+     * leaving other data types untouched. It ensures compatibility with nested arrays
+     * and mixed data types.
+     *
+     * @since 4.6.5
+     * @access public
+     *
+     * @param mixed $input The input value to decode. It can be an array, string, or other data type.
+     * @return mixed The input value with HTML entities decoded in strings, preserving the original structure.
+     */
+    public function decode_html_entities_recursive( $input ) {
+        if ( is_array( $input ) ) {
+            return array_map( array( $this, 'decode_html_entities_recursive' ), $input );
+        } elseif ( is_string( $input ) ) {
+            return html_entity_decode( $input );
+        }
+        return $input;
+    }
+
+    /**
+     * Get the URL with UTM parameters.
+     *
+     * @param string $url_path     URL path from main.
+     * @param string $utm_source   UTM source.
+     * @param string $utm_medium   UTM medium.
+     * @param string $utm_campaign UTM campaign.
+     * @param string $utm_term     UTM term.
+     * @param string $site_url     URL - defaults to `https://advancedcouponsplugin.com/`.
+     *
+     * @since 4.6.6
+     * @return string
+     */
+    public static function get_utm_url( $url_path = '', $utm_source = 'acfwf', $utm_medium = 'action', $utm_campaign = 'default', $utm_term = false, $site_url = Plugin_Constants::SITE_URL ) {
+
+        $utm_content = get_option( 'acfw_installed_by', false );
+        $url         = trailingslashit( $site_url ) . $url_path;
+
+        return add_query_arg(
+            array(
+                'utm_source'   => $utm_source,
+                'utm_medium'   => $utm_medium,
+                'utm_campaign' => $utm_campaign,
+                'utm_term'     => $utm_term,
+                'utm_content'  => $utm_content,
+            ),
+            trailingslashit( $url )
+        );
+    }
+
+    /**
+     * Get the WordPress.org plugin icon URL
+     *
+     * @param string $plugin_slug The plugin slug.
+     * @param int    $size        The icon size (default: 128).
+     *
+     * @since 2.2.1
+     * @access public
+     *
+     * @return string
+     */
+    public static function get_wp_org_plugin_icon_url( $plugin_slug, $size = 128 ) {
+        // Default fallback icon.
+        $default_icon = \ACFWF()->Plugin_Constants->IMAGES_ROOT_URL . 'acfw-icon.png';
+
+        // If the plugin doesn't exist on WordPress.org, return the default icon.
+        if ( ! self::plugin_exists_on_wporg( $plugin_slug ) ) {
+            return $default_icon;
+        }
+
+        // Known plugins with specific icon formats.
+        $icon_formats = array(
+            'invoice-gateway-for-woocommerce' => 'jpg',
+            // Add more as needed.
+        );
+
+        // Determine the file extension based on our known list or default to PNG.
+        $extension = isset( $icon_formats[ $plugin_slug ] ) ? $icon_formats[ $plugin_slug ] : 'png';
+
+        // Build the icon URL with dimensions.
+        $icon_url = sprintf(
+            'https://ps.w.org/%s/assets/icon-%dx%d.%s',
+            $plugin_slug,
+            $size,
+            $size,
+            $extension
+        );
+
+        return $icon_url;
+    }
+
+    /**
+     * Check if a plugin exists on WordPress.org
+     *
+     * @param string $plugin_slug The plugin slug.
+     *
+     * @since 2.2.1
+     * @access public
+     *
+     * @return bool
+     */
+    public static function plugin_exists_on_wporg( $plugin_slug ) {
+        // These plugins are known to exist on WordPress.org.
+        $known_plugins = array(
+            'woocommerce-wholesale-prices'         => true,
+            'wc-vendors'                           => true,
+            'storeagent-ai-for-woocommerce'        => true,
+            'invoice-gateway-for-woocommerce'      => true,
+            'woo-product-feed-pro'                 => true,
+            'funnelkit-stripe-woo-payment-gateway' => true,
+            'woocommerce-store-toolkit'            => true,
+            'woocommerce-exporter'                 => true,
+            'saveto-wishlist-lite-for-woocommerce' => true,
+            // Add more as needed.
+        );
+
+        // If it's a known plugin, return true.
+        if ( isset( $known_plugins[ $plugin_slug ] ) ) {
+            return true;
+        }
+
+        // For unknown plugins, we'll assume they don't exist.
+        return false;
+    }
+
+    /**
+     * Get the advanced coupon meta keys that store one meta row per value.
+     *
+     * @since 4.7.7
+     * @access public
+     *
+     * @return array List of meta keys.
+     */
+    public function get_coupon_meta_not_unique_keys() {
+        /**
+         * Filter the advanced coupon meta keys that store one meta row per value.
+         *
+         * @since 4.6.0
+         * @since 4.7.7 Add the disallowed customers and disallowed emails keys. Also used by the duplicate meta migration.
+         *
+         * @param array $keys List of meta keys.
+         */
+        $keys = apply_filters(
+            'acfw_coupon_meta_data_not_unique_keys',
+            array(
+                '_acfw_allowed_customers',
+                '_acfw_disallowed_customers',
+                '_acfw_disallowed_emails',
+            )
+        );
+
+        return array_values( (array) $keys );
+    }
+
+    /**
+     * Get the meta value that the duplicate advanced coupon meta cleanup keeps from the rows of one key.
+     *
+     * A key has one row, except on a coupon that has duplicate rows from the bug fixed in 4.7.7. The cleanup
+     * (Bootstrap) keeps the last row that is not empty, or the last row when all rows are empty.
+     *
+     * @since 4.7.7
+     * @access public
+     *
+     * @param array $values Raw (serialized) meta values of one key, ordered by meta ID.
+     * @return string Raw meta value.
+     */
+    public function get_kept_coupon_meta_value( $values ) {
+        $values = (array) $values;
+
+        foreach ( array_reverse( $values ) as $value ) {
+            if ( '' !== $value && 'a:0:{}' !== $value ) {
+                return $value;
+            }
+        }
+
+        return end( $values );
     }
 }

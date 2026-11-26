@@ -6,12 +6,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 do_action( 'acfw_before_display_edit_bogo_panel', $bogo_deals ); ?>
 
-<div id="<?php echo esc_attr( $panel_id ); ?>" class="<?php echo esc_attr( implode( ' ', $classnames ) ); ?>" data-bogo_deals="<?php echo esc_attr( wp_json_encode( $bogo_deals ) ); ?>" style="display:none;">
+<div id="<?php echo esc_attr( $panel_id ); ?>" 
+    class="<?php echo esc_attr( implode( ' ', $classnames ) ); ?>"
+    data-bogo_deals="<?php echo esc_attr( wp_json_encode( $bogo_deals ) ); ?>"
+    data-nonce="<?php echo esc_attr( wp_create_nonce( 'acfw_save_bogo_deals' ) ); ?>"
+    style="display:none;"
+>
     <div class="acfw-help-link" data-module="bogo-deals"></div>
     <div class="bogo-info">
         <h3><?php esc_html_e( 'Buy X Get X (BOGO) Deal', 'advanced-coupons-for-woocommerce-free' ); ?></h3>
         <p><?php esc_html_e( 'BOGO (Buy One, Get One) style deals let you define a "Buy" Type which says what activates the deal, and a "Get" type that says what the customer will get when fulfilling the deal.', 'advanced-coupons-for-woocommerce-free' ); ?></p>
-        <p><?php esc_html_e( 'The "Buy" products must be present in the cart before the BOGO deal becomes eligible, they are not part of the "Get" products. The customer must add the "Get" products to the cart to fully satisfy the BOGO coupon and get the discount. If multiple products are eligible, the cheapest product is always given the discount first.', 'advanced-coupons-for-woocommerce-free' ); ?></p>
+        <p><?php esc_html_e( 'The "Buy" products must be present in the cart before the BOGO deal becomes eligible, they are not part of the "Get" products. The customer must add the "Get" products to the cart to fully satisfy the BOGO coupon and get the discount. If multiple products are eligible, the cheapest product is always given the discount first. You can configure which product to be discounted in the additional settings option.', 'advanced-coupons-for-woocommerce-free' ); ?></p>
     </div>
 
     <div class="bogo-conditions-wrap">
@@ -66,6 +71,26 @@ do_action( 'acfw_before_display_edit_bogo_panel', $bogo_deals ); ?>
                     <input type="radio" name="bogo_type" value="repeat" <?php checked( $type, 'repeat' ); ?>>
                     <span><?php esc_html_e( 'Repeatedly', 'advanced-coupons-for-woocommerce-free' ); ?></span>
                     <span class="woocommerce-help-tip" data-tip="<?php esc_attr_e( 'Everytime the condition is met, apply the coupon repeatedly.', 'advanced-coupons-for-woocommerce-free' ); ?>"></span>
+                </label>
+            </div>
+            <div class="repeat-limit-field-wrap">
+                <label><?php esc_html_e( 'Repeated BOGO maximum limit', 'advanced-coupons-for-woocommerce-free' ); ?></label>
+                <input id="bogo-repeat-limit" type="number" name="bogo_repeat_limit" value="<?php echo esc_attr( $repeat_limit > 0 ? $repeat_limit : '' ); ?>" min="0" step="1" placeholder="<?php esc_attr_e( 'No limit', 'advanced-coupons-for-woocommerce-free' ); ?>">
+            </div>
+        </div>
+
+        <div class="bogo-type-form bogo-settings-field bogo-remove-unqualified-deal-field">
+            <label><?php esc_html_e( 'When the deal no longer applies:', 'advanced-coupons-for-woocommerce-free' ); ?></label>
+            <div class="radio-group-wrap">
+                <label>
+                    <input type="radio" name="bogo_remove_unqualified_deal" value="keep" <?php checked( $remove_unqualified_deal, 'keep' ); ?>>
+                    <span><?php esc_html_e( 'Keep the item in the cart at its original price', 'advanced-coupons-for-woocommerce-free' ); ?></span>
+                    <span class="woocommerce-help-tip" data-tip="<?php esc_attr_e( 'Default. When the deal stops qualifying, the deal item stays in the cart and reverts to its original price.', 'advanced-coupons-for-woocommerce-free' ); ?>"></span>
+                </label>
+                <label>
+                    <input type="radio" name="bogo_remove_unqualified_deal" value="remove" <?php checked( $remove_unqualified_deal, 'remove' ); ?>>
+                    <span><?php esc_html_e( 'Remove the free item from the cart', 'advanced-coupons-for-woocommerce-free' ); ?></span>
+                    <span class="woocommerce-help-tip" data-tip="<?php esc_attr_e( 'When the deal stops qualifying, the deal-granted quantity is removed from the cart instead of reverting to the original price. Quantities the customer added independently of the deal are kept.', 'advanced-coupons-for-woocommerce-free' ); ?>"></span>
                 </label>
             </div>
         </div>

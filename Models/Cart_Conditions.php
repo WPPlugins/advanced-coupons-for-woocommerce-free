@@ -2,11 +2,13 @@
 namespace ACFWF\Models;
 
 use ACFWF\Abstracts\Abstract_Main_Plugin_Class;
+use ACFWF\Abstracts\Base_Model;
 use ACFWF\Helpers\Helper_Functions;
 use ACFWF\Helpers\Plugin_Constants;
 use ACFWF\Interfaces\Initializable_Interface;
 use ACFWF\Interfaces\Model_Interface;
 use ACFWF\Models\Objects\Advanced_Coupon;
+use ACFWF\Models\Objects\BOGO\Calculation;
 
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -19,40 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.0
  */
-class Cart_Conditions implements Model_Interface, Initializable_Interface {
-    /*
-    |--------------------------------------------------------------------------
-    | Class Properties
-    |--------------------------------------------------------------------------
-     */
-
-    /**
-     * Property that holds the single main instance of URL_Coupon.
-     *
-     * @since 1.0
-     * @access private
-     * @var Cart_Conditions
-     */
-    private static $_instance;
-
-    /**
-     * Model that houses all the plugin constants.
-     *
-     * @since 1.0
-     * @access private
-     * @var Plugin_Constants
-     */
-    private $_constants;
-
-    /**
-     * Property that houses all the helper functions of the plugin.
-     *
-     * @since 1.0
-     * @access private
-     * @var Helper_Functions
-     */
-    private $_helper_functions;
-
+class Cart_Conditions extends Base_Model implements Model_Interface, Initializable_Interface {
     /**
      * Non qualify cart condition notice display check.
      *
@@ -61,6 +30,21 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface {
      * @var array
      */
     private $_notice_display = array();
+
+    /**
+     * Coupon codes that this module rejected on the current request, keyed by coupon code.
+     *
+     * The auto apply routine fires "acfw_auto_apply_coupon_invalid" for every failed coupon
+     * validation, whatever the cause, and the error it passes carries the same "invalid_coupon"
+     * code for all of them. Record the rejections this module makes so the non-qualifying notice
+     * can tell its own failures apart from a schedule, a role restriction, a usage limit, or any
+     * other check that rejected the coupon first.
+     *
+     * @since 4.8
+     * @access private
+     * @var array
+     */
+    private $_cart_condition_failed = array();
 
     /**
      * Property that houses all of the condition field options.
@@ -88,32 +72,9 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface {
      * @param Helper_Functions           $helper_functions Helper functions object.
      */
     public function __construct( Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions ) {
-        $this->_constants        = $constants;
-        $this->_helper_functions = $helper_functions;
-
+        parent::__construct( $main_plugin, $constants, $helper_functions );
         $main_plugin->add_to_all_plugin_models( $this );
         $main_plugin->add_to_public_models( $this );
-
-    }
-
-    /**
-     * Ensure that only one instance of this class is loaded or can be loaded ( Singleton Pattern ).
-     *
-     * @since 1.0
-     * @access public
-     *
-     * @param Abstract_Main_Plugin_Class $main_plugin      Main plugin object.
-     * @param Plugin_Constants           $constants        Plugin constants object.
-     * @param Helper_Functions           $helper_functions Helper functions object.
-     * @return Cart_Conditions
-     */
-    public static function get_instance( Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions ) {
-        if ( ! self::$_instance instanceof self ) {
-            self::$_instance = new self( $main_plugin, $constants, $helper_functions );
-        }
-
-        return self::$_instance;
-
     }
 
     /**
@@ -140,12 +101,13 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface {
      * Sanitize cart conditions.
      *
      * @since 1.0
-     * @access private
+     * @since 4.6.3 Made the method public.
+     * @access public
      *
      * @param array $cart_conditions Advanced coupon cart conditions.
      * @return array Sanitized advanced coupon cart conditions.
      */
-    private function _sanitize_cart_conditions( $cart_conditions ) {
+    public function sanitize_cart_conditions( $cart_conditions ) {
         $sanitized = array();
 
         foreach ( $cart_conditions as $condition_group ) {
@@ -215,9 +177,11 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface {
                 break;
 
             case 'cart-subtotal':
-                $data = array(
-                    'condition' => isset( $condition_field['data']['condition'] ) ? $this->_helper_functions->sanitize_condition_select_value( $condition_field['data']['condition'], '=' ) : '=',
-                    'value'     => isset( $condition_field['data']['value'] ) ? (float) wc_format_decimal( $condition_field['data']['value'] ) : '',
+                $default_include_tax = \wc_tax_enabled() && 'incl' === get_option( 'woocommerce_tax_display_cart' ) ? 'yes' : 'no';
+                $data                = array(
+                    'condition'   => isset( $condition_field['data']['condition'] ) ? $this->_helper_functions->sanitize_condition_select_value( $condition_field['data']['condition'], '=' ) : '=',
+                    'value'       => isset( $condition_field['data']['value'] ) ? (float) wc_format_decimal( $condition_field['data']['value'] ) : '',
+                    'include_tax' => isset( $condition_field['data']['include_tax'] ) ? sanitize_text_field( $condition_field['data']['include_tax'] ) : $default_include_tax,
                 );
                 break;
 
@@ -240,6 +204,7 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface {
 
             default:
                 $data = is_string( $condition_field['data'] ) ? $this->_helper_functions->sanitize_condition_select_value( $condition_field['data'] ) : $data;
+                $data = is_array( $condition_field['data'] ) ? $this->_helper_functions->sanitize_condition_array( $condition_field['data'] ) : $data;
                 break;
         }
 
@@ -255,30 +220,39 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface {
      * Save cart conditions.
      *
      * @since 1.0
-     * @access private
+     * @since 4.6.3 Made the method public.
+     * @access public
      *
      * @param int   $coupon_id       Coupon ID.
      * @param array $cart_conditions Advanced coupon cart conditions.
-     * @return mixed WP_Error on failure, otherwise the advance coupon id (int).
+     * @return int|\WP_Error WP_Error on failure, otherwise the advance coupon id (int).
      */
-    private function _save_cart_conditions( $coupon_id, $cart_conditions ) {
-        return update_post_meta( $coupon_id, Plugin_Constants::META_PREFIX . 'cart_conditions', $cart_conditions );
+    public function save_cart_conditions( $coupon_id, $cart_conditions ) {
+        $coupon = new Advanced_Coupon( $coupon_id );
+
+        $coupon->set_advanced_prop( 'cart_conditions', $cart_conditions );
+        return $coupon->advanced_save();
     }
 
     /**
      * Save cart condition notice settings.
      *
      * @sinc 1.0
-     * @access private
+     * @since 4.6.3 Made the method public.
+     * @access public
      *
      * @param int    $coupon_id          Coupon ID.
      * @param array  $notice_settings    Cart conditions notice settings.
      * @param string $auto_apply_display Auto apply display check value.
      * @return mixed WP_Error on failure, otherwise the advance coupon id (int).
      */
-    private function _save_cart_condition_notice_settings( $coupon_id, $notice_settings, $auto_apply_display = '' ) {
-        update_post_meta( $coupon_id, Plugin_Constants::META_PREFIX . 'cart_condition_display_notice_auto_apply', $auto_apply_display );
-        return update_post_meta( $coupon_id, Plugin_Constants::META_PREFIX . 'cart_condition_notice', $notice_settings );
+    public function save_cart_condition_notice_settings( $coupon_id, $notice_settings, $auto_apply_display = '' ) {
+        $coupon = new Advanced_Coupon( $coupon_id );
+
+        $coupon->set_advanced_prop( 'cart_condition_display_notice_auto_apply', $auto_apply_display );
+        $coupon->set_advanced_prop( 'cart_condition_notice', $notice_settings );
+
+        return $coupon->advanced_save();
     }
 
     /*
@@ -423,8 +397,9 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface {
      * @return bool Condition field value.
      */
     private function _get_cart_quantity_condition_field_value( $condition_data ) {
-        // outputs $condition and $value.
-        extract( $condition_data ); // phpcs:ignore
+        // Replace extract() with explicit variable assignment for security.
+        $condition = isset( $condition_data['condition'] ) ? $condition_data['condition'] : '';
+        $value     = isset( $condition_data['value'] ) ? $condition_data['value'] : 0;
 
         $count = array_reduce(
             \WC()->cart->get_cart_contents(),
@@ -451,11 +426,20 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface {
      * @return bool Condition field value.
      */
     private function _get_cart_subtotal_condition_field_value( $condition_data ) {
-        // outputs $condition and $value.
-        extract( $condition_data ); // phpcs:ignore
+        // Replace extract() with explicit variable assignment for security.
+        $condition = isset( $condition_data['condition'] ) ? $condition_data['condition'] : '';
+        $value     = isset( $condition_data['value'] ) ? $condition_data['value'] : 0;
 
-        $subtotal = WC()->cart->display_prices_including_tax() ? WC()->cart->get_subtotal() + WC()->cart->get_subtotal_tax() : WC()->cart->get_subtotal();
+        $default_include_tax = \wc_tax_enabled() && 'incl' === get_option( 'woocommerce_tax_display_cart' ) ? 'yes' : 'no';
+        $include_tax         = isset( $condition_data['include_tax'] ) ? $condition_data['include_tax'] : $default_include_tax;
+
+        $subtotal = WC()->cart->get_subtotal();
         $value    = apply_filters( 'acfw_filter_amount', (float) $value );
+
+        // Precisely add tax to the subtotal value when the including tax setting is checked.
+        if ( 'yes' === $include_tax ) {
+            $subtotal = wc_remove_number_precision( wc_add_number_precision( $subtotal ) + wc_add_number_precision( WC()->cart->get_subtotal_tax() ) );
+        }
 
         return $this->_helper_functions->compare_condition_values( (float) $subtotal, $value, $condition );
     }
@@ -504,14 +488,25 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface {
      *
      * @since 1.0
      * @since 3.0.1 Make sure the cart conditions implementation will only run when WC_Cart instance is available.
+     * @since 4.7.4 Clear stale BOGO session data when a BOGO coupon fails its cart conditions.
+     * @since 4.8 Record the rejection so only this module's own failures show the non-qualifying notice.
+     * @since 4.8 Keep the BOGO matched entries in the session when a BOGO coupon fails (issue #1640).
      * @access public
      *
-     * @param bool      $return Filter return value.
+     * @param bool      $value Filter return value.
      * @param WC_Coupon $coupon WC_Coupon object.
      * @return bool True if valid, false otherwise.
      * @throws \Exception Error message.
      */
-    public function implement_cart_conditions( $return, $coupon ) {
+    public function implement_cart_conditions( $value, $coupon ) {
+        // Read the code before the object is replaced below, so both the reset here and the
+        // rejection record further down key on the same value.
+        $code = $coupon->get_code();
+
+        // Start every evaluation from a clean slate. WooCommerce validates the same coupon
+        // several times per request, so a later pass must never inherit an earlier verdict.
+        unset( $this->_cart_condition_failed[ $code ] );
+
         if ( function_exists( 'WC' ) && \WC()->cart instanceof \WC_Cart ) {
 
             $coupon          = new Advanced_Coupon( $coupon );
@@ -521,7 +516,7 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface {
 
             // skip if cart conditions is empty or invalid.
             if ( ! is_array( $cart_conditions ) || empty( $cart_conditions ) ) {
-                return $return;
+                return $value;
             }
 
             foreach ( $cart_conditions as $key => $condition_group ) {
@@ -541,17 +536,34 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface {
             }
 
             if ( ! $condition_value ) {
-                throw new \Exception( $this->_get_cart_condition_notice( $coupon ) );
-            }
-}
 
-        return $return;
+                if ( $coupon->is_type( 'acfw_bogo' ) ) {
+                    \ACFWF()->BOGO_Frontend->reset_bogo_deals_prices();
+
+                    // Clear stale BOGO session data so the "eligible to redeem deals" notice
+                    // does not persist on classic cart pages after cart conditions fail. Keep the
+                    // matched entries, so the deal items can still be removed when the coupon is
+                    // set to "Remove the free item from the cart" (issue #1640).
+                    Calculation::invalidate_session_data();
+                }
+
+                // Mark this coupon as rejected by cart conditions, so the auto apply notice
+                // handler knows the failure came from here and not from another check.
+                $this->_cart_condition_failed[ $code ] = true;
+
+                throw new \Exception( wp_kses_post( $this->_get_cart_condition_notice( $coupon ) ) );
+            }
+        }
+
+        return $value;
     }
 
     /**
      * Get cart condition notice.
      *
      * @since 1.0
+     * @since 4.7.4 Scope htmlentities2 encoding to block cart/checkout only; add acfw_encode_cart_condition_notice filter.
+     * @since 4.7.7 Wrap a notice with markup in span.acfw-cart-condition-notice, so the classic cart/checkout scripts can restore the button link.
      * @access private
      *
      * @param Advanced_Coupon $coupon Advanced coupon object.
@@ -569,7 +581,48 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface {
 
         $button = $btn_text && $btn_url ? sprintf( '<a class="button" href="%s">%s</a>', esc_url( $btn_url ), $btn_text ) : '';
 
-        return sprintf( '%s %s', $message, $button );
+        $notice = trim( sprintf( '%s %s', $message, $button ) );
+
+        // WooCommerce shows the classic apply_coupon AJAX error as plain text, which removes the button link.
+        // Wrap a notice that has markup, so the classic cart/checkout scripts can find it and restore the markup.
+        // A plain text notice is not wrapped, so the block cart/checkout keeps it as the inline coupon error.
+        // The wrapper class must match NOTICE_CLASS in packages/shared/utils/cartConditionNotice.ts.
+        if ( wp_strip_all_tags( $notice ) !== $notice ) {
+            $notice = sprintf( '<span class="acfw-cart-condition-notice">%s</span>', $notice );
+        }
+
+        // Because the response message in the WooCommerce block is stripped, it needs to be encoded.
+        // Only encode for block cart/checkout (REST request or block page); classic cart/checkout renders raw HTML directly.
+        $use_html_entities = $this->_helper_functions->is_current_request_using_wpjson_wc_api()
+            || ( version_compare( WC()->version, '9.4.0', '>=' ) && $this->_helper_functions->is_current_page_using_cart_checkout_block() );
+
+        if ( apply_filters( 'acfw_encode_cart_condition_notice', $use_html_entities ) ) {
+            return htmlentities2( $notice );
+        }
+
+        return $notice;
+    }
+
+    /**
+     * Check if the coupon is outside its scheduled window.
+     *
+     * The auto apply routine fires "acfw_auto_apply_coupon_invalid" for every failed coupon validation,
+     * without the reason of the failure. Check the schedule here so the notice stays hidden
+     * while the coupon is not active yet, or after it expired.
+     *
+     * @since 4.7.6
+     * @access private
+     *
+     * @param Advanced_Coupon $coupon Coupon object.
+     * @return bool True if the coupon is outside its scheduled window, false otherwise.
+     */
+    private function _is_coupon_outside_schedule( $coupon ) {
+        // the schedule is only enforced when the scheduler module is active.
+        if ( ! $coupon instanceof \WC_Coupon || ! $this->_helper_functions->is_module( Plugin_Constants::SCHEDULER_MODULE ) ) {
+            return false;
+        }
+
+        return ! empty( \ACFWF()->Scheduler->check_coupon_schedule_error( $coupon ) );
     }
 
     /**
@@ -577,18 +630,30 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface {
      *
      * @since 1.0
      * @since 4.3.4 Display notice via wc_add_notice. Don't run when loading checkout page (non-ajax). Display notice on checkout via fragments ajax. Make notice type value filterable.
+     * @since 4.7.6 Skip the notice when the coupon is outside its scheduled window.
+     * @since 4.8 Only show the notice when cart conditions rejected the coupon.
      * @access public
      *
      * @param Advanced_Coupon $coupon Coupon object.
      */
     public function display_cart_condition_notice( $coupon ) {
+        // Read the verdict once and clear it, so this rejection is reported a single time.
+        // The next validation pass sets the flag again if the conditions still fail.
+        $code                  = $coupon->get_code();
+        $failed_cart_condition = ! empty( $this->_cart_condition_failed[ $code ] );
+        unset( $this->_cart_condition_failed[ $code ] );
+
         if (
-            $coupon->get_advanced_prop( 'cart_condition_display_notice_auto_apply' ) !== 'yes'
-            || in_array( $coupon->get_code(), $this->_notice_display, true )
-            // only display notice on either cart or checkout pages.
-            || ( ! is_cart() && ! is_checkout() )
+            // the coupon failed another check, such as its schedule or a role restriction.
+            ! $failed_cart_condition
+            || $coupon->get_advanced_prop( 'cart_condition_display_notice_auto_apply' ) !== 'yes'
+            || in_array( $code, $this->_notice_display, true )
+            // only display notice on either classic cart & checkout pages or cart & checkout block pages.
+            || ( ! is_cart() && ! is_checkout() && ! $this->_helper_functions->is_current_page_using_cart_checkout_block() )
             // only display notice on checkout when it's loaded via AJAX.
-            || ( is_checkout() && ! isset( $_GET['wc-ajax'] ) ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+            || ( ( is_checkout() && ! isset( $_GET['wc-ajax'] ) ) && ! $this->_helper_functions->is_current_page_using_cart_checkout_block() ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+            // don't display notice when the coupon is outside its scheduled window. Checked last because it re-reads the coupon.
+            || $this->_is_coupon_outside_schedule( $coupon )
         ) {
             return;
         }
@@ -603,7 +668,7 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface {
         // display notice.
         $test = wc_add_notice( $message, $notice_type, array( 'acfw-cart-conditions' => $coupon->get_code() ) );
 
-        $this->_notice_display[] = $coupon->get_code();
+        $this->_notice_display[] = $code;
     }
 
     /*
@@ -619,12 +684,13 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface {
      * @access public
      */
     public function ajax_save_cart_conditions() {
+        $nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : null; // phpcs:ignore WordPress.Security.NonceVerification.Missing
         if ( ! defined( 'DOING_AJAX' ) || ! DOING_AJAX ) {
             $response = array(
                 'status'    => 'fail',
                 'error_msg' => __( 'Invalid AJAX call', 'advanced-coupons-for-woocommerce-free' ),
             );
-        } elseif ( ! current_user_can( apply_filters( 'acfw_ajax_save_cart_conditions', 'manage_woocommerce' ) ) || ! wp_verify_nonce( $_POST['nonce'], 'acfw_save_cart_conditions_data' ) ) {
+        } elseif ( ! current_user_can( apply_filters( 'acfw_ajax_save_cart_conditions', 'manage_woocommerce' ) ) || ! wp_verify_nonce( $nonce, 'acfw_save_cart_conditions_data' ) ) {
             $response = array(
                 'status'    => 'fail',
                 'error_msg' => __( 'You are not allowed to do this', 'advanced-coupons-for-woocommerce-free' ),
@@ -637,11 +703,11 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface {
         } else {
 
             $coupon_id          = intval( $_POST['coupon_id'] );
-            $cart_conditions    = isset( $_POST['cart_conditions'] ) && ! empty( $_POST['cart_conditions'] ) ? $this->_sanitize_cart_conditions( $_POST['cart_conditions'] ) : array();
-            $notice_settings    = isset( $_POST['notice_settings'] ) && is_array( $_POST['notice_settings'] ) ? array_map( 'sanitize_text_field', $_POST['notice_settings'] ) : array();
+            $cart_conditions    = isset( $_POST['cart_conditions'] ) && ! empty( $_POST['cart_conditions'] ) ? $this->sanitize_cart_conditions( $_POST['cart_conditions'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+            $notice_settings    = isset( $_POST['notice_settings'] ) && is_array( $_POST['notice_settings'] ) ? array_map( 'sanitize_text_field', $_POST['notice_settings'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
             $auto_apply_display = isset( $_POST['auto_apply_display'] ) && 'yes' === $_POST['auto_apply_display'] ? 'yes' : '';
-            $save_check         = $this->_save_cart_conditions( $coupon_id, $cart_conditions );
-            $notice_save        = $this->_save_cart_condition_notice_settings( $coupon_id, $notice_settings, $auto_apply_display );
+            $save_check         = $this->save_cart_conditions( $coupon_id, $cart_conditions );
+            $notice_save        = $this->save_cart_condition_notice_settings( $coupon_id, $notice_settings, $auto_apply_display );
 
             if ( $save_check || $notice_save ) {
                 $response = array(
@@ -651,7 +717,7 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface {
             } else {
                 $response = array( 'status' => 'fail' );
             }
-}
+        }
 
         @header( 'Content-Type: application/json; charset=' . get_option( 'blog_charset' ) ); // phpcs:ignore
         echo wp_json_encode( $response );
@@ -737,12 +803,13 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface {
                     'field' => __( 'Cart Quantity', 'advanced-coupons-for-woocommerce-free' ),
                 ),
                 'cart_subtotal'                 => array(
-                    'group' => 'cart-items',
-                    'key'   => 'cart-subtotal',
-                    'title' => __( 'Cart Subtotal', 'advanced-coupons-for-woocommerce-free' ),
-                    'desc'  => __( 'After any price modifications or discounts', 'advanced-coupons-for-woocommerce-free' ),
+                    'group'     => 'cart-items',
+                    'key'       => 'cart-subtotal',
+                    'title'     => __( 'Cart Subtotal', 'advanced-coupons-for-woocommerce-free' ),
+                    'desc'      => __( 'After any price modifications', 'advanced-coupons-for-woocommerce-free' ),
                     /* Translators: %s: Currency symbol. */
-                    'field' => sprintf( __( 'Cart Subtotal (%s)', 'advanced-coupons-for-woocommerce-free' ), get_woocommerce_currency_symbol() ),
+                    'field'     => sprintf( __( 'Cart Subtotal (%s)', 'advanced-coupons-for-woocommerce-free' ), get_woocommerce_currency_symbol() ),
+                    'tax_label' => __( 'Include Tax?', 'advanced-coupons-for-woocommerce-free' ),
                 ),
             )
         );
@@ -814,7 +881,6 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface {
         }
 
         add_action( 'wp_ajax_acfw_save_cart_conditions', array( $this, 'ajax_save_cart_conditions' ) );
-
     }
 
     /**
@@ -833,5 +899,4 @@ class Cart_Conditions implements Model_Interface, Initializable_Interface {
         add_filter( 'acfw_edit_advanced_coupon_localize', array( $this, 'condition_fields_localized_data' ) );
         add_action( 'acfw_auto_apply_coupon_invalid', array( $this, 'display_cart_condition_notice' ), 10, 1 );
     }
-
 }

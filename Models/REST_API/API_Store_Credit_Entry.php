@@ -6,11 +6,13 @@ use ACFWF\Helpers\Helper_Functions;
 use ACFWF\Helpers\Plugin_Constants;
 use ACFWF\Interfaces\Model_Interface;
 use ACFWF\Models\Objects\Store_Credit_Entry;
+use ACFWF\Models\Store_Credits\Queries;
+use ACFWF\Models\Objects\Emails\Store_Credit_Adjustment as Store_Credit_Adjustment_Email;
 
-if (!defined('ABSPATH')) {
+// Exit if accessed directly.
+if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
-// Exit if accessed directly
 
 /**
  * Model that houses the Settings module logic.
@@ -18,9 +20,7 @@ if (!defined('ABSPATH')) {
  *
  * @since 4.0
  */
-class API_Store_Credit_Entry implements Model_Interface
-{
-
+class API_Store_Credit_Entry implements Model_Interface {
     /*
     |--------------------------------------------------------------------------
     | Class Properties
@@ -44,6 +44,15 @@ class API_Store_Credit_Entry implements Model_Interface
      * @var Plugin_Constants
      */
     private $_constants;
+
+    /**
+     * Model that houses all the store credit query methods.
+     *
+     * @since 4.5.5
+     * @access private
+     * @var Queries
+     */
+    private $_queries;
 
     /**
      * Property that houses all the helper functions of the plugin.
@@ -79,15 +88,13 @@ class API_Store_Credit_Entry implements Model_Interface
      * @param Plugin_Constants           $constants        Plugin constants object.
      * @param Helper_Functions           $helper_functions Helper functions object.
      */
-    public function __construct(Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions)
-    {
-
+    public function __construct( Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions ) {
         $this->_constants        = $constants;
         $this->_helper_functions = $helper_functions;
+        $this->_queries          = Queries::get_instance( $constants, $helper_functions );
 
-        $main_plugin->add_to_all_plugin_models($this);
-        $main_plugin->add_to_public_models($this);
-
+        $main_plugin->add_to_all_plugin_models( $this );
+        $main_plugin->add_to_public_models( $this );
     }
 
     /**
@@ -101,10 +108,9 @@ class API_Store_Credit_Entry implements Model_Interface
      * @param Helper_Functions           $helper_functions Helper functions object.
      * @return API_Store_Credit_Entry
      */
-    public static function get_instance(Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions)
-    {
-        if (!self::$_instance instanceof self) {
-            self::$_instance = new self($main_plugin, $constants, $helper_functions);
+    public static function get_instance( Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions ) {
+        if ( ! self::$_instance instanceof self ) {
+            self::$_instance = new self( $main_plugin, $constants, $helper_functions );
         }
 
         return self::$_instance;
@@ -122,8 +128,7 @@ class API_Store_Credit_Entry implements Model_Interface
      * @since 4.0
      * @access public
      */
-    public function register_routes()
-    {
+    public function register_routes() {
         // create store credit entry endpoint.
         \register_rest_route(
             Plugin_Constants::STORE_CREDIT_API_NAMESPACE,
@@ -131,13 +136,13 @@ class API_Store_Credit_Entry implements Model_Interface
             array(
                 array(
                     'methods'             => \WP_REST_Server::READABLE,
-                    'permission_callback' => array($this, 'get_admin_permissions_check'),
-                    'callback'            => array($this, 'get_store_credit_entries'),
+                    'permission_callback' => array( $this, 'get_admin_permissions_check' ),
+                    'callback'            => array( $this, 'get_store_credit_entries' ),
                 ),
                 array(
-                    'methods'             => \WP_Rest_Server::CREATABLE,
-                    'permission_callback' => array($this, 'get_admin_permissions_check'),
-                    'callback'            => array($this, 'create_store_credit_entry'),
+                    'methods'             => \WP_REST_Server::CREATABLE,
+                    'permission_callback' => array( $this, 'get_admin_permissions_check' ),
+                    'callback'            => array( $this, 'create_store_credit_entry' ),
                 ),
             )
         );
@@ -149,24 +154,36 @@ class API_Store_Credit_Entry implements Model_Interface
             array(
                 'args' => array(
                     'id' => array(
-                        'description' => __('Unique identifier for the store credit entry.', 'advanced-coupons-for-woocommerce-free'),
+                        'description' => __( 'Unique identifier for the store credit entry.', 'advanced-coupons-for-woocommerce-free' ),
                         'type'        => 'integer',
                     ),
                 ),
                 array(
                     'methods'             => \WP_REST_Server::READABLE,
-                    'permission_callback' => array($this, 'get_admin_permissions_check'),
-                    'callback'            => array($this, 'read_store_credit_entry'),
+                    'permission_callback' => array( $this, 'get_admin_permissions_check' ),
+                    'callback'            => array( $this, 'read_store_credit_entry' ),
                 ),
                 array(
                     'methods'             => \WP_REST_Server::EDITABLE,
-                    'permission_callback' => array($this, 'get_admin_permissions_check'),
-                    'callback'            => array($this, 'update_store_credit_entry'),
+                    'permission_callback' => array( $this, 'get_admin_permissions_check' ),
+                    'callback'            => array( $this, 'update_store_credit_entry' ),
                 ),
                 array(
                     'methods'             => \WP_REST_Server::DELETABLE,
-                    'permission_callback' => array($this, 'get_admin_permissions_check'),
-                    'callback'            => array($this, 'delete_store_credit_entry'),
+                    'permission_callback' => array( $this, 'get_admin_permissions_check' ),
+                    'callback'            => array( $this, 'delete_store_credit_entry' ),
+                ),
+            )
+        );
+
+        \register_rest_route(
+            Plugin_Constants::STORE_CREDIT_API_NAMESPACE,
+            '/' . $this->_base . '/current-user',
+            array(
+                array(
+                    'methods'             => \WP_REST_Server::READABLE,
+                    'permission_callback' => array( $this, 'get_user_permission_check' ),
+                    'callback'            => array( $this, 'get_current_user_store_credit_entries' ),
                 ),
             )
         );
@@ -180,8 +197,7 @@ class API_Store_Credit_Entry implements Model_Interface
      * @since 4.2
      * @access public
      */
-    public function register_wc_integrated_routes()
-    {
+    public function register_wc_integrated_routes() {
         // create store credit entry endpoint.
         \register_rest_route(
             Plugin_Constants::STORE_CREDIT_WC_API_NAMESPACE,
@@ -189,13 +205,13 @@ class API_Store_Credit_Entry implements Model_Interface
             array(
                 array(
                     'methods'             => \WP_REST_Server::READABLE,
-                    'permission_callback' => array($this, 'get_wc_admin_permissions_check'),
-                    'callback'            => array($this, 'get_store_credit_entries'),
+                    'permission_callback' => array( $this, 'get_wc_admin_permissions_check' ),
+                    'callback'            => array( $this, 'get_store_credit_entries' ),
                 ),
                 array(
-                    'methods'             => \WP_Rest_Server::CREATABLE,
-                    'permission_callback' => array($this, 'get_wc_admin_permissions_check'),
-                    'callback'            => array($this, 'create_store_credit_entry'),
+                    'methods'             => \WP_REST_Server::CREATABLE,
+                    'permission_callback' => array( $this, 'get_wc_admin_permissions_check' ),
+                    'callback'            => array( $this, 'create_store_credit_entry' ),
                 ),
             )
         );
@@ -207,24 +223,24 @@ class API_Store_Credit_Entry implements Model_Interface
             array(
                 'args' => array(
                     'id' => array(
-                        'description' => __('Unique identifier for the store credit entry.', 'advanced-coupons-for-woocommerce-free'),
+                        'description' => __( 'Unique identifier for the store credit entry.', 'advanced-coupons-for-woocommerce-free' ),
                         'type'        => 'integer',
                     ),
                 ),
                 array(
                     'methods'             => \WP_REST_Server::READABLE,
-                    'permission_callback' => array($this, 'get_wc_admin_permissions_check'),
-                    'callback'            => array($this, 'read_store_credit_entry'),
+                    'permission_callback' => array( $this, 'get_wc_admin_permissions_check' ),
+                    'callback'            => array( $this, 'read_store_credit_entry' ),
                 ),
                 array(
                     'methods'             => \WP_REST_Server::EDITABLE,
-                    'permission_callback' => array($this, 'get_wc_admin_permissions_check'),
-                    'callback'            => array($this, 'update_store_credit_entry'),
+                    'permission_callback' => array( $this, 'get_wc_admin_permissions_check' ),
+                    'callback'            => array( $this, 'update_store_credit_entry' ),
                 ),
                 array(
                     'methods'             => \WP_REST_Server::DELETABLE,
-                    'permission_callback' => array($this, 'get_wc_admin_permissions_check'),
-                    'callback'            => array($this, 'delete_store_credit_entry'),
+                    'permission_callback' => array( $this, 'get_wc_admin_permissions_check' ),
+                    'callback'            => array( $this, 'delete_store_credit_entry' ),
                 ),
             )
         );
@@ -245,17 +261,16 @@ class API_Store_Credit_Entry implements Model_Interface
      * @param WP_REST_Request $request Full details about the request.
      * @return true|WP_Error True if the request has read access, WP_Error object otherwise.
      */
-    public function get_admin_permissions_check($request)
-    {
-        if (!current_user_can('manage_woocommerce')) {
+    public function get_admin_permissions_check( $request ) {
+        if ( ! current_user_can( 'manage_woocommerce' ) ) {
             return new \WP_Error(
                 'rest_forbidden_context',
-                __('Sorry, you are not allowed access to this endpoint.', 'advanced-coupons-for-woocommerce-free'),
-                array('status' => \rest_authorization_required_code())
+                __( 'Sorry, you are not allowed access to this endpoint.', 'advanced-coupons-for-woocommerce-free' ),
+                array( 'status' => \rest_authorization_required_code() )
             );
         }
 
-        return apply_filters('acfw_get_store_credits_admin_permissions_check', $this->_helper_functions->check_if_valid_api_request($request));
+        return apply_filters( 'acfw_get_store_credits_admin_permissions_check', true, $request );
     }
 
     /**
@@ -267,17 +282,16 @@ class API_Store_Credit_Entry implements Model_Interface
      * @param WP_REST_Request $request Full details about the request.
      * @return true|WP_Error True if the request has read access, WP_Error object otherwise.
      */
-    public function get_wc_admin_permissions_check($request)
-    {
-        if (!current_user_can('manage_woocommerce')) {
+    public function get_wc_admin_permissions_check( $request ) {
+        if ( ! current_user_can( 'manage_woocommerce' ) ) {
             return new \WP_Error(
                 'rest_forbidden_context',
-                __('Sorry, you are not allowed access to this endpoint.', 'advanced-coupons-for-woocommerce-free'), 
-                array('status' => \rest_authorization_required_code())
+                __( 'Sorry, you are not allowed access to this endpoint.', 'advanced-coupons-for-woocommerce-free' ),
+                array( 'status' => \rest_authorization_required_code() )
             );
         }
 
-        return apply_filters('acfw_get_wc_store_credits_admin_permissions_check', $request);
+        return apply_filters( 'acfw_get_wc_store_credits_admin_permissions_check', true, $request );
     }
 
     /**
@@ -285,18 +299,20 @@ class API_Store_Credit_Entry implements Model_Interface
      *
      * @since 4.0
      * @access public
+     *
+     * @param WP_REST_Request $request Full details about the request.
+     * @return true|WP_Error True if the request has read access, WP_Error object otherwise.
      */
-    public function get_user_permission_check($request)
-    {
-        if (!is_user_logged_in()) {
+    public function get_user_permission_check( $request ) {
+        if ( ! is_user_logged_in() ) {
             return new \WP_Error(
                 'rest_forbidden_context',
-                __('Sorry, you are not allowed access to this endpoint.', 'advanced-coupons-for-woocommerce-free'),
-                array('status' => \rest_authorization_required_code())
+                __( 'Sorry, you are not allowed access to this endpoint.', 'advanced-coupons-for-woocommerce-free' ),
+                array( 'status' => \rest_authorization_required_code() )
             );
-
-            return apply_filters('acfw_get_store_credits_user_permissions_check', $this->_helper_functions->check_if_valid_api_request($request));
         }
+
+        return apply_filters( 'acfw_get_store_credits_user_permissions_check', true, $request );
     }
 
     /*
@@ -314,32 +330,51 @@ class API_Store_Credit_Entry implements Model_Interface
      * @param WP_REST_Request $request Full details about the request.
      * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
      */
-    public function get_store_credit_entries($request)
-    {
-        do_action('acfw_rest_api_context', $request);
+    public function get_store_credit_entries( $request ) {
+        do_action( 'acfw_rest_api_context', $request );
 
-        $params = $this->_helper_functions->api_sanitize_query_parameters($request->get_params());
+        $params = $this->_helper_functions->api_sanitize_query_parameters( $request->get_params() );
 
-        if (!isset($params['date_format'])) {
+        if ( ! isset( $params['date_format'] ) ) {
             $params['date_format'] = Plugin_Constants::DB_DATE_FORMAT;
         }
 
-        $results = $this->_query_store_credit_entries($params);
+        $results = array_map(
+            function ( $e ) use ( $params ) {
+                return $e->get_response_for_api( 'view', $params['date_format'], $params['is_admin'] ?? false );
+            },
+            $this->_queries->query_store_credit_entries( $params )
+        );
 
-        if (is_wp_error($results)) {
+        if ( is_wp_error( $results ) ) {
             return $results;
         }
 
-        $response = \rest_ensure_response($results);
-        $total    = $this->_query_store_credit_entries($params, true);
+        $response = \rest_ensure_response( $results );
+        $total    = $this->_queries->query_store_credit_entries( $params, true );
 
-        if (is_wp_error($total)) {
+        if ( is_wp_error( $total ) ) {
             return $total;
         }
 
-        $response->header('X-TOTAL', $total);
+        $response->header( 'X-TOTAL', $total );
 
-        return apply_filters('acfw_query_store_credit_entries', $response);
+        return apply_filters( 'acfw_query_store_credit_entries', $response );
+    }
+
+    /**
+     * Get the currently logged in customer's store credit entries.
+     *
+     * @since 4.5.6
+     * @access public
+     *
+     * @param \WP_REST_Request $request Full details about the request.
+     * @return \WP_REST_Response|\WP_Error Response object on success, or WP_Error object on failure.
+     */
+    public function get_current_user_store_credit_entries( $request ) {
+        $request->set_param( 'user_id', get_current_user_id() );
+        $request->set_param( 'date_format', $this->_helper_functions->get_default_datetime_format() );
+        return $this->get_store_credit_entries( $request );
     }
 
     /**
@@ -351,42 +386,53 @@ class API_Store_Credit_Entry implements Model_Interface
      * @param WP_REST_Request $request Full details about the request.
      * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
      */
-    public function create_store_credit_entry($request)
-    {
-        do_action('acfw_rest_api_context', $request);
+    public function create_store_credit_entry( $request ) {
+        do_action( 'acfw_rest_api_context', $request );
 
-        $params      = $this->_sanitize_params($request->get_params());
-        $date_format = isset($params['date_format']) ? $params['date_format'] : Plugin_Constants::DB_DATE_FORMAT;
+        $params                  = $this->_sanitize_params( $request->get_params() );
+        $date_format             = isset( $params['date_format'] ) ? $params['date_format'] : Plugin_Constants::DB_DATE_FORMAT;
+        $send_email_notification = isset( $params['send_email_notification'] ) ? rest_sanitize_boolean( $params['send_email_notification'] ) : false;
 
         // create store credit entry object.
         $store_credit_entry = new Store_Credit_Entry();
 
-        foreach ($params as $prop => $value) {
-            if ($value && 'date' === $prop) {
-                $store_credit_entry->set_date_prop($prop, $value, $date_format);
-            } else {
-                $store_credit_entry->set_prop($prop, $value);
+        foreach ( $params as $prop => $value ) {
+            if ( $value && 'date' === $prop ) {
+                $store_credit_entry->set_date_prop( $prop, $value, $date_format );
+            } elseif ( 'send_email_notification' !== $prop ) {
+                $store_credit_entry->set_prop( $prop, $value );
             }
 
-            if ('action' === $prop && in_array($value, array('admin_increase', 'admin_decrease'), true)) {
-                $store_credit_entry->set_prop('object_id', get_current_user_id());
+            if ( 'action' === $prop && in_array( $value, array( 'admin_increase', 'admin_decrease' ), true ) ) {
+                $store_credit_entry->set_prop( 'object_id', get_current_user_id() );
             }
         }
 
         $check = $store_credit_entry->save();
 
-        if (is_wp_error($check)) {
+        if ( is_wp_error( $check ) ) {
             return $check;
         }
 
-        $balance = \ACFWF()->Store_Credits_Calculate->get_customer_balance($store_credit_entry->get_prop('user_id', 'edit'), true);
+        $balance = \ACFWF()->Store_Credits_Calculate->get_customer_balance( $store_credit_entry->get_prop( 'user_id', 'edit' ), true );
 
-        return \rest_ensure_response(array(
-            'message'     => __('Successfully created store credit entry.', 'advanced-coupons-for-woocommerce-free'),
-            'data'        => $store_credit_entry->get_response_for_api('edit', $date_format),
-            'balance_raw' => $balance,
-            'balance'     => $this->_helper_functions->api_wc_price($balance),
-        ));
+        // Send email notification to customer after successful save.
+        if ( $send_email_notification ) {
+            $customer = $store_credit_entry->get_customer();
+            if ( $customer && $customer->get_email() ) {
+                // Trigger the store credit adjustment email.
+                do_action( 'acfwf_send_store_credit_adjustment_email', $store_credit_entry, $customer );
+            }
+        }
+
+        return \rest_ensure_response(
+            array(
+                'message'     => __( 'Successfully created store credit entry.', 'advanced-coupons-for-woocommerce-free' ),
+                'data'        => $store_credit_entry->get_response_for_api( 'edit', $date_format ),
+                'balance_raw' => $balance,
+                'balance'     => $this->_helper_functions->api_wc_price( $balance ),
+            )
+        );
     }
 
     /**
@@ -398,21 +444,20 @@ class API_Store_Credit_Entry implements Model_Interface
      * @param WP_REST_Request $request Full details about the request.
      * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
      */
-    public function read_store_credit_entry($request)
-    {
-        do_action('acfw_rest_api_context', $request);
+    public function read_store_credit_entry( $request ) {
+        do_action( 'acfw_rest_api_context', $request );
 
-        $params             = $this->_sanitize_params($request->get_params());
-        $store_credit_entry = $this->_get_store_credit_entry($request['id']);
+        $params             = $this->_sanitize_params( $request->get_params() );
+        $store_credit_entry = $this->_get_store_credit_entry( $request['id'] );
 
-        if (is_wp_error($store_credit_entry)) {
+        if ( is_wp_error( $store_credit_entry ) ) {
             return $store_credit_entry;
         }
 
-        $date_format = isset($params['date_format']) ? $params['date_format'] : Plugin_Constants::DISPLAY_DATE_FORMAT;
-        $context     = isset($params['context']) ? $params['context'] : 'edit';
+        $date_format = isset( $params['date_format'] ) ? $params['date_format'] : Plugin_Constants::DISPLAY_DATE_FORMAT;
+        $context     = isset( $params['context'] ) ? $params['context'] : 'edit';
 
-        return \rest_ensure_response($store_credit_entry->get_response_for_api($context, $date_format), true);
+        return \rest_ensure_response( $store_credit_entry->get_response_for_api( $context, $date_format ), true );
     }
 
     /**
@@ -424,41 +469,42 @@ class API_Store_Credit_Entry implements Model_Interface
      * @param WP_REST_Request $request Full details about the request.
      * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
      */
-    public function update_store_credit_entry($request)
-    {
-        do_action('acfw_rest_api_context', $request);
+    public function update_store_credit_entry( $request ) {
+        do_action( 'acfw_rest_api_context', $request );
 
-        $params             = $this->_sanitize_params($request->get_params());
-        $store_credit_entry = $this->_get_store_credit_entry($request['id']);
+        $params             = $this->_sanitize_params( $request->get_params() );
+        $store_credit_entry = $this->_get_store_credit_entry( $request['id'] );
 
-        if (is_wp_error($store_credit_entry)) {
+        if ( is_wp_error( $store_credit_entry ) ) {
             return $store_credit_entry;
         }
 
-        $date_format = isset($params['date_format']) ? $params['date_format'] : Plugin_Constants::DB_DATE_FORMAT;
+        $date_format = isset( $params['date_format'] ) ? $params['date_format'] : Plugin_Constants::DB_DATE_FORMAT;
 
-        foreach ($params as $prop => $value) {
-            if ($value && 'date' === $prop) {
-                $store_credit_entry->set_date_prop($prop, $value, $date_format);
+        foreach ( $params as $prop => $value ) {
+            if ( $value && 'date' === $prop ) {
+                $store_credit_entry->set_date_prop( $prop, $value, $date_format );
             } else {
-                $store_credit_entry->set_prop($prop, $value);
+                $store_credit_entry->set_prop( $prop, $value );
             }
         }
 
         $check = $store_credit_entry->save();
 
-        if (is_wp_error($check)) {
+        if ( is_wp_error( $check ) ) {
             return $check;
         }
 
-        $balance = \ACFWF()->Store_Credits_Calculate->get_customer_balance($store_credit_entry->get_prop('user_id', 'edit'), true);
+        $balance = \ACFWF()->Store_Credits_Calculate->get_customer_balance( $store_credit_entry->get_prop( 'user_id', 'edit' ), true );
 
-        return \rest_ensure_response(array(
-            'message'     => __('Successfully updated store credit entry.', 'advanced-coupons-for-woocommerce-free'),
-            'data'        => $store_credit_entry->get_response_for_api('edit', $date_format),
-            'balance_raw' => $balance,
-            'balance'     => $this->_helper_functions->api_wc_price($balance),
-        ));
+        return \rest_ensure_response(
+            array(
+                'message'     => __( 'Successfully updated store credit entry.', 'advanced-coupons-for-woocommerce-free' ),
+                'data'        => $store_credit_entry->get_response_for_api( 'edit', $date_format ),
+                'balance_raw' => $balance,
+                'balance'     => $this->_helper_functions->api_wc_price( $balance ),
+            )
+        );
     }
 
     /**
@@ -470,122 +516,34 @@ class API_Store_Credit_Entry implements Model_Interface
      * @param WP_REST_Request $request Full details about the request.
      * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
      */
-    public function delete_store_credit_entry($request)
-    {
-        do_action('acfw_rest_api_context', $request);
-        
-        $params             = $this->_sanitize_params($request->get_params());
-        $store_credit_entry = $this->_get_store_credit_entry($request['id']);
+    public function delete_store_credit_entry( $request ) {
+        do_action( 'acfw_rest_api_context', $request );
 
-        if (is_wp_error($store_credit_entry)) {
+        $params             = $this->_sanitize_params( $request->get_params() );
+        $store_credit_entry = $this->_get_store_credit_entry( $request['id'] );
+
+        if ( is_wp_error( $store_credit_entry ) ) {
             return $store_credit_entry;
         }
 
-        $date_format = isset($params['date_format']) ? $params['date_format'] : Plugin_Constants::DB_DATE_FORMAT;
-        $previous    = $store_credit_entry->get_response_for_api('edit', $date_format);
+        $date_format = isset( $params['date_format'] ) ? $params['date_format'] : Plugin_Constants::DB_DATE_FORMAT;
+        $previous    = $store_credit_entry->get_response_for_api( 'edit', $date_format );
         $check       = $store_credit_entry->delete();
 
-        if (is_wp_error($check)) {
+        if ( is_wp_error( $check ) ) {
             return $check;
         }
 
-        $balance = \ACFWF()->Store_Credits_Calculate->get_customer_balance($store_credit_entry->get_prop('user_id', 'edit'), true);
+        $balance = \ACFWF()->Store_Credits_Calculate->get_customer_balance( $store_credit_entry->get_prop( 'user_id', 'edit' ), true );
 
-        return \rest_ensure_response(array(
-            'message'     => __('Successfully deleted store credit entry.', 'advanced-coupons-for-woocommerce-free'),
-            'data'        => $previous,
-            'balance_raw' => $balance,
-            'balance'     => $this->_helper_functions->api_wc_price($balance),
-        ));
-    }
-
-    /**
-     * Query store credit entries.
-     *
-     * @since 4.0
-     * @access private
-     *
-     * @param array $params     Query parameters
-     * @param bool  $total_only Flag if to only return total count.
-     * @return array Store credit entries.
-     */
-    private function _query_store_credit_entries($params, $total_only = false)
-    {
-        global $wpdb;
-
-        $params = wp_parse_args($params, array(
-            'page'       => 1,
-            'per_page'   => 10,
-            'sort_by'    => 'date',
-            'sort_order' => 'desc',
-            'user_id'    => 0,
-            'is_admin'   => false,
-        ));
-
-        $select_query = $total_only ? "COUNT(e.entry_id)" : "e.*";
-        $user_query   = $params['user_id'] ? $wpdb->prepare("AND e.user_id = %d", $params['user_id']) : "";
-
-        $query = "SELECT {$select_query} FROM {$wpdb->prefix}acfw_store_credits AS e
-            WHERE 1
-            {$user_query}
-        ";
-
-        if ($total_only) {
-            $results = $wpdb->get_var($query);
-
-            if (\is_null($results)) {
-                return new \WP_Error(
-                    'acfw_query_store_credit_customers_fail',
-                    __('There was an error loading total store credit entries data.', 'advanced-coupons-for-woocommerce-free'),
-                    array(
-                        'status' => 400,
-                        'data'   => $params,
-                    )
-                );
-            }
-
-            return (int) $results;
-        }
-
-        $offset       = ($params['page'] - 1) * $params['per_page'];
-        $sort_columns = array(
-            'user_id' => 'e.entry_id',
-            'date'    => 'e.entry_date',
-            'type'    => 'e.entry_type',
-            'action'  => 'e.entry_action',
+        return \rest_ensure_response(
+            array(
+                'message'     => __( 'Successfully deleted store credit entry.', 'advanced-coupons-for-woocommerce-free' ),
+                'data'        => $previous,
+                'balance_raw' => $balance,
+                'balance'     => $this->_helper_functions->api_wc_price( $balance ),
+            )
         );
-
-        // sort query
-        $sort_column = isset($sort_columns[$params['sort_by']]) ? $sort_columns[$params['sort_by']] : 'e.entry_date';
-        $sort_type   = 'asc' === $params['sort_order'] ? 'ASC' : 'DESC';
-        $sort_query  = "ORDER BY {$sort_column} {$sort_type}";
-
-        // limit query
-        $limit_query = 1 <= $params['page'] ? $wpdb->prepare("LIMIT %d OFFSET %d", $params['per_page'], $offset) : '';
-
-        // run the qurey
-        $results = $wpdb->get_results(
-            "{$query}{$sort_query}
-             {$limit_query}
-            ",
-            ARRAY_A
-        );
-
-        if (!is_array($results)) {
-            return new \WP_Error(
-                'acfw_query_store_credit_entries_fail',
-                __('There was an error loading store credit entries data.', 'advanced-coupons-for-woocommerce-free'),
-                array(
-                    'status' => 400,
-                    'data'   => $params,
-                )
-            );
-        }
-
-        return array_map(function ($r) use ($params) {
-            $entry = new Store_Credit_Entry($r);
-            return $entry->get_response_for_api('view', $params['date_format'], $params['is_admin']);
-        }, $results);
     }
 
     /*
@@ -603,23 +561,28 @@ class API_Store_Credit_Entry implements Model_Interface
      * @param string $id Entry ID.
      * @return Virtual_Coupon
      */
-    private function _get_store_credit_entry($id)
-    {
-        if (empty($id) || is_null($id)) {
+    private function _get_store_credit_entry( $id ) {
+        if ( empty( $id ) || is_null( $id ) ) {
             return new \WP_Error(
                 'missing_params',
-                __('Required parameters are missing', 'advanced-coupons-for-woocommerce-free'),
-                array('status' => 400, 'data' => $id)
+                __( 'Required parameters are missing', 'advanced-coupons-for-woocommerce-free' ),
+                array(
+                    'status' => 400,
+                    'data'   => $id,
+                )
             );
         }
 
-        $store_credit_entry = new Store_Credit_Entry(absint($id));
+        $store_credit_entry = new Store_Credit_Entry( absint( $id ) );
 
-        if (!$store_credit_entry->get_prop('user_id') || !$store_credit_entry->get_prop('amount')) {
+        if ( ! $store_credit_entry->get_prop( 'user_id' ) || ! $store_credit_entry->get_prop( 'amount' ) ) {
             return new \WP_Error(
                 'invalid_store_credit_entry',
-                __("Store credit entry doesn't exist.", 'advanced-coupons-for-woocommerce-free'),
-                array('status' => 400, 'data' => $id)
+                __( "Store credit entry doesn't exist.", 'advanced-coupons-for-woocommerce-free' ),
+                array(
+                    'status' => 400,
+                    'data'   => $id,
+                )
             );
         }
 
@@ -635,27 +598,26 @@ class API_Store_Credit_Entry implements Model_Interface
      * @param array $params Query parameters.
      * @return array Sanitized parameters.
      */
-    private function _sanitize_params($params)
-    {
-        if (!is_array($params) || empty($params)) {
+    private function _sanitize_params( $params ) {
+        if ( ! is_array( $params ) || empty( $params ) ) {
             return array();
         }
 
         $sanitized = array();
-        foreach ($params as $param => $value) {
-            switch ($param) {
+        foreach ( $params as $param => $value ) {
+            switch ( $param ) {
                 case 'id':
                 case 'user_id':
                 case 'object_id':
-                    $sanitized[$param] = absint($value);
+                    $sanitized[ $param ] = absint( $value );
                     break;
 
                 case 'amount':
-                    $sanitized[$param] = floatval($value);
+                    $sanitized[ $param ] = floatval( $value );
                     break;
 
                 default:
-                    $sanitized[$param] = sanitize_text_field($value);
+                    $sanitized[ $param ] = sanitize_text_field( $value );
             }
         }
 
@@ -675,15 +637,12 @@ class API_Store_Credit_Entry implements Model_Interface
      * @access public
      * @inherit ACFWF\Interfaces\Model_Interface
      */
-    public function run()
-    {
-        if (!$this->_helper_functions->is_module(Plugin_Constants::STORE_CREDITS_MODULE)) {
+    public function run() {
+        if ( ! $this->_helper_functions->is_module( Plugin_Constants::STORE_CREDITS_MODULE ) ) {
             return;
         }
-        
-        add_action('rest_api_init', array($this, 'register_routes'));
-        add_action('rest_api_init', array($this, 'register_wc_integrated_routes'));
 
+        add_action( 'rest_api_init', array( $this, 'register_routes' ) );
+        add_action( 'rest_api_init', array( $this, 'register_wc_integrated_routes' ) );
     }
-
 }

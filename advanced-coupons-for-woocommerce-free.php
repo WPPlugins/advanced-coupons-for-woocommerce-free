@@ -4,13 +4,14 @@
  * Plugin Name: Advanced Coupons for WooCommerce Free
  * Plugin URI: https://advancedcouponsplugin.com
  * Description: Advanced Coupons for WooCommerce (Free Version) gives WooCommerce store owners extra coupon features so they can market their stores better.
- * Version: 4.5.3
+ * Version: 4.7.7
  * Author: Rymera Web Co
  * Author URI: https://rymera.com.au
- * Requires at least: 5.2
- * Tested up to: 6.1.1
+ * Requires at least: 5.9
+ * Tested up to: 7.1.5
+ * Requires Plugins: woocommerce
  * WC requires at least: 4.0
- * WC tested up to: 7.3.0
+ * WC tested up to: 11.3.0
  *
  * Text Domain: advanced-coupons-for-woocommerce-free
  * Domain Path: /languages/
@@ -29,6 +30,8 @@ use ACFWF\Abstracts\Abstract_Main_Plugin_Class;
 use ACFWF\Helpers\Helper_Functions;
 use ACFWF\Helpers\Plugin_Constants;
 use ACFWF\Interfaces\Model_Interface;
+use ACFWF\Models\Abilities;
+use ACFWF\Models\AI_MCP;
 use ACFWF\Models\Admin_App;
 use ACFWF\Models\BOGO\Admin as BOGO_Admin;
 use ACFWF\Models\BOGO\Frontend as BOGO_Frontend;
@@ -36,30 +39,34 @@ use ACFWF\Models\BOGO_Deals; // deprecated.
 use ACFWF\Models\Bootstrap;
 use ACFWF\Models\General;
 use ACFWF\Models\Cart_Conditions;
+use ACFWF\Models\Discount_Application;
 use ACFWF\Models\Scheduler;
 use ACFWF\Models\Editor_Blocks;
 use ACFWF\Models\Edit_Coupon;
 use ACFWF\Models\Help_Links;
 use ACFWF\Models\Notices;
+use ACFWF\Models\Notices\License_Key_Notice;
+use ACFWF\Models\Notices\SaveTo_Wishlist_Notice;
+use ACFWF\Models\Notices\StoreAgent_Notice;
 use ACFWF\Models\Order_Details;
-use ACFWF\Models\REST_API\API_Reports;
-use ACFWF\Models\REST_API\API_Settings;
-use ACFWF\Models\REST_API\API_Store_Credit_Customer;
-use ACFWF\Models\REST_API\API_Store_Credit_Entry;
-use ACFWF\Models\REST_API\API_Emails;
 use ACFWF\Models\Role_Restrictions;
 use ACFWF\Models\Emails;
 use ACFWF\Models\Script_Loader;
 use ACFWF\Models\Usage;
 use ACFWF\Models\Network_Admin;
+use ACFWF\Models\Checkout;
 use ACFWF\Models\Store_Credits\Admin as Store_Credits_Admin;
 use ACFWF\Models\Store_Credits\Calculate as Store_Credits_Calculate;
 use ACFWF\Models\Store_Credits\Checkout as Store_Credits_Checkout;
 use ACFWF\Models\Store_Credits\My_Account as Store_Credits_My_Account;
 use ACFWF\Models\Store_Credits\Registry as Store_Credits_Registry;
+use ACFWF\Models\Third_Party_Integrations\FunnelKit;
 use ACFWF\Models\Third_Party_Integrations\Aelia\Currency_Switcher;
+use ACFWF\Models\Third_Party_Integrations\SaveTo_Wishlist;
+use ACFWF\Models\Third_Party_Integrations\Wholesale_Suite;
 use ACFWF\Models\Third_Party_Integrations\Woocs;
 use ACFWF\Models\Third_Party_Integrations\WPML_Support;
+use ACFWF\Models\Tools\Plugin_Installer;
 
 // REST API.
 use ACFWF\Models\Upsell;
@@ -67,6 +74,8 @@ use ACFWF\Models\Upsell;
 // Third party integrations.
 use ACFWF\Models\URL_Coupons;
 use ACFWF\Models\WC_Admin_Notes;
+use ACFWF\Models\Notifications;
+use ACFWF\Models\Third_Party_Integrations\Speed_Optimizer;
 
 /**
  * Register plugin autoloader.
@@ -77,7 +86,7 @@ use ACFWF\Models\WC_Admin_Notes;
  */
 spl_autoload_register(
     function ( $class_name ) {
-        if ( strpos( $class_name, 'ACFWF\\' ) === 0 ) { // Only do autoload for our plugin files.
+        if ( str_starts_with( $class_name, 'ACFWF\\' ) ) { // Only do autoload for our plugin files.
             $class_file = str_replace( array( '\\', 'ACFWF' . DIRECTORY_SEPARATOR ), array( DIRECTORY_SEPARATOR, '' ), $class_name ) . '.php';
             require_once plugin_dir_path( __FILE__ ) . $class_file;
         }
@@ -89,6 +98,12 @@ spl_autoload_register(
  */
 class ACFWF extends Abstract_Main_Plugin_Class { // phpcs:ignore
 
+    /*
+    |--------------------------------------------------------------------------
+    | Traits
+    |--------------------------------------------------------------------------
+     */
+    use \ACFWF\Traits\Singleton;
 
     /*
     |--------------------------------------------------------------------------
@@ -97,22 +112,13 @@ class ACFWF extends Abstract_Main_Plugin_Class { // phpcs:ignore
      */
 
     /**
-     * Single main instance of Plugin ACFWF plugin.
-     *
-     * @since 1.0
-     * @access private
-     * @var ACFWF
-     */
-    private static $_instance;
-
-    /**
      * Array of missing external plugins that this plugin is depends on.
      *
      * @since 1.0
      * @access private
      * @var array
      */
-    private $_failed_dependencies;
+    private $failed_dependencies;
 
     /*
     |--------------------------------------------------------------------------
@@ -154,22 +160,6 @@ class ACFWF extends Abstract_Main_Plugin_Class { // phpcs:ignore
             $this->_initialize_plugin_components();
             $this->_run_plugin();
         }
-    }
-
-    /**
-     * Ensure that only one instance of Advanced Coupons for WooCommerce is loaded or can be loaded (Singleton Pattern).
-     *
-     * @since 1.0
-     * @access public
-     *
-     * @return ACFWF
-     */
-    public static function get_instance() {
-        if ( ! self::$_instance instanceof self ) {
-            self::$_instance = new self();
-        }
-
-        return self::$_instance;
     }
 
     /**
@@ -237,7 +227,7 @@ class ACFWF extends Abstract_Main_Plugin_Class { // phpcs:ignore
             require_once ABSPATH . 'wp-admin/includes/plugin.php';
         }
 
-        $acfwp_plugin_data = get_plugin_data( WP_PLUGIN_DIR . '/' . $acfwp_basename );
+        $acfwp_plugin_data = get_plugin_data( WP_PLUGIN_DIR . '/' . $acfwp_basename, false, false );
 
         return version_compare( $acfwp_plugin_data['Version'], $acfwp_version, '>=' );
     }
@@ -258,13 +248,13 @@ class ACFWF extends Abstract_Main_Plugin_Class { // phpcs:ignore
                 $failed_dep_plugin_file = trailingslashit( WP_PLUGIN_DIR ) . plugin_basename( $failed_dependency['plugin-base-name'] );
 
                 if ( file_exists( $failed_dep_plugin_file ) ) {
-                    $failed_dep_install_text  = '<a class="action-button" href="' . wp_nonce_url( 'plugins.php?action=activate&amp;plugin=' . $failed_dependency['plugin-base-name'] . '&amp;plugin_status=all&amp;s', 'activate-plugin_' . $failed_dependency['plugin-base-name'] ) . '" title="' . __( 'Activate this plugin', 'advanced-coupons-for-woocommerce-free' ) . '" class="edit">' . __( 'Click here to activate &rarr;', 'advanced-coupons-for-woocommerce-free' ) . '</a>';
+                    $failed_dep_install_text  = '<a class="action-button" href="' . wp_nonce_url( 'plugins.php?action=activate&amp;plugin=' . $failed_dependency['plugin-base-name'] . '&amp;plugin_status=all&amp;s', 'activate-plugin_' . $failed_dependency['plugin-base-name'] ) . '" title="' . __( 'Activate this plugin', 'advanced-coupons-for-woocommerce-free' ) . '" class="edit">' . __( 'Click here to activate →', 'advanced-coupons-for-woocommerce-free' ) . '</a>';
                     $failed_dep_install_text .= '<span class="plugin-detected"><em>' . __( 'Plugin detected', 'advanced-coupons-for-woocommerce-free' ) . '</em></span>';
                 } else {
-                    $failed_dep_install_text = '<a class="action-button" href="' . wp_nonce_url( 'update.php?action=install-plugin&amp;plugin=' . $failed_dependency['plugin-key'], 'install-plugin_' . $failed_dependency['plugin-key'] ) . '" title="' . __( 'Install this plugin', 'advanced-coupons-for-woocommerce-free' ) . '">' . __( 'Click here to install from WordPress.org repo &rarr;', 'advanced-coupons-for-woocommerce-free' ) . '</a>';
+                    $failed_dep_install_text = '<a class="action-button" href="' . wp_nonce_url( 'update.php?action=install-plugin&amp;plugin=' . $failed_dependency['plugin-key'], 'install-plugin_' . $failed_dependency['plugin-key'] ) . '" title="' . __( 'Install this plugin', 'advanced-coupons-for-woocommerce-free' ) . '">' . __( 'Click here to install from WordPress.org repo →', 'advanced-coupons-for-woocommerce-free' ) . '</a>';
                 }
 
-                $notice_content = sprintf(
+                $admin_notice_msg .= sprintf(
                     /* Translators: %1$s: Plugin link. %2$s: Plugin name. */
                     __( 'Please ensure you have the <a href="%1$s" target="_blank">%2$s</a> plugin installed and activated.<br/>', 'advanced-coupons-for-woocommerce-free' ),
                     'http://wordpress.org/plugins/' . $failed_dependency['plugin-key'] . '/',
@@ -273,9 +263,9 @@ class ACFWF extends Abstract_Main_Plugin_Class { // phpcs:ignore
                 $admin_notice_msg .= sprintf( '<p></p><p class="action-wrap">%s</p>', $failed_dep_install_text );
             }
 
-            $acfw_logo = $this->Plugin_Constants->IMAGES_ROOT_URL() . 'acfw-logo.png';
+            $acfw_logo = $this->Plugin_Constants->IMAGES_ROOT_URL . 'acfw-logo.png';
 
-            include $this->Plugin_Constants->VIEWS_ROOT_PATH() . 'notices/view-acfwp-failed-dependancy-notice.php';
+            include $this->Plugin_Constants->VIEWS_ROOT_PATH . 'notices/view-acfwp-failed-dependancy-notice.php';
         }
     }
 
@@ -332,7 +322,7 @@ class ACFWF extends Abstract_Main_Plugin_Class { // phpcs:ignore
     private function _display_acfwp_update_notice( $notice_filename ) {
         global $wp;
 
-        $images_url     = $this->Plugin_Constants->IMAGES_ROOT_URL();
+        $images_url     = $this->Plugin_Constants->IMAGES_ROOT_URL;
         $deactivate_url = wp_nonce_url( 'plugins.php?action=deactivate&amp;plugin=' . Plugin_Constants::PREMIUM_PLUGIN . '&amp;plugin_status=all&amp;s', 'deactivate-plugin_' . Plugin_Constants::PREMIUM_PLUGIN );
 
         if ( is_multisite() ) {
@@ -342,7 +332,7 @@ class ACFWF extends Abstract_Main_Plugin_Class { // phpcs:ignore
             $update_data       = get_site_option( 'acfw_option_update_data' );
             $license_key       = get_site_option( 'acfw_slmw_license_key' );
             $is_license_active = get_site_option( 'acfw_license_activated' ) === 'yes';
-            $deactivate_url    = is_plugin_active_for_network( Plugin_Constants::PREMIUM_PLUGIN ) ? wp_nonce_url( $current_url . 'wp-admin/network/plugins.php?action=deactivate&amp;plugin=' . Plugin_Constants::PREMIUM_PLUGIN . '&amp;plugin_status=all&amp;s', 'deactivate-plugin_' . $plugin_basename ) : $deactivate_url;
+            $deactivate_url    = is_plugin_active_for_network( Plugin_Constants::PREMIUM_PLUGIN ) ? wp_nonce_url( $current_url . 'wp-admin/network/plugins.php?action=deactivate&amp;plugin=' . Plugin_Constants::PREMIUM_PLUGIN . '&amp;plugin_status=all&amp;s', 'deactivate-plugin_' . Plugin_Constants::PREMIUM_PLUGIN ) : $deactivate_url;
         } else {
 
             $update_url        = wp_nonce_url( 'update.php?action=upgrade-plugin&plugin=' . Plugin_Constants::PREMIUM_PLUGIN, 'upgrade-plugin_' . Plugin_Constants::PREMIUM_PLUGIN );
@@ -369,7 +359,7 @@ class ACFWF extends Abstract_Main_Plugin_Class { // phpcs:ignore
             }
         }
 
-        include $this->Plugin_Constants->VIEWS_ROOT_PATH() . 'notices/' . $notice_filename;
+        include $this->Plugin_Constants->VIEWS_ROOT_PATH . 'notices/' . $notice_filename;
     }
 
     /**
@@ -440,8 +430,10 @@ class ACFWF extends Abstract_Main_Plugin_Class { // phpcs:ignore
         $url_coupons             = URL_Coupons::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
         $role_restriction        = Role_Restrictions::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
         $cart_conditions         = Cart_Conditions::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        $discount_application    = Discount_Application::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
         $scheduler               = Scheduler::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
-        $admin_app               = Admin_App::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        $plugin_installer        = Plugin_Installer::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        $admin_app               = Admin_App::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions, $plugin_installer );
         $edit_coupon             = Edit_Coupon::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions, $cart_conditions );
         $bogo_admin              = BOGO_Admin::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
         $bogo_frontend           = BOGO_Frontend::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
@@ -456,8 +448,20 @@ class ACFWF extends Abstract_Main_Plugin_Class { // phpcs:ignore
         $store_credits_myaccount = Store_Credits_My_Account::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
         $usage                   = Usage::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
         $emails                  = Emails::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        $checkout                = Checkout::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        $notifications           = Notifications::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        $feature_custom_taxonomy = ACFWF\Models\Feature_Custom_Taxonomy::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        ACFWF\Models\WC_Blocks::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        ACFWF\Models\Coupon_Templates::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        ACFWF\Models\Send_Coupon::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        SaveTo_Wishlist_Notice::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        StoreAgent_Notice::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        License_Key_Notice::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
 
         General::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+
+        Abilities::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        AI_MCP::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
 
         $store_credits_calculate = Store_Credits_Calculate::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
         Store_Credits_Registry::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
@@ -466,20 +470,34 @@ class ACFWF extends Abstract_Main_Plugin_Class { // phpcs:ignore
         $currency_switcher = Currency_Switcher::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
         WPML_Support::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
         Woocs::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        Wholesale_Suite::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        SaveTo_Wishlist::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        $funnelkit        = FunnelKit::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        $wc_payments      = ACFWF\Models\Third_Party_Integrations\WC_Payments::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        $speed_optimizer  = Speed_Optimizer::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        $wc_subscriptions = ACFWF\Models\Third_Party_Integrations\WC_Subscriptions::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        $pushengage       = ACFWF\Models\Third_Party_Integrations\PushEngage::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        $getting_started  = ACFWF\Models\Getting_Started::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        $elementor        = ACFWF\Models\Third_Party_Integrations\Elementor::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        ACFWF\Models\Third_Party_Integrations\PayPal_Payments::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
 
         // boostrap args.
-        $initiables     = array( $cart_conditions, $admin_app, $edit_coupon, $bogo_admin, $notices, $upsell, $admin_notes, $help_links, $editor_blocks, $store_credits_checkout, $store_credits_myaccount, $usage, $emails );
-        $activatables   = array( $edit_coupon, $bogo_admin, $notices, $admin_notes, $store_credits_admin, $store_credits_calculate, $usage );
+        $initiables     = array( $cart_conditions, $admin_app, $edit_coupon, $bogo_admin, $notices, $upsell, $admin_notes, $help_links, $editor_blocks, $store_credits_admin, $store_credits_checkout, $store_credits_myaccount, $usage, $emails, $plugin_installer, $checkout, $funnelkit, $wc_payments, $notifications );
+        $activatables   = array( $edit_coupon, $bogo_admin, $notices, $admin_notes, $store_credits_admin, $store_credits_calculate, $usage, $notifications, $getting_started, $feature_custom_taxonomy );
         $deactivatables = array( $admin_app );
 
         Bootstrap::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions, $activatables, $initiables, $deactivatables );
         Script_Loader::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
 
-        API_Settings::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
-        API_Store_Credit_Entry::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
-        API_Store_Credit_Customer::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
-        API_Reports::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
-        API_Emails::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        // REST APIs.
+        ACFWF\Models\REST_API\API_Settings::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        ACFWF\Models\REST_API\API_Store_Credit_Entry::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        ACFWF\Models\REST_API\API_Store_Credit_Customer::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        ACFWF\Models\REST_API\API_Reports::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        ACFWF\Models\REST_API\API_Emails::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        ACFWF\Models\REST_API\Store_API_Hooks::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        ACFWF\Models\REST_API\API_Coupon_Templates::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
+        ACFWF\Models\REST_API\API_Tools::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
 
         Network_Admin::get_instance( $this, $this->Plugin_Constants, $this->Helper_Functions );
 
@@ -499,7 +517,6 @@ class ACFWF extends Abstract_Main_Plugin_Class { // phpcs:ignore
                 $model->run();
             }
         }
-
     }
 }
 

@@ -2,6 +2,7 @@
 namespace ACFWF\Models;
 
 use ACFWF\Abstracts\Abstract_Main_Plugin_Class;
+use ACFWF\Abstracts\Base_Model;
 use ACFWF\Helpers\Helper_Functions;
 use ACFWF\Helpers\Plugin_Constants;
 use ACFWF\Interfaces\Activatable_Interface;
@@ -21,30 +22,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.0
  */
-class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatable_Interface {
+class Edit_Coupon extends Base_Model implements Model_Interface, Initializable_Interface, Activatable_Interface {
     /*
     |--------------------------------------------------------------------------
     | Class Properties
     |--------------------------------------------------------------------------
      */
-
-    /**
-     * Property that holds the single main instance of Edit_Coupon.
-     *
-     * @since 1.0
-     * @access private
-     * @var Edit_Coupon
-     */
-    private static $_instance;
-
-    /**
-     * Model that houses all the plugin constants.
-     *
-     * @since 1.0
-     * @access private
-     * @var Plugin_Constants
-     */
-    private $_constants;
 
     /**
      * Property that houses the main instance of Cart_Conditions.
@@ -54,15 +37,6 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
      * @var Cart_Conditions
      */
     private $_cart_conditions;
-
-    /**
-     * Property that houses all the helper functions of the plugin.
-     *
-     * @since 1.0
-     * @access private
-     * @var Helper_Functions
-     */
-    private $_helper_functions;
 
     /**
      * Property that holds the shared Advanced_Coupon object.
@@ -100,34 +74,11 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
      * @param Cart_Conditions            $cart_conditions  Cart Conditions object.
      */
     public function __construct( Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions, Cart_Conditions $cart_conditions ) {
-        $this->_constants        = $constants;
-        $this->_helper_functions = $helper_functions;
-        $this->_cart_conditions  = $cart_conditions;
+        parent::__construct( $main_plugin, $constants, $helper_functions );
+        $this->_cart_conditions = $cart_conditions;
 
         $main_plugin->add_to_all_plugin_models( $this );
         $main_plugin->add_to_public_models( $this );
-
-    }
-
-    /**
-     * Ensure that only one instance of this class is loaded or can be loaded ( Singleton Pattern ).
-     *
-     * @since 1.0
-     * @access public
-     *
-     * @param Abstract_Main_Plugin_Class $main_plugin      Main plugin object.
-     * @param Plugin_Constants           $constants        Plugin constants object.
-     * @param Helper_Functions           $helper_functions Helper functions object.
-     * @param Cart_Conditions            $cart_conditions  Cart Conditions object.
-     * @return Edit_Coupon
-     */
-    public static function get_instance( Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions, Cart_Conditions $cart_conditions ) {
-        if ( ! self::$_instance instanceof self ) {
-            self::$_instance = new self( $main_plugin, $constants, $helper_functions, $cart_conditions );
-        }
-
-        return self::$_instance;
-
     }
 
     /**
@@ -168,7 +119,7 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
 
         $post_type = $screen->post_type;
         if ( ! $post_type && isset( $_GET['post_type'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-            $post_type = $_GET['post_type']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+            $post_type = sanitize_text_field( wp_unslash( $_GET['post_type'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         }
 
         if ( is_admin() && isset( $_GET['taxonomy'] ) && Plugin_Constants::COUPON_CAT_TAXONOMY === $_GET['taxonomy'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -201,7 +152,7 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
         $wc_coupon_submenus = array_filter(
             $submenu['woocommerce'],
             function ( $s ) {
-            return strpos( $s[2], Plugin_Constants::COUPON_CAT_TAXONOMY ) !== false;
+            return str_contains( $s[2], Plugin_Constants::COUPON_CAT_TAXONOMY );
             }
         );
 
@@ -227,8 +178,8 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
 
         add_submenu_page(
             $toplevel_slug,
-            __( 'Advanced Coupons Dashboard', 'advanced-coupons-for-woocommerce-free' ),
-            $this->_get_dashboard_submenu_label_with_notice_count(),
+            __( 'Dashboard', 'advanced-coupons-for-woocommerce-free' ),
+            __( 'Dashboard', 'advanced-coupons-for-woocommerce-free' ),
             'edit_shop_coupons',
             'acfw-dashboard',
             array( \ACFWF()->Admin_App, 'display_settings_app' )
@@ -285,25 +236,6 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
         unset( $submenu[ $toplevel_slug ][0] );
 
         do_action( 'acfw_register_admin_submenus', $toplevel_slug );
-    }
-
-    /**
-     * Get dashboard submenu label with notice count markup.
-     *
-     * @since 4.3.3
-     * @access private
-     *
-     * @return string Dashboard submenu label.
-     */
-    private function _get_dashboard_submenu_label_with_notice_count() {
-        $menu_label    = __( 'Dashboard', 'advanced-coupons-for-woocommerce-free' );
-        $notices_count = count( \ACFWF()->Notices->get_all_admin_notices() );
-
-        if ( 0 >= $notices_count ) {
-            return $menu_label;
-        }
-
-        return sprintf( '%s <span class="update-plugins count-%s"><span class="notices-count">%s</span></span>', $menu_label, $notices_count, $notices_count );
     }
 
     /**
@@ -365,6 +297,30 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
     }
 
     /**
+     * Output a dedicated ACFW nonce field on the coupon edit page.
+     * Uses a unique field name to prevent conflicts with other plugins
+     * (e.g. WooPayments) that may output or modify the shared _wpnonce field.
+     *
+     * @since 4.7.3
+     * @access public
+     */
+    public function display_acfw_coupon_nonce() {
+        global $post;
+
+        if ( ! $post instanceof \WP_Post ) {
+            return;
+        }
+
+        wp_nonce_field( 'acfw_save_coupon_data_' . $post->ID, '_acfw_nonce' );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | URL Coupons
+    |--------------------------------------------------------------------------
+     */
+
+    /**
      * Add url cuopun data panel to woocommerce coupon admin data panels.
      *
      * @since 1.0.0
@@ -380,9 +336,8 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
         $url_warning        = $this->_get_special_symbols_warning_text( $coupon );
         $additional_classes = 'toggle-enable-fields';
         $title              = __( 'URL Coupons', 'advanced-coupons-for-woocommerce-free' );
-        /* Translators: %s: Learn more link. */
-        $kb_link = sprintf( __( '<a href="%s" target="_blank">Learn more.</a>', 'advanced-coupons-for-woocommerce-free' ), 'https://advancedcouponsplugin.com/knowledgebase/how-to-use-the-coupon-url/?utm_source=acfwf&utm_medium=help_modal&utm_campaign=kb_article&utm_term=how-to-use-the-coupon-url' );
-        $fields  = apply_filters(
+        $kb_link            = sprintf( '<a href="%s" target="_blank">%s</a>', esc_url( $this->_helper_functions->get_utm_url( 'knowledgebase/how-to-use-the-coupon-url/', 'acfwf', 'help_modal', 'aboutpageupgradebutton', 'how-to-use-the-coupon-url' ) ), __( 'Learn more.', 'advanced-coupons-for-woocommerce-free' ) );
+        $fields             = apply_filters(
             'acfw_url_coupons_admin_data_panel_fields',
             array(
                 array(
@@ -401,7 +356,7 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
                         'id'                => Plugin_Constants::META_PREFIX . 'coupon_url',
                         'style'             => 'width: 50%;box-shadow: 0 1px 0 #ccc;box-sizing: border-box;height: 26px;vertical-align: top;',
                         'label'             => __( 'Coupon URL', 'advanced-coupons-for-woocommerce-free' ),
-                        'description'       => $url_warning . __( '<br>Visitors to this link will have the coupon code applied to their cart automatically.', 'advanced-coupons-for-woocommerce-free' ) . '<br/>' . $kb_link,
+                        'description'       => $url_warning . '<br>' . __( 'Visitors to this link will have the coupon code applied to their cart automatically.', 'advanced-coupons-for-woocommerce-free' ) . '<br/>' . $kb_link,
                         'type'              => 'url',
                         'data_type'         => 'url',
                         'value'             => $coupon->get_coupon_url(),
@@ -419,16 +374,6 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
                         'data_type'   => 'text',
                         'value'       => $coupon->get_advanced_prop_edit( 'code_url_override' ),
                     ),
-                ),
-                array(
-                    'cb'        => 'woocommerce_wp_checkbox',
-                    'args'      => array(
-                        'id'          => Plugin_Constants::META_PREFIX . 'force_apply_url_coupon',
-                        'label'       => __( 'Force Apply', 'advanced-coupons-for-woocommerce-free' ),
-                        'description' => __( 'When checked, the coupon will be forcefully applied by removing all auto-applied coupons that is set to be excluded with this coupon.', 'advanced-coupons-for-woocommerce-free' ),
-                        'value'       => $coupon->get_advanced_prop_edit( 'force_apply_url_coupon' ),
-                    ),
-                    'condition' => $this->_helper_functions->is_plugin_active( Plugin_Constants::PREMIUM_PLUGIN ),
                 ),
                 array(
                     'cb'   => 'woocommerce_wp_text_input',
@@ -475,8 +420,7 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
             }
         );
 
-        include $this->_constants->VIEWS_ROOT_PATH() . 'coupons' . DIRECTORY_SEPARATOR . 'view-generic-admin-data-panel.php';
-
+        include $this->_constants->VIEWS_ROOT_PATH . 'coupons' . DIRECTORY_SEPARATOR . 'view-generic-admin-data-panel.php';
     }
 
     /**
@@ -493,10 +437,12 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
             return '';
         }
 
-        return sprintf(
-            '<span class="acfw-warn-url-coupon">%s</span>',
-            __( '<strong>Warning:</strong> The URL for this coupon may not work as it contains special symbols. Please remove it from the coupon code or use the code override field below.', 'advanced-coupons-for-woocommerce-free' )
-        );
+        return '<span class="acfw-warn-url-coupon">' . sprintf(
+            /* Translators: %1$s: opening bold tag. %2$s: closing bold tag. */
+            __( '%1$sWarning:%2$s The URL for this coupon may not work as it contains special symbols. Please remove it from the coupon code or use the code override field below.', 'advanced-coupons-for-woocommerce-free' ),
+            '<strong>',
+            '</strong>'
+        ) . '</span>';
     }
 
     /*
@@ -599,8 +545,7 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
             )
         );
 
-        include $this->_constants->VIEWS_ROOT_PATH() . 'coupons' . DIRECTORY_SEPARATOR . 'view-generic-admin-data-panel.php';
-
+        include $this->_constants->VIEWS_ROOT_PATH . 'coupons' . DIRECTORY_SEPARATOR . 'view-generic-admin-data-panel.php';
     }
 
     /*
@@ -646,7 +591,7 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
         $coupon_id             = $post->ID;
         $panel_id              = 'acfw_cart_conditions';
         $coupon                = $this->get_shared_advanced_coupon( $coupon_id );
-        $spinner_img           = $this->_constants->IMAGES_ROOT_URL() . 'spinner-2x.gif';
+        $spinner_img           = $this->_constants->IMAGES_ROOT_URL . 'spinner-2x.gif';
         $notice_settings       = $coupon->get_advanced_prop_edit( 'cart_condition_notice' );
         $cart_conditions_model = $this->_cart_conditions;
         $is_premium_active     = $this->_helper_functions->is_plugin_active( Plugin_Constants::PREMIUM_PLUGIN );
@@ -672,7 +617,7 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
             )
         );
 
-        include $this->_constants->VIEWS_ROOT_PATH() . 'coupons' . DIRECTORY_SEPARATOR . 'view-cart-conditions-data-panel.php';
+        include $this->_constants->VIEWS_ROOT_PATH . 'coupons' . DIRECTORY_SEPARATOR . 'view-cart-conditions-data-panel.php';
     }
 
     /*
@@ -708,15 +653,18 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
         $panel_id        = 'acfw_bogo_deals';
         $coupon          = $this->get_shared_advanced_coupon( $coupon_id );
         $bogo_deals      = $coupon->get_formatted_bogo_deals_edit();
-        $cond_type       = isset( $bogo_deals['conditions_type'] ) ? $bogo_deals['conditions_type'] : '';
-        $deals_type      = isset( $bogo_deals['deals_type'] ) ? $bogo_deals['deals_type'] : '';
-        $deals           = isset( $bogo_deals['deals'] ) ? $bogo_deals['deals'] : array();
-        $type            = isset( $bogo_deals['type'] ) ? $bogo_deals['type'] : 'once';
-        $spinner_img     = $this->_constants->IMAGES_ROOT_URL() . 'spinner-2x.gif';
-        $notice_message  = isset( $bogo_deals['notice_settings']['message'] ) ? $bogo_deals['notice_settings']['message'] : '';
-        $notice_btn_text = isset( $bogo_deals['notice_settings']['button_text'] ) ? $bogo_deals['notice_settings']['button_text'] : '';
-        $notice_btn_url  = isset( $bogo_deals['notice_settings']['button_url'] ) ? $bogo_deals['notice_settings']['button_url'] : '';
-        $notice_type     = isset( $bogo_deals['notice_settings']['notice_type'] ) ? $bogo_deals['notice_settings']['notice_type'] : 'global';
+        $cond_type       = $bogo_deals['conditions_type'] ?? '';
+        $deals_type      = $bogo_deals['deals_type'] ?? '';
+        $deals           = $bogo_deals['deals'] ?? array();
+        $type            = $bogo_deals['type'] ?? 'once';
+        $repeat_limit    = intval( $bogo_deals['repeat_limit'] ?? 0 );
+        $spinner_img     = $this->_constants->IMAGES_ROOT_URL . 'spinner-2x.gif';
+        $notice_message  = $bogo_deals['notice_settings']['message'] ?? '';
+        $notice_btn_text = $bogo_deals['notice_settings']['button_text'] ?? '';
+        $notice_btn_url  = $bogo_deals['notice_settings']['button_url'] ?? '';
+        $notice_type     = $bogo_deals['notice_settings']['notice_type'] ?? 'global';
+
+        $remove_unqualified_deal = $bogo_deals['remove_unqualified_deal'] ?? 'keep';
 
         $notice_types = array(
             'notice'  => __( 'Info', 'advanced-coupons-for-woocommerce-free' ),
@@ -748,7 +696,7 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
 
         $classnames = apply_filters( 'acfw_edit_bogo_panel_classnames', array(), $bogo_deals );
 
-        include $this->_constants->VIEWS_ROOT_PATH() . 'coupons' . DIRECTORY_SEPARATOR . 'view-bogo-deals-data-panel.php';
+        include $this->_constants->VIEWS_ROOT_PATH . 'coupons' . DIRECTORY_SEPARATOR . 'view-bogo-deals-data-panel.php';
     }
 
         /*
@@ -790,7 +738,7 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
         $title        = __( 'Scheduler', 'advanced-coupons-for-woocommerce-free' );
         $descriptions = array( __( 'The scheduler gives you fine grained control over when this coupon is valid. Choose the start date & time, along with the end date & time. Optionally, show a WooCommerce notification message when the coupon is attempted to be applied outside of the allowed schedule.', 'advanced-coupons-for-woocommerce-free' ) );
         $help_slug    = 'scheduler';
-        $is_enabled   = $coupon->get_advanced_prop( 'enable_date_range_schedule' );
+        $is_enabled   = \ACFWF()->Scheduler->is_date_range_enabled( $coupon );
         $fields       = apply_filters(
             'acfw_scheduler_admin_data_panel_fields',
             array(
@@ -847,17 +795,7 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
             )
         );
 
-        /**
-         * Backwards compatibility: set toggle as enabled for coupons that already have scheduler data in them.
-         *
-         * @since 4.5
-         */
-        if ( '' === $is_enabled && ( $coupon->get_advanced_prop( 'schedule_start' ) || $coupon->get_advanced_prop( 'schedule_end' ) ) ) {
-            $is_enabled = 'yes';
-        }
-
-        include $this->_constants->VIEWS_ROOT_PATH() . 'coupons' . DIRECTORY_SEPARATOR . 'view-scheduler-data-panel.php';
-
+        include $this->_constants->VIEWS_ROOT_PATH . 'coupons' . DIRECTORY_SEPARATOR . 'view-scheduler-data-panel.php';
     }
 
     /*
@@ -884,25 +822,27 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
 
         do_action( 'acfw_before_save_coupon', $coupon->get_id(), $coupon );
 
-        // Verify WP's nonce to make sure the request is valid before we save ACFW related data.
-        if ( ! isset( $_POST['_wpnonce'] ) || false === wp_verify_nonce( $_POST['_wpnonce'], 'update-post_' . $coupon_id ) ) {
+        // Verify ACFW's dedicated nonce to ensure the request is valid before saving ACFW data.
+        // Uses _acfw_nonce (not _wpnonce) to avoid conflicts with plugins like WooPayments that
+        // may modify the shared _wpnonce field before form submission.
+        $nonce = isset( $_POST['_acfw_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_acfw_nonce'] ) ) : '';
+        if ( ! $nonce || false === wp_verify_nonce( $nonce, 'acfw_save_coupon_data_' . $coupon_id ) ) {
             return;
         }
 
         // URL Coupons meta.
         if ( $this->_helper_functions->is_module( Plugin_Constants::URL_COUPONS_MODULE ) ) {
 
-            $enable_coupon_url      = isset( $_POST[ Plugin_Constants::META_PREFIX . 'enable_coupon_url' ] ) ? sanitize_text_field( $_POST[ Plugin_Constants::META_PREFIX . 'enable_coupon_url' ] ) : '';
-            $force_apply_coupon     = isset( $_POST[ Plugin_Constants::META_PREFIX . 'force_apply_url_coupon' ] ) ? sanitize_text_field( $_POST[ Plugin_Constants::META_PREFIX . 'force_apply_url_coupon' ] ) : '';
-            $code_url_override      = isset( $_POST[ Plugin_Constants::META_PREFIX . 'code_url_override' ] ) ? sanitize_title( $_POST[ Plugin_Constants::META_PREFIX . 'code_url_override' ] ) : '';
-            $success_message        = isset( $_POST[ Plugin_Constants::META_PREFIX . 'success_message' ] ) ? wp_kses( $_POST[ Plugin_Constants::META_PREFIX . 'success_message' ], $allowed_html ) : '';
-            $after_redirect_url     = isset( $_POST[ Plugin_Constants::META_PREFIX . 'after_redirect_url' ] ) ? sanitize_text_field( $_POST[ Plugin_Constants::META_PREFIX . 'after_redirect_url' ] ) : '';
-            $redirect_to_origin_url = isset( $_POST[ Plugin_Constants::META_PREFIX . 'redirect_to_origin_url' ] ) ? sanitize_text_field( $_POST[ Plugin_Constants::META_PREFIX . 'redirect_to_origin_url' ] ) : '';
+            $enable_coupon_url      = isset( $_POST[ Plugin_Constants::META_PREFIX . 'enable_coupon_url' ] ) ? sanitize_text_field( wp_unslash( $_POST[ Plugin_Constants::META_PREFIX . 'enable_coupon_url' ] ) ) : '';
+            $code_url_override      = isset( $_POST[ Plugin_Constants::META_PREFIX . 'code_url_override' ] ) ? sanitize_title( wp_unslash( $_POST[ Plugin_Constants::META_PREFIX . 'code_url_override' ] ) ) : '';
+            $success_message        = isset( $_POST[ Plugin_Constants::META_PREFIX . 'success_message' ] ) ? wp_kses( wp_unslash( $_POST[ Plugin_Constants::META_PREFIX . 'success_message' ] ), $allowed_html ) : '';
+            $after_redirect_url     = isset( $_POST[ Plugin_Constants::META_PREFIX . 'after_redirect_url' ] ) ? sanitize_text_field( wp_unslash( $_POST[ Plugin_Constants::META_PREFIX . 'after_redirect_url' ] ) ) : '';
+            $redirect_to_origin_url = isset( $_POST[ Plugin_Constants::META_PREFIX . 'redirect_to_origin_url' ] ) ? sanitize_text_field( wp_unslash( $_POST[ Plugin_Constants::META_PREFIX . 'redirect_to_origin_url' ] ) ) : '';
 
             $coupon->set_advanced_prop( 'disable_url_coupon', 'yes' === $enable_coupon_url ? '' : 'yes' );
 
             if ( 'yes' === $enable_coupon_url ) {
-                $coupon->set_advanced_prop( 'force_apply_url_coupon', 'yes' === $force_apply_coupon ? 'yes' : '' );
+                $coupon = apply_filters( 'acfwf_url_coupon_meta_is_enabled', $coupon );
                 $coupon->set_advanced_prop( 'code_url_override', $code_url_override );
                 $coupon->set_advanced_prop( 'success_message', $success_message );
                 $coupon->set_advanced_prop( 'after_redirect_url', $after_redirect_url );
@@ -915,10 +855,10 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
         // Role restriction module.
         if ( $this->_helper_functions->is_module( Plugin_Constants::ROLE_RESTRICT_MODULE ) ) {
 
-            $enable_role_restrictions    = isset( $_POST[ Plugin_Constants::META_PREFIX . 'enable_role_restriction' ] ) ? sanitize_text_field( $_POST[ Plugin_Constants::META_PREFIX . 'enable_role_restriction' ] ) : '';
-            $role_restrictions_type      = isset( $_POST[ Plugin_Constants::META_PREFIX . 'role_restrictions_type' ] ) ? sanitize_text_field( $_POST[ Plugin_Constants::META_PREFIX . 'role_restrictions_type' ] ) : 'allowed';
-            $role_restrictions           = isset( $_POST[ Plugin_Constants::META_PREFIX . 'role_restrictions' ] ) && is_array( $_POST[ Plugin_Constants::META_PREFIX . 'role_restrictions' ] ) ? array_map( 'sanitize_text_field', $_POST[ Plugin_Constants::META_PREFIX . 'role_restrictions' ] ) : array();
-            $role_restrictions_error_msg = isset( $_POST[ Plugin_Constants::META_PREFIX . 'role_restrictions_error_msg' ] ) ? wp_kses( $_POST[ Plugin_Constants::META_PREFIX . 'role_restrictions_error_msg' ], $allowed_html ) : '';
+            $enable_role_restrictions    = isset( $_POST[ Plugin_Constants::META_PREFIX . 'enable_role_restriction' ] ) ? sanitize_text_field( wp_unslash( $_POST[ Plugin_Constants::META_PREFIX . 'enable_role_restriction' ] ) ) : '';
+            $role_restrictions_type      = isset( $_POST[ Plugin_Constants::META_PREFIX . 'role_restrictions_type' ] ) ? sanitize_text_field( wp_unslash( $_POST[ Plugin_Constants::META_PREFIX . 'role_restrictions_type' ] ) ) : 'allowed';
+            $role_restrictions           = isset( $_POST[ Plugin_Constants::META_PREFIX . 'role_restrictions' ] ) && is_array( $_POST[ Plugin_Constants::META_PREFIX . 'role_restrictions' ] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST[ Plugin_Constants::META_PREFIX . 'role_restrictions' ] ) ) : array();
+            $role_restrictions_error_msg = isset( $_POST[ Plugin_Constants::META_PREFIX . 'role_restrictions_error_msg' ] ) ? wp_kses( wp_unslash( $_POST[ Plugin_Constants::META_PREFIX . 'role_restrictions_error_msg' ] ), $allowed_html ) : '';
 
             $coupon->set_advanced_prop( 'enable_role_restriction', $enable_role_restrictions );
 
@@ -929,11 +869,8 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
             }
         }
 
-        $schedule_expire = isset( $_POST['expiry_date'] ) ? sanitize_text_field( $_POST['expiry_date'] ) : '';
-        update_post_meta( $coupon_id, 'expiry_date', $schedule_expire );
-
         // ACFWP-111: Delete _acfw_schedule_expire when coupon is saved. This is for cloned coupons that generated this meta due to a bug.
-        $check = delete_post_meta( $coupon_id, '_acfw_schedule_expire' );
+        $coupon->delete_meta_data( '_acfw_schedule_expire' );
 
         // Scheduler module.
         if ( $this->_helper_functions->is_module( Plugin_Constants::SCHEDULER_MODULE ) ) {
@@ -942,10 +879,11 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
             $coupon->set_advanced_prop( 'enable_date_range_schedule', $enable_date_range_schedule );
 
             if ( 'yes' === $enable_date_range_schedule ) {
-                $schedule_start            = isset( $_POST[ Plugin_Constants::META_PREFIX . 'schedule_start' ] ) ? sanitize_text_field( $_POST[ Plugin_Constants::META_PREFIX . 'schedule_start' ] ) : '';
-                $schedule_expire           = isset( $_POST[ Plugin_Constants::META_PREFIX . 'schedule_expire' ] ) ? sanitize_text_field( $_POST[ Plugin_Constants::META_PREFIX . 'schedule_expire' ] ) : '';
-                $schedule_start_error_msg  = isset( $_POST[ Plugin_Constants::META_PREFIX . 'schedule_start_error_msg' ] ) ? wp_kses_post( $_POST[ Plugin_Constants::META_PREFIX . 'schedule_start_error_msg' ] ) : '';
-                $schedule_expire_error_msg = isset( $_POST[ Plugin_Constants::META_PREFIX . 'schedule_expire_error_msg' ] ) ? wp_kses_post( $_POST[ Plugin_Constants::META_PREFIX . 'schedule_expire_error_msg' ] ) : '';
+
+                $schedule_start            = isset( $_POST[ Plugin_Constants::META_PREFIX . 'schedule_start' ] ) ? sanitize_text_field( wp_unslash( $_POST[ Plugin_Constants::META_PREFIX . 'schedule_start' ] ) ) : '';
+                $schedule_expire           = isset( $_POST[ Plugin_Constants::META_PREFIX . 'schedule_expire' ] ) ? sanitize_text_field( wp_unslash( $_POST[ Plugin_Constants::META_PREFIX . 'schedule_expire' ] ) ) : '';
+                $schedule_start_error_msg  = isset( $_POST[ Plugin_Constants::META_PREFIX . 'schedule_start_error_msg' ] ) ? wp_kses_post( wp_unslash( $_POST[ Plugin_Constants::META_PREFIX . 'schedule_start_error_msg' ] ) ) : '';
+                $schedule_expire_error_msg = isset( $_POST[ Plugin_Constants::META_PREFIX . 'schedule_expire_error_msg' ] ) ? wp_kses_post( wp_unslash( $_POST[ Plugin_Constants::META_PREFIX . 'schedule_expire_error_msg' ] ) ) : '';
 
                 $coupon->set_advanced_prop( 'schedule_start', $schedule_start );
                 $coupon->set_advanced_prop( 'schedule_end', $schedule_expire );
@@ -955,20 +893,21 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
                 if ( $schedule_expire ) {
                     $timezone = new \DateTimeZone( $this->_helper_functions->get_site_current_timezone() );
                     $datetime = \DateTime::createFromFormat( 'Y-m-d H:i:s', $schedule_expire, $timezone );
-                    update_post_meta( $coupon_id, 'date_expires', $datetime->getTimestamp() );
-                    update_post_meta( $coupon_id, 'expiry_date', $datetime->format( 'Y-m-d' ) );
+                    $coupon->set_date_expires( $datetime->getTimestamp() );
                 } else {
-                    update_post_meta( $coupon_id, 'date_expires', '' );
-                    update_post_meta( $coupon_id, 'expiry_date', '' );
+                    $coupon->set_date_expires( '' );
                 }
             }
         }
 
+        do_action( 'acfw_save_coupon', $coupon->get_id(), $coupon );
+
         $coupon->advanced_save();
+        $coupon->save();
 
         $this->_save_with_default_coupon_category( $coupon_id );
 
-        do_action( 'acfw_save_coupon', $coupon->get_id(), $coupon );
+        do_action( 'acfw_after_save_coupon', $coupon->get_id(), $coupon );
     }
 
     /**
@@ -1139,7 +1078,6 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
         );
 
         register_taxonomy( Plugin_Constants::COUPON_CAT_TAXONOMY, array( 'shop_coupon' ), $args );
-
     }
 
     /**
@@ -1379,7 +1317,7 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
 
         $default_term = get_term_by( 'name', $default_cat_name, Plugin_Constants::COUPON_CAT_TAXONOMY );
 
-        update_option( Plugin_Constants::DEFAULT_COUPON_CATEGORY, $default_term->term_id );
+        update_option( Plugin_Constants::DEFAULT_COUPON_CATEGORY, $default_term->term_id, false );
 
         $query = new \WP_Query(
             array(
@@ -1487,7 +1425,8 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
             wp_die( 'The selected coupon to clone is not valid.' );
         }
 
-        if ( ! current_user_can( 'manage_woocommerce' ) || ! isset( $_GET['nonce'] ) || ! wp_verify_nonce( $_GET['nonce'], 'acfw_clone_coupon_nonce' ) ) {
+        $nonce = isset( $_GET['nonce'] ) ? sanitize_text_field( wp_unslash( $_GET['nonce'] ) ) : null;
+        if ( ! current_user_can( 'manage_woocommerce' ) || ! $nonce || ! wp_verify_nonce( $nonce, 'acfw_clone_coupon_nonce' ) ) {
             wp_die( 'You are not allowed to do this.' );
         }
 
@@ -1535,43 +1474,67 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
             wp_die();
         }
 
+        // Exclude gift card if requesting from customer gets.
+        $allow_gift_card = isset( $_GET['exclude'] ) && in_array( 'product_type_gift_card', (array) $_GET['exclude'], true ) ? false : true;
+        if ( ! $allow_gift_card ) {
+            $_GET['exclude'] = array_diff( array_map( 'sanitize_text_field', wp_unslash( (array) $_GET['exclude'] ) ), array( 'product_type_gift_card' ) );
+        }
         // get coupon_id.
-        $coupon_id       = intval( preg_replace( '/[^0-9]/', '', $_SERVER['HTTP_REFERER'] ) );
-        $exclude_ids     = isset( $_GET['exclude'] ) && is_array( $_GET['exclude'] ) ? array_map( 'intval', $_GET['exclude'] ) : array();
-        $exclude_ids_str = is_array( $exclude_ids ) ? implode( ',', $exclude_ids ) : '';
-        $exclude_query   = $exclude_ids_str ? 'AND posts.ID NOT IN ( ' . $exclude_ids_str . ' )' : '';
+        $exclude_ids = isset( $_GET['exclude'] ) && is_array( $_GET['exclude'] ) ? array_map( 'intval', $_GET['exclude'] ) : array();
+        $exclude_ids = array_filter( $exclude_ids ); // Remove any zero values.
 
-        $like_term     = '%' . $wpdb->esc_like( wc_clean( stripslashes( $_REQUEST['term'] ) ) ) . '%';
+        $term          = isset( $_REQUEST['term'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['term'] ) ) : '';
+        $like_term     = '%' . $wpdb->esc_like( wc_clean( stripslashes( $term ) ) ) . '%';
         $post_statuses = current_user_can( 'edit_private_products' ) ? array( 'private', 'publish' ) : array( 'publish' );
 
-        // NOTE: the custom query here can't be "prepared" as we are using imploded IN statement here.
-        // phpcs:disable
-        $product_ids = $wpdb->get_col(
-            "SELECT DISTINCT posts.ID FROM {$wpdb->posts} posts
-            LEFT JOIN {$wpdb->postmeta} postmeta ON ( posts.ID = postmeta.post_id AND postmeta.meta_key = '_sku' )
-            WHERE (
-                posts.post_title LIKE '$like_term'
-                OR posts.post_content LIKE '$like_term'
-                OR postmeta.meta_value LIKE '$like_term'
-            )
-            AND ( posts.post_type = 'product_variation' OR ( posts.post_type = 'product' AND posts.post_parent = 0 AND ( SELECT COUNT(posts2.ID) FROM {$wpdb->posts} posts2 WHERE posts2.post_parent = posts.ID AND posts2.post_type IN ( 'product' , 'product_variation' ) ) = 0 ) )
-            AND posts.post_status IN ('" . implode( "','", $post_statuses ) . "')
-            $exclude_query
-            ORDER BY posts.post_parent ASC, posts.post_title ASC"
-        );
-        // phpcs:enable
+        // Build the query with exclusions.
+        $exclude_clause = '';
+        if ( ! empty( $exclude_ids ) ) {
+            $exclude_ids_str = implode( ',', array_map( 'absint', $exclude_ids ) );
+            $exclude_clause  = "AND posts.ID NOT IN ( {$exclude_ids_str} )";
+        }
+
+        $query = "SELECT DISTINCT posts.ID FROM {$wpdb->posts} posts
+                  LEFT JOIN {$wpdb->postmeta} postmeta ON ( posts.ID = postmeta.post_id AND postmeta.meta_key = '_sku' )
+                  WHERE (
+                      posts.post_title LIKE %s
+                      OR posts.post_content LIKE %s
+                      OR postmeta.meta_value LIKE %s
+                  )
+                  AND ( posts.post_type = 'product_variation' OR ( posts.post_type = 'product' AND posts.post_parent = 0 ) )
+                  AND posts.post_status IN ('" . implode( "','", array_map( 'esc_sql', $post_statuses ) ) . "')
+                  {$exclude_clause}
+                  ORDER BY posts.post_parent ASC, posts.post_title ASC";
+
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+        $product_ids = $wpdb->get_col( $wpdb->prepare( $query, $like_term, $like_term, $like_term ) );
 
         $ids = wp_parse_id_list( $product_ids );
 
         $product_objects = array_filter( array_map( 'wc_get_product', $ids ), 'wc_products_array_filter_editable' );
         $products        = array();
-        $supported_types = apply_filters( 'acfw_product_search_allowed_types', array( 'simple', 'variation', 'subscription', 'subscription_variation', 'advanced_gift_card' ) );
+
+        // Filter supported product types.
+        $types = Plugin_Constants::PRODUCT_SEARCH_ALWAYS_SUPPORTED_TYPES;
+        if ( $allow_gift_card ) {
+            $types = array_merge( $types, array( 'advanced_gift_card', 'advanced_gift_card_variation' ) );
+        }
+
+        // Merge in the additional product types configured in the settings.
+        $extra = (array) get_option( Plugin_Constants::PRODUCT_SEARCH_ADDITIONAL_TYPES, array() );
+        $types = array_merge( $types, array_filter( $extra ) );
+
+        $supported_types = apply_filters( 'acfw_product_search_allowed_types', $types );
 
         foreach ( $product_objects as $product_object ) {
-            if ( in_array( $product_object->get_type(), $supported_types, true ) ) {
-                $products[ $product_object->get_id() ] = wc_clean( rawurldecode( $product_object->get_formatted_name() ) );
+            $product_id   = $product_object->get_id();
+            $product_name = $product_object->get_formatted_name();
+            $product_type = $product_object->get_type();
+
+            if ( in_array( $product_type, $supported_types, true ) ) {
+                $products[ $product_id ] = wc_clean( rawurldecode( $product_name ) );
             }
-}
+        }
 
         wp_send_json( apply_filters( 'acfw_json_search_products_response', $products, $product_objects, $_GET ) );
     }
@@ -1583,8 +1546,6 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
      * @access public
      */
     public function ajax_search_product_category() {
-        global $wpdb;
-
         check_ajax_referer( 'search-products', 'security' );
 
         if ( ! isset( $_GET['term'] ) || empty( $_GET['term'] ) ) {
@@ -1592,13 +1553,12 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
         }
 
         // get coupon_id.
-        $coupon_id   = intval( preg_replace( '/[^0-9]/', '', $_SERVER['HTTP_REFERER'] ) );
         $exclude_ids = isset( $_GET['exclude'] ) && is_array( $_GET['exclude'] ) ? array_map( 'intval', $_GET['exclude'] ) : array();
-        $search      = sanitize_text_field( $_GET['term'] );
+        $search      = sanitize_text_field( wp_unslash( $_GET['term'] ) );
 
         $args = array(
             'taxonomy'   => 'product_cat',
-            'hide_empty' => 'false',
+            'hide_empty' => false,
             'exclude'    => $exclude_ids,
             'search'     => $search,
         );
@@ -1614,44 +1574,44 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
     }
 
     /**
-     * AJAX search for simple and variable products.
+     * AJAX search product brand.
      *
-     * @since 1.0
+     * @since 4.7.4
      * @access public
      */
-    public function ajax_search_simple_variable_products() {
-        global $wpdb;
-
+    public function ajax_search_product_brands() {
         check_ajax_referer( 'search-products', 'security' );
 
-        if ( ! isset( $_GET['term'] ) || empty( $_GET['term'] ) ) {
+        if ( ! current_user_can( 'manage_woocommerce' ) ) {
+            wp_die( -1 );
+        }
+
+        $taxonomy = $this->_helper_functions->get_product_brand_taxonomy();
+
+        if ( ! $taxonomy || ! isset( $_GET['term'] ) || empty( $_GET['term'] ) ) {
             wp_die();
         }
 
         $exclude_ids = isset( $_GET['exclude'] ) && is_array( $_GET['exclude'] ) ? array_map( 'intval', $_GET['exclude'] ) : array();
-        $search      = sanitize_text_field( $_GET['term'] );
+        $search      = sanitize_text_field( wp_unslash( $_GET['term'] ) );
 
         $args = array(
-            'post_type'      => 'product',
-            'status'         => 'publish',
-            's'              => $search,
-            'post__not_in'   => $exclude_ids,
-            'posts_per_page' => -1,
-            'fields'         => 'ids',
+            'taxonomy'   => $taxonomy,
+            'hide_empty' => false,
+            'exclude'    => $exclude_ids,
+            'search'     => $search,
         );
 
-        $query = new \WP_Query( $args );
+        $terms   = get_terms( $args );
+        $options = array();
 
-        $product_objects = array_map( 'wc_get_product', $query->posts );
-        $products        = array();
-
-        foreach ( $product_objects as $product_object ) {
-            if ( ( $product_object->get_type() === 'simple' ) || ( $product_object->get_type() === 'variable' ) ) {
-                $products[ $product_object->get_id() ] = rawurldecode( $product_object->get_formatted_name() );
+        if ( ! is_wp_error( $terms ) ) {
+            foreach ( $terms as $term ) {
+                $options[ $term->term_id ] = $term->name . ' (' . $term->slug . ')';
             }
-}
+        }
 
-        wp_send_json( apply_filters( 'acfw_json_search_products_response', $products ) );
+        wp_send_json( apply_filters( 'acfw_json_search_product_brands_response', $options ) );
     }
 
     /*
@@ -1684,7 +1644,7 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
         add_action( 'wp_ajax_acfw_search_free_products', array( $this, 'ajax_search_products' ) );
         add_action( 'wp_ajax_acfw_search_products', array( $this, 'ajax_search_products' ) );
         add_action( 'wp_ajax_acfw_search_product_category', array( $this, 'ajax_search_product_category' ) );
-        add_action( 'wp_ajax_acfw_search_products', array( $this, 'ajax_search_simple_variable_products' ) );
+        add_action( 'wp_ajax_acfw_search_product_brands', array( $this, 'ajax_search_product_brands' ) );
     }
 
     /**
@@ -1708,6 +1668,9 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
         add_filter( 'manage_edit-shop_coupon_columns', array( $this, 'add_coupon_list_category_column' ) );
         add_filter( 'manage_shop_coupon_posts_custom_column', array( $this, 'coupon_list_category_column_content' ), 10, 2 );
         add_action( 'restrict_manage_posts', array( $this, 'add_shop_coupon_category_filter_selection' ), 10 );
+
+        // Output dedicated ACFW nonce field before all panels to avoid conflicts with other plugins (e.g. WooPayments).
+        add_action( 'woocommerce_coupon_data_panels', array( $this, 'display_acfw_coupon_nonce' ), 1 );
 
         // URL Coupons meta.
         if ( $this->_helper_functions->is_module( Plugin_Constants::URL_COUPONS_MODULE ) ) {
@@ -1745,5 +1708,4 @@ class Edit_Coupon implements Model_Interface, Initializable_Interface, Activatab
         add_filter( 'post_row_actions', array( $this, 'register_clone_coupon_post_link' ), 10, 2 );
         add_action( 'admin_action_acfw_clone_coupon', array( $this, 'clone_coupon_admin_action' ) );
     }
-
 }

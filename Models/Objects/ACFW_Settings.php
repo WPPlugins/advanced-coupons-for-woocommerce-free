@@ -55,26 +55,10 @@ class ACFW_Settings extends \WC_Settings_Page {
      * @param Helper_Functions $helper_functions Helper functions object.
      */
     public function __construct( Plugin_Constants $constants, Helper_Functions $helper_functions ) {
-
         $this->_constants        = $constants;
         $this->_helper_functions = $helper_functions;
         $this->id                = 'acfw_settings';
         $this->label             = __( 'Advanced Coupons', 'advanced-coupons-for-woocommerce-free' );
-
-        add_filter( 'woocommerce_settings_tabs_array', array( $this, 'add_settings_page' ), 30 ); // 30 so it is after the API tab
-        add_action( 'woocommerce_settings_' . $this->id, array( $this, 'output' ) );
-        add_action( 'woocommerce_settings_save_' . $this->id, array( $this, 'save' ) );
-        add_action( 'woocommerce_sections_' . $this->id, array( $this, 'output_sections' ) );
-
-        // Custom settings fields.
-        add_action( 'woocommerce_admin_field_acfw_help_resources_field', array( $this, 'render_acfw_help_resources_field' ) );
-        add_action( 'woocommerce_admin_field_acfw_social_links_field', array( $this, 'render_acfw_social_links_option_field' ) );
-        add_action( 'woocommerce_admin_field_acfw_divider_row', array( $this, 'render_acfw_divider_row' ) );
-        add_action( 'woocommerce_admin_field_acfw_bogo_deals_custom_js', array( $this, 'render_acfw_bogo_deals_custom_js' ) );
-        add_action( 'woocommerce_admin_field_acfw_taxonomy_term_options', array( $this, 'render_acfw_taxonomy_terms_as_options_field' ) );
-
-        do_action( 'acfw_settings_construct' );
-
     }
 
     /**
@@ -87,8 +71,9 @@ class ACFW_Settings extends \WC_Settings_Page {
      */
     public function get_sections() {
         $sections = array(
-            ''                             => __( 'Modules', 'advanced-coupons-for-woocommerce-free' ),
-            'acfw_setting_general_section' => __( 'General', 'advanced-coupons-for-woocommerce-free' ),
+            ''                              => __( 'Modules', 'advanced-coupons-for-woocommerce-free' ),
+            'acfw_setting_general_section'  => __( 'General', 'advanced-coupons-for-woocommerce-free' ),
+            'acfw_setting_checkout_section' => __( 'Checkout', 'advanced-coupons-for-woocommerce-free' ),
         );
 
         if ( $this->_helper_functions->is_module( Plugin_Constants::BOGO_DEALS_MODULE ) ) {
@@ -111,10 +96,10 @@ class ACFW_Settings extends \WC_Settings_Page {
             $sections['acfw_setting_store_credits_section'] = __( 'Store Credits', 'advanced-coupons-for-woocommerce-free' );
         }
 
-        $sections['acfw_setting_help_section'] = __( 'Help', 'advanced-coupons-for-woocommerce-free' );
+        $sections['acfw_setting_advanced_section'] = __( 'Advanced', 'advanced-coupons-for-woocommerce-free' );
+        $sections['acfw_setting_help_section']     = __( 'Help', 'advanced-coupons-for-woocommerce-free' );
 
         return apply_filters( 'woocommerce_get_sections_' . $this->id, $sections );
-
     }
 
     /**
@@ -124,11 +109,7 @@ class ACFW_Settings extends \WC_Settings_Page {
      * @access public
      */
     public function output() {
-        global $current_section;
-
-        $settings = $this->get_settings( $current_section );
-        \WC_Admin_Settings::output_fields( $settings );
-
+        wc_deprecated_function( __METHOD__, '4.5.7' );
     }
 
     /**
@@ -138,16 +119,7 @@ class ACFW_Settings extends \WC_Settings_Page {
      * @access public
      */
     public function save() {
-        global $current_section;
-
-        $settings = $this->get_settings( $current_section );
-
-        do_action( 'acfw_before_save_settings', $current_section, $settings );
-
-        \WC_Admin_Settings::save_fields( $settings );
-
-        do_action( 'acfw_after_save_settings', $current_section, $settings );
-
+        wc_deprecated_function( __METHOD__, '4.5.7' );
     }
 
     /**
@@ -160,7 +132,6 @@ class ACFW_Settings extends \WC_Settings_Page {
      * @return array  Array of options for the current setting section.
      */
     public function get_settings( $current_section = '' ) {
-
         $module = '';
 
         switch ( $current_section ) {
@@ -176,6 +147,10 @@ class ACFW_Settings extends \WC_Settings_Page {
 
             case 'acfw_setting_general_section':
                 $settings = apply_filters( 'acfw_setting_general_options', $this->_get_general_section_options() );
+                break;
+
+            case 'acfw_setting_checkout_section':
+                $settings = apply_filters( 'acfw_setting_checkout_options', $this->_get_checkout_section_options() );
                 break;
 
             case 'acfw_setting_scheduler_section':
@@ -198,6 +173,15 @@ class ACFW_Settings extends \WC_Settings_Page {
                 $settings = apply_filters( 'acfw_setting_store_credits_options', $this->_get_store_credits_section_options() );
                 break;
 
+            case 'acfw_setting_advanced_section':
+                $settings = apply_filters( 'acfw_setting_advanced_options', $this->_get_advanced_section_options() );
+                break;
+
+            case 'acfw_setting_ai_mcp_section':
+                // Fields are added by the AI_MCP model.
+                $settings = apply_filters( 'acfw_setting_ai_mcp_options', array() );
+                break;
+
             case 'acfw_setting_modules_section':
             default:
                 $settings = apply_filters( 'acfw_setting_modules_section_options', $this->_get_modules_section_options() );
@@ -210,7 +194,6 @@ class ACFW_Settings extends \WC_Settings_Page {
         }
 
         return apply_filters( 'woocommerce_get_settings_' . $this->id, $settings, $current_section );
-
     }
 
     /*
@@ -360,6 +343,37 @@ class ACFW_Settings extends \WC_Settings_Page {
             ),
 
             array(
+                'title'    => __( 'Maximum number of BOGO Deal coupons allowed to be applied in the cart', 'advanced-coupons-for-woocommerce-free' ),
+                'type'     => 'number',
+                'id'       => $this->_constants->ALLOWED_BOGO_COUPONS_COUNT,
+                'desc'     => __( 'This is the number of BOGO Deal coupons that can be applied to the cart. If the customer tries to add more than this number, they will get an error message.', 'advanced-coupons-for-woocommerce-free' ),
+                'desc_tip' => __( 'By default the feature is limited to only allow 1 BOGO Deal coupon per order to ensure smooth server performance and a straightforward customer experience. You have the flexibility to increase this limit if needed, but be mindful that higher limits may impact server resources, especially during peak traffic.', 'advanced-coupons-for-woocommerce-free' ),
+                'min'      => 1,
+                'default'  => 1,
+            ),
+
+            array(
+                'title'    => __( 'Discount application mode', 'advanced-coupons-for-woocommerce-free' ),
+                'type'     => 'radio',
+                'desc_tip' => __( 'Choose how BOGO deal discounts are applied on the cart. "Price modification" adjusts the price of the deal products directly. "Coupon amount" keeps product prices unchanged and applies the discount to the coupon total instead, so it is visible on the coupon line and included in coupon reporting.', 'advanced-coupons-for-woocommerce-free' ),
+                'id'       => Plugin_Constants::BOGO_DISCOUNT_APPLICATION_MODE,
+                'default'  => 'price',
+                'options'  => array(
+                    'price'  => __( 'Price modification — adjust the deal product prices directly (default).', 'advanced-coupons-for-woocommerce-free' ),
+                    'coupon' => __( 'Coupon amount — keep product prices unchanged and apply the discount to the coupon total.', 'advanced-coupons-for-woocommerce-free' ),
+                ),
+            ),
+
+            array(
+                'title'    => __( 'Prevent coupon from applying when the BOGO trigger is not met', 'advanced-coupons-for-woocommerce-free' ),
+                'type'     => 'checkbox',
+                'desc'     => __( 'Reject the coupon with an error instead of applying it and granting nothing.', 'advanced-coupons-for-woocommerce-free' ),
+                'desc_tip' => __( 'When enabled, a BOGO Deal coupon is rejected if the required trigger products are not in the cart, or are no longer in the cart. When disabled (default), the coupon still applies but grants no deal.', 'advanced-coupons-for-woocommerce-free' ),
+                'id'       => Plugin_Constants::BOGO_PREVENT_APPLY_WHEN_TRIGGER_NOT_MET,
+                'default'  => 'no',
+            ),
+
+            array(
                 'type' => 'acfw_bogo_deals_custom_js',
                 'id'   => 'acfw_Bogo_deals_custom_js',
             ),
@@ -370,6 +384,26 @@ class ACFW_Settings extends \WC_Settings_Page {
             ),
 
         );
+    }
+
+    /**
+     * Get the additional product type options for the product search setting.
+     *
+     * Lists all registered WooCommerce product types except the ones that are
+     * already always supported by the product search allowlist.
+     *
+     * @since 4.7.5
+     * @access private
+     *
+     * @return array Associative array of product type slug => label.
+     */
+    private function _get_additional_product_type_options() {
+        $always_supported = array_merge(
+            Plugin_Constants::PRODUCT_SEARCH_ALWAYS_SUPPORTED_TYPES,
+            array( 'advanced_gift_card', 'variable-advanced_gift_card' )
+        );
+
+        return array_diff_key( wc_get_product_types(), array_flip( $always_supported ) );
     }
 
     /**
@@ -402,6 +436,17 @@ class ACFW_Settings extends \WC_Settings_Page {
             ),
 
             array(
+                'title'    => __( 'Additional product types in search', 'advanced-coupons-for-woocommerce-free' ),
+                'type'     => 'multiselect',
+                'desc_tip' => __( 'Include extra product types (e.g. registered by third-party plugins) in the product search used by Cart Conditions, BOGO Deals, and Add Products. The default product types are always searchable.', 'advanced-coupons-for-woocommerce-free' ),
+                'id'       => Plugin_Constants::PRODUCT_SEARCH_ADDITIONAL_TYPES,
+                'class'    => 'wc-enhanced-select',
+                'css'      => 'min-width: 350px;',
+                'default'  => array(),
+                'options'  => $this->_get_additional_product_type_options(),
+            ),
+
+            array(
                 'title'    => __( 'Always use regular price', 'advanced-coupons-for-woocommerce-free' ),
                 'type'     => 'radio',
                 'desc_tip' => __( 'Always ensure the Regular Price is used and ignore the Sale Price if present.', 'advanced-coupons-for-woocommerce-free' ),
@@ -415,10 +460,52 @@ class ACFW_Settings extends \WC_Settings_Page {
             ),
 
             array(
+                'title'   => __( 'Automatically remove coupons for failed/cancelled orders', 'advanced-coupons-for-woocommerce-free' ),
+                'type'    => 'checkbox',
+                'desc'    => __( 'If checked, removes coupons from orders that have failed or been cancelled.', 'advanced-coupons-for-woocommerce-free' ),
+                'id'      => Plugin_Constants::REMOVE_COUPONS_FOR_FAILED_ORDERS,
+                'default' => 'no',
+            ),
+
+            array(
+                'title'   => __( 'Hide coupon creation popup', 'advanced-coupons-for-woocommerce-free' ),
+                'type'    => 'checkbox',
+                'desc'    => __( 'If checked, hides the popup that appears when creating a new coupon.', 'advanced-coupons-for-woocommerce-free' ),
+                'id'      => Plugin_Constants::HIDE_COUPON_CREATION_POPUP,
+                'default' => 'no',
+            ),
+
+            array(
                 'type' => 'sectionend',
                 'id'   => 'acfw_general_sectionend',
             ),
 
+        );
+    }
+
+    /**
+     * Get checkout section options.
+     *
+     * @since 4.5.7
+     * @access private
+     *
+     * @return array
+     */
+    private function _get_checkout_section_options() {
+        return array(
+            array(
+                'title' => __( 'Checkout', 'advanced-coupons-for-woocommerce-free' ),
+                'type'  => 'title',
+                'desc'  => '',
+                'id'    => 'acfw_checkout_main_title',
+            ),
+            array(
+                'title'   => __( 'Display store credits redeem form', 'advanced-coupons-for-woocommerce-free' ),
+                'id'      => Plugin_Constants::DISPLAY_STORE_CREDITS_REDEEM_FORM,
+                'type'    => 'checkbox',
+                'desc'    => __( 'When checked, the store credits redeem form will be displayed on the checkout page.', 'advanced-coupons-for-woocommerce-free' ),
+                'default' => 'yes',
+            ),
         );
     }
 
@@ -502,7 +589,7 @@ class ACFW_Settings extends \WC_Settings_Page {
 
             array(
                 'title'       => __( 'Redirect to URL after applying coupon', 'advanced-coupons-for-woocommerce-free' ),
-                'type'        => 'text',
+                'type'        => 'customurl',
                 'desc'        => __( "Optional. This will redirect the user to the provided URL after the has been attempted to be applied. You can also pass query args to the URL for the following variables: {acfw_coupon_code}, {acfw_coupon_is_applied} or {acfw_coupon_error_message} and they will be replaced with proper data. Eg. ?foo={acfw_coupon_error_message}, then test the 'foo' query arg to get the message if there is one.", 'advanced-coupons-for-woocommerce-free' ),
                 'id'          => Plugin_Constants::AFTER_APPLY_COUPON_REDIRECT_URL_GLOBAL,
                 'placeholder' => $cart_url,
@@ -511,7 +598,7 @@ class ACFW_Settings extends \WC_Settings_Page {
 
             array(
                 'title'       => __( 'Redirect to URL if invalid coupon is visited', 'advanced-coupons-for-woocommerce-free' ),
-                'type'        => 'text',
+                'type'        => 'customurl',
                 'desc'        => __( "Optional. Will redirect the user to the provided URL when an invalid coupon has been attempted. You can also pass query args to the URL for the following variables {acfw_coupon_code} or {acfw_coupon_error_message} and it will be replaced with proper data. Eg. ?foo={acfw_coupon_error_message}, then test the 'foo' query arg to get the message if there is one.", 'advanced-coupons-for-woocommerce-free' ),
                 'id'          => Plugin_Constants::INVALID_COUPON_REDIRECT_URL,
                 'placeholder' => $cart_url,
@@ -541,6 +628,41 @@ class ACFW_Settings extends \WC_Settings_Page {
                 'type'  => 'checkbox',
                 'desc'  => __( 'Hide the coupon fields from the cart and checkout pages on the front end.', 'advanced-coupons-for-woocommerce-free' ),
                 'id'    => Plugin_Constants::HIDE_COUPON_UI_ON_CART_AND_CHECKOUT,
+            ),
+
+            array(
+                'title'   => __( 'Enable coupon URL QR code', 'advanced-coupons-for-woocommerce-free' ),
+                'type'    => 'checkbox',
+                'desc'    => __( 'When enabled, the QR code equivalent for the coupon URL will be displayed on the right side of the URL Coupon tab in the coupon editor.', 'advanced-coupons-for-woocommerce-free' ),
+                'id'      => Plugin_Constants::ENABLE_COUPON_URL_QR_CODE,
+                'default' => 'yes',
+            ),
+
+            array(
+                'title' => __( 'Apply coupons via query string', 'advanced-coupons-for-woocommerce-free' ),
+                'type'  => 'subtitle',
+                'desc'  => '',
+                'id'    => 'acfw_apply_coupons_via_query_string_subtitle',
+            ),
+
+            array(
+                'title' => __( 'Enable applying coupon via query string', 'advanced-coupons-for-woocommerce-free' ),
+                'type'  => 'checkbox',
+                'desc'  => __( 'Enable this option to allow applying coupons via query string. Eg. ?coupon=COUPONCODE', 'advanced-coupons-for-woocommerce-free' ),
+                'id'    => Plugin_Constants::APPLY_COUPON_VIA_QUERY_STRING,
+            ),
+
+            array(
+                'title'   => __( 'Redirect after applying coupon via query string', 'advanced-coupons-for-woocommerce-free' ),
+                'type'    => 'select',
+                'desc'    => __( 'Redirect to the cart or checkout page after applying a coupon via query string.', 'advanced-coupons-for-woocommerce-free' ),
+                'options' => array(
+                    'same_page' => __( 'Stay on the same page', 'advanced-coupons-for-woocommerce-free' ),
+                    'cart'      => __( 'Redirect to cart', 'advanced-coupons-for-woocommerce-free' ),
+                    'checkout'  => __( 'Redirect to checkout', 'advanced-coupons-for-woocommerce-free' ),
+                ),
+                'id'      => Plugin_Constants::REDIRECT_AFTER_APPLY_COUPON_VIA_QUERY_STRING,
+                'default' => 'same_page',
             ),
 
             array(
@@ -593,6 +715,13 @@ class ACFW_Settings extends \WC_Settings_Page {
      * @return array
      */
     private function _get_store_credits_section_options() {
+
+        $expiry_unit_options = array(
+            'days'   => __( 'Day(s)', 'advanced-coupons-for-woocommerce-free' ),
+            'months' => __( 'Month(s)', 'advanced-coupons-for-woocommerce-free' ),
+            'years'  => __( 'Year(s)', 'advanced-coupons-for-woocommerce-free' ),
+        );
+
         return array(
 
             array(
@@ -610,6 +739,29 @@ class ACFW_Settings extends \WC_Settings_Page {
             ),
 
             array(
+                'title' => __( 'Hide store credits on My Account if zero balance', 'advanced-coupons-for-woocommerce-free' ),
+                'type'  => 'checkbox',
+                'desc'  => __( 'Hides the store credit section on the My Account page if the logged in customer has zero balance.', 'advanced-coupons-for-woocommerce-free' ),
+                'id'    => Plugin_Constants::STORE_CREDITS_HIDE_MY_ACCOUNT_ZERO_BALANCE,
+            ),
+
+            array(
+                'title' => __( 'Auto-display Store Credits Redemption Form', 'advanced-coupons-for-woocommerce-free' ),
+                'type'  => 'checkbox',
+                'desc'  => __( 'Automatically display the form for redeeming store credits on the checkout page upon page load. This eliminates the need for the customer to click on the label to make the form visible.', 'advanced-coupons-for-woocommerce-free' ),
+                'id'    => Plugin_Constants::AUTO_DISPLAY_STORE_CREDITS_REDEEM_FORM,
+            ),
+
+            array(
+                'title'    => __( 'Show store credits notice to guests on checkout', 'advanced-coupons-for-woocommerce-free' ),
+                'type'     => 'checkbox',
+                'desc'     => __( 'Shows a short message on the checkout page that tells logged out customers they can pay with store credits after they log in. The redeem form itself stays hidden for guests.', 'advanced-coupons-for-woocommerce-free' ),
+                'desc_tip' => __( 'The message only appears when WooCommerce lets customers log in or create an account during checkout. See WooCommerce > Settings > Accounts & Privacy.', 'advanced-coupons-for-woocommerce-free' ),
+                'id'       => Plugin_Constants::SHOW_STORE_CREDITS_GUEST_NOTICE,
+                'default'  => 'no',
+            ),
+
+            array(
                 'title'    => __( 'Store credit apply type', 'advanced-coupons-for-woocommerce-free' ),
                 'type'     => 'radio',
                 'desc_tip' => __( 'Lets you choose how Store Credit is applied on the checkout based on your local tax regulations. By default most countries are fine to apply Store Credit as a discount before taxes and shipping, but some countries may require you do apply it similar to a payment after taxes and shipping.', 'advanced-coupons-for-woocommerce-free' ),
@@ -621,6 +773,128 @@ class ACFW_Settings extends \WC_Settings_Page {
                 ),
             ),
 
+            array(
+                'title'             => __( 'Store credits expiry', 'advanced-coupons-for-woocommerce-free' ),
+                'type'              => 'number',
+                'desc_tip'          => __( 'Number of days/months/years from a customer\'s last activity before their store credits expire. Set to 0 to never expire (default), which covers most countries. It is your responsibility to ensure you abide by your local store credit expiry laws.', 'advanced-coupons-for-woocommerce-free' ),
+                'id'                => Plugin_Constants::STORE_CREDIT_EXPIRY,
+                'default'           => 0,
+                'custom_attributes' => array(
+                    'min'  => '0',
+                    'step' => '1',
+                ),
+            ),
+
+            array(
+                'title'    => __( 'Store credits expiry unit', 'advanced-coupons-for-woocommerce-free' ),
+                'type'     => 'select',
+                'desc_tip' => __( 'The unit of time used together with the store credits expiry value above.', 'advanced-coupons-for-woocommerce-free' ),
+                'id'       => Plugin_Constants::STORE_CREDIT_EXPIRY_UNIT,
+                'options'  => $expiry_unit_options,
+                'default'  => 'years',
+                'class'    => 'wc-enhanced-select',
+            ),
+
+            array(
+                'title'    => __( 'Minimum order total allowed', 'advanced-coupons-for-woocommerce-free' ),
+                'type'     => 'price',
+                'desc_tip' => __( 'This setting determines the minimum order total that must remain after applying store credit. It effectively limits the amount of store credit a user can use by ensuring that the order total never falls below this set minimum.', 'advanced-coupons-for-woocommerce-free' ),
+                'id'       => Plugin_Constants::STORE_CREDIT_MIN_ORDER_TOTAL_ALLOWED,
+                'default'  => 0,
+            ),
+
+            array(
+                'title'    => __( 'Delete store credits on user deletion', 'advanced-coupons-for-woocommerce-free' ),
+                'type'     => 'checkbox',
+                'desc'     => __( 'When enabled, all store credit entries for a user will be deleted when the user is deleted.', 'advanced-coupons-for-woocommerce-free' ),
+                'desc_tip' => __( 'This helps maintain database cleanliness by removing store credit data for deleted users. Note that this action cannot be undone.', 'advanced-coupons-for-woocommerce-free' ),
+                'id'       => Plugin_Constants::STORE_CREDITS_DELETE_WITH_USER,
+                'default'  => 'no',
+            ),
+
+            array(
+                'title'    => __( 'Total paid deducted with store credit payments', 'advanced-coupons-for-woocommerce-free' ),
+                'type'     => 'checkbox',
+                'desc'     => __( 'Exclude the store credit portion from the Total Paid amount shown on the order.', 'advanced-coupons-for-woocommerce-free' ),
+                'desc_tip' => __( 'Applies to Processing, Completed and Refunded orders that have a payment date recorded. When enabled, the Total Paid amount excludes the portion covered by store credit, so it reflects only what was collected through the payment gateway.', 'advanced-coupons-for-woocommerce-free' ),
+                'id'       => Plugin_Constants::STORE_CREDITS_DEDUCT_TOTAL_PAID_ON_COMPLETED_ORDERS,
+                'default'  => 'no',
+            ),
+
+            array(
+                'title'       => __( 'Import store credits data from other plugins', 'advanced-coupons-for-woocommerce-free' ),
+                'type'        => 'select',
+                'id'          => 'acfw_store_credits_importer',
+                'desc'        => __( 'Choose a plugin to migrate customers’ store credits data to Advanced Coupons for WooCommerce.', 'advanced-coupons-for-woocommerce-free' ),
+                'placeholder' => __( 'Select a plugin...', 'advanced-coupons-for-woocommerce-free' ),
+                'options'     => \ACFWF()->API_Tools->get_tools_default_api_setting_options(),
+                'data'        => get_transient( Plugin_Constants::IMPORT_STORE_CREDITS_PROCESS_RUNNING ),
+                'labels'      => array(
+                    'import_btn'                   => __( 'Import', 'advanced-coupons-for-woocommerce-free' ),
+                    'no_plugins_found'             => __( 'No compatible third-party plugins found. Please install one to enable store credit imports.', 'advanced-coupons-for-woocommerce-free' ),
+                    /* Translators: %s: Plugin name to import store credits from. */
+                    'progress_text'                => __( 'Import progress for %s plugin', 'advanced-coupons-for-woocommerce-free' ),
+                    'deactivate_plugin'            => __( 'Deactivate plugin after importing', 'advanced-coupons-for-woocommerce-free' ),
+                    'processed'                    => __( 'Processed', 'advanced-coupons-for-woocommerce-free' ),
+                    'failed'                       => __( 'Failed', 'advanced-coupons-for-woocommerce-free' ),
+                    'users'                        => __( 'users', 'advanced-coupons-for-woocommerce-free' ),
+                    'store_credits'                => __( 'store credits', 'advanced-coupons-for-woocommerce-free' ),
+                    'total_imported_store_credits' => __( 'Total imported store credits', 'advanced-coupons-for-woocommerce-free' ),
+                ),
+            ),
+
+        );
+    }
+
+    /**
+     * Get advanced section options.
+     *
+     * @since 4.5.9
+     * @access private
+     *
+     * @return array Advanced section options.
+     */
+    private function _get_advanced_section_options() {
+
+        return array(
+            array(
+                'title' => __( 'Advanced', 'advanced-coupons-for-woocommerce-free' ),
+                'type'  => 'title',
+                'desc'  => '',
+                'id'    => 'acfw_advanced_main_title',
+            ),
+
+            array(
+                'title'   => __( 'Clean up plugin data on un-installation', 'advanced-coupons-for-woocommerce-free' ),
+                'type'    => 'checkbox',
+                'desc'    => __( 'If checked, removes all plugin data when this plugin is uninstalled. Warning: This process is irreversible.', 'advanced-coupons-for-woocommerce-free' ),
+                'id'      => Plugin_Constants::CLEAN_UP_PLUGIN_OPTIONS,
+                'default' => 'no',
+            ),
+
+            array(
+                'title'   => __( 'Enable JS/CSS file integrity check', 'advanced-coupons-for-woocommerce-free' ),
+                'type'    => 'checkbox',
+                'desc'    => __( 'Activate this setting to verify the integrity of JavaScript and CSS files, ensuring they are untampered and secure.', 'advanced-coupons-for-woocommerce-free' ),
+                'id'      => ACFWF()->Plugin_Constants->ENABLE_ASSET_INTEGRITY_CHECK,
+                'default' => 'no',
+            ),
+
+            array(
+                'title'  => __( 'Delete invalid store credit entries', 'advanced-coupons-for-woocommerce-free' ),
+                'type'   => 'acfw_clear_detached_store_credits',
+                'id'     => 'acfw_clear_detached_store_credits',
+                'desc'   => __( 'Deletes invalid entries in the store credit table relating to deleted users that are no longer present.', 'advanced-coupons-for-woocommerce-free' ),
+                'labels' => array(
+                    'running' => __( 'Running...', 'advanced-coupons-for-woocommerce-free' ),
+                    'run'     => __( 'Run', 'advanced-coupons-for-woocommerce-free' ),
+                ),
+            ),
+
+            array(
+                'type' => 'sectionend',
+                'id'   => 'acfw_advanced_sectionend',
+            ),
         );
     }
 
@@ -658,7 +932,7 @@ class ACFW_Settings extends \WC_Settings_Page {
                     'type'      => 'acfw_help_resources_field',
                     'desc'      => __( 'Guides, troubleshooting, FAQ and more.', 'advanced-coupons-for-woocommerce-free' ),
                     'link_text' => __( 'Knowledge Base', 'advanced-coupons-for-woocommerce-free' ),
-                    'link_url'  => 'http://advancedcouponsplugin.com/knowledge-base/?utm_source=Plugin&utm_medium=Help&utm_campaign=Knowledge%20Base%20Link',
+                    'link_url'  => $this->_helper_functions->get_utm_url( 'knowledge-base/', 'Plugin', 'Help', 'Knowledge%20Base%20Link' ),
                 ),
 
                 array(
@@ -667,7 +941,7 @@ class ACFW_Settings extends \WC_Settings_Page {
                     'desc'      => __( 'Learn & grow your store – covering coupon marketing ideas, strategies, management, tutorials & more.', 'advanced-coupons-for-woocommerce-free' ),
                     'id'        => 'acfw_help_blog_link',
                     'link_text' => __( 'Advanced Coupons Marketing Blog', 'advanced-coupons-for-woocommerce-free' ),
-                    'link_url'  => 'https://advancedcouponsplugin.com/blog/?utm_source=Plugin&utm_medium=Help&utm_campaign=Blog%20Link',
+                    'link_url'  => $this->_helper_functions->get_utm_url( 'blog/', 'Plugin', 'Help', 'Blog%20Link' ),
                 ),
 
                 array(
@@ -683,7 +957,6 @@ class ACFW_Settings extends \WC_Settings_Page {
 
             )
         );
-
     }
 
     /*
@@ -695,26 +968,21 @@ class ACFW_Settings extends \WC_Settings_Page {
     /**
      * Render ACFW divider row.
      *
+     * @deprecated 4.5.7
+     *
      * @since 1.0
      * @access public
      *
      * @param array $value Array of options data. May vary depending on option type.
      */
     public function render_acfw_divider_row( $value ) {
-        ?>
-
-        <tr valign="top" class="acfw-divider-row">
-            <th scope="row">
-                <h3><?php echo esc_html( $value['title'] ); ?></h3>
-            </th>
-            <td> </td>
-        </tr>
-
-        <?php
-}
+        wc_deprecated_function( __METHOD__, '4.5.7' );
+    }
 
     /**
      * Render help resources controls.
+     *
+     * @deprecated 4.5.7
      *
      * @since 1.0
      * @access public
@@ -722,26 +990,12 @@ class ACFW_Settings extends \WC_Settings_Page {
      * @param array $value Array of options data. May vary depending on option type.
      */
     public function render_acfw_help_resources_field( $value ) {
-        ?>
-
-        <tr valign="top">
-            <th scope="row" class="titledesc">
-                <label for=""><?php echo esc_html( $value['title'] ); ?></label>
-            </th>
-            <td class="forminp forminp-<?php echo esc_attr( $value['type'] ); ?>">
-                <a id="<?php echo esc_attr( $value['id'] ); ?>" href="<?php echo esc_url( $value['link_url'] ); ?>" target="_blank">
-                    <?php echo esc_html( $value['link_text'] ); ?>
-                </a>
-                <br>
-                <?php echo esc_html( $value['desc'] ); ?>
-            </td>
-        </tr>
-
-        <?php
-}
+    }
 
     /**
      * Render custom "social_links" field.
+     *
+     * @deprecated 4.5.7
      *
      * @since 1.0
      * @access public
@@ -749,28 +1003,8 @@ class ACFW_Settings extends \WC_Settings_Page {
      * @param array $value Array of options data. May vary depending on option type.
      */
     public function render_acfw_social_links_option_field( $value ) {
-
-        ?>
-        <tr valign="top" class="<?php echo esc_attr( $value['id'] ) . '-row'; ?>">
-            <th scope="row"><?php echo esc_html( $value['title'] ); ?></th>
-            <td>
-                <ul style="margin:0">
-                    <li>
-                        <a href="https://facebook.com/advancedcoupons/"><?php esc_html_e( 'Like us on Facebook', 'advanced-coupons-for-woocommerce-free' ); ?></a>
-                        <iframe src="//www.facebook.com/plugins/like.php?href=https%3A%2F%2Fwww.facebook.com%2Fadvancedcoupons&amp;send=false&amp;layout=button_count&amp;width=450&amp;show_faces=false&amp;font=arial&amp;colorscheme=light&amp;action=like&amp;height=21" scrolling="no" frameborder="0" style="border:none; overflow:hidden; width:450px; height:21px; vertical-align: bottom;" allowTransparency="true"></iframe>
-                    </li>
-                    <li>
-                        <a href="https://twitter.com/advancedcoupons"><?php esc_html_e( 'Follow us on Twitter', 'advanced-coupons-for-woocommerce-free' ); ?></a>
-                        <a href="https://twitter.com/advancedcoupons" class="twitter-follow-button" data-show-count="true" style="vertical-align: bottom;">Follow @advancedcoupons</a><script>!function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0],p=/^http:/.test(d.location)?"http":"https";if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src=p+"://platform.twitter.com/widgets.js";fjs.parentNode.insertBefore(js,fjs);}}(document, "script", "twitter-wjs");</script>
-                    </li>
-                    <li>
-                        <a href="https://www.linkedin.com/company/rymera-web-co/"><?php esc_html_e( 'Follow us on Linkedin', 'advanced-coupons-for-woocommerce-free' ); ?></a>
-                    </li>
-                </ul>
-            </td>
-        </tr>
-        <?php
-}
+        wc_deprecated_function( __METHOD__, '4.5.7' );
+    }
 
     /**
      * BOGO Deals settings custom javascript.
@@ -779,33 +1013,13 @@ class ACFW_Settings extends \WC_Settings_Page {
      * @access public
      */
     public function render_acfw_bogo_deals_custom_js() {
-        ?>
-        <script type="text/javascript">
-        jQuery(document).ready(function($) {
-
-            var $notice_field = $( "#acfw_bogo_deals_notice_message" ),
-                $field_row    = $notice_field.closest( "tr" );
-
-            $field_row.on( 'mouseenter' , 'th' , function() {
-                $('#tiptip_content').css({
-                    width: '200px',
-                    maxWidth: '300px'
-                });
-            });
-
-            $field_row.on( 'mouseleave' , 'th' , function() {
-                $('#tiptip_content').css({
-                    width: 'auto',
-                    maxWidth: '150px'
-                });
-            });
-        });
-        </script>
-        <?php
-}
+        wc_deprecated_function( __METHOD__, '4.5.7' );
+    }
 
     /**
      * Render hierarchical taxonomy terms as options list.
+     *
+     * @deprecated 4.5.7
      *
      * @since 1.10
      * @access public
@@ -813,39 +1027,6 @@ class ACFW_Settings extends \WC_Settings_Page {
      * @param array $value Field value data.
      */
     public function render_acfw_taxonomy_terms_as_options_field( $value ) {
-
-        $taxonomy   = isset( $value['taxonomy'] ) ? $value['taxonomy'] : 'category';
-        $field_desc = \WC_Admin_Settings::get_field_description( $value );
-        $desc       = $field_desc['description'];
-        $tooltip    = $field_desc['tooltip_html'];
-
-        $args = array(
-            'pad_counts'         => false,
-            'show_count'         => false,
-            'hierarchical'       => true,
-            'hide_empty'         => false,
-            'show_uncategorized' => true,
-            'orderby'            => 'name',
-            'selected'           => (int) get_option( Plugin_Constants::DEFAULT_COUPON_CATEGORY ),
-            'show_option_none'   => $value['placeholder'],
-            'option_none_value'  => '',
-            'value_field'        => 'id',
-            'taxonomy'           => $taxonomy,
-            'name'               => $value['id'],
-            'class'              => 'dropdown_' . $taxonomy . ' ' . $value['class'],
-        );
-
-        ?>
-        <tr valign="top">
-            <th scope="row" class="titledesc">
-                <label for="<?php echo esc_attr( $value['id'] ); ?>"><?php echo esc_html( $value['title'] ); ?>
-                <?php echo wp_kses_post( $tooltip ); ?>
-            </th>
-            <td class="forminp">
-                <?php wp_dropdown_categories( $args ); ?>
-            </td>
-        </tr>
-        <?php
-}
-
+        wc_deprecated_function( __METHOD__, '4.5.7' );
+    }
 }

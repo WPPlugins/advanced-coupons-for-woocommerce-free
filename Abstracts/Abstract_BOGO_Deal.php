@@ -3,8 +3,12 @@ namespace ACFWF\Abstracts;
 
 use ACFWF\Models\Objects\Advanced_Coupon;
 
-abstract class Abstract_BOGO_Deal
-{
+/**
+ * Abstract BOGO Deal class.
+ *
+ * @since 1.4
+ */
+abstract class Abstract_BOGO_Deal {
     /*
     |--------------------------------------------------------------------------
     | Class Properties
@@ -43,9 +47,19 @@ abstract class Abstract_BOGO_Deal
         'deal_type'       => '',
         'deals'           => array(),
         'is_repeat'       => false,
+        'repeat_limit'    => 0,
         'needed_triggers' => array(),
         'allowed_deals'   => array(),
     );
+
+    /**
+     * Property that houses the number of times the BOGO deal has been run.
+     *
+     * @since 4.5.6
+     * @access protected
+     * @var int
+     */
+    protected $_run_counter = 0;
 
     /*
     |--------------------------------------------------------------------------
@@ -58,19 +72,20 @@ abstract class Abstract_BOGO_Deal
      *
      * @since 1.4
      * @access public
+     *
+     * @param Advanced_Coupon $coupon Coupon object.
      */
-    public function __construct(Advanced_Coupon $coupon)
-    {
+    public function __construct( Advanced_Coupon $coupon ) {
         $this->_coupon = $coupon;
 
-        $raw_data = $coupon->get_advanced_prop('bogo_deals');
+        $raw_data = $coupon->get_advanced_prop( 'bogo_deals' );
 
-        if ($raw_data) {
-            $this->_init($raw_data);
-            $this->_prepare_trigger_data($raw_data);
-            $this->_prepare_deal_data($raw_data);
-            $this->_set_repeat($raw_data);
-            $this->set_data('is_bogo_deal', true);
+        if ( $raw_data ) {
+            $this->_init( $raw_data );
+            $this->_prepare_trigger_data( $raw_data );
+            $this->_prepare_deal_data( $raw_data );
+            $this->_set_repeat( $raw_data );
+            $this->set_data( 'is_bogo_deal', true );
         }
     }
 
@@ -82,8 +97,8 @@ abstract class Abstract_BOGO_Deal
      *
      * @param array $raw_data BOGO Deal raw data.
      */
-    protected function _init($raw_data)
-    {
+    protected function _init( $raw_data ) {
+        $this->set_data( 'repeat_limit', intval( $raw_data['repeat_limit'] ?? 0 ) );
     }
 
     /**
@@ -94,14 +109,27 @@ abstract class Abstract_BOGO_Deal
      *
      * @param string $type Type of counter to reset.
      */
-    public function reset_counters($type = 'both')
-    {
-        if (in_array($type, array('trigger', 'both'))) {
-            $this->set_data('needed_triggers', array_column($this->triggers, 'quantity', 'entry_id'));
+    public function reset_counters( $type = 'both' ) {
+        if ( in_array( $type, array( 'trigger', 'both' ), true ) ) {
+            $this->set_data( 'needed_triggers', array_column( $this->triggers, 'quantity', 'entry_id' ) );
         }
 
-        if (in_array($type, array('deal', 'both'))) {
-            $this->set_data('allowed_deals', array_column($this->deals, 'quantity', 'entry_id'));
+        if ( in_array( $type, array( 'deal', 'both' ), true ) ) {
+            $this->set_data( 'allowed_deals', array_column( $this->deals, 'quantity', 'entry_id' ) );
+        }
+    }
+
+    /**
+     * Increment the run counter, and maybe set the is_repeat property to false.
+     *
+     * @since 4.5.6
+     * @access public
+     */
+    public function increment_run_counter() {
+        ++$this->_run_counter;
+
+        if ( $this->repeat_limit > 0 && $this->_run_counter >= $this->repeat_limit ) {
+            $this->set_data( 'is_repeat', false );
         }
     }
 
@@ -113,9 +141,7 @@ abstract class Abstract_BOGO_Deal
      *
      * @param array $raw_data Raw BOGO Deals data.
      */
-    protected function _prepare_trigger_data($raw_data)
-    {
-    }
+    protected function _prepare_trigger_data( $raw_data ) {     }
 
     /**
      * Prepare BOGO trigger data so it can be uniformly processed upon implementation.
@@ -125,9 +151,7 @@ abstract class Abstract_BOGO_Deal
      *
      * @param array $raw_data Raw BOGO Deals data.
      */
-    protected function _prepare_deal_data($raw_data)
-    {
-    }
+    protected function _prepare_deal_data( $raw_data ) {     }
 
     /*
     |--------------------------------------------------------------------------
@@ -142,16 +166,14 @@ abstract class Abstract_BOGO_Deal
      * @access public
      *
      * @param string $prop Model to access.
+     * @throws \Exception Error message.
      */
-    public function __get($prop)
-    {
-
-        if (array_key_exists($prop, $this->_data)) {
-            return $this->_data[$prop];
+    public function __get( $prop ) {
+        if ( array_key_exists( $prop, $this->_data ) ) {
+            return $this->_data[ $prop ];
         } else {
-            throw new \Exception("Trying to access unknown property " . $prop . " on Abstract_BOGO_Deal instance.");
+            throw new \Exception( 'Trying to access unknown property ' . $prop . ' on Abstract_BOGO_Deal instance.' );
         }
-
     }
 
     /**
@@ -162,8 +184,7 @@ abstract class Abstract_BOGO_Deal
      *
      * @return string Bogo type.
      */
-    public function get_bogo_type()
-    {
+    public function get_bogo_type() {
         return $this->_bogo_type;
     }
 
@@ -175,8 +196,7 @@ abstract class Abstract_BOGO_Deal
      *
      * @return Advanced_Coupon Coupon object.
      */
-    public function get_coupon()
-    {
+    public function get_coupon() {
         return $this->_coupon;
     }
 
@@ -189,13 +209,12 @@ abstract class Abstract_BOGO_Deal
      * @param string $entry_id Entry ID.
      * @return int Needed trigger quantity.
      */
-    public function get_needed_trigger_quantity($entry_id = '')
-    {
-        if ($entry_id) {
-            return $this->needed_triggers[$entry_id];
+    public function get_needed_trigger_quantity( $entry_id = '' ) {
+        if ( $entry_id ) {
+            return $this->needed_triggers[ $entry_id ];
         }
 
-        return array_sum($this->needed_triggers);
+        return array_sum( $this->needed_triggers );
     }
 
     /**
@@ -207,13 +226,12 @@ abstract class Abstract_BOGO_Deal
      * @param string $entry_id Entry ID.
      * @return int Needed trigger quantity.
      */
-    public function get_allowed_deal_quantity($entry_id = '')
-    {
-        if ($entry_id) {
-            return $this->allowed_deals[$entry_id];
+    public function get_allowed_deal_quantity( $entry_id = '' ) {
+        if ( $entry_id ) {
+            return $this->allowed_deals[ $entry_id ];
         }
 
-        return array_sum($this->allowed_deals);
+        return array_sum( $this->allowed_deals );
     }
 
     /**
@@ -224,10 +242,9 @@ abstract class Abstract_BOGO_Deal
      *
      * @return array Data for session.
      */
-    public function get_data_for_session()
-    {
-        $remove_entry_id_cb = function ($e) {
-            unset($e['entry_id']);
+    public function get_data_for_session() {
+        $remove_entry_id_cb = function ( $e ) {
+            unset( $e['entry_id'] );
             return $e;
         };
 
@@ -237,8 +254,8 @@ abstract class Abstract_BOGO_Deal
             'is_repeat'    => $this->is_repeat,
             'trigger_type' => $this->trigger_type,
             'deal_type'    => $this->deal_type,
-            'triggers'     => array_map($remove_entry_id_cb, $this->triggers),
-            'deals'        => array_map($remove_entry_id_cb, $this->deals),
+            'triggers'     => array_map( $remove_entry_id_cb, $this->triggers ),
+            'deals'        => array_map( $remove_entry_id_cb, $this->deals ),
         );
     }
 
@@ -258,10 +275,9 @@ abstract class Abstract_BOGO_Deal
      * @param mixed  $value Property value.
      * @return boolean True if value was set, false otherwise.
      */
-    public function set_data($prop, $value)
-    {
-        if (array_key_exists($prop, $this->_data) && gettype($value) === gettype($this->_data[$prop])) {
-            $this->_data[$prop] = $value;
+    public function set_data( $prop, $value ) {
+        if ( array_key_exists( $prop, $this->_data ) && gettype( $value ) === gettype( $this->_data[ $prop ] ) ) {
+            $this->_data[ $prop ] = $value;
             return true;
         }
 
@@ -278,12 +294,11 @@ abstract class Abstract_BOGO_Deal
      * @param int    $quantity Needed trigger quantity.
      * @return boolean True if value was set, false otherwise.
      */
-    public function set_needed_triggers_quantity($entry_id, $quantity)
-    {
-        if (isset($this->needed_triggers[$entry_id])) {
-            $needed_triggers            = $this->needed_triggers;
-            $needed_triggers[$entry_id] = $quantity;
-            return $this->set_data('needed_triggers', $needed_triggers);
+    public function set_needed_triggers_quantity( $entry_id, $quantity ) {
+        if ( isset( $this->needed_triggers[ $entry_id ] ) ) {
+            $needed_triggers              = $this->needed_triggers;
+            $needed_triggers[ $entry_id ] = $quantity;
+            return $this->set_data( 'needed_triggers', $needed_triggers );
         }
 
         return false;
@@ -299,12 +314,11 @@ abstract class Abstract_BOGO_Deal
      * @param int    $quantity Allowed deal quantity.
      * @return boolean True if value was set, false otherwise.
      */
-    public function set_allowed_deal_quantity($entry_id, $quantity)
-    {
-        if (isset($this->allowed_deals[$entry_id])) {
-            $allowed_deals            = $this->allowed_deals;
-            $allowed_deals[$entry_id] = $quantity;
-            return $this->set_data('allowed_deals', $allowed_deals);
+    public function set_allowed_deal_quantity( $entry_id, $quantity ) {
+        if ( isset( $this->allowed_deals[ $entry_id ] ) ) {
+            $allowed_deals              = $this->allowed_deals;
+            $allowed_deals[ $entry_id ] = $quantity;
+            return $this->set_data( 'allowed_deals', $allowed_deals );
         }
 
         return false;
@@ -318,9 +332,8 @@ abstract class Abstract_BOGO_Deal
      *
      * @param array $raw_data Raw BOGO Deals data.
      */
-    protected function _set_repeat($raw_data)
-    {
-        $this->set_data('is_repeat', isset($raw_data['repeat']) && 'repeat' === $raw_data['repeat']);
+    protected function _set_repeat( $raw_data ) {
+        $this->set_data( 'is_repeat', isset( $raw_data['repeat'] ) && 'repeat' === $raw_data['repeat'] );
     }
 
     /**
@@ -329,16 +342,14 @@ abstract class Abstract_BOGO_Deal
      * @since 1.4
      * @access public
      *
-     * @param array   $cart_item Cart item data.
-     * @param array   $entries   Trigger/deal entry.
-     * @param boolean $is_deal   Flag if entry is for deal or not.
+     * @param array $cart_item Cart item data.
+     * @param array $entry   Trigger/deal entry.
      * @return int|boolean The cart item compare value if matched, false otherwise.
      */
-    public function is_cart_item_match_entries($cart_item, $entry)
-    {
-        $item_id = isset($item['variation_id']) && $cart_item['variation_id'] ? $cart_item['variation_id'] : $cart_item['product_id'];
-        $item_id = apply_filters('acfw_filter_cart_item_product_id', $item_id); // filter for WPML support.
-        return in_array($item_id, $entry['ids']) ? $item_id : false;
+    public function is_cart_item_match_entries( $cart_item, $entry ) {
+        $item_id = isset( $item['variation_id'] ) && $cart_item['variation_id'] ? $cart_item['variation_id'] : $cart_item['product_id'];
+        $item_id = apply_filters( 'acfw_filter_cart_item_product_id', $item_id ); // filter for WPML support.
+        return in_array( $item_id, $entry['ids'], true ) ? $item_id : false;
     }
 
     /**
@@ -349,9 +360,8 @@ abstract class Abstract_BOGO_Deal
      *
      * @return bool True if verified, false otherwise.
      */
-    public function is_trigger_verified()
-    {
-        if (0 >= count($this->needed_triggers)) {
+    public function is_trigger_verified() {
+        if ( 0 >= count( $this->needed_triggers ) ) {
             return false;
         }
 
@@ -366,9 +376,8 @@ abstract class Abstract_BOGO_Deal
      *
      * @return bool True if fully fulfilled, false otherwise.
      */
-    public function is_deal_fulfilled()
-    {
-        if (0 >= count($this->deals)) {
+    public function is_deal_fulfilled() {
+        if ( 0 >= count( $this->deals ) ) {
             return false;
         }
 
@@ -383,11 +392,10 @@ abstract class Abstract_BOGO_Deal
      *
      * @return boolean True if at least 1 deal item qty was fulfilled, false otherwise.
      */
-    public function has_deal_fulfilled()
-    {
+    public function has_deal_fulfilled() {
         $allowed_qty   = $this->get_allowed_deal_quantity();
-        $fresh_allowed = array_column($this->deals, 'quantity', 'entry_id');
+        $fresh_allowed = array_column( $this->deals, 'quantity', 'entry_id' );
 
-        return array_sum($fresh_allowed) > $allowed_qty;
+        return array_sum( $fresh_allowed ) > $allowed_qty;
     }
 }

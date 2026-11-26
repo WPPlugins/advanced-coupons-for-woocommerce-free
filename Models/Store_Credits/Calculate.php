@@ -63,6 +63,15 @@ class Calculate implements Model_Interface, Deactivatable_Interface {
      */
     private $_helper_functions;
 
+    /**
+     * Property that houses the last active date of the store credits.
+     *
+     * @since 4.0
+     * @access private
+     * @var \DateTime
+     */
+    private $_last_active;
+
     /*
     |--------------------------------------------------------------------------
     | Class Methods
@@ -85,7 +94,6 @@ class Calculate implements Model_Interface, Deactivatable_Interface {
 
         $main_plugin->add_to_all_plugin_models( $this, $this->_model_name );
         $main_plugin->add_to_public_models( $this, $this->_model_name );
-
     }
 
     /**
@@ -123,22 +131,40 @@ class Calculate implements Model_Interface, Deactivatable_Interface {
      */
     public function calculate_credits_status_and_sources( $entries ) {
         $status = array(
-			'total'     => 0,
-			'unclaimed' => 0,
-			'claimed'   => 0,
-			'expired'   => 0,
-			'deducted'  => 0,
-		);
+            'total'     => 0,
+            'unclaimed' => 0,
+            'claimed'   => 0,
+            'expired'   => 0,
+            'deducted'  => 0,
+        );
 
         $sources = \ACFWF()->Store_Credits_Registry->get_initial_counters( 'increase' );
+
+        /**
+         * Filter the store credit action types that are considered restorations.
+         *
+         * Restoration actions represent reversals of prior spend (e.g. cancelled orders, refunds),
+         * not new credit issuances. They offset the claimed counter instead of inflating the total.
+         *
+         * @since 4.7.3
+         *
+         * @param array $restoration_actions List of restoration action type slugs.
+         */
+        $restoration_actions = apply_filters( 'acfw_store_credit_restoration_action_types', array( 'cancelled_order', 'refund' ) );
+        $restoration_actions = is_array( $restoration_actions ) ? $restoration_actions : array();
 
         foreach ( $entries as $entry ) {
             $action = $entry['action'];
 
             if ( 'increase' === $entry['type'] ) {
 
-                // increment all "increase" credits to the total counter.
-                $status['total'] += $entry['amount'];
+                if ( in_array( $action, $restoration_actions, true ) ) {
+                    // Restoration entries offset the claimed counter instead of inflating the total.
+                    $status['claimed'] -= $entry['amount'];
+                } else {
+                    // increment all "increase" credits to the total counter.
+                    $status['total'] += $entry['amount'];
+                }
 
                 // increment source counter.
                 if ( isset( $sources[ $action ] ) ) {
@@ -159,6 +185,9 @@ class Calculate implements Model_Interface, Deactivatable_Interface {
                 }
             }
         }
+
+        // Clamp claimed to zero to prevent negative values from data inconsistencies.
+        $status['claimed'] = max( 0, $status['claimed'] );
 
         // calculate unclaimed credits by deducting the claimed, expired and deducted credits from the total.
         $status['unclaimed'] = $status['total'] - $status['claimed'] - $status['expired'] - $status['deducted'];
@@ -248,6 +277,7 @@ class Calculate implements Model_Interface, Deactivatable_Interface {
      * @since 4.0
      * @since 4.2 Add hook to trigger actions based on customer's current store credits balance.
      * @since 4.2.1 Wrap returned value with NumberUtil::round round function so it returns precise value.
+     * @since 4.7.6 Use the cached balance when a fresh calculation isn't requested, and bail early for guests.
      * @access private
      *
      * @param int  $user_id  User ID.
@@ -255,6 +285,15 @@ class Calculate implements Model_Interface, Deactivatable_Interface {
      * @return float Customer balance.
      */
     public function get_customer_balance( $user_id, $is_fresh = false ) {
+        /**
+         * Guests have no balance. Bail before any query, as an empty user ID makes
+         * _get_entries_sum() drop its user filter and sum the whole ledger instead.
+         */
+        $user_id = absint( $user_id );
+        if ( ! $user_id ) {
+            return 0.0;
+        }
+
         /**
          * Expire user's credits when user last active is not valid anymore.
          * We also return 0.00 as user's balance here as user's full balance will be expired in this scenario.
@@ -266,7 +305,13 @@ class Calculate implements Model_Interface, Deactivatable_Interface {
 
         $cached_balance = get_user_meta( $user_id, Plugin_Constants::STORE_CREDIT_USER_BALANCE, true );
 
-        if ( $is_fresh || false !== $cached_balance ) {
+        /**
+         * Only recalculate when explicitly asked for, or when there is no cached value.
+         * get_user_meta() returns an empty string when the meta key is unset, so that is
+         * what a cache miss looks like here. A cached '0' is a valid hit and must not be
+         * treated as a miss.
+         */
+        if ( $is_fresh || '' === $cached_balance ) {
             $balance = $this->_calculate_customer_balance( $user_id );
             update_user_meta( $user_id, Plugin_Constants::STORE_CREDIT_USER_BALANCE, $balance );
 
@@ -277,7 +322,7 @@ class Calculate implements Model_Interface, Deactivatable_Interface {
             do_action( 'acfw_get_customer_store_credit_balance', $balance, $user_id );
 
         } else {
-            $balance = $cached_balance;
+            $balance = (float) $cached_balance; // Meta values are stored as strings.
         }
 
         return NumberUtil::round( $balance, wc_get_price_decimals() );
@@ -297,14 +342,14 @@ class Calculate implements Model_Interface, Deactivatable_Interface {
     private function _calculate_customer_balance( $user_id, $skip_hooks = false ) {
         $total_earned = $this->_get_entries_sum(
             array(
-				'user_id' => $user_id,
-				'type'    => 'increase',
+                'user_id' => $user_id,
+                'type'    => 'increase',
             )
         );
         $total_used   = $this->_get_entries_sum(
             array(
-				'user_id' => $user_id,
-				'type'    => 'decrease',
+                'user_id' => $user_id,
+                'type'    => 'decrease',
             )
         );
 
@@ -340,6 +385,7 @@ class Calculate implements Model_Interface, Deactivatable_Interface {
 
         if ( ! isset( $this->_last_active[ $user_id ] ) ) {
             $last_date = $wpdb->get_var( $wpdb->prepare( "SELECT entry_date FROM {$wpdb->acfw_store_credits} WHERE user_id = %d ORDER BY entry_date DESC", $user_id ) );
+            $last_date = $last_date ? $last_date : 'now'; // Check if last date is valid, if not use current time.
 
             $this->_last_active[ $user_id ] = new \WC_DateTime( $last_date, new \DateTimeZone( 'UTC' ) );
             $this->_last_active[ $user_id ]->setTimezone( new \DateTimeZone( $this->_helper_functions->get_site_current_timezone() ) );
@@ -358,12 +404,24 @@ class Calculate implements Model_Interface, Deactivatable_Interface {
      * @return bool True if still active, false otherwise.
      */
     public function validate_user_last_active( $user_id ) {
-        $last_active      = $this->get_last_active( $user_id );
-        $expire_period    = 365; // TODO: change to setting.
-        $datetime         = new \DateTime( 'now', new \DateTimeZone( $this->_helper_functions->get_site_current_timezone() ) );
-        $expire_timestamp = $datetime->getTimestamp() - ( $expire_period * DAY_IN_SECONDS );
 
-        return $last_active->getTimestamp() > $expire_timestamp;
+        // Return as valid if store credits expiry is disabled.
+        if ( ! $this->should_store_credits_expire() ) {
+            return true;
+        }
+
+        $expire_date     = clone $this->get_last_active( $user_id );
+        $interval_string = $this->get_store_credit_expiry_interval_string();
+        $expire_date->add( \DateInterval::createFromDateString( $interval_string ) );
+
+        // Return as valid if expiry date is not a valid datetime object.
+        if ( ! $expire_date instanceof \WC_DateTime ) {
+            return true;
+        }
+
+        $datetime = new \DateTime( 'now', new \DateTimeZone( $this->_helper_functions->get_site_current_timezone() ) );
+
+        return $expire_date > $datetime;
     }
 
     /**
@@ -402,6 +460,11 @@ class Calculate implements Model_Interface, Deactivatable_Interface {
     public function maybe_check_on_all_users_balance_expiry() {
         global $wpdb;
 
+        // Skip if store credits expiry is disabled.
+        if ( ! $this->should_store_credits_expire() ) {
+            return;
+        }
+
         $last_run = get_option( Plugin_Constants::STORE_CREDITS_EXPIRY_CHECK_DATE, null );
 
         // only run function once a day.
@@ -409,11 +472,12 @@ class Calculate implements Model_Interface, Deactivatable_Interface {
             return;
         }
 
-        $expire_period    = 365; // TODO: change to setting.
-        $expire_timestamp = time() - ( $expire_period * DAY_IN_SECONDS );
+        // Pre-filter candidate users whose most recent entry is older than the configured expiry period.
+        // Per-user expiry is still validated precisely by validate_user_last_active() below.
+        $expire_timestamp = strtotime( '-' . $this->get_store_credit_expiry_interval_string() );
 
         $raw_data = $wpdb->get_results(
-            "SELECT u.ID, s.entry_date FROM wp_users AS u
+            "SELECT u.ID, s.entry_date FROM {$wpdb->users} AS u
             INNER JOIN {$wpdb->acfw_store_credits} AS s ON (u.ID = s.user_id)
             WHERE 1
             GROUP BY u.ID
@@ -439,7 +503,7 @@ class Calculate implements Model_Interface, Deactivatable_Interface {
             }
         }
 
-        update_option( Plugin_Constants::STORE_CREDITS_EXPIRY_CHECK_DATE, time() );
+        update_option( Plugin_Constants::STORE_CREDITS_EXPIRY_CHECK_DATE, time(), false );
     }
 
     /*
@@ -504,17 +568,26 @@ class Calculate implements Model_Interface, Deactivatable_Interface {
         $params = wp_parse_args(
             $params,
             array(
-				'user_id'      => 0,
-				'type'         => '',
+                'user_id'      => 0,
+                'type'         => '',
                 'action'       => '',
                 'object_id'    => 0,
-				'start_period' => '',
-				'end_period'   => '',
-				'precision'    => $this->get_decimal_precision(),
-				'decimals'     => wc_get_price_decimals(),
+                'start_period' => '',
+                'end_period'   => '',
+                'precision'    => $this->get_decimal_precision(),
+                'decimals'     => wc_get_price_decimals(),
             )
         );
-        extract( $params ); // phpcs:ignore
+
+        // Replace extract() with explicit variable assignment for security.
+        $user_id      = isset( $params['user_id'] ) ? $params['user_id'] : 0;
+        $type         = isset( $params['type'] ) ? $params['type'] : '';
+        $action       = isset( $params['action'] ) ? $params['action'] : '';
+        $object_id    = isset( $params['object_id'] ) ? $params['object_id'] : 0;
+        $start_period = isset( $params['start_period'] ) ? $params['start_period'] : '';
+        $end_period   = isset( $params['end_period'] ) ? $params['end_period'] : '';
+        $precision    = isset( $params['precision'] ) ? $params['precision'] : $this->get_decimal_precision();
+        $decimals     = isset( $params['decimals'] ) ? $params['decimals'] : wc_get_price_decimals();
 
         $user_query    = $user_id ? $wpdb->prepare( 'AND user_id = %d', $user_id ) : '';
         $type_query    = $type ? $wpdb->prepare( 'AND entry_type = %s', $type ) : '';
@@ -551,7 +624,69 @@ class Calculate implements Model_Interface, Deactivatable_Interface {
     }
 
     /**
+     * Refresh a customer's cached store credit balance.
+     *
+     * Hooked to 'acfw_store_credits_total_changed', which Store_Credit_Entry fires after every
+     * entry it saves or deletes. Every write that goes through that object is covered, including
+     * the ones that never refresh the balance themselves (third party imports, loyalty point and
+     * gift card redemptions). The two paths that bypass the object and delete rows with direct
+     * SQL (the pro plugin's bulk "delete all entries" and store credits admin) set the balance
+     * meta themselves, so they need no help from here.
+     *
+     * This is not optional bookkeeping: Store_Credit_Entry::_validate_customer_balance() asks for
+     * a fresh balance *before* the row is written, so without this the meta would be left holding
+     * the pre-save figure after every entry.
+     *
+     * The balance is recalculated and rewritten rather than blanked out. A blank would work as a
+     * cache miss for get_customer_balance(), but the meta is also read directly elsewhere and an
+     * empty string is not a neutral placeholder in those places: the customer list endpoint would
+     * report the balance as 0, and the pro plugin filters customers on this key with a
+     * 'DECIMAL(10,2)' BETWEEN meta query, where an empty string casts to 0.00. That would silently
+     * mis-target bulk adjustments at exactly the customers whose balance just changed. Keeping the
+     * stored value true at all times avoids handing those readers a sentinel they cannot recognise.
+     *
+     * The sum is written straight to the meta instead of going through get_customer_balance(),
+     * because that method does more than read a total: it runs the balance expiry check and fires
+     * 'acfw_get_customer_store_credit_balance' for third parties. Both are wrong in a write hook.
+     * get_last_active() memoises the customer's last activity for the request and is populated
+     * before the row lands, so the expiry check here would still see the pre-write date and could
+     * expire the credit that was just added. This listener only keeps the cache honest.
+     *
+     * The entry is null when the whole ledger changed at once (bulk adjustments). Those callers
+     * set the balance meta themselves, so there is nothing to refresh.
+     *
+     * @since 4.7.6
+     * @access public
+     *
+     * @param Store_Credit_Entry|null $entry Store credit entry that changed.
+     */
+    public function refresh_customer_balance_cache( $entry = null ) {
+        if ( ! $entry instanceof Store_Credit_Entry ) {
+            return;
+        }
+
+        // Read in edit context so this matches the user the row was actually written against.
+        $user_id = absint( $entry->get_prop( 'user_id', 'edit' ) );
+
+        if ( ! $user_id ) {
+            return;
+        }
+
+        update_user_meta(
+            $user_id,
+            Plugin_Constants::STORE_CREDIT_USER_BALANCE,
+            $this->_calculate_customer_balance( $user_id, true )
+        );
+    }
+
+    /**
      * Get the total store credits discount for a given order.
+     *
+     * Raw total of the order's `discount` entries, which does not account for credit a
+     * cancellation or a refund has given back. Kept as a public method for anything outside this
+     * plugin that already calls it; use get_applied_store_credits_discount_for_order() for what an
+     * order currently carries, or get_net_store_credits_discount_for_order() for what it can still
+     * be charged or refunded for.
      *
      * @since 4.5.2
      * @access public
@@ -567,6 +702,118 @@ class Calculate implements Model_Interface, Deactivatable_Interface {
                 'action'    => 'discount',
             )
         );
+    }
+
+    /**
+     * Get the store credits discount currently applied to a given order.
+     *
+     * Sums the order's `discount` entries and takes off the `cancelled_order` entries that gave
+     * them back, so an order whose credit was returned by a cancellation - or removed and
+     * re-applied on the order pay page - reports what it carries now instead of the total of
+     * every attempt ever made on it.
+     *
+     * @since 4.7.7
+     * @access public
+     *
+     * @param int $order_id Order ID.
+     * @return float Store credits discount currently applied to the order.
+     */
+    public function get_applied_store_credits_discount_for_order( int $order_id ) {
+
+        // _get_entries_sum() drops a falsy filter, so an empty order ID would sum the whole ledger.
+        if ( ! $order_id ) {
+            return 0.0;
+        }
+
+        $discount = $this->_get_entries_sum(
+            array(
+                'object_id' => $order_id,
+                'type'      => 'decrease',
+                'action'    => 'discount',
+            )
+        );
+
+        $returned = $this->_get_entries_sum(
+            array(
+                'object_id' => $order_id,
+                'type'      => 'increase',
+                'action'    => 'cancelled_order',
+            )
+        );
+
+        return NumberUtil::round( max( 0, $discount - $returned ), wc_get_price_decimals() );
+    }
+
+    /**
+     * Get the store credits discount a given order can still be charged or refunded for.
+     *
+     * The applied amount less the credit already handed back through the order screen's refund
+     * action. The refunded figure comes from the order's own entry list and not from a sum of the
+     * ledger's `refund` entries: a refund issued from the WooCommerce refund panel also writes an
+     * `increase`/`refund` entry against the order, but that one pays a cash purchase back as
+     * credit rather than returning credit the customer spent.
+     *
+     * @since 4.7.7
+     * @access public
+     *
+     * @param \WC_Order  $order    Order object.
+     * @param float|null $refunded Refunded discount the caller has already summed, so the same sum
+     *                             is not run twice in one request. Null reads it.
+     * @return float Net store credits discount for the order.
+     */
+    public function get_net_store_credits_discount_for_order( $order, $refunded = null ) {
+
+        if ( ! $order instanceof \WC_Order ) {
+            return 0.0;
+        }
+
+        $applied  = $this->get_applied_store_credits_discount_for_order( $order->get_id() );
+        $refunded = is_null( $refunded )
+            ? $this->get_total_refunded_store_credits_discount_for_order( $order )
+            : (float) $refunded;
+
+        return NumberUtil::round( max( 0, $applied - $refunded ), wc_get_price_decimals() );
+    }
+
+    /**
+     * Get the total refunded store credits discount for a given order.
+     *
+     * @since 4.5.9
+     * @access public
+     *
+     * @param \WC_Order $order Order object.
+     * @return float Total refunded store credits discount for order.
+     */
+    public function get_total_refunded_store_credits_discount_for_order( $order ) {
+        global $wpdb;
+
+        $meta_data = $order->get_meta( Plugin_Constants::REFUND_STORE_CREDIT_DISCOUNT_ENTRY, false );
+
+        if ( empty( $meta_data ) ) {
+            return 0.0;
+        }
+
+        $entry_ids     = array_map(
+            function ( $e ) {
+                return $e->value;
+            },
+            $meta_data
+        );
+        $entry_ids_str = esc_sql( implode( ',', $entry_ids ) );
+
+        // build the querys.
+        // phpcs:disable
+        $query = $wpdb->prepare(
+            "SELECT SUM(CONVERT(entry_amount, DECIMAL(%d,%d)))
+            FROM {$wpdb->acfw_store_credits}
+            WHERE entry_id IN ({$entry_ids_str})
+        ",
+            $this->get_decimal_precision(),
+            wc_get_price_decimals()
+        );
+        // phpcs:enable
+
+        return (float) $wpdb->get_var( $query ); // phpcs:ignore
     }
 
     /*
@@ -587,6 +834,120 @@ class Calculate implements Model_Interface, Deactivatable_Interface {
      */
     public function get_decimal_precision() {
         return apply_filters( 'acfw_store_credits_decimal_precision', 19 );
+    }
+
+    /**
+     * Check if the store credits should expire or not.
+     *
+     * @since 4.5.4.2
+     * @access public
+     *
+     * @return bool True if store credits should expire, false otherwise.
+     */
+    public function should_store_credits_expire() {
+
+        $expiry = get_option( Plugin_Constants::STORE_CREDIT_EXPIRY, 'noexpiry' );
+
+        // Store credits expire only when a positive expiry value is set. 'noexpiry' (legacy) and 0 both disable expiry.
+        $should_expire = 'noexpiry' !== $expiry && absint( $expiry ) > 0;
+
+        return apply_filters( 'acfw_should_store_credits_expire', $should_expire );
+    }
+
+    /**
+     * Get the store credits expiry period as a relative date string (e.g. "30 days", "6 months", "2 years").
+     *
+     * The value is derived from the configured expiry quantity and unit, so it works for periods
+     * shorter than a year. Legacy installs that stored a plain integer default to the "years" unit.
+     *
+     * @since 4.7.5
+     * @access public
+     *
+     * @return string Relative date string, or empty string when expiry is disabled.
+     */
+    public function get_store_credit_expiry_interval_string() {
+
+        if ( ! $this->should_store_credits_expire() ) {
+            return '';
+        }
+
+        $quantity = absint( get_option( Plugin_Constants::STORE_CREDIT_EXPIRY, 0 ) );
+        $unit     = get_option( Plugin_Constants::STORE_CREDIT_EXPIRY_UNIT, 'years' );
+
+        // Guard against unexpected unit values so the relative date string stays valid.
+        if ( ! in_array( $unit, array( 'days', 'months', 'years' ), true ) ) {
+            $unit = 'years';
+        }
+
+        return "$quantity $unit";
+    }
+
+    /**
+     * Get the number of days after which the store credits should expire.
+     *
+     * @since 4.5.4.2
+     * @access public
+     *
+     * @return int Number of days after which the store credits should expire.
+     */
+    public function get_store_credit_expiry_days() {
+        return apply_filters( 'acfw_store_credit_expiry_days', 365 );
+    }
+
+    /**
+     * Calculate recently imported store credits.
+     *
+     * @since 4.6.7
+     * @access public
+     *
+     * @param string $start_period Date to calculate store credits for.
+     * @param string $end_period   Optional end date to calculate store credits for.
+     * @return int Total store credits imported.
+     */
+    public function calculate_recently_imported_store_credits( $start_period, $end_period = '' ) {
+        $end_period = $end_period ? $end_period : current_time( 'mysql', true );
+        $params     = array(
+            'action'       => 'imported_sc',
+            'start_period' => $start_period,
+            'end_period'   => $end_period,
+        );
+
+        return $this->_get_entries_sum( $params );
+    }
+
+    /**
+     * Get expire date for user's store credits.
+     *
+     * @since 4.7.0
+     * @access public
+     *
+     * @param int $user_id User ID.
+     * @return string Formatted expire date or null if expiry is disabled.
+     */
+    public function get_expire_date_for_user_store_credits( $user_id ) {
+
+        // Return as valid if store credits expiry is disabled.
+        if ( ! $this->should_store_credits_expire() ) {
+            return null;
+        }
+
+        $expire_date     = clone $this->get_last_active( $user_id );
+        $interval_string = $this->get_store_credit_expiry_interval_string();
+        $expire_date->add( \DateInterval::createFromDateString( $interval_string ) );
+
+        // Return as null if expiry date is not a valid datetime object.
+        if ( ! $expire_date instanceof \WC_DateTime ) {
+            return null;
+        }
+
+        $datetime = new \DateTime( 'now', new \DateTimeZone( $this->_helper_functions->get_site_current_timezone() ) );
+
+        // Return as null if the store credits are expired.
+        if ( $expire_date <= $datetime ) {
+            return null;
+        }
+
+        return $this->_helper_functions->convert_datetime_to_site_standard_format( $expire_date->format( 'Y-m-d H:i:s' ) );
     }
 
     /*
@@ -615,6 +976,6 @@ class Calculate implements Model_Interface, Deactivatable_Interface {
      */
     public function run() {
         add_action( 'acfw_store_credits_total_changed', array( $this, 'delete_store_credits_cached_data' ) );
+        add_action( 'acfw_store_credits_total_changed', array( $this, 'refresh_customer_balance_cache' ) );
     }
-
 }

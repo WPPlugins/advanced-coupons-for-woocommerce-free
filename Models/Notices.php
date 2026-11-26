@@ -7,6 +7,7 @@ use ACFWF\Helpers\Plugin_Constants;
 use ACFWF\Interfaces\Activatable_Interface;
 use ACFWF\Interfaces\Initializable_Interface;
 use ACFWF\Interfaces\Model_Interface;
+use ACFWF\Models\Objects\Vite_App;
 
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -84,7 +85,6 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
 
         $main_plugin->add_to_all_plugin_models( $this );
         $main_plugin->add_to_public_models( $this );
-
     }
 
     /**
@@ -104,7 +104,6 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
         }
 
         return self::$_instance;
-
     }
 
     /*
@@ -144,7 +143,7 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
     public function get_all_admin_notices() {
         // skip if notices are already loaded.
         if ( ! empty( $this->_notices ) ) {
-            return $this->_notices;
+            return apply_filters( 'acfw_get_all_admin_notices', $this->_notices );
         }
 
         foreach ( $this->get_all_admin_notice_options() as $notice_key => $notice_option ) {
@@ -182,12 +181,12 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
             }
 
             // add notice security nonce value.
-            if (isset($this->_notices[ $notice_key ])) {
+            if ( isset( $this->_notices[ $notice_key ] ) ) {
                 $this->_notices[ $notice_key ]['nonce'] = wp_create_nonce( 'acfw_dismiss_notice_' . $notice_key );
             }
         }
 
-        return apply_filters( 'acfw_get_all_admin_notices', $this->_notices );
+        return apply_filters( 'acfw_get_all_admin_notices', array_filter( $this->_notices ) );
     }
 
     /**
@@ -202,18 +201,17 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
         return array(
             'slug'           => 'getting_started',
             'id'             => Plugin_Constants::SHOW_GETTING_STARTED_NOTICE,
-            'logo_img'       => $this->_constants->IMAGES_ROOT_URL() . '/acfw-logo.png',
+            'logo_img'       => $this->_constants->IMAGES_ROOT_URL . '/acfw-logo.png',
             'is_dismissable' => true,
             'type'           => 'success',
             'heading'        => __( 'IMPORTANT INFORMATION', 'advanced-coupons-for-woocommerce-free' ),
             'content'        => array(
-                __( 'Thank you for choosing Advanced Coupons for WooCommerce – the free Advanced Coupons plugin gives WooCommerce store owners extra features on their WooCommerce coupons so they can market their stores better.', 'advanced-coupons-for-woocommerce-free' ),
-                __( 'Would you like to find out how to drive it?', 'advanced-coupons-for-woocommerce-free' ),
+                __( 'Thank you for choosing Advanced Coupons for WooCommerce – the free Advanced Coupons plugin gives WooCommerce store owners extra features on their WooCommerce coupons so they can market their stores better. Would you like to find out how to drive it?', 'advanced-coupons-for-woocommerce-free' ),
             ),
             'actions'        => array(
                 array(
                     'key'         => 'primary',
-                    'link'        => 'https://advancedcouponsplugin.com/knowledgebase/advanced-coupon-for-woocommerce-free-getting-started-guide/?utm_source=acfwf&utm_medium=kb&utm_campaign=acfwfgettingstarted',
+                    'link'        => $this->_helper_functions->get_utm_url( 'knowledgebase/advanced-coupon-for-woocommerce-free-getting-started-guide/', 'acfwf', 'kb', 'acfwfgettingstarted' ),
                     'text'        => __( 'Read The Getting Started Guide →', 'advanced-coupons-for-woocommerce-free' ),
                     'is_external' => true,
                 ),
@@ -250,13 +248,17 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
         return array(
             'slug'           => 'promote_wws',
             'id'             => Plugin_Constants::SHOW_PROMOTE_WWS_NOTICE,
-            'logo_img'       => $this->_constants->IMAGES_ROOT_URL() . '/wws-logo.png',
+            'logo_img'       => $this->_constants->IMAGES_ROOT_URL . '/wws-logo.png',
             'is_dismissable' => true,
             'type'           => 'success',
             'heading'        => __( 'FREE PLUGIN AVAILABLE', 'advanced-coupons-for-woocommerce-free' ),
             'content'        => array(
-                __( "Hey store owner! Do you sell to wholesale customers? Did you know that Advanced Coupons has a sister plugin called <strong>Wholesale Suite</strong> which lets you add wholesale pricing to your existing WooCommerce products? Best of all, it's free! You can add basic wholesale pricing to your store and have your wholesale customers make their orders online.", 'advanced-coupons-for-woocommerce-free' ),
-                sprintf( '<strong>%s</strong>', __( 'Click here to install WooCommerce Wholesale Prices', 'advanced-coupons-for-woocommerce-free' ) ),
+                sprintf(
+                    /* Translators: %1$s: opening bold tag. %2$s: closing bold tag. */
+                    __( "Hey store owner! Do you sell to wholesale customers? Did you know that Advanced Coupons has a sister plugin called %1\$sWholesale Suite%2\$s which lets you add wholesale pricing to your existing WooCommerce products? Best of all, it's free! You can add basic wholesale pricing to your store and have your wholesale customers make their orders online. ", 'advanced-coupons-for-woocommerce-free' ),
+                    '<strong>',
+                    '</strong>'
+                ) . sprintf( '<strong>%s</strong>', __( 'Click here to install WooCommerce Wholesale Prices', 'advanced-coupons-for-woocommerce-free' ) ),
             ),
             'actions'        => array(
                 array(
@@ -284,16 +286,20 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
             'type'           => 'info',
             'heading'        => '',
             'content'        => array(
-                __( "Hey, I noticed you have been using <strong>Advanced Coupons</strong> for some time - that's awesome! Could you please do me a BIG favor and give it a 5-star rating on WordPress to help us spread the word and boost our motivation?", 'advanced-coupons-for-woocommerce-free' ),
-                sprintf( '<strong>%s</strong>', __( '~ Josh Kohlbach <br/>CEO of Advanced Coupons', 'advanced-coupons-for-woocommerce-free' ) ),
-			),
+                sprintf(
+                    /* Translators: %1$s: opening bold tag. %2$s: closing bold tag. */
+                    __( "Hey, I noticed you have been using %1\$sAdvanced Coupons%2\$s for some time - that's awesome! Could you please do me a BIG favor and give it a 5-star rating on WordPress to help us spread the word and boost our motivation?", 'advanced-coupons-for-woocommerce-free' ),
+                    '<strong>',
+                    '</strong>'
+                ),
+            ),
             'actions'        => array(
-				array(
-					'key'         => 'primary',
-					'link'        => 'https://wordpress.org/support/plugin/advanced-coupons-for-woocommerce-free/reviews/?filter=5#new-post',
+                array(
+                    'key'         => 'primary',
+                    'link'        => 'https://wordpress.org/support/plugin/advanced-coupons-for-woocommerce-free/reviews/?filter=5#new-post',
                     'is_external' => true,
-					'text'        => __( 'Ok, you deserve it', 'advanced-coupons-for-woocommerce-free' ),
-				),
+                    'text'        => __( 'Ok, you deserve it', 'advanced-coupons-for-woocommerce-free' ),
+                ),
                 array(
                     'key'      => 'snooze',
                     'response' => 'snooze',
@@ -333,18 +339,22 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
         $post_type = get_post_type();
 
         if ( ! $post_type && isset( $_GET['post_type'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-            $post_type = $_GET['post_type']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+            $post_type = wp_unslash( $_GET['post_type'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
         }
 
-        // display only on eligible screens.
-        if ( ! $this->is_acfw_screen( $screen, $post_type ) ) {
-            return;
-        }
+        $is_acfw_screen = $this->is_acfw_screen( $screen, $post_type );
 
         // initialize notices.
         $this->get_all_admin_notices();
 
         foreach ( $this->get_all_admin_notice_options() as $notice_key => $notice_option ) {
+
+            $notice_data = $this->_notices[ $notice_key ] ?? array();
+
+            // display only on eligible screens.
+            if ( ! $is_acfw_screen && ! ( isset( $notice_data['show_admin_wide'] ) && $notice_data['show_admin_wide'] ) ) {
+                continue;
+            }
 
             if ( ! $notice_option || get_option( $notice_option ) !== 'yes' ) {
                 continue;
@@ -397,17 +407,17 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
             $notice = $this->get_all_admin_notices()[ $notice_key ] ?? null;
 
             // don't display notice when data is not set.
-            if (! $notice) {
+            if ( ! $notice ) {
                 return;
             }
 
             // display custom view file for review request notice.
             if ( 'review_request' === $notice_key ) {
-                include $this->_constants->VIEWS_ROOT_PATH() . 'notices/view-acfw-review-request.php';
+                include $this->_constants->VIEWS_ROOT_PATH . 'notices/view-acfw-review-request.php';
                 return;
             }
 
-            include $this->_constants->VIEWS_ROOT_PATH() . 'notices/view-generic-notice.php';
+            include $this->_constants->VIEWS_ROOT_PATH . 'notices/view-generic-notice.php';
         }
 
         /**
@@ -419,8 +429,8 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
 
         if ( isset( $notice_paths[ $notice_key ] ) ) {
             $helper_funcs = $this->_helper_functions;
-            $acfw_logo    = $this->_constants->IMAGES_ROOT_URL() . '/acfw-logo.png';
-            $wws_logo     = $this->_constants->IMAGES_ROOT_URL() . '/wws-logo.png';
+            $acfw_logo    = $this->_constants->IMAGES_ROOT_URL . '/acfw-logo.png';
+            $wws_logo     = $this->_constants->IMAGES_ROOT_URL . '/wws-logo.png';
 
             include $notice_paths[ $notice_key ];
         }
@@ -465,18 +475,30 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
      * @param string    $post_type Screen post type.
      */
     public function enqueue_admin_notice_scripts( $screen, $post_type ) {
-        if ( ! $this->is_acfw_screen( $screen, $post_type ) || ! current_user_can( 'manage_options' ) ) {
+        if ( ! current_user_can( 'manage_options' ) ) {
             return;
         }
 
+        $is_acfw_screen = $this->is_acfw_screen( $screen, $post_type );
+
         foreach ( $this->get_all_admin_notice_options() as $notice_key => $notice_option ) {
+            $notice_data = $this->_notices[ $notice_key ] ?? array();
+
+            // enqueue scripts only on eligible screens.
+            if ( ! $is_acfw_screen && ! ( isset( $notice_data['show_admin_wide'] ) && $notice_data['show_admin_wide'] ) ) {
+                continue;
+            }
 
             if ( get_option( $notice_option ) !== 'yes' ) {
                 continue;
             }
 
-            wp_enqueue_style( 'acfw-notices' );
-            wp_enqueue_script( 'acfw-notices' );
+            $vite = new Vite_App(
+                'acfw-notices',
+                'packages/acfwf-notices/index.ts',
+                array( 'jquery' )
+            );
+            $vite->enqueue();
 
             break;
         }
@@ -523,7 +545,6 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
         foreach ( $notices as $key => $notice ) {
             $this->_schedule_single_notice_cron( $key, $notice['option'], $notice['days'] );
         }
-
     }
 
     /**
@@ -572,7 +593,7 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
             return;
         }
 
-        update_option( $notice['option'], 'yes' );
+        update_option( $notice['option'], 'yes', false );
     }
 
     /**
@@ -615,16 +636,16 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
      * @access public
      */
     public function ajax_dismiss_admin_notice() {
-        $notice_key = isset( $_REQUEST['notice'] ) ? sanitize_text_field( $_REQUEST['notice'] ) : '';
+        $notice_key = isset( $_REQUEST['notice'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['notice'] ) ) : '';
 
         if ( defined( 'DOING_AJAX' )
             && DOING_AJAX
             && current_user_can( 'manage_options' )
             && $notice_key
             && isset( $_REQUEST['nonce'] )
-            && wp_verify_nonce( $_REQUEST['nonce'], 'acfw_dismiss_notice_' . $notice_key )
+            && wp_verify_nonce( sanitize_key( $_REQUEST['nonce'] ), 'acfw_dismiss_notice_' . $notice_key )
         ) {
-            $response = isset( $_REQUEST['response'] ) ? sanitize_text_field( $_REQUEST['response'] ) : '';
+            $response = isset( $_REQUEST['response'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['response'] ) ) : '';
 
             do_action( 'acfw_before_dismiss_admin_notice', $notice_key, $response );
 
@@ -651,8 +672,8 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
      * @param string    $post_type   Screen post type.
      */
     public function is_acfw_screen( $screen, $post_type ) {
-        $tab     = isset( $_GET['tab'] ) ? $_GET['tab'] : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-        $section = isset( $_GET['section'] ) ? $_GET['section'] : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        $tab     = isset( $_GET['tab'] ) ? wp_unslash( $_GET['tab'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        $section = isset( $_GET['section'] ) ? wp_unslash( $_GET['section'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
         $wc_screens = array(
             'woocommerce_page_wc-settings',
@@ -668,6 +689,7 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
             'coupons_page_acfw-license',
             'coupons_page_acfw-premium',
             'coupons_page_acfw-store-credits',
+            'woocommerce_page_wc-orders',
         );
 
         $post_types = array(
@@ -696,7 +718,7 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
             return;
         }
 
-        update_option( $option, $value );
+        update_option( $option, $value, false );
 
         do_action( 'acfw_notice_updated', $notice_key, $value, $option );
     }
@@ -727,10 +749,15 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
             return $args;
         }
 
-        // Ignored for phpcs as the variables extracted are defined above.
-        extract( $args ); // phpcs:ignore
+        // Replace extract() with explicit variable assignment for security.
+        $classname    = isset( $args['classname'] ) ? $args['classname'] : '';
+        $title        = isset( $args['title'] ) ? $args['title'] : '';
+        $description  = isset( $args['description'] ) ? $args['description'] : '';
+        $button_link  = isset( $args['button_link'] ) ? $args['button_link'] : '';
+        $button_text  = isset( $args['button_text'] ) ? $args['button_text'] : '';
+        $button_class = isset( $args['button_class'] ) ? $args['button_class'] : '';
 
-        include $this->_constants->VIEWS_ROOT_PATH() . 'notices/view-did-you-know-notice.php';
+        include $this->_constants->VIEWS_ROOT_PATH . 'notices/view-did-you-know-notice.php';
     }
 
     /*
@@ -748,7 +775,7 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
      */
     public function activate() {
         if ( get_option( Plugin_Constants::SHOW_GETTING_STARTED_NOTICE ) !== 'dismissed' ) {
-            update_option( Plugin_Constants::SHOW_GETTING_STARTED_NOTICE, 'yes' );
+            update_option( Plugin_Constants::SHOW_GETTING_STARTED_NOTICE, 'yes', false );
         }
 
         $this->_schedule_notice_crons();
@@ -781,5 +808,4 @@ class Notices implements Model_Interface, Initializable_Interface, Activatable_I
         add_action( Plugin_Constants::NOTICES_CRON, array( $this, 'trigger_show_notice' ) );
         add_action( 'acfw_notice_updated', array( $this, 'reschedule_notice_cron' ), 10, 2 );
     }
-
 }

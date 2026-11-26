@@ -15,12 +15,13 @@
  * @version 4.2.1
  */
 
-if (!defined('ABSPATH')) {
-    exit; // Exit if accessed directly
+// Exit if accessed directly.
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
 }?>
 
-<div id="acfw-store-credits-redeem-form" class="<?php echo $classes; ?>">
-    <p><?php echo esc_html__('Enter the amount of store credits you want to apply as discount for this order.', 'advanced-coupons-for-woocommerce-free');?></p>
-    <input type="text" class="input-text wc_input_price" value="<?php echo isset($value) ? $value : ""; ?>" placeholder="<?php echo esc_html__('Enter amount', 'advanced-coupons-for-woocommerce-free');?>" />
-    <button type="button" class="button alt"><?php echo esc_html__('Apply', 'advanced-coupons-for-woocommerce-free');?></button>
+<div id="<?php echo esc_attr( $id ); ?>" class="<?php echo esc_attr( $classes ); ?>">
+    <p><?php echo esc_html__( 'Enter the amount of store credits you want to apply as discount for this order.', 'advanced-coupons-for-woocommerce-free' ); ?></p>
+    <input type="text" class="input-text wc_input_price" value="<?php echo esc_attr( $value ?? '' ); ?>" placeholder="<?php echo esc_html__( 'Enter amount', 'advanced-coupons-for-woocommerce-free' ); ?>" />
+    <button type="button" class="button alt"><?php echo esc_html__( 'Apply', 'advanced-coupons-for-woocommerce-free' ); ?></button>
 </div>

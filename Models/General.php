@@ -2,9 +2,13 @@
 namespace ACFWF\Models;
 
 use ACFWF\Abstracts\Abstract_Main_Plugin_Class;
+use ACFWF\Abstracts\Base_Model;
 use ACFWF\Helpers\Helper_Functions;
 use ACFWF\Helpers\Plugin_Constants;
 use ACFWF\Interfaces\Model_Interface;
+use ACFWF\Models\Objects\BOGO\Calculation;
+
+use function Crontrol\Event\add;
 
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -17,39 +21,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 4.5.3
  */
-class General implements Model_Interface {
+class General extends Base_Model implements Model_Interface {
     /*
     |--------------------------------------------------------------------------
     | Class Properties
     |--------------------------------------------------------------------------
      */
-
-    /**
-     * Property that holds the single main instance of General.
-     *
-     * @since 4.5.3
-     * @access private
-     * @var General
-     */
-    private static $_instance;
-
-    /**
-     * Model that houses all the plugin constants.
-     *
-     * @since 4.5.3
-     * @access private
-     * @var Plugin_Constants
-     */
-    private $_constants;
-
-    /**
-     * Property that houses all the helper functions of the plugin.
-     *
-     * @since 4.5.3
-     * @access private
-     * @var Helper_Functions
-     */
-    private $_helper_functions;
 
     /**
      * Property that houses the \WC_Discounts object instance used in the cart or order.
@@ -88,29 +65,9 @@ class General implements Model_Interface {
      * @param Helper_Functions           $helper_functions Helper functions object.
      */
     public function __construct( Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions ) {
-        $this->_constants        = $constants;
-        $this->_helper_functions = $helper_functions;
+        parent::__construct( $main_plugin, $constants, $helper_functions );
 
         $main_plugin->add_to_all_plugin_models( $this );
-    }
-
-    /**
-     * Ensure that only one instance of this class is loaded or can be loaded ( Singleton Pattern ).
-     *
-     * @since 4.5.3
-     * @access public
-     *
-     * @param Abstract_Main_Plugin_Class $main_plugin      Main plugin object.
-     * @param Plugin_Constants           $constants        Plugin constants object.
-     * @param Helper_Functions           $helper_functions Helper functions object.
-     * @return General
-     */
-    public static function get_instance( Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions ) {
-        if ( ! self::$_instance instanceof self ) {
-            self::$_instance = new self( $main_plugin, $constants, $helper_functions );
-        }
-
-        return self::$_instance;
     }
 
     /*
@@ -166,8 +123,55 @@ class General implements Model_Interface {
      */
     public function always_use_regular_price_for_coupon_discounted_products( $price, $product ) {
 
-        // Don't proceed when the \WC_Discounts object is not yet set or when the setting is not enabled.
-        if ( 'all_valid' !== get_option( Plugin_Constants::ALWAYS_USE_REGULAR_PRICE ) ) {
+        // Don't proceed when the \WC_Discounts object is not yet set or when the setting is not enabled or not in cart/checkout.
+        if ( ! WC()->cart || 'all_valid' !== get_option( Plugin_Constants::ALWAYS_USE_REGULAR_PRICE ) || ( ! $this->_helper_functions->is_cart() && ! $this->_helper_functions->is_checkout_fragments() && ! $this->_helper_functions->is_current_page_using_cart_checkout_block() && ! $this->_helper_functions->is_current_request_using_wpjson_wc_api() ) ) {
+            return $price;
+        }
+
+        // Don't proceed when the product is discounted via the BOGO Deals feature.
+        foreach ( WC()->cart->get_cart_contents() as $cart_item ) {
+            if ( $cart_item['data'] === $product ) {
+                $key         = $cart_item['key'];
+                $calculation = Calculation::get_instance();
+                $deals       = $calculation->get_entries_by_cart_item( $key, 'deal' );
+                if ( ! empty( $deals ) ) {
+                    return $price;
+                }
+            }
+        }
+
+        // Don't proceed when the product is discounted via the "Add Products" feature.
+        foreach ( WC()->cart->get_cart_contents() as $cart_item ) {
+            if ( $cart_item['data'] === $product && isset( $cart_item['acfw_add_product'] ) ) {
+                return $price;
+            }
+        }
+
+        // Return regular price if 'fixed_cart' coupon is applied.
+        foreach ( $this->_get_coupon_objects_from_wc_discounts() as $coupon ) {
+            if ( $coupon->is_type( 'fixed_cart' ) ) {
+                return $product->get_regular_price();
+            }
+        }
+
+        // Get product type.
+        $product_type = $product->get_type();
+
+        // Handle variable products differently to avoid availability issues.
+        if ( 'variable' === $product_type || 'variable-subscription' === $product_type ) {
+            // Loop through variations to ensure correct price handling.
+            foreach ( $product->get_children() as $variation_id ) {
+                $variation = wc_get_product( $variation_id );
+                if ( $this->_is_product_valid_for_coupons_in_cart( $variation ) ) {
+                    return $variation->get_regular_price();
+                }
+            }
+            return $price;
+        }
+
+        // Check if the product type is unsupported.
+        $unsupported_product_types = apply_filters( 'acfw_always_use_regular_price_unsupported_product_types', array() );
+        if ( in_array( $product_type, $unsupported_product_types, true ) ) {
             return $price;
         }
 
@@ -264,6 +268,65 @@ class General implements Model_Interface {
         return $is_valid;
     }
 
+    /**
+     * Automatically remove coupon for failed/cancelled orders.
+     *
+     * @since 4.5.6
+     * @since 4.7.3 Skip subscription parent/renewal orders so recurring coupons survive failed-retry flows.
+     * @access public
+     *
+     * @param int       $order_id    Order ID.
+     * @param string    $prev_status Previous status.
+     * @param string    $new_status  New Status.
+     * @param \WC_Order $order       Order object.
+     */
+    public function auto_remove_coupons_for_failed_orders( $order_id, $prev_status, $new_status, $order ) {
+
+        if ( 'yes' !== get_option( Plugin_Constants::REMOVE_COUPONS_FOR_FAILED_ORDERS ) || // Skip when the setting is not enabled.
+            ! in_array( $new_status, array( 'failed', 'cancelled' ), true ) || // Skip when the order is not failed or cancelled.
+            empty( $order->get_coupons() ) // Skip when the order has no coupons applied.
+        ) {
+            return;
+        }
+
+        // Skip subscription parent/renewal orders — recurring coupons must remain on the order
+        // even after failed-retry flows, otherwise the WC total disagrees with the payment capture.
+        if ( function_exists( 'wcs_get_subscriptions_for_order' ) ) {
+            $subscriptions = wcs_get_subscriptions_for_order( $order, array( 'order_type' => array( 'parent', 'renewal' ) ) );
+            if ( ! empty( $subscriptions ) ) {
+                return;
+            }
+        }
+
+        foreach ( $order->get_coupons() as $coupon_item ) {
+            $order->remove_coupon( $coupon_item->get_code() );
+        }
+
+        // Prevent infinite loop.
+        remove_action( 'woocommerce_order_status_changed', array( $this, 'auto_remove_coupons_for_failed_orders' ), 10, 4 );
+
+        $order->save();
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Advanced Features
+    |--------------------------------------------------------------------------
+     */
+
+    /**
+     * Enable integrity check for JS/CSS asset files loaded via Vite.
+     *
+     * @since 4.5.9
+     * @access public
+     *
+     * @param bool $value Filter value.
+     * @return bool Filtered value.
+     */
+    public function enable_integrity_check_for_vite_assets( $value ) {
+        return 'yes' === get_option( $this->_constants->ENABLE_ASSET_INTEGRITY_CHECK, 'no' );
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Fulfill implemented interface contracts
@@ -280,6 +343,9 @@ class General implements Model_Interface {
     public function run() {
         add_filter( 'woocommerce_coupon_get_items_to_validate', array( $this, 'set_wc_discounts_object' ), 10, 2 );
         add_filter( 'woocommerce_product_get_price', array( $this, 'always_use_regular_price_for_coupon_discounted_products' ), 10, 2 );
+        add_filter( 'woocommerce_product_variation_get_price', array( $this, 'always_use_regular_price_for_coupon_discounted_products' ), 10, 2 );
         add_filter( 'woocommerce_coupon_get_discount_amount', array( $this, 'append_product_to_discounted_items_list' ), 10, 3 );
+        add_action( 'woocommerce_order_status_changed', array( $this, 'auto_remove_coupons_for_failed_orders' ), 10, 4 );
+        add_filter( 'acfw_enable_subresource_integrity_check', array( $this, 'enable_integrity_check_for_vite_assets' ), 1 );
     }
 }

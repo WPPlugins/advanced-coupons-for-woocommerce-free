@@ -3,30 +3,39 @@
 namespace ACFWF\Abstracts;
 
 use ACFWF\Abstracts\Abstract_Report_Widget;
+use ACFWF\Models\Objects\Report_Coupon_Usage_Query;
 
-// Exit if accessed directly
-if (!defined('ABSPATH')) {
+// Exit if accessed directly.
+if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-class Abstract_Coupons_Report_Widget extends Abstract_Report_Widget
-{
+/**
+ * Abstract coupons report widget class.
+ *
+ * @since 4.3
+ */
+class Abstract_Coupons_Report_Widget extends Abstract_Report_Widget {
     /*
     |--------------------------------------------------------------------------
-    | Class Methods
+    | Class Properties
     |--------------------------------------------------------------------------
     */
 
     /**
-     * Create a new Report Widget object.
+     * Per-request cache of coupon table data, keyed by report period + order statuses.
      *
-     * @since 4.3
-     * @access public
+     * Top_Coupons and Recent_Coupons ask this class the identical question, so before 4.7.6 the
+     * whole computation ran twice per request. Sharing it makes no difference to the figures --
+     * same inputs, same transformation -- but it halves how often the per-item report filters are
+     * invoked, and on the batched-hydration fallback path it removes a full pass over every order
+     * in the period. Static so the two widget instances share it.
+     *
+     * @since 4.7.6
+     * @access private
+     * @var array
      */
-    public function __construct($report_period)
-    {
-        parent::__construct($report_period);
-    }
+    private static $_table_data_cache = array();
 
     /*
     |--------------------------------------------------------------------------
@@ -36,56 +45,48 @@ class Abstract_Coupons_Report_Widget extends Abstract_Report_Widget
 
     /**
      * Query coupons table usage and discounted data for the provided date period range.
-     * 
+     *
      * @since 4.3
      * @since 4.5.1 Add support for BOGO, Add Products and Shipping overrides discounts.
+     * @since 4.7.6 Source rows from the shared coupon-usage dataset instead of hydrating every
+     *              order, so memory no longer grows with order volume, and memoise the result
+     *              per request so Top_Coupons and Recent_Coupons share one computation.
      * @access protected
-     * 
+     *
      * @return array Coupon table data.
      */
-    protected function _query_coupons_table_data()
-    {
-        global $wpdb;
+    protected function _query_coupons_table_data() {
+        $cache_key = Report_Coupon_Usage_Query::scope_cache_key(
+            $this->report_period,
+            $this->_report_widget_order_statuses()
+        );
 
-        $start_period = $this->report_period->start_period->format('Y-m-d H:i:s');
-        $end_period   = $this->report_period->end_period->format('Y-m-d H:i:s');
-        $cache_key    = sprintf('query_coupons_table_data::%s::%s', $start_period, $end_period);
-        
-        $cached_results = wp_cache_get($cache_key, 'acfwf');
-
-        // return cached data if already present in object cache.
-        if (is_array($cached_results) && !empty($cached_results)) {
-            return $cached_results;
+        if ( isset( self::$_table_data_cache[ $cache_key ] ) ) {
+            return self::$_table_data_cache[ $cache_key ];
         }
 
-        $statuses = implode("','wc-", array_map( 'esc_sql', wc_get_is_paid_statuses() ));
-        $query    = "SELECT DISTINCT oi.order_item_id, c.ID, oi.order_item_name AS code, d.meta_value AS discount, tax.meta_value AS discount_tax, om2.meta_value AS order_currency
-            FROM {$wpdb->prefix}woocommerce_order_items AS oi
-            INNER JOIN {$wpdb->posts} AS o ON (oi.order_id = o.ID)
-            INNER JOIN {$wpdb->posts} AS c ON (oi.order_item_name LIKE c.post_title AND c.post_type = 'shop_coupon')
-            INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta AS d ON (oi.order_item_id = d.order_item_id AND d.meta_key = 'discount_amount')
-            INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta AS tax ON (oi.order_item_id = tax.order_item_id AND tax.meta_key = 'discount_amount_tax')
-            INNER JOIN {$wpdb->postmeta} AS om1 ON (om1.post_id = o.ID AND om1.meta_key = '_paid_date')
-            INNER JOIN {$wpdb->postmeta} AS om2 ON (om2.post_id = o.ID AND om2.meta_key = '_order_currency')
-            WHERE oi.order_item_type = 'coupon'
-                AND CONVERT(om1.meta_value, DATETIME) BETWEEN '{$start_period}' AND '{$end_period}'
-                AND o.post_status IN ('wc-{$statuses}')
-        ";
+        $rows = $this->_get_coupon_usage_rows();
+        $data = array();
 
-        $results = array_map(function($r) {
-            $settings            = array('user_currency' => $r['order_currency']);
-            $r['discount']       = apply_filters('acfw_filter_amount', floatval($r['discount']), true, $settings);
-            $r['discount_tax']   = apply_filters('acfw_filter_amount', floatval($r['discount_tax']), true, $settings);
-            $r['extra_discount'] = \ACFWF()->Helper_Functions->get_coupon_order_item_extra_discounts(absint($r['order_item_id']), false);
+        foreach ( $rows as $row ) {
+            $currency_settings = array( 'user_currency' => $row['order_currency'] );
+            $discount          = apply_filters( 'acfw_filter_amount', $row['discount'], $currency_settings );
+            $discount_tax      = apply_filters( 'acfw_filter_amount', $row['discount_tax'], $currency_settings );
 
-            return $r;
-        }, $wpdb->get_results($query, ARRAY_A));
+            $data[] = array(
+                'order_item_id'  => $row['order_item_id'],
+                'ID'             => $row['coupon_id'] ?? 0,
+                'code'           => $row['coupon_code'],
+                'discount'       => apply_filters( 'acfw_query_report_get_discount', $discount, $row['item'], $row['order'] ),
+                'discount_tax'   => apply_filters( 'acfw_query_report_get_discount_tax', $discount_tax, $row['item'], $row['order'] ),
+                'order_currency' => $row['order_currency'],
+                'extra_discount' => apply_filters( 'acfw_query_report_extra_discount', Report_Coupon_Usage_Query::get_extra_discount( $row, false ), $row['item'], $row['order'] ),
+            );
+        }
 
-        // save data temporarily to the object cache so other related reports can reuse it.
-        // data is set to expire after 30 seconds so it will always be fresh when the page is loaded for installs that has persistent object cache.
-        wp_cache_set($cache_key, $results, 'acfwf', 30);
-        
-        return $results;
+        self::$_table_data_cache[ $cache_key ] = $data;
+
+        return $data;
     }
 
     /*
@@ -96,25 +97,24 @@ class Abstract_Coupons_Report_Widget extends Abstract_Report_Widget
 
     /**
      * Calculate usage per coupon based on the results of the coupon table data.
-     * 
+     *
      * @since 4.3
      * @access protected
-     * 
-     * @param array $results Coupon table data
-     * @return array Coupon and usage key value pair
+     *
+     * @param array $results Coupon table data.
+     * @return array Coupon and usage key value pair.
      */
-    protected function _calculate_usage_per_coupon($results)
-    {
+    protected function _calculate_usage_per_coupon( $results ) {
         $usage = array();
-        foreach ($results as $row) {
-            
+        foreach ( $results as $row ) {
+
             // create coupon entry if it doesn't exist yet.
-            if (!isset($usage[$row['ID']])) {
-                $usage[$row['ID']] = 0;
+            if ( ! isset( $usage[ $row['ID'] ] ) ) {
+                $usage[ $row['ID'] ] = 0;
             }
 
-            // increment usage count for coupon
-            $usage[$row['ID']]++;
+            // increment usage count for coupon.
+            ++$usage[ $row['ID'] ];
         }
 
         return $usage;
@@ -122,43 +122,44 @@ class Abstract_Coupons_Report_Widget extends Abstract_Report_Widget
 
     /**
      * Calculate usage per coupon based on the results of the coupon table data.
-     * 
+     *
      * @since 4.3
      * @since 4.5.1 Add support for BOGO, Add Products and Shipping overrides discounts.
      * @access protected
-     * 
-     * @param array $results Coupon table data
+     *
+     * @param array $results Coupon table data.
      * @return array Coupon and discounted total key value pair
      */
-    protected function _calculate_discount_total_per_coupon($results)
-    {
+    protected function _calculate_discount_total_per_coupon( $results ) {
         $discounted = array();
-        foreach ($results as $row) {
-            
+        foreach ( $results as $row ) {
             // create coupon entry if it doesn't exist yet.
-            if (!isset($discounted[$row['ID']])) {
-                $discounted[$row['ID']] = 0;
+            if ( ! isset( $discounted[ $row['ID'] ] ) ) {
+                $discounted[ $row['ID'] ] = 0;
             }
 
-            // add discounted amount to total for coupon
-            $discounted[$row['ID']] += \wc_add_number_precision($row['discount']) + \wc_add_number_precision($row['discount_tax']) + \wc_add_number_precision($row['extra_discount']);
+            // add discounted amount to total for coupon.
+            $discounted[ $row['ID'] ] += \wc_add_number_precision( $row['discount'] ) + \wc_add_number_precision( $row['discount_tax'] ) + \wc_add_number_precision( $row['extra_discount'] );
         }
 
-        return array_map('wc_remove_number_precision', $discounted);
+        return array_map( 'wc_remove_number_precision', $discounted );
     }
 
     /**
      * Format coupon table data from raw data.
-     * 
+     *
      * @since 4.3
      * @access protected
      */
-    protected function _format_coupon_table_data()
-    {
-        $this->table_data = array_map(function($d) {
-            $d['usage_total']    = sprintf(_n('%s use', '%s uses', $d['usage_total'], 'advanced-coupons-for-woocommerce-free'), $d['usage_total']);
-            $d['discount_total'] = \ACFWF()->Helper_Functions->api_wc_price($d['discount_total']);
+    protected function _format_coupon_table_data() {
+        $this->table_data = array_map(
+            function ( $d ) {
+            /* Translators: %s: Coupon usage total value */
+            $d['usage_total']    = sprintf( _n( '%s use', '%s uses', $d['usage_total'], 'advanced-coupons-for-woocommerce-free' ), $d['usage_total'] );
+            $d['discount_total'] = \ACFWF()->Helper_Functions->api_wc_price( $d['discount_total'] );
             return $d;
-        }, $this->raw_data);
+            },
+            $this->raw_data
+        );
     }
 }

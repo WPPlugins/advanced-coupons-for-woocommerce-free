@@ -75,7 +75,6 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface {
 
         $main_plugin->add_to_all_plugin_models( $this );
         $main_plugin->add_to_public_models( $this );
-
     }
 
     /**
@@ -95,7 +94,6 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface {
         }
 
         return self::$_instance;
-
     }
 
     /**
@@ -107,7 +105,7 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface {
     private function _register_blocks() {
         wp_register_style(
             'acfw-blocks-frontend',
-            $this->_constants->CSS_ROOT_URL() . 'acfw-blocks-frontend.css',
+            $this->_constants->CSS_ROOT_URL . 'acfw-blocks-frontend.css',
             array(),
             Plugin_Constants::VERSION,
             'all'
@@ -215,6 +213,26 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface {
         // map list of IDs to list of advanced coupon objects.
         $coupons = $this->_get_coupons_from_queried_ids( $query->posts );
 
+        // Filter out expired coupons.
+        $coupons = array_filter(
+            $coupons,
+            function ( $coupon ) use ( $attributes ) {
+            $expiry_date = $coupon->get_date_expires( 'edit' );
+                if ( ! $expiry_date ) {
+                    return true; // Keep coupons with no expiry.
+                }
+
+                if ( ! ( isset( $attributes['contentVisibility'] )
+                        && isset( $attributes['contentVisibility']->expired_coupons )
+                        && $attributes['contentVisibility']->expired_coupons ) ) {
+                    return true; // Keep coupons with no expiry.
+                }
+
+                $current_time = $this->_helper_functions->get_datetime_with_site_timezone( current_time( 'mysql' ) );
+                return $expiry_date->getTimestamp() > $current_time->getTimestamp();
+            }
+        );
+
         /**
          * Sort coupons by expiration when order by is set to 'expire/desc'.
          * This needs to be handled via PHP so coupons with expiry are prioritized than coupons that have no expiry.
@@ -254,7 +272,16 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface {
 
         $defaults   = $this->_get_single_coupon_atts( true );
         $attributes = $this->_sanitize_parse_atts( $attributes, $defaults );
-        extract( $attributes ); // phpcs:ignore
+
+        // Replace extract() with explicit variable assignment for security.
+        $coupon_id         = isset( $attributes['coupon_id'] ) ? $attributes['coupon_id'] : 0;
+        $contentVisibility = isset( $attributes['contentVisibility'] ) ? $attributes['contentVisibility'] : array();
+        $className         = isset( $attributes['className'] ) ? implode( ' ', $this->_helper_functions->sanitize_css_classes( $attributes['className'] ) ) : '';
+
+        // Security: Validate coupon access before rendering.
+        if ( ! $this->_can_user_view_coupon( absint( $coupon_id ) ) ) {
+            return '';
+        }
 
         $is_premium = $this->_helper_functions->is_plugin_active( Plugin_Constants::PREMIUM_PLUGIN );
         $coupon     = $is_premium ? new \ACFWP\Models\Objects\Advanced_Coupon( absint( $coupon_id ) ) : new Advanced_Coupon( absint( $coupon_id ) );
@@ -298,7 +325,9 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface {
      * @param array $attributes  Block attributes.
      */
     public function load_coupons_list_template( $coupons, $block_class, $attributes ) {
-        extract( $attributes ); // phpcs:ignore
+        // Replace extract() with explicit variable assignment for security.
+        $columns           = isset( $attributes['columns'] ) ? $attributes['columns'] : 1;
+        $contentVisibility = isset( $attributes['contentVisibility'] ) ? $attributes['contentVisibility'] : array();
 
         $classnames     = array( 'acfw-coupons-list-block' );
         $classnames[]   = $block_class;
@@ -309,8 +338,9 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface {
         );
 
         // add custom class value from "Advanced" panel.
-        if ( isset( $className ) ) {
-            $classnames[] = $className;
+        // Check if className key exists in attributes to match original extract() behavior.
+        if ( isset( $attributes['className'] ) && ! empty( $attributes['className'] ) ) {
+            $classnames = array_merge( $classnames, $this->_helper_functions->sanitize_css_classes( $attributes['className'] ) );
         }
 
         $this->_helper_functions->load_template(
@@ -331,6 +361,55 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface {
     | Utilities
     |--------------------------------------------------------------------------
      */
+
+    /**
+     * Check if the current user can view a specific coupon.
+     *
+     * This method validates coupon access based on post status and user capabilities
+     * to prevent unauthorized access to private or draft coupons.
+     *
+     * @since 4.7.2
+     * @access private
+     *
+     * @param int $coupon_id Coupon ID.
+     * @return bool True if user can view the coupon, false otherwise.
+     */
+    private function _can_user_view_coupon( $coupon_id ) {
+        // Validate coupon ID.
+        if ( empty( $coupon_id ) ) {
+            return false;
+        }
+
+        $coupon_post = get_post( $coupon_id );
+
+        // Check if coupon exists and is valid post type.
+        if ( ! $coupon_post || 'shop_coupon' !== $coupon_post->post_type ) {
+            return false;
+        }
+
+        $post_status = $coupon_post->post_status;
+
+        // Published coupons are accessible to everyone.
+        if ( 'publish' === $post_status ) {
+            return true;
+        }
+
+        // Private coupons require 'manage_woocommerce' capability.
+        if ( 'private' === $post_status ) {
+            return current_user_can( 'manage_woocommerce' );
+        }
+
+        // Draft, pending, and other non-public statuses require edit capability or being the author.
+        if ( in_array( $post_status, array( 'draft', 'pending', 'auto-draft' ), true ) ) {
+            // Allow if user can edit this specific coupon or is the author.
+            $can_edit  = current_user_can( 'edit_post', $coupon_id );
+            $is_author = is_user_logged_in() && get_current_user_id() === (int) $coupon_post->post_author;
+            return $can_edit || $is_author;
+        }
+
+        // Trash and other statuses are not accessible via shortcode.
+        return false;
+    }
 
     /**
      * Append the sort parameters to the query arguments based on the selected 'order_by' attribute of the block.
@@ -379,26 +458,27 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface {
      * @param string $order   Sort order.
      */
     public function sort_coupons_list_by_expiry( &$coupons, $order ) {
+        // Sort remaining coupons.
         usort(
             $coupons,
             function ( $a, $b ) use ( $order ) {
-            $a_date = $a->get_date_expires( 'edit' );
-            $b_date = $b->get_date_expires( 'edit' );
+                $a_date = $a->get_date_expires( 'edit' );
+                $b_date = $b->get_date_expires( 'edit' );
 
-            if ( $a_date === $b_date ) {
-                return 0;
-            }
+                if ( $a_date === $b_date ) {
+                    return 0;
+                }
 
-            if ( ! $a_date && $b_date ) {
-                return 'desc' === $order ? -1 : 1;
-            }
+                if ( ! $a_date && $b_date ) {
+                    return 'desc' === $order ? -1 : 1;
+                }
 
-            if ( $a_date && ! $b_date ) {
-                return 'desc' === $order ? 1 : -1;
-            }
+                if ( $a_date && ! $b_date ) {
+                    return 'desc' === $order ? 1 : -1;
+                }
 
-            $condition = 'desc' === $order ? $a_date < $b_date : $a_date > $b_date;
-            return ( $condition ) ? 1 : -1;
+                $condition = 'desc' === $order ? $a_date < $b_date : $a_date > $b_date;
+                return ( $condition ) ? 1 : -1;
             }
         );
     }
@@ -569,10 +649,11 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface {
             'contentVisibility' => array(
                 'type'    => 'object',
                 'default' => (object) array(
-                    'discount_value' => true,
-                    'description'    => true,
-                    'usage_limit'    => true,
-                    'schedule'       => true,
+                    'discount_value'  => true,
+                    'description'     => true,
+                    'usage_limit'     => true,
+                    'schedule'        => true,
+                    'expired_coupons' => true,
                 ),
             ),
             'isPreview'         => array(
@@ -639,10 +720,11 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface {
     private function _format_attributes_from_shortcode( $attributes ) {
         if ( ! isset( $attributes['contentVisibility'] ) && ! empty( $attributes ) ) {
             $attributes['contentVisibility'] = (object) array(
-                'discount_value' => isset( $attributes['show_discount_value'] ) ? rest_sanitize_boolean( $attributes['show_discount_value'] ) : true,
-                'description'    => isset( $attributes['show_description'] ) ? rest_sanitize_boolean( $attributes['show_description'] ) : true,
-                'usage_limit'    => isset( $attributes['show_usage_limit'] ) ? rest_sanitize_boolean( $attributes['show_usage_limit'] ) : true,
-                'schedule'       => isset( $attributes['show_schedule'] ) ? rest_sanitize_boolean( $attributes['show_schedule'] ) : true,
+                'discount_value'  => isset( $attributes['show_discount_value'] ) ? rest_sanitize_boolean( $attributes['show_discount_value'] ) : true,
+                'description'     => isset( $attributes['show_description'] ) ? rest_sanitize_boolean( $attributes['show_description'] ) : true,
+                'usage_limit'     => isset( $attributes['show_usage_limit'] ) ? rest_sanitize_boolean( $attributes['show_usage_limit'] ) : true,
+                'schedule'        => isset( $attributes['show_schedule'] ) ? rest_sanitize_boolean( $attributes['show_schedule'] ) : true,
+                'expired_coupons' => isset( $attributes['show_expired_coupons'] ) ? rest_sanitize_boolean( $attributes['show_expired_coupons'] ) : true,
             );
         }
 
@@ -664,7 +746,6 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface {
      */
     public function initialize() {
         $this->_register_blocks();
-
     }
 
     /**
@@ -685,5 +766,4 @@ class Editor_Blocks implements Model_Interface, Initializable_Interface {
         add_shortcode( 'acfw_single_coupon', array( $this, 'render_single_coupon_block' ) );
         add_shortcode( 'acfw_coupons_by_customer', array( $this, 'render_coupons_by_customer_block' ) );
     }
-
 }

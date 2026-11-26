@@ -170,7 +170,7 @@ class Store_Credit_Entry {
      */
     public function get_prop( $prop, $context = 'view' ) {
         if ( ! array_key_exists( $prop, $this->_data ) ) {
-            throw new \Exception( sprintf( "%s property doesn't exist in Store_Credit_Entry class", $prop ), 400 );
+            throw new \Exception( sprintf( "%s property doesn't exist in Store_Credit_Entry class", esc_html( $prop ) ), 400 );
         }
 
         if ( 'edit' === $context ) {
@@ -263,17 +263,19 @@ class Store_Credit_Entry {
         $date        = $this->get_date();
 
         return array(
-            'key'        => (string) $this->get_id(),
-            'id'         => $this->get_id(),
-            'amount_raw' => $this->get_prop( 'amount', $context ),
-            'amount'     => \ACFWF()->Helper_Functions->api_wc_price( $this->get_prop( 'amount', $context ) ),
-            'type'       => $this->get_prop( 'type', $context ),
-            'activity'   => is_object( $registry ) ? $registry->name : '',
-            'user_id'    => $this->get_prop( 'user_id', $context ),
-            'date'       => is_object( $date ) ? $date->format( $date_format ) : '',
-            'rel_link'   => $this->get_related_object_link( $is_admin ),
-            'rel_label'  => $this->get_related_object_label( $is_admin ),
-            'note'       => $this->get_prop( 'note', $context ),
+            'key'            => (string) $this->get_id(),
+            'id'             => $this->get_id(),
+            'amount_raw'     => $this->get_prop( 'amount', $context ),
+            'amount'         => \ACFWF()->Helper_Functions->api_wc_price( apply_filters( 'acfw_filter_amount', $this->get_prop( 'amount', $context ) ) ),
+            'type'           => $this->get_prop( 'type', $context ),
+            'activity'       => is_object( $registry ) ? $registry->name : '',
+            'user_id'        => $this->get_prop( 'user_id', $context ),
+            'customer_name'  => \ACFWF()->Helper_Functions->get_customer_name( $this->get_prop( 'user_id', $context ) ),
+            'customer_email' => \ACFWF()->Helper_Functions->get_customer_email( $this->get_prop( 'user_id', $context ) ),
+            'date'           => is_object( $date ) ? $date->date_i18n( $date_format ) : '',
+            'rel_link'       => $this->get_related_object_link( $is_admin ),
+            'rel_label'      => $this->get_related_object_label( $is_admin ),
+            'note'           => $this->get_prop( 'note', $context ),
         );
     }
 
@@ -429,12 +431,33 @@ class Store_Credit_Entry {
      * Validate customer balance.
      *
      * @since 4.0
+     * @since 4.7.7 Also check an existing entry whose amount is being raised, against the increase only.
      * @access protected
+     *
+     * @return true|\WP_Error True when the balance covers the amount, error object otherwise.
      */
     protected function _validate_customer_balance() {
-        $balance = \ACFWF()->Store_Credits_Calculate->get_customer_balance( $this->_data['user_id'], true );
 
-        if ( ! $this->_data['id'] && 'decrease' === $this->_data['type'] && $balance < $this->_data['amount'] ) {
+        if ( 'decrease' !== $this->_data['type'] ) {
+            return true;
+        }
+
+        $balance = \ACFWF()->Store_Credits_Calculate->get_customer_balance( $this->_data['user_id'], true );
+        $amount  = (float) $this->_data['amount'];
+
+        if ( $this->_data['id'] ) {
+            // The balance already has this entry's stored amount taken out of it, so only the
+            // increase has to be covered. An amount that stays the same or goes down hands credit
+            // back instead of spending it and must not be blocked - the REST endpoint re-saves
+            // every property, so editing only a note comes through here too.
+            $amount -= $this->_get_offsettable_stored_amount();
+
+            if ( 0 >= wc_add_number_precision( $amount ) ) {
+                return true;
+            }
+        }
+
+        if ( wc_add_number_precision( $balance ) < wc_add_number_precision( $amount ) ) {
             return new \WP_Error(
                 'insufficient_user_store_credit_balance',
                 __( "The user's store credit balance is insufficient.", 'advanced-coupons-for-woocommerce-free' ),
@@ -446,6 +469,43 @@ class Store_Credit_Entry {
         }
 
         return true;
+    }
+
+    /**
+     * Get the amount this entry already takes out of the balance being checked.
+     *
+     * Only a stored row against the same customer counts. A REST edit can move an entry to another
+     * user, and the saved amount is then coming out of that balance for the first time, so there is
+     * nothing already deducted to offset it against.
+     *
+     * A stored row that is still a decrease offsets the new amount: the balance already has it
+     * taken out. A stored increase does the opposite - saving it as a decrease also takes that
+     * credit back out of the balance - so it is returned negative and adds to what has to be
+     * covered.
+     *
+     * @since 4.7.7
+     * @access private
+     *
+     * @return float Stored entry amount, negated for a stored increase, or zero when the stored
+     *               row does not bear on this save.
+     */
+    private function _get_offsettable_stored_amount() {
+        global $wpdb;
+
+        $stored = $wpdb->get_row(
+            $wpdb->prepare(
+                "SELECT entry_amount, user_id, entry_type FROM {$wpdb->acfw_store_credits} WHERE entry_id = %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                $this->get_id()
+            )
+        );
+
+        if ( ! $stored || (int) $stored->user_id !== (int) $this->_data['user_id'] ) {
+            return 0.0;
+        }
+
+        return 'decrease' === $stored->entry_type
+            ? (float) $stored->entry_amount
+            : - (float) $stored->entry_amount;
     }
 
     /**
@@ -492,9 +552,9 @@ class Store_Credit_Entry {
             );
         }
 
+        $this->set_id( $wpdb->insert_id );
         do_action( 'acfw_create_store_credit_entry', $this->_data, $this );
 
-        $this->set_id( $wpdb->insert_id );
         return $this->get_id();
     }
 
@@ -582,12 +642,14 @@ class Store_Credit_Entry {
         }
 
         if ( $this->get_id() ) {
-            return $this->_update();
+            $check = $this->_update();
+        } else {
+            $check = $this->_create();
         }
 
         do_action( 'acfw_store_credits_total_changed', $this );
 
-        return $this->_create();
+        return $check;
     }
 
     /**

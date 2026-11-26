@@ -2,6 +2,7 @@
 namespace ACFWF\Models;
 
 use ACFWF\Abstracts\Abstract_Main_Plugin_Class;
+use ACFWF\Abstracts\Base_Model;
 use ACFWF\Helpers\Helper_Functions;
 use ACFWF\Helpers\Plugin_Constants;
 use ACFWF\Interfaces\Activatable_Interface;
@@ -20,39 +21,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.1
  */
-class Usage implements Model_Interface, Initializable_Interface, Activatable_Interface {
+class Usage extends Base_Model implements Model_Interface, Initializable_Interface, Activatable_Interface {
     /*
     |--------------------------------------------------------------------------
     | Class Properties
     |--------------------------------------------------------------------------
      */
-
-    /**
-     * Property that holds the single main instance of URL_Coupon.
-     *
-     * @since 1.1
-     * @access private
-     * @var Cart_Conditions
-     */
-    private static $_instance;
-
-    /**
-     * Model that houses all the plugin constants.
-     *
-     * @since 1.1
-     * @access private
-     * @var Plugin_Constants
-     */
-    private $_constants;
-
-    /**
-     * Property that houses all the helper functions of the plugin.
-     *
-     * @since 1.1
-     * @access private
-     * @var Helper_Functions
-     */
-    private $_helper_functions;
 
     /**
      * Property that houses all admin notices data.
@@ -80,29 +54,10 @@ class Usage implements Model_Interface, Initializable_Interface, Activatable_Int
      * @param Helper_Functions           $helper_functions Helper functions object.
      */
     public function __construct( Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions ) {
-        $this->_constants        = $constants;
-        $this->_helper_functions = $helper_functions;
+        parent::__construct( $main_plugin, $constants, $helper_functions );
 
         $main_plugin->add_to_all_plugin_models( $this );
-    }
-
-    /**
-     * Ensure that only one instance of this class is loaded or can be loaded ( Singleton Pattern ).
-     *
-     * @since 1.1
-     * @access public
-     *
-     * @param Abstract_Main_Plugin_Class $main_plugin      Main plugin object.
-     * @param Plugin_Constants           $constants        Plugin constants object.
-     * @param Helper_Functions           $helper_functions Helper functions object.
-     * @return Cart_Conditions
-     */
-    public static function get_instance( Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions ) {
-        if ( ! self::$_instance instanceof self ) {
-            self::$_instance = new self( $main_plugin, $constants, $helper_functions );
-        }
-
-        return self::$_instance;
+        $main_plugin->add_to_public_models( $this );
     }
 
     /*
@@ -139,6 +94,7 @@ class Usage implements Model_Interface, Initializable_Interface, Activatable_Int
      * Append versions and license data for all ACFW related plugins.
      *
      * @since 4.5.1
+     * @since 4.7.7 Send the license key only when it has a valid format, else send a status. Read the key with get_site_option() (issue #1671).
      * @access private
      *
      * @param array $data Usage data.
@@ -148,10 +104,10 @@ class Usage implements Model_Interface, Initializable_Interface, Activatable_Int
         $data = wp_parse_args(
             $data,
             array(
-				'acfwf_version'       => Plugin_Constants::VERSION,
-				'acfwp_version'       => '',
-				'lpfw_version'        => '',
-				'agc_version'         => '',
+                'acfwf_version'       => Plugin_Constants::VERSION,
+                'acfwp_version'       => '',
+                'lpfw_version'        => '',
+                'agc_version'         => '',
                 'acfwp'               => (int) $this->_helper_functions->is_plugin_active( Plugin_Constants::PREMIUM_PLUGIN ),
                 'lpfw'                => (int) $this->_helper_functions->is_plugin_active( Plugin_Constants::LOYALTY_PLUGIN ),
                 'agc'                 => (int) $this->_helper_functions->is_plugin_active( Plugin_Constants::GIFT_CARDS_PLUGIN ),
@@ -168,28 +124,70 @@ class Usage implements Model_Interface, Initializable_Interface, Activatable_Int
         if ( 1 === $data['acfwp'] ) {
             $data['acfwp_version']       = \ACFWP()->Plugin_Constants->VERSION;
             $data['acfwp_license_email'] = get_option( \ACFWP()->Plugin_Constants->OPTION_ACTIVATION_EMAIL );
-            $data['acfwp_license_key']   = get_option( \ACFWP()->Plugin_Constants->OPTION_LICENSE_KEY );
+            $data['acfwp_license_key']   = $this->_get_license_key_usage_value( get_site_option( \ACFWP()->Plugin_Constants->OPTION_LICENSE_KEY ) );
         }
 
         // LPFW data.
         if ( 1 === $data['lpfw'] ) {
             $data['lpfw_version']       = \LPFW()->Plugin_Constants->VERSION;
             $data['lpfw_license_email'] = get_option( \LPFW()->Plugin_Constants->OPTION_ACTIVATION_EMAIL );
-            $data['lpfw_license_key']   = get_option( \LPFW()->Plugin_Constants->OPTION_LICENSE_KEY );
+            $data['lpfw_license_key']   = $this->_get_license_key_usage_value( get_site_option( \LPFW()->Plugin_Constants->OPTION_LICENSE_KEY ) );
         }
 
         // AGC data.
         if ( 1 === $data['agc'] ) {
             $data['agc_version']       = \AGCFW()->Plugin_Constants->VERSION;
             $data['agc_license_email'] = get_option( \AGCFW()->Plugin_Constants->OPTION_ACTIVATION_EMAIL );
-            $data['agc_license_key']   = get_option( \AGCFW()->Plugin_Constants->OPTION_LICENSE_KEY );
+            $data['agc_license_key']   = $this->_get_license_key_usage_value( get_site_option( \AGCFW()->Plugin_Constants->OPTION_LICENSE_KEY ) );
         }
+    }
+
+    /**
+     * Get the usage data value of a stored license key.
+     *
+     * A browser can autofill a saved password into a license key field, so the stored value can be a password.
+     * Return the key only when it contains a UUID, as a password does not. Else return a status, never the value.
+     * The crack signatures are the same as the ones the license key notice uses (issue #1656).
+     *
+     * @since 4.7.7
+     * @access private
+     *
+     * @param mixed $license_key Stored license key value.
+     * @return string The license key (whitespace removed) when it has a valid format, else one of: empty, crack, invalid.
+     */
+    private function _get_license_key_usage_value( $license_key ) {
+        $license_key = is_string( $license_key ) ? preg_replace( '/\s+/', '', $license_key ) : '';
+
+        if ( '' === $license_key ) {
+            return 'empty';
+        }
+
+        // Genuine keys contain a UUID. Do not anchor it, as keys are sometimes pasted with extra characters.
+        if ( preg_match( '/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i', $license_key ) ) {
+            return $license_key;
+        }
+
+        $crack_signatures = array(
+            '/^[*\-]+$/',
+            '/^X{4}(-X{4})+$/',
+            '/bypass|nullified|weadown/i',
+            '/^[0-9A-Z]{32}$/',
+        );
+
+        foreach ( $crack_signatures as $crack_signature ) {
+            if ( preg_match( $crack_signature, $license_key ) ) {
+                return 'crack';
+            }
+        }
+
+        return 'invalid';
     }
 
     /**
      * Append settings data.
      *
      * @since 4.5.1
+     * @since 4.7.7 Exclude the license key, activation email, update data, settings hash and installed version options (issue #1671).
      * @access private
      *
      * @param array $data Usage data.
@@ -206,10 +204,12 @@ class Usage implements Model_Interface, Initializable_Interface, Activatable_Int
             OR option_name LIKE 'acfwp_%'
             OR option_name LIKE 'lpfw_%'
             OR option_name LIKE 'agcfw_%')
-            AND (option_name NOT LIKE '%license_key%'
-            OR option_name NOT LIKE '%activation_email%'
-            OR option_name NOT LIKE '%settings_hash%'
-            OR option_name NOT LIKE '%installed_version%')
+            AND option_name NOT LIKE '%license_key%'
+            AND option_name NOT LIKE '%activation_email%'
+            AND option_name NOT LIKE '%option_update_data%'
+            AND option_name NOT LIKE '%settings_hash%'
+            AND option_name NOT LIKE '%installed_version%'
+            AND (option_name != 'acfw_recent_coupon_templates')
             "
         );
 
@@ -240,21 +240,24 @@ class Usage implements Model_Interface, Initializable_Interface, Activatable_Int
             }
         }
 
-        $data['url']            = home_url();
-        $data['php_version']    = phpversion();
-        $data['wp_version']     = get_bloginfo( 'version' );
-        $data['wc_version']     = \WC()->version;
-        $data['server']         = isset( $_SERVER['SERVER_SOFTWARE'] ) ? $_SERVER['SERVER_SOFTWARE'] : ''; // phpcs:ignore
-        $data['multisite']      = is_multisite();
-        $data['sites']          = $count_blogs;
-        $data['usercount']      = function_exists( 'count_users' ) ? count_users() : 'Not Set';
-        $data['themename']      = $theme_data->Name;
-        $data['themeversion']   = $theme_data->Version;
-        $data['admin_email']    = get_bloginfo( 'admin_email' );
-        $data['usagetracking']  = get_option( Plugin_Constants::USAGE_CRON_CONFIG, false );
-        $data['timezoneoffset'] = wp_timezone_string();
-        $data['locale']         = get_locale();
-        $data['active_plugins'] = $this->_get_active_plugins_data();
+        $data['url']               = home_url();
+        $data['php_version']       = phpversion();
+        $data['wp_version']        = get_bloginfo( 'version' );
+        $data['wc_version']        = \WC()->version;
+        $data['server']            = isset( $_SERVER['SERVER_SOFTWARE'] ) ? $_SERVER['SERVER_SOFTWARE'] : ''; // phpcs:ignore
+        $data['multisite']         = is_multisite();
+        $data['sites']             = $count_blogs;
+        $data['usercount']         = function_exists( 'count_users' ) ? count_users() : 'Not Set';
+        $data['themename']         = $theme_data->Name;
+        $data['themeversion']      = $theme_data->Version;
+        $data['admin_email']       = get_bloginfo( 'admin_email' );
+        $data['usagetracking']     = get_option( Plugin_Constants::USAGE_CRON_CONFIG, false );
+        $data['timezoneoffset']    = wp_timezone_string();
+        $data['locale']            = get_locale();
+        $data['active_plugins']    = $this->_get_active_plugins_data();
+        $data['is_hpos_enabled']   = 'yes' === get_option( 'woocommerce_feature_custom_order_tables_enabled' );
+        $data['is_cart_block']     = has_block( 'woocommerce/cart', wc_get_page_id( 'cart' ) );
+        $data['is_checkout_block'] = has_block( 'woocommerce/checkout', wc_get_page_id( 'checkout' ) );
     }
 
     /**
@@ -349,7 +352,7 @@ class Usage implements Model_Interface, Initializable_Interface, Activatable_Int
         // count email sent for both existing and new customers.
         $data = array_reduce(
             $raw_data,
-            function( $c, $r ) {
+            function ( $c, $r ) {
                 list( $coupon_id, $customer ) = json_decode( $r, true );
 
                 // skip when the customer data is not valid.
@@ -366,8 +369,8 @@ class Usage implements Model_Interface, Initializable_Interface, Activatable_Int
                 return $c;
             },
             array(
-				'coupons_sent_existing_customers' => 0,
-				'coupons_sent_new_customers'      => 0,
+                'coupons_sent_existing_customers' => 0,
+                'coupons_sent_new_customers'      => 0,
             )
         );
 
@@ -387,22 +390,40 @@ class Usage implements Model_Interface, Initializable_Interface, Activatable_Int
      * @access public
      */
     public function schedule_send() {
-        if ( ! wp_next_scheduled( Plugin_Constants::USAGE_CRON_ACTION ) ) {
-            $tracking = array();
-            // phpcs:disable
-            $tracking['day']      = rand( 0, 6 );
-            $tracking['hour']     = rand( 0, 23 );
-            $tracking['minute']   = rand( 0, 59 );
-            $tracking['second']   = rand( 0, 59 );
-            // phpcs:enable
-            $tracking['offset']   = ( $tracking['day'] * DAY_IN_SECONDS ) +
-                ( $tracking['hour'] * HOUR_IN_SECONDS ) +
-                ( $tracking['minute'] * MINUTE_IN_SECONDS ) +
-                $tracking['second'];
-            $tracking['initsend'] = strtotime( 'next sunday' ) + $tracking['offset'];
+        $main_usage_tracking_scheduled             = wp_next_scheduled( Plugin_Constants::USAGE_CRON_ACTION );
+        $coupon_templates_usage_tracking_scheduled = wp_next_scheduled( Plugin_Constants::USAGE_CRON_COUPON_TEMPLATES );
 
+        // Return if both schedules are already set.
+        if ( $main_usage_tracking_scheduled && $coupon_templates_usage_tracking_scheduled ) {
+            return;
+        }
+
+        $tracking = array();
+        // phpcs:disable
+        $tracking['day']      = rand( 0, 6 );
+        $tracking['hour']     = rand( 0, 23 );
+        $tracking['minute']   = rand( 0, 59 );
+        $tracking['second']   = rand( 0, 59 );
+        // phpcs:enable
+        $tracking['offset']   = ( $tracking['day'] * DAY_IN_SECONDS ) +
+            ( $tracking['hour'] * HOUR_IN_SECONDS ) +
+            ( $tracking['minute'] * MINUTE_IN_SECONDS ) +
+            $tracking['second'];
+        $tracking['initsend'] = strtotime( 'next sunday' ) + $tracking['offset'];
+
+        if ( ! $main_usage_tracking_scheduled ) {
+            // Schedule the main usage tracking event.
             wp_schedule_event( $tracking['initsend'], 'weekly', Plugin_Constants::USAGE_CRON_ACTION );
-            update_option( Plugin_Constants::USAGE_CRON_CONFIG, $tracking );
+            update_option( Plugin_Constants::USAGE_CRON_CONFIG, $tracking, false );
+        } else {
+            // Use the existing scheduled time.
+            $tracking['initsend'] = $main_usage_tracking_scheduled;
+        }
+
+        if ( ! $coupon_templates_usage_tracking_scheduled ) {
+            // Schedule the coupon templates event to run 1 hour before the main event.
+            $coupon_templates_time = $tracking['initsend'] - ( HOUR_IN_SECONDS );
+            wp_schedule_event( $coupon_templates_time, 'weekly', Plugin_Constants::USAGE_CRON_COUPON_TEMPLATES );
         }
     }
 
@@ -426,6 +447,9 @@ class Usage implements Model_Interface, Initializable_Interface, Activatable_Int
      * Send the checkin.
      *
      * @since 4.5.1
+     * @since 4.7.7 Shorten the once-per-week guard window to six days, so a run is only
+     *              rejected when the previous send landed more than a day later in its
+     *              window than this one (issue #1637).
      * @access public
      * @param bool $override            Flag to override if tracking is allowed or not.
      * @param bool $ignore_last_checkin Flag to ignore that last checkin time check.
@@ -435,7 +459,7 @@ class Usage implements Model_Interface, Initializable_Interface, Activatable_Int
 
         // Don't track anything from our domains.
         $home_url = trailingslashit( home_url() );
-        if ( strpos( $home_url, 'wholesalesuiteplugin.com' ) !== false || strpos( $home_url, 'advancedcouponsplugin.com' ) !== false ) {
+        if ( str_contains( $home_url, 'wholesalesuiteplugin.com' ) || str_contains( $home_url, 'advancedcouponsplugin.com' ) ) {
             return false;
         }
 
@@ -444,28 +468,116 @@ class Usage implements Model_Interface, Initializable_Interface, Activatable_Int
             return false;
         }
 
-        // Send a maximum of once per week.
+        // Send a maximum of once per week. The window is deliberately shorter than the weekly
+        // cron interval because WP-Cron adds a variable delay to every run; a run that fires
+        // slightly under seven days after a more delayed previous send is still the run for the
+        // period that has not been reported yet, and rejecting it drops that period's data
+        // entirely, because the payload only ever covers the previous week and never backfills.
         $last_send = get_option( Plugin_Constants::USAGE_LAST_CHECKIN );
-        if ( is_numeric( $last_send ) && $last_send > strtotime( '-1 week' ) && ! ( $ignore_last_checkin || defined( 'ACFW_TESTING_SITE' ) ) ) {
+        if ( is_numeric( $last_send ) && $last_send > strtotime( '-6 days' ) && ! ( $ignore_last_checkin || defined( 'ACFW_TESTING_SITE' ) ) ) {
             return false;
         }
 
         $response = wp_remote_post(
             'https://usg.rymeraplugins.com/v1/acfwf-checkin/',
             array(
-				'method'      => 'POST',
-				'timeout'     => 5,
-				'redirection' => 5,
-				'httpversion' => '1.1',
-				'blocking'    => false,
-				'body'        => $this->_get_data(),
-				'user-agent'  => 'ACFWF/' . Plugin_Constants::VERSION . '; ' . get_bloginfo( 'url' ),
+                'method'      => 'POST',
+                'timeout'     => 5,
+                'redirection' => 5,
+                'httpversion' => '1.1',
+                'blocking'    => false,
+                'body'        => $this->_get_data(),
+                'user-agent'  => 'ACFWF/' . Plugin_Constants::VERSION . '; ' . get_bloginfo( 'url' ),
             )
         );
 
         // If we have completed successfully, recheck in 1 week.
-        update_option( Plugin_Constants::USAGE_LAST_CHECKIN, time() );
+        update_option( Plugin_Constants::USAGE_LAST_CHECKIN, time(), false );
         return true;
+    }
+
+    /**
+     * Track the number of coupons created via the Coupon Templates feature.
+     *
+     * @since 4.6.3
+     * @since 4.7.7 Track coupons created from AI templates and the number of saved AI templates.
+     * @access public
+     * @param bool $override            Flag to override if tracking is allowed or not.
+     */
+    public function usage_tracking_coupon_templates( $override = false ) {
+        global $wpdb;
+
+        // Check if tracking is allowed on this site.
+        if ( ! $this->_is_tracking_allowed() && ! $override ) {
+            return false;
+        }
+
+        // Retrieve the total number of coupons created via coupon templates.
+        $total_coupons_created_from_templates = $wpdb->get_var(
+            "
+            SELECT COUNT(*)
+            FROM {$wpdb->postmeta}
+            WHERE meta_key = '_acfw_coupon_from_template_ID'
+        "
+        );
+
+        // Retrieve the most popular coupon templates.
+        $most_popular_templates = $wpdb->get_results(
+            "
+            SELECT meta_value AS template, COUNT(*) AS count
+            FROM {$wpdb->postmeta}
+            WHERE meta_key = '_acfw_coupon_from_template_ID'
+                AND meta_value NOT IN ( '', '0' )
+            GROUP BY meta_value
+            ORDER BY count DESC
+            LIMIT 3
+        "
+        );
+        $most_popular_templates = wp_list_pluck( $most_popular_templates, 'template' );
+
+        // Retrieve the total number of coupons created via AI-generated coupon templates.
+        $total_coupons_created_from_ai_templates = $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value = 'yes'",
+                Plugin_Constants::COUPON_FROM_AI_TEMPLATE_META
+            )
+        );
+
+        // Update the wp_options table with the tracking data.
+        update_option( Plugin_Constants::TOTAL_CREATED_WITH_COUPON_TEMPLATES, $total_coupons_created_from_templates, false );
+        update_option( Plugin_Constants::MOST_POPULAR_TEMPLATES, $most_popular_templates, false );
+        update_option( Plugin_Constants::TOTAL_CREATED_WITH_AI_TEMPLATES, (int) $total_coupons_created_from_ai_templates, false );
+        update_option( Plugin_Constants::TOTAL_SAVED_AI_TEMPLATES, $this->_count_saved_ai_templates(), false );
+
+        return true;
+    }
+
+    /**
+     * Count the saved AI coupon templates of all users.
+     *
+     * The premium plugin saves each AI template as a JSON file in `uploads/advanced-coupons/ai-templates/user-{ID}/`.
+     * Only the number of files is counted. The template content is not read.
+     *
+     * @since 4.7.7
+     * @access private
+     *
+     * @return int Number of saved AI coupon templates.
+     */
+    private function _count_saved_ai_templates() {
+        $upload_dir = wp_upload_dir( null, false );
+
+        if ( ! empty( $upload_dir['error'] ) ) {
+            return 0;
+        }
+
+        // Keep in sync with ACFWP\Models\Coupon_Generator_Template_Manager (BASE_DIR, user directory and file name format).
+        $base_dir = class_exists( '\ACFWP\Models\Coupon_Generator_Template_Manager' )
+            ? \ACFWP\Models\Coupon_Generator_Template_Manager::BASE_DIR
+            : 'advanced-coupons/ai-templates';
+
+        $files = glob( trailingslashit( $upload_dir['basedir'] ) . $base_dir . '/user-*/template-*.json' );
+
+        return is_array( $files ) ? count( $files ) : 0;
     }
 
     /**
@@ -504,7 +616,7 @@ class Usage implements Model_Interface, Initializable_Interface, Activatable_Int
             'desc'  => sprintf(
                 /* Translators: %s: Link to allow usage documentation. */
                 __( 'By allowing us to track usage data we can better help you because we know with which WordPress configurations, themes and plugins we should test. Complete documentation on usage tracking is available <a href="%s" target="_blank">here</a>.', 'advanced-coupons-for-woocommerce-free' ),
-                'https://advancedcouponsplugin.com/knowledgebase/usage-tracking/?utm_source=acfwf&utm_medium=kb&utm_campaign=allowusagesetting'
+                $this->_helper_functions->get_utm_url( 'knowledgebase/usage-tracking/', 'acfwf', 'kb', 'allowusagesetting' )
             ),
             'id'    => Plugin_Constants::USAGE_ALLOW,
         );
@@ -547,16 +659,15 @@ class Usage implements Model_Interface, Initializable_Interface, Activatable_Int
             $notice_data = array(
                 'slug'           => 'allow_usage',
                 'id'             => Plugin_Constants::SHOW_ALLOW_USAGE_NOTICE,
-                'logo_img'       => $this->_constants->IMAGES_ROOT_URL() . '/acfw-logo.png',
+                'logo_img'       => $this->_constants->IMAGES_ROOT_URL . '/acfw-logo.png',
                 'is_dismissable' => false,
                 'type'           => 'success',
                 'heading'        => __( 'USAGE TRACKING PERMISSION', 'advanced-coupons-for-woocommerce-free' ),
                 'content'        => array(
-                    __( 'Allow Advanced Coupon to track plugin usage? Opt-in to let us track usage data so we know with which WordPress configurations, themes and plugins we should test with.', 'advanced-coupons-for-woocommerce-free' ),
                     sprintf(
                         /* Translators: %s: Link to allow usage documentation. */
-                        __( 'Complete documentation on usage tracking is available <a href="%s">here</a>.', 'advanced-coupons-for-woocommerce-free' ),
-                        'https://advancedcouponsplugin.com/knowledgebase/usage-tracking/?utm_source=acfwf&utm_medium=kb&utm_campaign=allowusagenotice'
+                        __( 'Allow Advanced Coupon to track plugin usage? Opt-in to let us track usage data so we know with which WordPress configurations, themes and plugins we should test with. Complete documentation on usage tracking is available <a href="%s">here</a>.', 'advanced-coupons-for-woocommerce-free' ),
+                        $this->_helper_functions->get_utm_url( 'knowledgebase/usage-tracking/', 'acfwf', 'kb', 'allowusagenotice' )
                     ),
                 ),
                 'actions'        => array(
@@ -590,6 +701,7 @@ class Usage implements Model_Interface, Initializable_Interface, Activatable_Int
      */
     public function update_allow_usage_setting_on_notice_dismiss( $notice_key, $response ) {
         if ( 'allow_usage' === $notice_key && 'allow_usage' === $response ) {
+            // USAGE_ALLOW is read on every request via Usage::run() — keep it autoloaded.
             update_option( Plugin_Constants::USAGE_ALLOW, 'yes' );
         }
     }
@@ -609,7 +721,7 @@ class Usage implements Model_Interface, Initializable_Interface, Activatable_Int
      */
     public function activate() {
         if ( get_option( Plugin_Constants::SHOW_ALLOW_USAGE_NOTICE ) !== 'dismissed' ) {
-            update_option( Plugin_Constants::SHOW_ALLOW_USAGE_NOTICE, 'yes' );
+            update_option( Plugin_Constants::SHOW_ALLOW_USAGE_NOTICE, 'yes', false );
         }
     }
 
@@ -647,5 +759,6 @@ class Usage implements Model_Interface, Initializable_Interface, Activatable_Int
 
         add_filter( 'cron_schedules', array( $this, 'add_schedules' ) );
         add_action( Plugin_Constants::USAGE_CRON_ACTION, array( $this, 'send_checkin' ) );
+        add_action( Plugin_Constants::USAGE_CRON_COUPON_TEMPLATES, array( $this, 'usage_tracking_coupon_templates' ) );
     }
 }

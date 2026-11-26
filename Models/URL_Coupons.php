@@ -27,6 +27,23 @@ class URL_Coupons implements Model_Interface {
      */
 
     /**
+     * Query arg used to carry the URL Coupon redirect chain depth across hops (loop guard).
+     *
+     * @since 4.8
+     */
+    const REDIRECT_DEPTH_ARG = 'acfw_url_coupon_redirect_depth';
+
+    /**
+     * Default cart-add query args stripped from the post-apply redirect URL so WooCommerce does not
+     * re-process add-to-cart and add the product a second time. Shared by both the endpoint and
+     * query-string redirect paths via the acfw_after_apply_coupon_redirect_url_excluded_query_args
+     * filter so the two entry points stay in parity.
+     *
+     * @since 4.8
+     */
+    private const REDIRECT_EXCLUDED_CART_ARGS = array( 'add-to-cart', 'quantity', 'variation_id', 'add-to-cart-nonce' );
+
+    /**
      * Property that holds the single main instance of URL_Coupon.
      *
      * @since 1.0
@@ -71,15 +88,6 @@ class URL_Coupons implements Model_Interface {
      */
     private $_coupon_base_url;
 
-    /**
-     * List of removed forced applied coupons.
-     *
-     * @since 1.3.4
-     * @access private
-     * @var string[]
-     */
-    private $_rerun_removed_coupon = array();
-
     /*
     |--------------------------------------------------------------------------
     | Class Methods
@@ -104,7 +112,6 @@ class URL_Coupons implements Model_Interface {
 
         $main_plugin->add_to_all_plugin_models( $this );
         $main_plugin->add_to_public_models( $this );
-
     }
 
     /**
@@ -124,7 +131,6 @@ class URL_Coupons implements Model_Interface {
         }
 
         return self::$_instance;
-
     }
 
     /*
@@ -150,19 +156,11 @@ class URL_Coupons implements Model_Interface {
         $coupon_slug = isset( $wp_query->query['name'] ) ? sanitize_title( $wp_query->query['name'] ) : '';
         $coupon_id   = $this->_get_coupon_id_by_slug( $coupon_slug );
 
-        // If coupon is not present, then we just redirect normally to the cart.
-        if ( ! $coupon_id || ! apply_filters( 'acfw_check_additional_coupon_endpoint_args', true ) ) {
-
-            do_action( 'acfw_incomplete_coupon_endpoint_args' );
-            wp_safe_redirect( wc_get_cart_url() );
-            exit();
-        }
-
         $coupon_args = apply_filters(
             'acfw_extract_coupon_endpoint_args',
             array(
-				'code' => $coupon_slug,
-				'id'   => $coupon_id,
+                'code' => $coupon_slug,
+                'id'   => $coupon_id,
             )
         );
         $coupon      = new Advanced_Coupon( $coupon_id );
@@ -171,8 +169,10 @@ class URL_Coupons implements Model_Interface {
         \WC()->session->set_customer_session_cookie( true );
 
         // if coupon is invalid, then don't proceed.
-        if ( ! $coupon->get_id() || ! $coupon->is_coupon_url_valid() ) {
-
+        if (
+            ! $coupon->get_id() || // Coupon doesn't exists.
+            ! $coupon->is_coupon_url_valid() // Coupon url is not valid.
+        ) {
             $error_message = __( 'Invalid Coupon', 'advanced-coupons-for-woocommerce-free' );
             do_action( 'acfw_invalid_coupon', $coupon, $coupon_args, $error_message );
             $this->_after_apply_redirect_invalid( $coupon, $coupon_args, $error_message );
@@ -182,16 +182,11 @@ class URL_Coupons implements Model_Interface {
         add_filter(
             'woocommerce_coupon_message',
             function ( $msg, $msg_code ) use ( $coupon ) {
-            return $coupon->get_advanced_prop( 'success_message', __( 'Coupon applied successfully', 'advanced-coupons-for-woocommerce-free' ), true );
+                return $coupon->get_advanced_prop( 'success_message', __( 'Coupon applied successfully', 'advanced-coupons-for-woocommerce-free' ), true );
             },
             10,
             2
         );
-
-        // check if we need to implement "force apply" for URL coupon.
-        if ( $this->_is_coupon_force_apply( $coupon ) ) {
-            $this->_remove_auto_applied_coupons_from_cart();
-        }
 
         do_action( 'acfw_before_apply_coupon', $coupon, $coupon_args );
 
@@ -203,74 +198,13 @@ class URL_Coupons implements Model_Interface {
     }
 
     /**
-     * Check if URL coupon can be force applied.
-     *
-     * @since 1.3.2
-     * @access private
-     *
-     * @param Advanced_Coupon $coupon Coupon object.
-     */
-    private function _is_coupon_force_apply( $coupon ) {
-        return (
-            $coupon->get_advanced_prop( 'force_apply_url_coupon' ) === 'yes'
-            && function_exists( 'ACFWP' )
-            && $this->_helper_functions->is_module( 'acfw_auto_apply_module' )
-        );
-    }
-
-    /**
-     * This is needed to implement "force apply" for URL coupons by removing all auto applied coupons from the cart.
-     * Note that the auto applied coupons that excludes or excluded by the url coupon will not be applied, but other
-     * non-conflicting coupons will still be applied after the whole cart page is loaded.
-     *
-     * @since 1.3.2
-     * @access private
-     */
-    private function _remove_auto_applied_coupons_from_cart() {
-        remove_action( 'woocommerce_removed_coupon', array( $this, 'rerun_autoapply_after_removing_force_apply_coupon' ) );
-
-        $auto_coupons    = get_option( Plugin_Constants::AUTO_APPLY_COUPONS, array() );
-        $applied_coupons = \WC()->cart->get_applied_coupons();
-
-        if ( is_array( $auto_coupons ) && ! empty( $auto_coupons ) && ! empty( $applied_coupons ) ) {
-            foreach ( $auto_coupons as $coupon_id ) {
-                $coupon = new Advanced_Coupon( $coupon_id );
-
-                if ( in_array( $coupon->get_code(), $applied_coupons, true ) ) {
-                    \WC()->cart->remove_coupon( $coupon->get_code() );
-                }
-}
-        }
-    }
-
-    /**
-     * Rerun Auto Apply coupons when a coupon forced applied via URL is removed.
-     *
-     * @since 1.3.2
-     * @access public
-     *
-     * @param string $coupon_code Coupon code.
-     */
-    public function rerun_autoapply_after_removing_force_apply_coupon( $coupon_code ) {
-        // if auto apply already rerun, then skip.
-        if ( in_array( $coupon_code, $this->_rerun_removed_coupon, true ) ) {
-            return;
-        }
-
-        $coupon = new Advanced_Coupon( $coupon_code );
-
-        if ( $this->_is_coupon_force_apply( $coupon ) && $coupon->get_advanced_prop( 'disable_url_coupon' ) === 'yes' ) {
-            $this->_rerun_removed_coupon[] = $coupon_code;
-            \ACFWP()->Auto_Apply->implement_auto_apply_coupons();
-        }
-    }
-
-    /**
      * Redirect after applying coupon successfully.
      *
      * @since 1.0
      * @since 4.2   append coupon URL attributes to the redirect URL
      * @since 4.5.1 Add redirect to origin URL feature.
+     * @since 4.7.3 Exclude cart-related query args (add-to-cart, quantity, variation_id, add-to-cart-nonce) and, when add-to-cart is present, attribute_* selections from the forwarded redirect URL so WooCommerce does not re-add the product; add the acfw_after_apply_coupon_redirect_url_excluded_query_args filter to customize the excluded args.
+     * @since 4.8   Guard against endless redirect loops when the resolved redirect URL points back at a URL Coupon endpoint: cap the number of coupon-to-coupon redirect hops (acfw_url_coupon_max_redirect_depth, default 1) via a carried depth query arg and break to a safe fallback URL (acfw_url_coupon_redirect_loop_fallback_url, default cart URL) once the cap is reached; add the acfw_after_apply_coupon_forward_query_args opt-out filter.
      * @access private
      *
      * @param Advanced_Coupon $coupon      Advanced coupon object.
@@ -301,23 +235,146 @@ class URL_Coupons implements Model_Interface {
         }
 
         // redirect back to origin URL if it's available and the coupon setting is turned on.
-        if ( 'yes' === $coupon->get_advanced_prop( 'redirect_to_origin_url' ) && isset( $_SERVER['HTTP_REFERER'] ) && strpos( $_SERVER['HTTP_REFERER'], home_url() ) !== false ) {
-            $redirect_url = wp_sanitize_redirect( $_SERVER['HTTP_REFERER'] );
+        $referrer = isset( $_SERVER['HTTP_REFERER'] ) ? wp_sanitize_redirect( wp_unslash( $_SERVER['HTTP_REFERER'] ) ) : '';
+        if (
+            'yes' === $coupon->get_advanced_prop( 'redirect_to_origin_url' ) &&
+            isset( $_SERVER['HTTP_REFERER'] ) &&
+            str_contains( $referrer, home_url() )
+        ) {
+            $redirect_url = $referrer;
+        }
+
+        // Loop guard: when the resolved redirect URL points back at a URL Coupon endpoint (another
+        // coupon URL, or this same one), the redirect re-triggers implement_url_coupon() on the next
+        // hop, which applies + redirects again — an endless chain whose forwarded query string keeps
+        // growing ("too many redirects"). Cap how many coupon-to-coupon redirect hops a single chain
+        // may take via a carried depth query arg; once the cap is reached, break out to a safe fallback
+        // URL instead of looping. The guard is inert unless the target is itself a coupon URL, so normal
+        // redirects (to the cart, shop, an external URL, etc.) are unaffected.
+        $targets_coupon_url  = $this->_url_targets_coupon_endpoint( $redirect_url );
+        $current_depth       = isset( $_GET[ self::REDIRECT_DEPTH_ARG ] ) ? absint( wp_unslash( $_GET[ self::REDIRECT_DEPTH_ARG ] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $max_redirect_depth  = (int) apply_filters( 'acfw_url_coupon_max_redirect_depth', 1, $coupon );
+        $break_redirect_loop = $targets_coupon_url && $current_depth >= $max_redirect_depth;
+
+        if ( $break_redirect_loop ) {
+            $redirect_url = apply_filters( 'acfw_url_coupon_redirect_loop_fallback_url', wc_get_cart_url(), $coupon, $redirect_url );
         }
 
         // append attributes that was added in the coupon to the redirect URL.
-        if ( ! empty( $_GET ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-            $connector     = strpos( $redirect_url, '?' ) === false ? '?' : '&';
-            $redirect_url .= $connector . http_build_query( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        // exclude cart-related params (e.g. add-to-cart) so WooCommerce does not re-process
+        // them on the redirect page, which would add the product to the cart a second time.
+        // Skipped entirely when breaking a redirect loop so the fallback URL stays clean, and can be
+        // opted out of via the acfw_after_apply_coupon_forward_query_args filter.
+        $forward_query_args = apply_filters( 'acfw_after_apply_coupon_forward_query_args', true, $coupon, $redirect_url );
+        if ( $forward_query_args && ! $break_redirect_loop && ! empty( $_GET ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+            $excluded_args = apply_filters(
+                'acfw_after_apply_coupon_redirect_url_excluded_query_args',
+                self::REDIRECT_EXCLUDED_CART_ARGS
+            );
+
+            // drop the exact excluded args plus any variable-product attribute selections (e.g. attribute_pa_color)
+            // that ride along with add-to-cart. The attribute_* prefix strip is gated on add-to-cart being
+            // present, so attribute_* params forwarded outside a cart-add context are preserved. The loop-guard
+            // depth arg is always dropped here and re-added explicitly below so it can never accumulate.
+            $has_add_to_cart = isset( $_GET['add-to-cart'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+            $safe_get        = array_filter(
+                $_GET, // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+                function ( $key ) use ( $excluded_args, $has_add_to_cart ) {
+                    if ( self::REDIRECT_DEPTH_ARG === $key || in_array( $key, $excluded_args, true ) ) {
+                        return false;
+                    }
+
+                    return ! ( $has_add_to_cart && str_starts_with( $key, 'attribute_' ) );
+                },
+                ARRAY_FILTER_USE_KEY
+            );
+
+            if ( ! empty( $safe_get ) ) {
+                $connector     = ! str_contains( $redirect_url, '?' ) ? '?' : '&';
+                $redirect_url .= $connector . http_build_query( $safe_get );
+            }
         }
 
-        // Clear notices when redirecting to an external URL.
-        if ( strpos( $redirect_url, home_url() ) === false ) {
+        // Still redirecting to a coupon URL and under the cap: carry an incremented depth so the next
+        // hop can detect the chain and break once the cap is reached.
+        if ( $targets_coupon_url && ! $break_redirect_loop ) {
+            $connector     = ! str_contains( $redirect_url, '?' ) ? '?' : '&';
+            $redirect_url .= $connector . self::REDIRECT_DEPTH_ARG . '=' . ( $current_depth + 1 );
+        }
+
+        // Clear notices when redirecting to an external URL. Internal targets carry the success
+        // notice across the redirect instead, so keep that page out of cart aware page caches.
+        if ( ! $this->_is_internal_url( $redirect_url ) ) {
             wc_clear_notices();
+        } else {
+            $this->_set_cache_bypass_cookie();
         }
 
-        wp_safe_redirect( $redirect_url );
+        wp_redirect( $redirect_url ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect
         exit();
+    }
+
+    /**
+     * Check if a URL points at this site's URL Coupon endpoint.
+     *
+     * Used by the redirect loop guard: a redirect target under the coupon endpoint
+     * (e.g. home_url/coupon/CODE) will re-trigger implement_url_coupon() on the next
+     * request, so such targets must be capped to avoid an endless redirect chain.
+     *
+     * @since 4.8
+     * @access private
+     *
+     * @param string $url URL to check.
+     * @return bool True when the URL points at the coupon endpoint, false otherwise.
+     */
+    private function _url_targets_coupon_endpoint( $url ) {
+        if ( ! is_string( $url ) || '' === $url ) {
+            return false;
+        }
+
+        // Resolve both the target and the coupon base URL to absolute form, then compare only the path
+        // component. A plain substring match on the whole URL would false-positive when the coupon base
+        // URL merely rides along inside a query string (e.g. ?redirect_to=<coupon URL>) and would miss a
+        // relative target when the base URL is absolute.
+        $base = trailingslashit( $this->_coupon_base_url );
+        if ( ! str_starts_with( $base, 'http' ) ) {
+            $base = home_url( $base );
+        }
+        if ( ! str_starts_with( $url, 'http' ) ) {
+            $url = home_url( $url );
+        }
+
+        $url_path  = (string) wp_parse_url( $url, PHP_URL_PATH );
+        $base_path = (string) wp_parse_url( $base, PHP_URL_PATH );
+
+        return '' !== $base_path && str_starts_with( $url_path, $base_path );
+    }
+
+    /**
+     * Check whether a redirect URL points back at this site.
+     *
+     * Compares only the host component against the site host rather than substring-matching the
+     * whole home_url(). Under WPML directory-based language negotiation home_url() is language
+     * prefixed (e.g. http://site/fr/) while wc_get_cart_url() returns the default-language cart
+     * (http://site/cart/), so a str_contains( $url, home_url() ) test wrongly classifies an internal
+     * cart URL as external on secondary languages — which cleared the URL Coupon notice before the
+     * redirect and suppressed the invalid-coupon notice. Same-host comparison is language-agnostic.
+     *
+     * @since 4.8
+     * @access private
+     *
+     * @param string $url URL to check.
+     * @return bool True when the URL is on the same host as the site, false otherwise.
+     */
+    private function _is_internal_url( $url ) {
+        if ( ! is_string( $url ) || '' === $url ) {
+            return false;
+        }
+
+        $url_host  = wp_parse_url( $url, PHP_URL_HOST );
+        $site_host = wp_parse_url( home_url(), PHP_URL_HOST );
+
+        return ! empty( $url_host ) && ! empty( $site_host ) && strtolower( $url_host ) === strtolower( $site_host );
     }
 
     /**
@@ -339,13 +396,15 @@ class URL_Coupons implements Model_Interface {
             $redirect_url = wc_get_cart_url();
         }
 
-        // Display error notice if redirecting to an internal page.
-        if ( strpos( $redirect_url, home_url() ) !== false ) {
+        // Display error notice if redirecting to an internal page. That notice is just as personal as
+        // the success one, so keep the page it lands on out of cart aware page caches too.
+        if ( $this->_is_internal_url( $redirect_url ) ) {
             $adv_error_message = $coupon->get_advanced_error_message();
             wc_add_notice( $adv_error_message ? $adv_error_message : $error_message, 'error' );
+            $this->_set_cache_bypass_cookie();
         }
 
-        wp_safe_redirect( $redirect_url );
+        wp_redirect( $redirect_url ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect
         exit();
     }
 
@@ -426,17 +485,17 @@ class URL_Coupons implements Model_Interface {
      * @since 2.2.3 Make sure at $wp_query global variable is availabe before running page conditional queries.
      * @access public
      *
-     * @param bool $return Filter return value.
+     * @param bool $value Filter return value.
      * @return bool Filtered return value.
      */
-    public function hide_coupon_fields( $return ) {
+    public function hide_coupon_fields( $value ) {
         global $wp_query;
 
         if ( $wp_query && ( is_cart() || is_checkout() ) && get_option( Plugin_Constants::HIDE_COUPON_UI_ON_CART_AND_CHECKOUT ) === 'yes' ) {
             return false;
         }
 
-        return $return;
+        return $value;
     }
 
     /**
@@ -459,7 +518,6 @@ class URL_Coupons implements Model_Interface {
         } else {
             return $notice ? $notice : '';
         }
-
     }
 
     /**
@@ -470,6 +528,150 @@ class URL_Coupons implements Model_Interface {
      */
     public function flush_rewrite_rules_on_coupon_endpoint_change() {
         set_transient( Plugin_Constants::COUPON_ENDPOINT . '_flush_rules', 'true', 5 * 60 );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Apply coupon via query string
+    |--------------------------------------------------------------------------
+     */
+
+    /**
+     * Main code implementation for applying the coupon via a query string.
+     *
+     * @since 4.5.6
+     * @since 4.7.7 Resolve the query string value as a coupon code only, and skip coupons that have the coupon URL disabled.
+     * @since 4.8   Exclude cart-related query args (add-to-cart, quantity, variation_id, add-to-cart-nonce) and, when add-to-cart is present, attribute_* selections from the "stay on the same page" redirect URL so WooCommerce does not re-add the product to the cart.
+     * @access public
+     */
+    public function apply_coupon_from_query_string() {
+
+        // Skip if apply coupon via query string is disabled.
+        if ( 'yes' !== get_option( Plugin_Constants::APPLY_COUPON_VIA_QUERY_STRING ) ) {
+            return;
+        }
+
+        $coupon_code = sanitize_text_field( wp_unslash( $_GET['coupon'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+        // skip if there is no coupon code provided in the query string.
+        if ( ! $coupon_code ) {
+            return;
+        }
+
+        // Resolve the value as a coupon code and nothing else. Handing it to Advanced_Coupon
+        // directly lets WC_Coupon fall back to reading a numeric value as a coupon ID, which is
+        // enough to apply coupons by guessing IDs. This lookup is limited to published coupons,
+        // so drafted and trashed ones are out of reach through it too.
+        // Cast the result: wc_get_coupon_id_by_code() passes its return through the
+        // woocommerce_get_coupon_id_from_code filter without re-casting it, and a numeric string
+        // coming back from a third party would put WC_Coupon back on its by-ID string branch.
+        $coupon_id = absint( wc_get_coupon_id_by_code( $coupon_code ) );
+
+        // Skip if there is no published coupon with that code.
+        if ( ! $coupon_id ) {
+            return;
+        }
+
+        $coupon = new Advanced_Coupon( $coupon_id );
+
+        // Skip if the coupon is not meant to be handed out through a URL, which is the same check
+        // the coupon endpoint makes. The code URL override is part of that endpoint's own URL, so
+        // it is not compared here.
+        if ( ! $coupon->is_coupon_url_valid( false ) ) {
+            return;
+        }
+
+        // Initialize cart session.
+        \WC()->session->set_customer_session_cookie( true );
+
+        do_action( 'acfwf_before_apply_coupon_query_string', $coupon );
+
+        // Apply coupon.
+        $is_applied = WC()->cart->apply_coupon( $coupon->get_code() );
+
+        do_action( 'acfwf_after_apply_coupon_query_string', $is_applied, $coupon );
+
+        // Maybe redirect after coupon is applied.
+        if ( $is_applied ) {
+            // The applied notice is carried across the redirect below, and wp_safe_redirect() guarantees
+            // the request lands on this site (it falls back to the admin URL for any disallowed host),
+            // so the page that renders the notice has to stay out of cart aware page caches.
+            $this->_set_cache_bypass_cookie();
+
+            $redirect_setting = get_option( Plugin_Constants::REDIRECT_AFTER_APPLY_COUPON_VIA_QUERY_STRING, 'same_page' );
+
+            switch ( $redirect_setting ) {
+                case 'checkout':
+                    $redirect_url = wc_get_checkout_url();
+                    break;
+                case 'cart':
+                    $redirect_url = wc_get_cart_url();
+                    break;
+                case 'same_page':
+                default:
+                    $redirect_url = home_url( $_SERVER['REQUEST_URI'] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+
+                    // Strip the coupon arg plus cart-add params (add-to-cart, quantity, variation_id,
+                    // add-to-cart-nonce) so WooCommerce does not re-process add-to-cart on the redirected
+                    // request and add the product a second time. Shares the endpoint redirect's excluded
+                    // args filter so both entry points stay consistent.
+                    $excluded_args = apply_filters(
+                        'acfw_after_apply_coupon_redirect_url_excluded_query_args',
+                        self::REDIRECT_EXCLUDED_CART_ARGS
+                    );
+
+                    // Drop the coupon arg, the excluded cart-add args, and — when add-to-cart is present —
+                    // any variable-product attribute_* selections that ride along with it, mirroring the
+                    // endpoint redirect path so both entry points settle on the same clean URL.
+                    $args_to_remove = array_merge( array( 'coupon' ), $excluded_args );
+                    if ( isset( $_GET['add-to-cart'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+                        foreach ( array_keys( $_GET ) as $key ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+                            if ( str_starts_with( $key, 'attribute_' ) ) {
+                                $args_to_remove[] = $key;
+                            }
+                        }
+                    }
+                    $redirect_url = remove_query_arg( $args_to_remove, $redirect_url );
+                    break;
+            }
+
+            wp_safe_redirect( $redirect_url );
+            exit;
+        }
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Utility functions
+    |--------------------------------------------------------------------------
+     */
+
+    /**
+     * Flag the current request so cart aware page caches bypass the redirect target.
+     *
+     * URL Coupons apply a coupon while the cart is still empty, so WooCommerce never sets the
+     * 'woocommerce_items_in_cart' cookie that cart aware page caches (Kinsta, WP Engine, fastcgi_cache)
+     * read to decide whether to skip the cache. Without it the redirect target stays cache eligible, so
+     * the queued personalized notice can be stored and then served to other anonymous visitors, or, when
+     * that page was already cached, never reach the visitor who clicked the coupon link at all.
+     *
+     * $_COOKIE is deliberately cleared instead of populated, which matters on the query string entry
+     * point. WC_Cart_Session::maybe_set_cart_cookies() runs on 'wp' at priority 99 and again on
+     * 'shutdown', and on an empty cart it expires this cookie whenever $_COOKIE already carries it.
+     * apply_coupon_from_query_string() runs on 'wp' at the default priority and exits on the redirect,
+     * so WooCommerce's 'wp' pass never runs and its 'shutdown' pass is the one that sees $_COOKIE. Since
+     * WooCommerce keeps the last Set-Cookie header of a given name, leaving $_COOKIE in place would
+     * append a past dated header to this very response and undo the bypass every time a visitor opens
+     * the same coupon link again. On the coupon endpoint the clear is merely harmless: that handler runs
+     * on 'template_redirect', by which point WooCommerce's 'wp' pass has already expired and unset the
+     * cookie itself.
+     *
+     * @since 4.8
+     * @access private
+     */
+    private function _set_cache_bypass_cookie() {
+        wc_setcookie( 'woocommerce_items_in_cart', '1' );
+        unset( $_COOKIE['woocommerce_items_in_cart'] );
     }
 
     /**
@@ -546,7 +748,6 @@ class URL_Coupons implements Model_Interface {
         add_action( 'update_option_' . Plugin_Constants::COUPON_ENDPOINT, array( $this, 'flush_rewrite_rules_on_coupon_endpoint_change' ) );
 
         add_action( 'template_redirect', array( $this, 'implement_url_coupon' ) );
-        add_action( 'woocommerce_removed_coupon', array( $this, 'rerun_autoapply_after_removing_force_apply_coupon' ) );
+        add_action( 'wp', array( $this, 'apply_coupon_from_query_string' ) );
     }
-
 }

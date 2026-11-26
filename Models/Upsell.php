@@ -2,10 +2,12 @@
 namespace ACFWF\Models;
 
 use ACFWF\Abstracts\Abstract_Main_Plugin_Class;
+use ACFWF\Abstracts\Base_Model;
 use ACFWF\Helpers\Helper_Functions;
 use ACFWF\Helpers\Plugin_Constants;
 use ACFWF\Interfaces\Initializable_Interface;
 use ACFWF\Interfaces\Model_Interface;
+use ACFWF\Models\Objects\Vite_App;
 
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -18,40 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.0
  */
-class Upsell implements Model_Interface, Initializable_Interface {
-    /*
-    |--------------------------------------------------------------------------
-    | Class Properties
-    |--------------------------------------------------------------------------
-     */
-
-    /**
-     * Property that holds the single main instance of URL_Coupon.
-     *
-     * @since 1.0
-     * @access private
-     * @var Cart_Conditions
-     */
-    private static $_instance;
-
-    /**
-     * Model that houses all the plugin constants.
-     *
-     * @since 1.0
-     * @access private
-     * @var Plugin_Constants
-     */
-    private $_constants;
-
-    /**
-     * Property that houses all the helper functions of the plugin.
-     *
-     * @since 1.0
-     * @access private
-     * @var Helper_Functions
-     */
-    private $_helper_functions;
-
+class Upsell extends Base_Model implements Model_Interface, Initializable_Interface {
     /*
     |--------------------------------------------------------------------------
     | Class Methods
@@ -69,32 +38,10 @@ class Upsell implements Model_Interface, Initializable_Interface {
      * @param Helper_Functions           $helper_functions Helper functions object.
      */
     public function __construct( Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions ) {
-        $this->_constants        = $constants;
-        $this->_helper_functions = $helper_functions;
+        parent::__construct( $main_plugin, $constants, $helper_functions );
 
         $main_plugin->add_to_all_plugin_models( $this );
         $main_plugin->add_to_public_models( $this );
-
-    }
-
-    /**
-     * Ensure that only one instance of this class is loaded or can be loaded ( Singleton Pattern ).
-     *
-     * @since 1.0
-     * @access public
-     *
-     * @param Abstract_Main_Plugin_Class $main_plugin      Main plugin object.
-     * @param Plugin_Constants           $constants        Plugin constants object.
-     * @param Helper_Functions           $helper_functions Helper functions object.
-     * @return Cart_Conditions
-     */
-    public static function get_instance( Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions ) {
-        if ( ! self::$_instance instanceof self ) {
-            self::$_instance = new self( $main_plugin, $constants, $helper_functions );
-        }
-
-        return self::$_instance;
-
     }
 
     /*
@@ -153,10 +100,10 @@ class Upsell implements Model_Interface, Initializable_Interface {
      * @param \WP_Post $post Post object.
      */
     public function display_upsell_metabox( $post ) {
-        $link = apply_filters( 'acfwp_upsell_link', 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=sidebar' );
+        $link = apply_filters( 'acfwp_upsell_link', $this->_helper_functions->get_utm_url( 'pricing/', 'acfwf', 'upsell', 'sidebar' ) );
         echo wp_kses_post(
             '<a href="' . $link . '" target="_blank">
-        <img style="margin-left: -12px;" src="' . $this->_constants->IMAGES_ROOT_URL() . '/premium-add-on-sidebar.png" alt="Advanced Coupons Premium" />
+        <img style="margin-left: -12px;" src="' . $this->_constants->IMAGES_ROOT_URL . '/premium-add-on-sidebar.png" alt="Advanced Coupons Premium" />
         </a>'
         );
     }
@@ -274,10 +221,10 @@ class Upsell implements Model_Interface, Initializable_Interface {
      * @param int $coupon_id WC_Coupon ID.
      */
     public function display_upsell_panel_views( $coupon_id ) {
-        include $this->_constants->VIEWS_ROOT_PATH() . 'premium' . DIRECTORY_SEPARATOR . 'view-add-products-panel.php';
-        include $this->_constants->VIEWS_ROOT_PATH() . 'premium' . DIRECTORY_SEPARATOR . 'view-payment-methods-restriction-panel.php';
-        include $this->_constants->VIEWS_ROOT_PATH() . 'premium' . DIRECTORY_SEPARATOR . 'view-apply-notifications-panel.php';
-        include $this->_constants->VIEWS_ROOT_PATH() . 'premium' . DIRECTORY_SEPARATOR . 'view-shipping-overrides-panel.php';
+        include $this->_constants->VIEWS_ROOT_PATH . 'premium' . DIRECTORY_SEPARATOR . 'view-add-products-panel.php';
+        include $this->_constants->VIEWS_ROOT_PATH . 'premium' . DIRECTORY_SEPARATOR . 'view-payment-methods-restriction-panel.php';
+        include $this->_constants->VIEWS_ROOT_PATH . 'premium' . DIRECTORY_SEPARATOR . 'view-apply-notifications-panel.php';
+        include $this->_constants->VIEWS_ROOT_PATH . 'premium' . DIRECTORY_SEPARATOR . 'view-shipping-overrides-panel.php';
     }
 
     /**
@@ -291,9 +238,9 @@ class Upsell implements Model_Interface, Initializable_Interface {
     public function display_did_you_know_notice_in_general( $coupon_id ) {
         \ACFWF()->Notices->display_did_you_know_notice(
             array(
-				'classname'   => 'acfw-dyk-notice-general',
-				'description' => __( 'You can unlock even more advanced coupon types & features.', 'advanced-coupons-for-woocommerce-free' ),
-				'button_link' => 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=generaltabtiplink',
+                'classname'   => 'acfw-dyk-notice-general',
+                'description' => __( 'You can unlock even more advanced coupon types & features.', 'advanced-coupons-for-woocommerce-free' ),
+                'button_link' => $this->_helper_functions->get_utm_url( 'pricing/', 'acfwf', 'upsell', 'generaltabtiplink' ),
             )
         );
     }
@@ -310,9 +257,9 @@ class Upsell implements Model_Interface, Initializable_Interface {
         if ( 'acfw_url_coupon' === $panel_id ) {
             \ACFWF()->Notices->display_did_you_know_notice(
                 array(
-					'classname'   => 'acfw-dyk-notice-url-coupons',
-					'description' => __( 'You can also use auto apply or one-click apply notifications to apply coupons without manually typing.', 'advanced-coupons-for-woocommerce-free' ),
-					'button_link' => 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=urlcouponstiplink',
+                    'classname'   => 'acfw-dyk-notice-url-coupons',
+                    'description' => __( 'You can also use auto apply or one-click apply notifications to apply coupons without manually typing.', 'advanced-coupons-for-woocommerce-free' ),
+                    'button_link' => $this->_helper_functions->get_utm_url( 'pricing/', 'acfwf', 'upsell', 'urlcouponstiplink' ),
                 )
             );
         }
@@ -329,29 +276,35 @@ class Upsell implements Model_Interface, Initializable_Interface {
     public function upsell_advanced_usage_limits_fields( $coupon_id ) {
         woocommerce_wp_select(
             array(
-				'id'          => 'reset_usage_limit_period',
-				'label'       => __( 'Reset usage count every:', 'advanced-coupons-for-woocommerce-free' ),
-				'options'     => array(
-					'none'    => __( 'Never reset', 'advanced-coupons-for-woocommerce-free' ),
-					'yearly'  => __( 'Every year (premium)', 'advanced-coupons-for-woocommerce-free' ),
-					'monthly' => __( 'Every month (premium)', 'advanced-coupons-for-woocommerce-free' ),
-					'weekly'  => __( 'Every week (premium)', 'advanced-coupons-for-woocommerce-free' ),
-					'daily'   => __( 'Every day (premium)', 'advanced-coupons-for-woocommerce-free' ),
-				),
-				'description' => __( 'Set the time period to reset the usage limit count. <strong>Yearly:</strong> resets at start of the year. <strong>Monthly:</strong> resets at start of the month. <strong>Weekly:</strong> resets at the start of every week (day depends on the <em>"Week Starts On"</em> setting). <strong>Daily:</strong> resets everyday. Time is always set at 12:00am of the local timezone settings.', 'advanced-coupons-for-woocommerce-free' ),
-				'desc_tip'    => true,
-				'value'       => 'none',
+                'id'          => 'reset_usage_limit_period',
+                'label'       => __( 'Reset usage count every:', 'advanced-coupons-for-woocommerce-free' ),
+                'options'     => array(
+                    'none'    => __( 'Never reset', 'advanced-coupons-for-woocommerce-free' ),
+                    'yearly'  => __( 'Every year (premium)', 'advanced-coupons-for-woocommerce-free' ),
+                    'monthly' => __( 'Every month (premium)', 'advanced-coupons-for-woocommerce-free' ),
+                    'weekly'  => __( 'Every week (premium)', 'advanced-coupons-for-woocommerce-free' ),
+                    'daily'   => __( 'Every day (premium)', 'advanced-coupons-for-woocommerce-free' ),
+                ),
+                'description' => sprintf(
+                    /* Translators: %1$s: opening bold tag. %2$s: closing bold tag. %3$s: opening emphasis tag. %4$s: closing emphasis tag. */
+                    __( 'Set the time period to reset the usage limit count. %1$sYearly:%2$s resets at start of the year. %1$sMonthly:%2$s resets at start of the month. %1$sWeekly:%2$s resets at the start of every week (day depends on the %3$s"Week Starts On"%4$s setting). %1$sDaily:%2$s resets everyday. Time is always set at 12:00am of the local timezone settings.', 'advanced-coupons-for-woocommerce-free' ),
+                    '<strong>',
+                    '</strong>',
+                    '<em>',
+                    '</em>'
+                ),
+                'desc_tip'    => true,
+                'value'       => 'none',
             )
         );
 
         \ACFWF()->Notices->display_did_you_know_notice(
             array(
-				'classname'   => 'acfw-dyk-notice-usage-limit',
-				'description' => __( 'You can reset usage limits on a timer either daily, weekly, monthly, or yearly.', 'advanced-coupons-for-woocommerce-free' ),
-				'button_link' => 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=usagelimitstiplink',
+                'classname'   => 'acfw-dyk-notice-usage-limit',
+                'description' => __( 'You can reset usage limits on a timer either daily, weekly, monthly, or yearly.', 'advanced-coupons-for-woocommerce-free' ),
+                'button_link' => $this->_helper_functions->get_utm_url( 'pricing/', 'acfwf', 'upsell', 'usagelimitstiplink' ),
             )
         );
-
     }
 
     /**
@@ -362,27 +315,55 @@ class Upsell implements Model_Interface, Initializable_Interface {
      *
      * @param int $coupon_id Coupon ID.
      */
-    public function uspell_exclude_coupons_restriction( $coupon_id ) {
+    public function upsell_exclude_coupons_restriction( $coupon_id ) {
         woocommerce_wp_select(
             array(
-				'id'                => 'acfw_exclude_coupons',
-				'class'             => 'wc-product-search',
-				'style'             => 'width:50%;',
-				'label'             => __( 'Exclude coupons (Premium)', 'advanced-coupons-for-woocommerce-free' ),
-				'description'       => __( 'This is the advanced version of the "Individual use only" field. Coupons listed here cannot be used in conjunction with this coupon.', 'advanced-coupons-for-woocommerce-free' ),
-				'desc_tip'          => true,
-				'options'           => array(),
-				'custom_attributes' => array(
-					'multiple'         => true,
-					'data-placeholder' => __( 'Search coupons&hellip;', 'advanced-coupons-for-woocommerce-free' ),
-					'data-action'      => 'acfw_search_coupons',
-				),
+                'id'                => 'acfw_exclude_coupons',
+                'class'             => 'wc-product-search',
+                'style'             => 'width:50%;',
+                'label'             => __( 'Exclude coupons (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+                'description'       => __( 'This is the advanced version of the "Individual use only" field. Coupons listed here cannot be used in conjunction with this coupon.', 'advanced-coupons-for-woocommerce-free' ),
+                'desc_tip'          => true,
+                'options'           => array(),
+                'custom_attributes' => array(
+                    'multiple'         => true,
+                    'data-placeholder' => __( 'Search coupons&hellip;', 'advanced-coupons-for-woocommerce-free' ),
+                    'data-action'      => 'acfw_search_coupons',
+                ),
             )
         );
     }
 
     /**
-     * Add allowed custmers upsell field in usage restrictions tab.
+     * Add disallowed emails upsell field in usage restrictions tab.
+     *
+     * @since 4.6.9
+     * @access public
+     *
+     * @param int $coupon_id Coupon ID.
+     */
+    public function upsell_disallowed_emails_restriction( $coupon_id ) {
+        woocommerce_wp_select(
+            array(
+                'id'                => 'acfw_disallowed_emails',
+                'class'             => 'wc-product-search',
+                'style'             => 'width:50%;',
+                'label'             => __( 'Disallowed emails (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+                'description'       => __( 'List of disallowed billing email addresses. Separate multiple email addresses with commas. Wildcards like *@gmail.com are supported.', 'advanced-coupons-for-woocommerce-free' ),
+                'desc_tip'          => true,
+                'options'           => array(),
+                'custom_attributes' => array(
+                    'multiple'         => true,
+                    'data-placeholder' => __( 'No restrictions', 'advanced-coupons-for-woocommerce-free' ),
+                    'data-action'      => 'acfw_search_coupons',
+                    'readonly'         => true,
+                ),
+            )
+        );
+    }
+
+    /**
+     * Add allowed customers upsell field in usage restrictions tab.
      *
      * @since 4.2.1
      * @access public
@@ -392,19 +373,130 @@ class Upsell implements Model_Interface, Initializable_Interface {
     public function upsell_allowed_customers_restriction( $coupon_id ) {
         woocommerce_wp_select(
             array(
-				'id'                => 'acfw_allowed_customers',
-				'class'             => 'wc-product-search',
-				'style'             => 'width:50%;',
-				'label'             => __( 'Allowed customers (Premium)', 'advanced-coupons-for-woocommerce-free' ),
-				'description'       => __( 'Search and select customers that are eligible to only use this coupon.', 'advanced-coupons-for-woocommerce-free' ),
-				'desc_tip'          => true,
-				'options'           => array(),
-				'custom_attributes' => array(
-					'multiple'         => true,
-					'data-placeholder' => __( 'Search customers&hellip;', 'advanced-coupons-for-woocommerce-free' ),
-					'data-action'      => 'acfw_search_coupons',
-					'readonly'         => true,
-				),
+                'id'                => 'acfw_allowed_customers',
+                'class'             => 'wc-product-search',
+                'style'             => 'width:50%;',
+                'label'             => __( 'Allowed customers (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+                'description'       => __( 'Search and select customers that are eligible to only use this coupon.', 'advanced-coupons-for-woocommerce-free' ),
+                'desc_tip'          => true,
+                'options'           => array(),
+                'custom_attributes' => array(
+                    'multiple'         => true,
+                    'data-placeholder' => __( 'Search customers&hellip;', 'advanced-coupons-for-woocommerce-free' ),
+                    'data-action'      => 'acfw_search_coupons',
+                    'readonly'         => true,
+                ),
+            )
+        );
+    }
+
+    /**
+     * Add disallowed customers upsell field in usage restrictions tab.
+     *
+     * @since 4.6.9
+     * @access public
+     *
+     * @param int $coupon_id Coupon ID.
+     */
+    public function upsell_disallowed_customers_restriction( $coupon_id ) {
+        woocommerce_wp_select(
+            array(
+                'id'                => 'acfw_disallowed_customers',
+                'class'             => 'wc-product-search',
+                'style'             => 'width:50%;',
+                'label'             => __( 'Disallowed customers (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+                'description'       => __( 'Search and select customers that are NOT allowed to use this coupon.', 'advanced-coupons-for-woocommerce-free' ),
+                'desc_tip'          => true,
+                'options'           => array(),
+                'custom_attributes' => array(
+                    'multiple'         => true,
+                    'data-placeholder' => __( 'Search customers&hellip;', 'advanced-coupons-for-woocommerce-free' ),
+                    'data-action'      => 'acfw_search_coupons',
+                    'readonly'         => true,
+                ),
+            )
+        );
+    }
+
+    /**
+     * Add dummy affiliate discount field in general tab for AffiliateWP cross-sell.
+     *
+     * @since 4.7.0
+     * @access public
+     *
+     * @param int $coupon_id Coupon ID.
+     */
+    public function upsell_affiliate_discount_field( $coupon_id ) {
+        // Only show if AffiliateWP is not installed and activated.
+        if ( $this->_helper_functions->is_plugin_active( 'affiliate-wp/affiliate-wp.php' ) ) {
+            return;
+        }
+
+        woocommerce_wp_text_input(
+            array(
+                'id'          => 'acfw_affiliate_discount',
+                'label'       => __( 'Affiliate discount?', 'advanced-coupons-for-woocommerce-free' ),
+                'description' => __( 'If you would like to connect this discount to and affiliate, enter the name of the affiliate it belongs to', 'advanced-coupons-for-woocommerce-free' ),
+                'desc_tip'    => true,
+                'value'       => '',
+                'type'        => 'text',
+                'placeholder' => __( 'Enter affiliate name', 'advanced-coupons-for-woocommerce-free' ),
+            )
+        );
+    }
+
+    /**
+     * Add product attributes upsell field in usage restrictions tab.
+     *
+     * @since 4.6.4
+     * @access public
+     *
+     * @param int $coupon_id Coupon ID.
+     */
+    public function upsell_product_attributes_restriction( $coupon_id ) {
+        woocommerce_wp_select(
+            array(
+                'id'                => 'acfw_product_attributes',
+                'class'             => 'wc-product-search',
+                'style'             => 'width:50%;',
+                'label'             => __( 'Product attributes (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+                'description'       => __( 'Search and select product attributes that are eligible to only use this coupon.', 'advanced-coupons-for-woocommerce-free' ),
+                'desc_tip'          => true,
+                'options'           => array(),
+                'custom_attributes' => array(
+                    'multiple'         => true,
+                    'data-placeholder' => __( 'Search product attributes&hellip;', 'advanced-coupons-for-woocommerce-free' ),
+                    'data-action'      => 'acfw_search_coupons',
+                    'readonly'         => true,
+                ),
+            )
+        );
+    }
+
+    /**
+     * Add exclude product attributes upsell field in usage restrictions tab.
+     *
+     * @since 4.6.4
+     * @access public
+     *
+     * @param int $coupon_id Coupon ID.
+     */
+    public function upsell_exclude_product_attributes_restriction( $coupon_id ) {
+        woocommerce_wp_select(
+            array(
+                'id'                => 'acfw_exclude_product_attributes',
+                'class'             => 'wc-product-search',
+                'style'             => 'width:50%;',
+                'label'             => __( 'Exclude product attributes (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+                'description'       => __( 'Search and select product attributes that will be excluded from using this coupon.', 'advanced-coupons-for-woocommerce-free' ),
+                'desc_tip'          => true,
+                'options'           => array(),
+                'custom_attributes' => array(
+                    'multiple'         => true,
+                    'data-placeholder' => __( 'Search product attributes&hellip;', 'advanced-coupons-for-woocommerce-free' ),
+                    'data-action'      => 'acfw_search_coupons',
+                    'readonly'         => true,
+                ),
             )
         );
     }
@@ -421,50 +513,90 @@ class Upsell implements Model_Interface, Initializable_Interface {
      */
     public function cart_condition_premium_field_options( $options = array() ) {
         $premium = array(
-            'product_quantity'           => array(
+            'cart_weight'                               => array(
+                'group' => 'cart-items',
+                'key'   => 'cart-weight',
+                'title' => __( 'Cart Weight (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+            ),
+            'cart_total'                                => array(
+                'group' => 'cart-items',
+                'key'   => 'cart-total',
+                'title' => __( 'Cart Total (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+            ),
+            'category_subtotal'                         => array(
+                'group' => 'cart-items',
+                'key'   => 'category-subtotal',
+                'title' => __( 'Category Subtotal (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+            ),
+            'product_quantity'                          => array(
                 'group' => 'products',
                 'key'   => 'product-quantity',
                 'title' => __( 'Product Quantities Exists In Cart (Premium)', 'advanced-coupons-for-woocommerce-free' ),
             ),
-            'customer_registration_date' => array(
+            'customer_registration_date'                => array(
                 'group' => 'customers',
                 'key'   => 'customer-registration-date',
                 'title' => __( 'Within Hours After Customer Registered (Premium)', 'advanced-coupons-for-woocommerce-free' ),
             ),
-            'customer_last_ordered'      => array(
+            'customer_last_ordered'                     => array(
                 'group' => 'customers',
                 'key'   => 'customer-last-ordered',
                 'title' => __( 'Within Hours After Customer Last Order (Premium)', 'advanced-coupons-for-woocommerce-free' ),
             ),
-            'total_customer_spend'       => array(
+            'total_customer_spend'                      => array(
                 'group' => 'customers',
                 'key'   => 'total-customer-spend',
                 'title' => __( 'Total Customer Spend (Premium)', 'advanced-coupons-for-woocommerce-free' ),
             ),
-            'has_ordered_before'         => array(
+            'total_customer_spend_on_product_category'  => array(
+                'group' => 'product-categories',
+                'key'   => 'total-customer-spend-on-product-category',
+                'title' => __( 'Total Customer Spend On A Certain Product Category (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+            ),
+            'product_stock_availability_exists_in_cart' => array(
+                'group' => 'products',
+                'key'   => 'product-stock-availability-exists-in-cart',
+                'title' => __( 'Product Stock Availability Exists In Cart (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+            ),
+            'has_ordered_before'                        => array(
                 'group' => 'products',
                 'key'   => 'has-ordered-before',
                 'title' => __( 'Customer Has Ordered Products Before (Premium)', 'advanced-coupons-for-woocommerce-free' ),
             ),
-            'shipping_zone_region'       => array(
+            'has_ordered_product_categories_before'     => array(
+                'group' => 'product-categories',
+                'key'   => 'has-ordered-product-categories-before',
+                'title' => __( 'Has Ordered Product Categories Before (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+            ),
+            'shipping_zone_region'                      => array(
                 'group' => 'customers',
                 'key'   => 'shipping-zone-region',
                 'title' => __( 'Shipping Zone And Region (Premium)', 'advanced-coupons-for-woocommerce-free' ),
             ),
-            'custom_taxonomy'            => array(
+            'number_of_orders'                          => array(
+                'group' => 'customers',
+                'key'   => 'number-of-orders',
+                'title' => __( 'Number of Customer Orders (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+            ),
+            'custom_taxonomy'                           => array(
                 'group' => 'product-categories',
                 'key'   => 'custom-taxonomy',
                 'title' => __( 'Custom Taxonomy Exists In Cart (Premium)', 'advanced-coupons-for-woocommerce-free' ),
             ),
-            'custom_user_meta'           => array(
+            'custom_user_meta'                          => array(
                 'group' => 'advanced',
                 'key'   => 'custom-user-meta',
                 'title' => __( 'Custom User Meta (Premium)', 'advanced-coupons-for-woocommerce-free' ),
             ),
-            'custom_cart_item_meta'      => array(
+            'custom_cart_item_meta'                     => array(
                 'group' => 'advanced',
                 'key'   => 'custom-cart-item-meta',
                 'title' => __( 'Custom Cart Item Meta (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+            ),
+            'coupons_applied_in_cart'                   => array(
+                'group' => 'cart-items',
+                'key'   => 'coupons-applied-in-cart',
+                'title' => __( 'Coupons Applied In Cart (Premium)', 'advanced-coupons-for-woocommerce-free' ),
             ),
         );
 
@@ -473,16 +605,16 @@ class Upsell implements Model_Interface, Initializable_Interface {
             $premium = array_merge(
                 $premium,
                 array(
-					'wc_memberships_allowed'    => array(
-						'group' => 'customers',
-						'key'   => 'wc-memberships-allowed',
-						'title' => __( 'WC Memberships: Allowed Membership Plans (Premium)', 'advanced-coupons-for-woocommerce-free' ),
-					),
-					'wc_memberships_disallowed' => array(
-						'group' => 'customers',
-						'key'   => 'wc-memberships-disallowed',
-						'title' => __( 'WC Memberships: Disallowed Membership Plans (Premium)', 'advanced-coupons-for-woocommerce-free' ),
-					),
+                    'wc_memberships_allowed'    => array(
+                        'group' => 'customers',
+                        'key'   => 'wc-memberships-allowed',
+                        'title' => __( 'WC Memberships: Allowed Membership Plans (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+                    ),
+                    'wc_memberships_disallowed' => array(
+                        'group' => 'customers',
+                        'key'   => 'wc-memberships-disallowed',
+                        'title' => __( 'WC Memberships: Disallowed Membership Plans (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+                    ),
                 )
             );
         }
@@ -512,62 +644,70 @@ class Upsell implements Model_Interface, Initializable_Interface {
      */
     public function display_more_cart_conditions_panel() {
         $cart_conditions = array(
-			array(
-				'title'       => __( 'Product Quantity In The Cart (Premium)', 'advanced-coupons-for-woocommerce-free' ),
-				'description' => __( 'Check for the product (or products) and measure their quantity to see if the customer is eligible to use that coupon based on that.', 'advanced-coupons-for-woocommerce-free' ),
-			),
-			array(
-				'title'       => __( 'Custom Taxonomy In The Cart (Premium)', 'advanced-coupons-for-woocommerce-free' ),
-				'description' => __( 'If you have a custom taxonomy on Products, for example “Brands”, this would let you check on those before applying a coupon.', 'advanced-coupons-for-woocommerce-free' ),
-			),
-			array(
-				'title'       => __( 'Within Hours After Customer Registered (Premium)', 'advanced-coupons-for-woocommerce-free' ),
-				'description' => __( 'It can be useful to check when a customer was registered on your store before applying a coupon.', 'advanced-coupons-for-woocommerce-free' ),
-			),
-			array(
-				'title'       => __( 'Within Hours After Customer Last Order (Premium)', 'advanced-coupons-for-woocommerce-free' ),
-				'description' => __( 'Restrict a coupon for use within a certain time period to encourage a follow-up order.', 'advanced-coupons-for-woocommerce-free' ),
-			),
-			array(
-				'title'       => __( 'Total Customer Spend (Premium)', 'advanced-coupons-for-woocommerce-free' ),
-				'description' => __( 'Create a coupon that is only allowed if they’ve spent a certain historical amount.', 'advanced-coupons-for-woocommerce-free' ),
-			),
-			array(
-				'title'       => __( 'Has Ordered Before (Premium)', 'advanced-coupons-for-woocommerce-free' ),
-				'description' => __( 'Check if a customer has ordered something before letting them apply a coupon.', 'advanced-coupons-for-woocommerce-free' ),
-			),
-			array(
-				'title'       => __( 'Custom User Meta (Premium)', 'advanced-coupons-for-woocommerce-free' ),
-				'description' => __( 'Great for developers, test any extra user metadata on customer user records before applying a coupon.', 'advanced-coupons-for-woocommerce-free' ),
-			),
-			array(
-				'title'       => __( 'Custom Cart Item Meta (Premium)', 'advanced-coupons-for-woocommerce-free' ),
-				'description' => __( 'Great for developers, in specific situations where custom cart item meta has been added and you need to target a coupon for that.', 'advanced-coupons-for-woocommerce-free' ),
-			),
-			array(
-				'title'       => __( 'Shipping Zone And Region (Premium)', 'advanced-coupons-for-woocommerce-free' ),
-				'description' => __( 'Restricting coupons based on the shipping zone is great when you need to apply coupons geographically.', 'advanced-coupons-for-woocommerce-free' ),
-			),
-		);
+            array(
+                'title'       => __( 'Product Quantity In The Cart (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+                'description' => __( 'Check for the product (or products) and measure their quantity to see if the customer is eligible to use that coupon based on that.', 'advanced-coupons-for-woocommerce-free' ),
+            ),
+            array(
+                'title'       => __( 'Custom Taxonomy In The Cart (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+                'description' => __( 'If you have a custom taxonomy on Products, for example “Brands”, this would let you check on those before applying a coupon.', 'advanced-coupons-for-woocommerce-free' ),
+            ),
+            array(
+                'title'       => __( 'Within Hours After Customer Registered (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+                'description' => __( 'It can be useful to check when a customer was registered on your store before applying a coupon.', 'advanced-coupons-for-woocommerce-free' ),
+            ),
+            array(
+                'title'       => __( 'Within Hours After Customer Last Order (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+                'description' => __( 'Restrict a coupon for use within a certain time period to encourage a follow-up order.', 'advanced-coupons-for-woocommerce-free' ),
+            ),
+            array(
+                'title'       => __( 'Total Customer Spend (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+                'description' => __( 'Create a coupon that is only allowed if they’ve spent a certain historical amount.', 'advanced-coupons-for-woocommerce-free' ),
+            ),
+            array(
+                'title'       => __( 'Product Stock Availability Exists In Cart (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+                'description' => __( 'Create a coupon that checks if cart quantity matches product stock to prevent overselling and stock management issues.', 'advanced-coupons-for-woocommerce-free' ),
+            ),
+            array(
+                'title'       => __( 'Has Ordered Before (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+                'description' => __( 'Check if a customer has ordered something before letting them apply a coupon.', 'advanced-coupons-for-woocommerce-free' ),
+            ),
+            array(
+                'title'       => __( 'Has Ordered Product Categories Before (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+                'description' => __( 'Create a coupon that checks if customer has ordered products from specified categories before to enable targeted marketing.', 'advanced-coupons-for-woocommerce-free' ),
+            ),
+            array(
+                'title'       => __( 'Custom User Meta (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+                'description' => __( 'Great for developers, test any extra user metadata on customer user records before applying a coupon.', 'advanced-coupons-for-woocommerce-free' ),
+            ),
+            array(
+                'title'       => __( 'Custom Cart Item Meta (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+                'description' => __( 'Great for developers, in specific situations where custom cart item meta has been added and you need to target a coupon for that.', 'advanced-coupons-for-woocommerce-free' ),
+            ),
+            array(
+                'title'       => __( 'Shipping Zone And Region (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+                'description' => __( 'Restricting coupons based on the shipping zone is great when you need to apply coupons geographically.', 'advanced-coupons-for-woocommerce-free' ),
+            ),
+        );
 
         // add WC Membership cart conditions when plugin is active.
         if ( $this->_helper_functions->is_plugin_active( 'woocommerce-memberships/woocommerce-memberships.php' ) ) {
             $cart_conditions = array_merge(
                 $cart_conditions,
                 array(
-					array(
-						'title'       => __( 'WC Memberships: Allowed Membership Plans (Premium)', 'advanced-coupons-for-woocommerce-free' ),
-						'description' => __( 'Restrict the coupon to be only applied to customers that are members of the specified membership plan(s).', 'advanced-coupons-for-woocommerce-free' ),
-					),
-					array(
-						'title'       => __( 'WC Memberships: Disallowed Membership Plans (Premium)', 'advanced-coupons-for-woocommerce-free' ),
-						'description' => __( 'Restrict the coupon to be only applied to customers that are not a member of the specified membership plan(s).', 'advanced-coupons-for-woocommerce-free' ),
-					),
+                    array(
+                        'title'       => __( 'WC Memberships: Allowed Membership Plans (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+                        'description' => __( 'Restrict the coupon to be only applied to customers that are members of the specified membership plan(s).', 'advanced-coupons-for-woocommerce-free' ),
+                    ),
+                    array(
+                        'title'       => __( 'WC Memberships: Disallowed Membership Plans (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+                        'description' => __( 'Restrict the coupon to be only applied to customers that are not a member of the specified membership plan(s).', 'advanced-coupons-for-woocommerce-free' ),
+                    ),
                 )
             );
         }
 
-        include $this->_constants->VIEWS_ROOT_PATH() . 'premium' . DIRECTORY_SEPARATOR . 'view-more-cart-conditions-panel.php';
+        include $this->_constants->VIEWS_ROOT_PATH . 'premium' . DIRECTORY_SEPARATOR . 'view-more-cart-conditions-panel.php';
     }
 
     /**
@@ -593,7 +733,7 @@ class Upsell implements Model_Interface, Initializable_Interface {
      * @return array Filtered descriptions.
      */
     public function bogo_premium_trigger_apply_type_descs( $descs ) {
-        $link    = sprintf( '<a href="%s" target="_blank" rel="noreferer noopener">%s</a>', 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=bogodescriptionlink', __( 'Premium', 'advanced-coupons-for-woocommerce-free' ) );
+        $link    = sprintf( '<a href="%s" target="_blank" rel="noreferer noopener">%s</a>', $this->_helper_functions->get_utm_url( 'pricing/', 'acfwf', 'upsell', 'bogodescriptionlink' ), __( 'Premium', 'advanced-coupons-for-woocommerce-free' ) );
         $premium = array(
             /* Translators: %s: Premium link markup */
             'combination-products' => sprintf( __( 'Combination of Products (%s) – good when dealing with variable products or multiple products', 'advanced-coupons-for-woocommerce-free' ), $link ),
@@ -621,6 +761,10 @@ class Upsell implements Model_Interface, Initializable_Interface {
             'product-categories'   => __( 'Product Categories (Premium)', 'advanced-coupons-for-woocommerce-free' ),
             'any-products'         => __( 'Any Products (Premium)', 'advanced-coupons-for-woocommerce-free' ),
         );
+
+        if ( $is_apply ) {
+            $options['same-products'] = __( 'Same Products (Premium)', 'advanced-coupons-for-woocommerce-free' );
+        }
 
         return $options;
     }
@@ -652,17 +796,17 @@ class Upsell implements Model_Interface, Initializable_Interface {
     }
 
     /**
-     * Upsell BOGO automatically add deal products feature.
+     * Upsell BOGO additional settings.
      *
      * @since 4.1
      * @access public
      *
      * @param array $bogo_deals Coupon BOGO Deals data.
      */
-    public function upsell_automatically_add_deal_products_feature( $bogo_deals ) {
+    public function upsell_bogo_additional_settings( $bogo_deals ) {
         $deals_type = isset( $bogo_deals['deals_type'] ) ? $bogo_deals['deals_type'] : 'specific-products';
 
-        include $this->_constants->VIEWS_ROOT_PATH() . 'premium/view-coupon-bogo-additional-settings.php';
+        include $this->_constants->VIEWS_ROOT_PATH . 'premium/view-coupon-bogo-additional-settings.php';
     }
 
     /**
@@ -684,7 +828,91 @@ class Upsell implements Model_Interface, Initializable_Interface {
             'sunday'    => __( 'Sunday', 'advanced-coupons-for-woocommerce-free' ),
         );
 
-        include $this->_constants->VIEWS_ROOT_PATH() . 'premium' . DIRECTORY_SEPARATOR . 'view-daytime-schedules-panel.php';
+        include $this->_constants->VIEWS_ROOT_PATH . 'premium' . DIRECTORY_SEPARATOR . 'view-daytime-schedules-panel.php';
+    }
+
+    /**
+     * Display the admin notice bar upsell.
+     *
+     * @since 4.5.4
+     * @access public
+     */
+    public function display_admin_notice_bar_lite() {
+
+        $screen = get_current_screen();
+
+        // Don't proceed when viewing non coupon related page, or when viewing the coupons list screen.
+        if ( ! $this->_helper_functions->is_advanced_coupons_screen() || 'edit' === $screen->base ) {
+            return;
+        }
+
+        include $this->_constants->VIEWS_ROOT_PATH . 'premium' . DIRECTORY_SEPARATOR . 'view-admin-notice-bar-lite.php';
+    }
+
+    /**
+     * Register cashback coupon types upsell.
+     *
+     * @since 4.5.6
+     * @access public
+     *
+     * @param array $types Coupon types.
+     * @return array Filtered coupon types.
+     */
+    public function upsell_cashback_coupon_types( $types ) {
+        $types['acfw_percentage_cashback'] = __( 'Percentage cashback (premium)', 'advanced-coupons-for-woocommerce-free' );
+        $types['acfw_fixed_cashback']      = __( 'Fixed cashback (premium)', 'advanced-coupons-for-woocommerce-free' );
+
+        return $types;
+    }
+
+    /**
+     * Add allowed coupons upsell field in usage restrictions tab.
+     *
+     * @since 4.6.1
+     * @access public
+     *
+     * @param int $coupon_id Coupon ID.
+     */
+    public function upsell_allowed_coupons( $coupon_id ) {
+        woocommerce_wp_select(
+            array(
+                'id'                => 'acfw_allowed_coupons',
+                'class'             => 'wc-product-search',
+                'style'             => 'width:50%;',
+                'label'             => __( 'Allowed coupons (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+                'description'       => __( 'Select the coupons that can be used with this coupon when the individual use option is enabled.', 'advanced-coupons-for-woocommerce-free' ),
+                'desc_tip'          => true,
+                'options'           => array(),
+                'custom_attributes' => array(
+                    'multiple'         => true,
+                    'data-placeholder' => __( 'Search coupons and/or coupon categories&hellip;', 'advanced-coupons-for-woocommerce-free' ),
+                    'data-action'      => 'acfw_search_coupons',
+                ),
+            )
+        );
+    }
+
+    /**
+     * Add defer apply upsell field to URL coupon panel fields.
+     *
+     * @since 4.6.9
+     * @access public
+     *
+     * @param array $fields Array of URL coupon panel fields.
+     * @return array Filtered array of URL coupon panel fields.
+     */
+    public function upsell_defer_apply_url_coupon_field( $fields ) {
+        $fields[] = array(
+            'cb'   => 'woocommerce_wp_checkbox',
+            'args' => array(
+                'id'          => 'acfw_defer_apply_url_coupon',
+                'label'       => __( 'Defer Apply (Premium)', 'advanced-coupons-for-woocommerce-free' ),
+                'description' => __( 'When checked, the coupon will not be applied to the cart until its conditions and/or restrictions are met.', 'advanced-coupons-for-woocommerce-free' ),
+                'value'       => 'no',
+            ),
+        );
+
+        return $fields;
     }
 
     /*
@@ -781,7 +1009,7 @@ class Upsell implements Model_Interface, Initializable_Interface {
                     'noticeData' => \ACFWF()->Notices->display_did_you_know_notice(
                         array(
                             'description' => __( 'You can apply BOGO deals on combinations of products, product categories, or even on any product in the store.', 'advanced-coupons-for-woocommerce-free' ),
-                            'button_link' => 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=settingsbogotip',
+                            'button_link' => $this->_helper_functions->get_utm_url( 'pricing/', 'acfwf', 'upsell', 'settingsbogotip' ),
                         ),
                         true
                     ),
@@ -919,11 +1147,17 @@ class Upsell implements Model_Interface, Initializable_Interface {
                 'licenseContent' => array(
                     __( "You're using Advanced Coupons for WooCommerce Free - no license needed. Enjoy! 🙂", 'advanced-coupons-for-woocommerce-free' ),
                     sprintf(
-                        /* Translators: %s: Link to upgrade to premium */
-                        __( 'To unlock more features consider <a href="%s" rel="noopener noreferer" target="blank">upgrading to Premium</a>', 'advanced-coupons-for-woocommerce-free' ),
-                        'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=generalsettingslicenselink'
+                        /* Translators: %1$s: opening anchor tag linking to the premium upgrade page. %2$s: closing anchor tag. */
+                        __( 'To unlock more features consider %1$supgrading to Premium%2$s', 'advanced-coupons-for-woocommerce-free' ),
+                        '<a href="' . esc_url( $this->_helper_functions->get_utm_url( 'pricing/', 'acfwf', 'upsell', 'generalsettingslicenselink' ) ) . '" rel="noopener noreferrer" target="_blank">',
+                        '</a>'
                     ),
-                    __( 'As a valued Advanced Coupons for WooCommerce Free user you receive up to <em>50% off</em>, automatically applied at checkout!', 'advanced-coupons-for-woocommerce-free' ),
+                    sprintf(
+                        /* Translators: %1$s: opening emphasis tag. %2$s: closing emphasis tag. */
+                        __( 'As a valued Advanced Coupons for WooCommerce Free user you receive up to %1$s50%% off%2$s, automatically applied at checkout!', 'advanced-coupons-for-woocommerce-free' ),
+                        '<em>',
+                        '</em>'
+                    ),
                 ),
             )
         );
@@ -958,7 +1192,7 @@ class Upsell implements Model_Interface, Initializable_Interface {
                 'type'      => 'acfw_upgrade_setting_field',
                 'desc'      => __( 'Advanced Coupons Premium adds even more advanced features to your coupons so you can market your store better.', 'advanced-coupons-for-woocommerce-free' ),
                 'link_text' => __( 'Click here to read more and upgrade →', 'advanced-coupons-for-woocommerce-free' ),
-                'link_url'  => apply_filters( 'acfwp_upsell_link', 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=helppage' ),
+                'link_url'  => apply_filters( 'acfwp_upsell_link', $this->_helper_functions->get_utm_url( 'pricing/', 'acfwf', 'upsell', 'helppage' ) ),
             ),
 
         );
@@ -975,11 +1209,11 @@ class Upsell implements Model_Interface, Initializable_Interface {
      * @param array $value Array of options data. May vary depending on option type.
      */
     public function render_acfw_premium_settings_content( $value ) {
-        $img_logo = $this->_constants->IMAGES_ROOT_URL() . '/acfw-logo-alt.png';?>
+        $img_logo = $this->_constants->IMAGES_ROOT_URL . '/acfw-logo-alt.png';?>
         <tr valign="top" class="<?php echo esc_attr( $value['id'] ) . '-row'; ?>">
             <td colspan="2">
 
-                <?php include $this->_constants->VIEWS_ROOT_PATH() . 'premium' . DIRECTORY_SEPARATOR . 'view-upgrade-settings-page.php'; ?>
+                <?php include $this->_constants->VIEWS_ROOT_PATH . 'premium' . DIRECTORY_SEPARATOR . 'view-upgrade-settings-page.php'; ?>
 
             </td>
         </tr>
@@ -1000,7 +1234,7 @@ class Upsell implements Model_Interface, Initializable_Interface {
         <tr valign="top" class="<?php echo esc_attr( $value['id'] ) . '-row'; ?>">
             <td colspan="2">
 
-                <?php include $this->_constants->VIEWS_ROOT_PATH() . 'premium' . DIRECTORY_SEPARATOR . 'view-license-placeholder-settings-page.php'; ?>
+                <?php include $this->_constants->VIEWS_ROOT_PATH . 'premium' . DIRECTORY_SEPARATOR . 'view-license-placeholder-settings-page.php'; ?>
 
             </td>
         </tr>
@@ -1019,38 +1253,48 @@ class Upsell implements Model_Interface, Initializable_Interface {
     public function enqueue_upgrade_settings_scripts( $screen, $post_type ) {
         $section = isset( $_GET['section'] ) ? sanitize_text_field( wp_unslash( $_GET['section'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         if ( 'woocommerce_page_wc-settings' === $screen->id && in_array( $section, array( 'acfw_premium', 'acfw_slmw_settings_section' ), true ) ) {
-            wp_enqueue_style( 'acfwf_upgrade_settings', $this->_constants->CSS_ROOT_URL() . 'acfw-upgrade-settings.css', array(), Plugin_Constants::VERSION, 'all' );
+            wp_enqueue_style( 'acfwf_upgrade_settings', $this->_constants->CSS_ROOT_URL . 'acfw-upgrade-settings.css', array(), Plugin_Constants::VERSION, 'all' );
         }
 
         // wc-admin upsells.
         if ( 'woocommerce_page_wc-admin' === $screen->id || 'edit-shop_coupon' === $screen->id ) {
-            wp_enqueue_style( 'acfw-wc-admin', $this->_constants->JS_ROOT_URL() . 'app/wc-admin/dist/acfw-wc-admin.css', array(), Plugin_Constants::VERSION, 'all' );
-            wp_enqueue_script( 'acfw-wc-admin', $this->_constants->JS_ROOT_URL() . 'app/wc-admin/dist/acfw-wc-admin.js', array( 'wc-components' ), Plugin_Constants::VERSION, true );
+            $wc_admin_vite = new Vite_App(
+                'acfw-wc-admin',
+                'packages/acfwf-wc-admin/index.tsx',
+                array( 'wc-components' )
+            );
+            $wc_admin_vite->enqueue();
+
             wp_localize_script(
                 'acfw-wc-admin',
                 'acfwWCAdmin',
                 array(
-					'sharedProps'         => array(
-						'upgradePremium' => __( 'Upgrade To Premium', 'advanced-coupons-for-woocommerce-free' ),
-						'premiumLink'    => admin_url( 'admin.php?page=acfw-premium' ),
-						'bonusText'      => __( '<strong>Bonus:</strong> Advanced Coupons free version users get up to 50% off the regular price, automatically applied at checkout.', 'advanced-coupons-for-woocommerce-free' ),
-					),
-					'analyticsUpsell'     => array(
-						'title'       => __( 'Unlock more coupon features with Advanced Coupons Premium', 'advanced-coupons-for-woocommerce-free' ),
-						'description' => sprintf(
+                    'sharedProps'         => array(
+                        'upgradePremium' => __( 'Upgrade To Premium', 'advanced-coupons-for-woocommerce-free' ),
+                        'premiumLink'    => admin_url( 'admin.php?page=acfw-premium' ),
+                        'bonusText'      => sprintf(
+                            /* Translators: %1$s: opening bold tag. %2$s: closing bold tag. */
+                            __( '%1$sBonus:%2$s Advanced Coupons free version users get up to 50%% off the regular price, automatically applied at checkout.', 'advanced-coupons-for-woocommerce-free' ),
+                            '<strong>',
+                            '</strong>'
+                        ),
+                    ),
+                    'analyticsUpsell'     => array(
+                        'title'       => __( 'Unlock more coupon features with Advanced Coupons Premium', 'advanced-coupons-for-woocommerce-free' ),
+                        'description' => sprintf(
                             /* Translators: %s: 5 star icons markup */
-							__( 'Advanced Coupons Premium is the 5-star %s add-on that adds even more features to your coupons. Gain access to premium Cart Conditions, advanced BOGO deals, adding products during coupon apply, one-click notices, auto apply coupons, better scheduling, and more!', 'advanced-coupons-for-woocommerce-free' ),
-							'<span class="stars">★★★★★</span>'
-						),
-					),
-					'recommendExtensions' => array(
-						'title'       => __( 'Recommended coupon extensions', 'advanced-coupons-for-woocommerce-free' ),
-						'description' => sprintf(
-							/* Translators: %s: 5 star icons markup */
                             __( 'Advanced Coupons Premium is the 5-star %s add-on that adds even more features to your coupons. Gain access to premium Cart Conditions, advanced BOGO deals, adding products during coupon apply, one-click notices, auto apply coupons, better scheduling, and more!', 'advanced-coupons-for-woocommerce-free' ),
-							'<span class="stars">★★★★★</span>'
-						),
-					),
+                            '<span class="stars">★★★★★</span>'
+                        ),
+                    ),
+                    'recommendExtensions' => array(
+                        'title'       => __( 'Recommended coupon extensions', 'advanced-coupons-for-woocommerce-free' ),
+                        'description' => sprintf(
+                            /* Translators: %s: 5 star icons markup */
+                            __( 'Advanced Coupons Premium is the 5-star %s add-on that adds even more features to your coupons. Gain access to premium Cart Conditions, advanced BOGO deals, adding products during coupon apply, one-click notices, auto apply coupons, better scheduling, and more!', 'advanced-coupons-for-woocommerce-free' ),
+                            '<span class="stars">★★★★★</span>'
+                        ),
+                    ),
                 )
             );
         }
@@ -1122,16 +1366,18 @@ class Upsell implements Model_Interface, Initializable_Interface {
         $args = wp_parse_args(
             $args,
             array(
-				'title'    => '',
-				'contents' => array(),
-				'links'    => array(),
+                'title'    => '',
+                'contents' => array(),
+                'links'    => array(),
             )
         );
 
-        // Extracted variables are defined above.
-        extract( $args ); // phpcs:ignore
+        // Replace extract() with explicit variable assignment for security.
+        $title    = isset( $args['title'] ) ? $args['title'] : '';
+        $contents = isset( $args['contents'] ) ? $args['contents'] : array();
+        $links    = isset( $args['links'] ) ? $args['links'] : array();
 
-        $html  = sprintf( '<img src="%1$s" alt="%2$s" />', $this->_constants->IMAGES_ROOT_URL() . '/acfw-logo.png', __( 'Advanced Coupons Premium', 'advanced-coupons-for-woocommerce-free' ) );
+        $html  = sprintf( '<img src="%1$s" alt="%2$s" />', $this->_constants->IMAGES_ROOT_URL . '/acfw-logo.png', __( 'Advanced Coupons Premium', 'advanced-coupons-for-woocommerce-free' ) );
         $html .= sprintf( '<h3>%s</h3>', $title );
 
         foreach ( (array) $contents as $content ) {
@@ -1159,18 +1405,19 @@ class Upsell implements Model_Interface, Initializable_Interface {
                 'contents' => array(
                     __( 'This premium cart condition and more are available in the Premium add-on for Advanced Coupons', 'advanced-coupons-for-woocommerce-free' ),
                     sprintf(
-                        /* Translators: %s: Advanced coupons pricing link. */
-                        __( '<a href="%s" target="_blank">See all features & pricing &rarr;</a>', 'advanced-coupons-for-woocommerce-free' ),
-                        apply_filters( 'acfwp_upsell_link', 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=cartcondition' )
+                        '<a href="%s" target="_blank">%s</a>',
+                        esc_url( apply_filters( 'acfwp_upsell_link', $this->_helper_functions->get_utm_url( 'pricing/', 'acfwf', 'upsell', 'cartcondition' ) ) ),
+                        __( 'See all features & pricing →', 'advanced-coupons-for-woocommerce-free' )
                     ),
                 ),
             ),
             array(
                 'key'      => 'bogo_deals_type',
                 'contents' => sprintf(
-                    /* Translators: %s: Advanced coupons pricing link. */
-                    __( 'You can do advanced BOGO deals in the <a href="%s" target="_blank">Premium add-on for Advanced Coupons</a>.', 'advanced-coupons-for-woocommerce-free' ),
-                    apply_filters( 'acfwp_upsell_link', 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=bogo' )
+                    /* Translators: %1$s: opening anchor tag linking to the pricing page. %2$s: closing anchor tag. */
+                    __( 'You can do advanced BOGO deals in the %1$sPremium add-on for Advanced Coupons%2$s.', 'advanced-coupons-for-woocommerce-free' ),
+                    '<a href="' . esc_url( apply_filters( 'acfwp_upsell_link', $this->_helper_functions->get_utm_url( 'pricing/', 'acfwf', 'upsell', 'bogo' ) ) ) . '" target="_blank">',
+                    '</a>'
                 ),
             ),
             array(
@@ -1179,9 +1426,9 @@ class Upsell implements Model_Interface, Initializable_Interface {
                 'contents' => array(
                     __( 'In Advanced Coupons Premium you can reset the usage counts of a coupon on a timer. This is great for running recurring deals such as daily deals, giving coupons to influencers to redeem samples and more.', 'advanced-coupons-for-woocommerce-free' ),
                     sprintf(
-                        /* Translators: %s: Advanced coupons pricing link. */
-                        __( '<a href="%s" target="_blank">See all features & pricing &rarr;</a>', 'advanced-coupons-for-woocommerce-free' ),
-                        apply_filters( 'acfwp_upsell_link', 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=usagelimits' )
+                        '<a href="%s" target="_blank">%s</a>',
+                        esc_url( apply_filters( 'acfwp_upsell_link', $this->_helper_functions->get_utm_url( 'pricing/', 'acfwf', 'upsell', 'usagelimits' ) ) ),
+                        __( 'See all features & pricing →', 'advanced-coupons-for-woocommerce-free' )
                     ),
                 ),
             ),
@@ -1192,9 +1439,9 @@ class Upsell implements Model_Interface, Initializable_Interface {
                     __( 'In Advanced Coupons Premium you can restrict the usage of this coupon more granularly with other specific coupons and/or restrict it to a specifc list of customers.', 'advanced-coupons-for-woocommerce-free' ),
                     __( 'This is great if you have a coupon that is allowed to work with some coupons but not others and/or only allow it to be used by certain customers registered on your store.', 'advanced-coupons-for-woocommerce-free' ),
                     sprintf(
-                        /* Translators: %s: Advanced coupons pricing link. */
-                        __( '<a href="%s" target="_blank">See all features & pricing &rarr;</a>', 'advanced-coupons-for-woocommerce-free' ),
-                        apply_filters( 'acfwp_upsell_link', 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=usagelimits' )
+                        '<a href="%s" target="_blank">%s</a>',
+                        esc_url( apply_filters( 'acfwp_upsell_link', $this->_helper_functions->get_utm_url( 'pricing/', 'acfwf', 'upsell', 'usagerestriction' ) ) ),
+                        __( 'See all features & pricing →', 'advanced-coupons-for-woocommerce-free' )
                     ),
                 ),
             ),
@@ -1204,9 +1451,9 @@ class Upsell implements Model_Interface, Initializable_Interface {
                 'contents' => array(
                     __( 'In Advanced Coupons Premium you can have coupons automatically apply to a customer’s cart once the Cart Conditions match! Surprise and delight your customers with auto apply coupons.', 'advanced-coupons-for-woocommerce-free' ),
                     sprintf(
-                        /* Translators: %s: Advanced coupons pricing link. */
-                        __( '<a href="%s" target="_blank">See all features & pricing &rarr;</a>', 'advanced-coupons-for-woocommerce-free' ),
-                        apply_filters( 'acfwp_upsell_link', 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=autoapply' )
+                        '<a href="%s" target="_blank">%s</a>',
+                        esc_url( apply_filters( 'acfwp_upsell_link', $this->_helper_functions->get_utm_url( 'pricing/', 'acfwf', 'upsell', 'autoapply' ) ) ),
+                        __( 'See all features & pricing →', 'advanced-coupons-for-woocommerce-free' )
                     ),
                 ),
             ),
@@ -1216,9 +1463,9 @@ class Upsell implements Model_Interface, Initializable_Interface {
                 'contents' => array(
                     __( 'In Advanced Coupons Premium you can have virtual coupons which are other codes that are also valid for this coupon. Bulk generate 100’s or 1000’s of unique alternative coupon codes for a coupon to use in welcome sequences, abandoned cart sequences, and other scenarios.', 'advanced-coupons-for-woocommerce-free' ),
                     sprintf(
-                        /* Translators: %s: Advanced coupons pricing link. */
-                        __( '<a href="%s" target="_blank">See all features & pricing &rarr;</a>', 'advanced-coupons-for-woocommerce-free' ),
-                        apply_filters( 'acfwp_upsell_link', 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=virtualcoupons' )
+                        '<a href="%s" target="_blank">%s</a>',
+                        esc_url( apply_filters( 'acfwp_upsell_link', $this->_helper_functions->get_utm_url( 'pricing/', 'acfwf', 'upsell', 'virtualcoupons' ) ) ),
+                        __( 'See all features & pricing →', 'advanced-coupons-for-woocommerce-free' )
                     ),
                 ),
             ),
@@ -1228,9 +1475,21 @@ class Upsell implements Model_Interface, Initializable_Interface {
                 'contents' => array(
                     __( 'In Advanced Coupons Premium, BOGO coupons with the Specific Product "Get" type can automatically apply the product to a customer’s cart! This is only available for Specific Product type. It’s a great user experience upgrade for your customers to have it done for them.', 'advanced-coupons-for-woocommerce-free' ),
                     sprintf(
-                        /* Translators: %s: Advanced coupons pricing link. */
-                        __( '<a href="%s" target="_blank">See all features & pricing &rarr;</a>', 'advanced-coupons-for-woocommerce-free' ),
-                        apply_filters( 'acfwp_upsell_link', 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=bogoautoadd' )
+                        '<a href="%s" target="_blank">%s</a>',
+                        esc_url( apply_filters( 'acfwp_upsell_link', $this->_helper_functions->get_utm_url( 'pricing/', 'acfwf', 'upsell', 'bogoautoadd' ) ) ),
+                        __( 'See all features & pricing →', 'advanced-coupons-for-woocommerce-free' )
+                    ),
+                ),
+            ),
+            array(
+                'key'      => 'bogo_discount_order',
+                'title'    => __( 'Upgrade To Apply Discount to the Least or Most Expensive Eligible Products First', 'advanced-coupons-for-woocommerce-free' ),
+                'contents' => array(
+                    __( 'In Advanced Coupons Premium, you can configure which product to be discounted in the additional settings option.', 'advanced-coupons-for-woocommerce-free' ),
+                    sprintf(
+                        '<a href="%s" target="_blank">%s</a>',
+                        esc_url( apply_filters( 'acfwp_upsell_link', $this->_helper_functions->get_utm_url( 'pricing/', 'acfwf', 'upsell', 'bogodiscountorder' ) ) ),
+                        __( 'See all features & pricing →', 'advanced-coupons-for-woocommerce-free' )
                     ),
                 ),
             ),
@@ -1240,9 +1499,33 @@ class Upsell implements Model_Interface, Initializable_Interface {
                 'contents' => array(
                     __( 'Set more advanced day and time schedules to control exactly when your coupon is valid using Advanced Coupons Premium.', 'advanced-coupons-for-woocommerce-free' ),
                     sprintf(
-                        /* Translators: %s: Advanced coupons pricing link. */
-                        __( '<a href="%s" target="_blank">See all features & pricing &rarr;</a>', 'advanced-coupons-for-woocommerce-free' ),
-                        apply_filters( 'acfwp_upsell_link', 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=daytimeschedules' )
+                        '<a href="%s" target="_blank">%s</a>',
+                        esc_url( apply_filters( 'acfwp_upsell_link', $this->_helper_functions->get_utm_url( 'pricing/', 'acfwf', 'upsell', 'daytimeschedules' ) ) ),
+                        __( 'See all features & pricing →', 'advanced-coupons-for-woocommerce-free' )
+                    ),
+                ),
+            ),
+            array(
+                'key'      => 'cashback_coupon',
+                'title'    => __( 'Cashback Coupon', 'advanced-coupons-for-woocommerce-free' ),
+                'contents' => array(
+                    __( 'In Advanced Coupons Premium you can create cashback coupons which give a customer a percentage of their order back as store credit. This is a great way to incentivize customers to come back and shop again.', 'advanced-coupons-for-woocommerce-free' ),
+                    sprintf(
+                        '<a href="%s" target="_blank">%s</a>',
+                        esc_url( apply_filters( 'acfwp_upsell_link', $this->_helper_functions->get_utm_url( 'pricing/', 'acfwf', 'upsell', 'cashbackcoupon' ) ) ),
+                        __( 'See all features & pricing →', 'advanced-coupons-for-woocommerce-free' )
+                    ),
+                ),
+            ),
+            array(
+                'key'      => 'defer_apply_url_coupon',
+                'title'    => __( 'Defer Apply URL Coupon', 'advanced-coupons-for-woocommerce-free' ),
+                'contents' => array(
+                    __( 'In Advanced Coupons Premium you can defer the application of URL coupons until the customer visits the cart or checkout page. This gives you more control over when coupons are applied and can improve the customer experience.', 'advanced-coupons-for-woocommerce-free' ),
+                    sprintf(
+                        '<a href="%s" target="_blank">%s</a>',
+                        esc_url( apply_filters( 'acfwp_upsell_link', $this->_helper_functions->get_utm_url( 'pricing/', 'acfwf', 'upsell', 'deferapplyurlcoupon' ) ) ),
+                        __( 'See all features & pricing →', 'advanced-coupons-for-woocommerce-free' )
                     ),
                 ),
             ),
@@ -1258,6 +1541,88 @@ class Upsell implements Model_Interface, Initializable_Interface {
 
             $data['upsell'][ $popup_upsell['key'] ] = $this->_generate_upsell_popup_content( $popup_upsell );
         }
+
+        // cart condition premium notice.
+        $cart_condition_premium_notice_activation  = apply_filters(
+            'acfw_condition_premium_notice_activation',
+            array(
+                'logo_img'      => $this->_constants->IMAGES_ROOT_URL . '/acfw-logo.png',
+                'label_premium' => __( 'Premium', 'advanced-coupons-for-woocommerce-free' ),
+                'label'         => array(
+                    __( 'Hey there, thank you for choosing Advanced Coupons for WooCommerce! We wanted to remind you that you have the premium plugin installed, which offers even more advanced features for your WooCommerce coupons to help you market your products more effectively.', 'advanced-coupons-for-woocommerce-free' ),
+                    __( 'We noticed that you have not yet activated your copy of Advanced Coupons for WooCommerce Premium. Once you activate the plugin, you can start creating unique and attractive coupons for your store, including {{premium}}.', 'advanced-coupons-for-woocommerce-free' ),
+                    __( 'So, do not wait any longer! Activate your copy of Advanced Coupons for WooCommerce Premium today and take your marketing efforts to the next level.', 'advanced-coupons-for-woocommerce-free' ),
+                ),
+                'actions'       => array(
+                    array(
+                        'label' => __( 'Click here to activate  →', 'advanced-coupons-for-woocommerce-free' ),
+                        'url'   => wp_nonce_url( 'plugins.php?action=activate&amp;plugin=' . Plugin_Constants::PREMIUM_PLUGIN . '&amp;plugin_status=all&amp;s', 'activate-plugin_' . Plugin_Constants::PREMIUM_PLUGIN ),
+                    ),
+                ),
+            )
+        );
+        $cart_condition_premium_notice_promotional = apply_filters(
+            'acfw_condition_premium_notice_promotional',
+            array(
+                'logo_img'      => $this->_constants->IMAGES_ROOT_URL . '/acfw-logo.png',
+                'label_premium' => __( 'Premium', 'advanced-coupons-for-woocommerce-free' ),
+                'label'         => array(
+                    __( 'Hey there, thank you for choosing Advanced Coupons for WooCommerce! We wanted to remind you that a premium cart condition {{premium}} has been applied to your coupon, but it appears that you have not yet installed the premium version of the plugin.', 'advanced-coupons-for-woocommerce-free' ),
+                    __( 'Our premium plugin offers advanced features for WooCommerce coupons, helping store owners like you to market their products more effectively. Once you install & activate the plugin, you can start creating unique and attractive coupons for your store, including BOGO deals and percentage discounts, and many more.', 'advanced-coupons-for-woocommerce-free' ),
+                ),
+                'actions'       => array(
+                    array(
+                        'label' => __( 'Learn more', 'advanced-coupons-for-woocommerce-free' ),
+                        'url'   => $this->_helper_functions->get_utm_url( 'pricing/', 'acfwf', 'cartconditions', 'premiumremovalwarning' ),
+                    ),
+                ),
+            )
+        );
+        $cart_condition_field_premium_notice       = apply_filters(
+            'acfw_condition_field_premium_notice',
+            array(
+                'label' => __( 'Please activate the premium plugin to continue using this cart condition', 'advanced-coupons-for-woocommerce-free' ),
+            )
+        );
+
+        $data['cart_condition_field_premium_notice'] = $cart_condition_field_premium_notice;
+        $data['cart_condition_premium_notice']       = ( $this->_helper_functions->is_plugin_installed( Plugin_Constants::PREMIUM_PLUGIN ) ) ?
+            $cart_condition_premium_notice_activation : $cart_condition_premium_notice_promotional;
+
+        return $data;
+    }
+
+    /**
+     * Add affiliate discount localized data separately for AffiliateWP cross-sell.
+     *
+     * @since 4.7.0
+     * @access public
+     *
+     * @param array $data Localized data.
+     * @return array Filtered localized data.
+     */
+    public function add_affiliate_discount_localized_data( $data ) {
+        $affiliate_content  = sprintf(
+            '<img src="%1$s" alt="%2$s" />',
+            $this->_constants->IMAGES_ROOT_URL . '/acfw-logo.png',
+            __( 'Advanced Coupons', 'advanced-coupons-for-woocommerce-free' )
+        );
+        $affiliate_content .= sprintf( '<h3>%s</h3>', __( 'Affiliate Coupon', 'advanced-coupons-for-woocommerce-free' ) );
+        $affiliate_content .= sprintf(
+            '<p>%s</p>',
+            __( 'Link your coupons to affiliates in AffiliateWP and track which affiliates are driving sales through coupon usage.', 'advanced-coupons-for-woocommerce-free' )
+        );
+        $affiliate_content .= sprintf(
+            '<p>%s</p>',
+            __( 'AffiliateWP integrates seamlessly with Advanced Coupons to help you manage your affiliate marketing program.', 'advanced-coupons-for-woocommerce-free' )
+        );
+        $affiliate_content .= sprintf(
+            '<p><a href="%s" target="_blank">%s</a></p>',
+            'https://affiliatewp.com/?utm_source=advanced_coupons&utm_medium=plugin&utm_campaign=affiliate_coupon_feature&utm_content=modal_cta',
+            __( 'Learn More About AffiliateWP →', 'advanced-coupons-for-woocommerce-free' )
+        );
+
+        $data['affiliate_discount_upsell'] = wp_kses_post( $affiliate_content );
 
         return $data;
     }
@@ -1279,12 +1644,12 @@ class Upsell implements Model_Interface, Initializable_Interface {
      */
     public function plugin_upgrade_action_link( $links ) {
         $upgrade_links = array(
-			sprintf(
-                /* Translators: %s: Upgrade to premium link */
-                __( '<a href="%s" target="_blank"><b>Upgrade to Premium</b></a>', 'advanced-coupons-for-woocommerce-free' ),
-                apply_filters( 'acfwp_upsell_link', 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=pluginpage' )
+            sprintf(
+                '<a href="%s" target="_blank"><b>%s</b></a>',
+                esc_url( apply_filters( 'acfwp_upsell_link', $this->_helper_functions->get_utm_url( 'pricing/', 'acfwf', 'upsell', 'pluginpage' ) ) ),
+                __( 'Upgrade to Premium', 'advanced-coupons-for-woocommerce-free' )
             ),
-		);
+        );
 
         return array_merge( $upgrade_links, $links );
     }
@@ -1320,7 +1685,7 @@ class Upsell implements Model_Interface, Initializable_Interface {
             return;
         }
 
-        update_option( Plugin_Constants::SHOW_UPGRADE_NOTICE, 'yes' );
+        update_option( Plugin_Constants::SHOW_UPGRADE_NOTICE, 'yes', false );
     }
 
     /**
@@ -1367,7 +1732,7 @@ class Upsell implements Model_Interface, Initializable_Interface {
             } else {
                 $primary_action = array(
                     'key'         => 'primary',
-                    'link'        => apply_filters( 'acfwp_upsell_link', 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=adminnotice' ),
+                    'link'        => apply_filters( 'acfwp_upsell_link', $this->_helper_functions->get_utm_url( 'pricing/', 'acfwf', 'upsell', 'adminnotice' ) ),
                     'text'        => __( 'Click here to see pricing & features  →', 'advanced-coupons-for-woocommerce-free' ),
                     'is_external' => true,
                 );
@@ -1376,13 +1741,12 @@ class Upsell implements Model_Interface, Initializable_Interface {
             $data = array(
                 'slug'                => 'upgrade',
                 'id'                  => Plugin_Constants::SHOW_UPGRADE_NOTICE,
-                'logo_img'            => $this->_constants->IMAGES_ROOT_URL() . '/acfw-logo.png',
+                'logo_img'            => $this->_constants->IMAGES_ROOT_URL . '/acfw-logo.png',
                 'is_dismissable'      => true,
                 'type'                => 'success',
                 'heading'             => '',
                 'content'             => array(
-                    __( 'We hope you’ve been enjoying the free version of Advanced Coupons. Did you know there is a Premium add-on?', 'advanced-coupons-for-woocommerce-free' ),
-                    __( 'It adds even more advanced features to your coupon so you can market your store better.', 'advanced-coupons-for-woocommerce-free' ),
+                    __( 'We hope you’ve been enjoying the free version of Advanced Coupons. Did you know there is a Premium add-on? It adds even more advanced features to your coupon so you can market your store better.', 'advanced-coupons-for-woocommerce-free' ),
                 ),
                 'actions'             => array(
                     $primary_action,
@@ -1423,8 +1787,8 @@ class Upsell implements Model_Interface, Initializable_Interface {
      * @since 4.5.3 Remove force fetch WC knowledge base data if its not yet avaiable or when transient has expired.
      * @access public
      *
-     * @param array $knowledge_base List of WC kb articles.
-     * @param array $transient      Current transient.
+     * @param array  $knowledge_base List of WC kb articles.
+     * @param string $transient      Current transient.
      * @return array Filtered list of WC kb articles.
      */
     public function filter_wc_marketing_knowledge_base( $knowledge_base, $transient ) {
@@ -1434,7 +1798,7 @@ class Upsell implements Model_Interface, Initializable_Interface {
             return $knowledge_base;
         }
 
-        $category = strpos( $transient, 'coupon' ) !== false ? 'coupons' : 'marketing';
+        $category = str_contains( $transient, 'coupon' ) ? 'coupons' : 'marketing';
 
         $wws_ebook_check = ! empty( $knowledge_base ) ? array_filter(
             $knowledge_base,
@@ -1450,10 +1814,10 @@ class Upsell implements Model_Interface, Initializable_Interface {
                     'id'            => 'wwsebook',
                     'title'         => __( 'How To Setup Wholesale On Your WooCommerce Store', 'advanced-coupons-for-woocommerce-free' ),
                     'date'          => gmdate( 'Y-m-d\TH:i:s', time() ),
-                    'link'          => 'https://wholesalesuiteplugin.com/free-guide/?utm_source=acfwf&utm_medium=wcmarketing&utm_campaign=knowledgebase',
+                    'link'          => $this->_helper_functions->get_utm_url( 'free-guide/', 'acfwf', 'wcmarketing', 'knowledgebase', false, 'https://wholesalesuiteplugin.com/' ),
                     'author_name'   => 'Josh Kohlbach',
                     'author_avatar' => 'https://secure.gravatar.com/avatar/2f2da8c07f7031a969ae1bd233437a29?s=32&amp;d=mm&amp;r=g',
-                    'image'         => $this->_constants->IMAGES_ROOT_URL() . 'wws-free-ebook.png',
+                    'image'         => $this->_constants->IMAGES_ROOT_URL . 'wws-free-ebook.png',
                 )
             );
         }
@@ -1472,10 +1836,10 @@ class Upsell implements Model_Interface, Initializable_Interface {
                     'id'            => 'acfwebook',
                     'title'         => __( 'How To Grow A WooCommerce Store Using Coupon Deals', 'advanced-coupons-for-woocommerce-free' ),
                     'date'          => gmdate( 'Y-m-d\TH:i:s', time() ),
-                    'link'          => 'https://advancedcouponsplugin.com/how-to-grow-your-woocommerce-store-with-coupons/?utm_source=acfwf&utm_medium=wcmarketing&utm_campaign=knowledgebase',
+                    'link'          => $this->_helper_functions->get_utm_url( 'how-to-grow-your-woocommerce-store-with-coupons/', 'acfwf', 'wcmarketing', 'knowledgebase' ),
                     'author_name'   => 'Josh Kohlbach',
                     'author_avatar' => 'https://secure.gravatar.com/avatar/2f2da8c07f7031a969ae1bd233437a29?s=32&amp;d=mm&amp;r=g',
-                    'image'         => $this->_constants->IMAGES_ROOT_URL() . 'acfw-free-ebook.png',
+                    'image'         => $this->_constants->IMAGES_ROOT_URL . 'acfw-free-ebook.png',
                 )
             );
         }
@@ -1538,8 +1902,13 @@ class Upsell implements Model_Interface, Initializable_Interface {
         $data['coupon_nav']['premium'] = __( 'Upgrade to Premium', 'advanced-coupons-for-woocommerce-free' );
 
         $data['premium_page'] = array(
-            'image'   => $this->_constants->IMAGES_ROOT_URL() . '/acfw-logo-alt.png',
-            'title'   => __( '<strong>Free</strong> vs <strong>Premium</strong>', 'advanced-coupons-for-woocommerce-free' ),
+            'image'   => $this->_constants->IMAGES_ROOT_URL . '/acfw-logo-alt.png',
+            'title'   => sprintf(
+                /* Translators: %1$s: opening bold tag. %2$s: closing bold tag. */
+                __( '%1$sFree%2$s vs %1$sPremium%2$s', 'advanced-coupons-for-woocommerce-free' ),
+                '<strong>',
+                '</strong>'
+            ),
             'desc'    => __( 'If you are serious about growing your sales within your WooCommerce store then the Premium add-on to the free Advanced Coupons for WooCommerce plugin that you are currently using can help you.', 'advanced-coupons-for-woocommerce-free' ),
             'upgrade' => __( 'Upgrade', 'advanced-coupons-for-woocommerce-free' ),
             'header'  => array(
@@ -1587,8 +1956,9 @@ class Upsell implements Model_Interface, Initializable_Interface {
             'action'  => array(
                 'title'    => __( "+ 100's of other premium features", 'advanced-coupons-for-woocommerce-free' ),
                 'btn_text' => __( 'See the full feature list →', 'advanced-coupons-for-woocommerce-free' ),
-                'btn_link' => apply_filters( 'acfwp_upsell_link', 'https://advancedcouponsplugin.com/pricing/?utm_source=acfwf&utm_medium=upsell&utm_campaign=upgradepage' ),
+                'btn_link' => apply_filters( 'acfwp_upsell_link', $this->_helper_functions->get_utm_url( 'pricing/', 'acfwf', 'upsell', 'upgradepage' ) ),
             ),
+            'link'    => $this->_helper_functions->get_utm_url( 'pricing/', 'acfwf', 'upsell', 'logo' ),
         );
 
         return $data;
@@ -1629,11 +1999,11 @@ class Upsell implements Model_Interface, Initializable_Interface {
     public function register_loyalty_program_menu( $app_pages ) {
         $merged = array_merge(
             array(
-				'acfw-loyalty-program' => array(
-					'slug'  => 'acfw-loyalty-program',
-					'label' => __( 'Loyalty Program', 'advanced-coupons-for-woocommerce-free' ),
-					'page'  => 'loyalty_program',
-				),
+                'acfw-loyalty-program' => array(
+                    'slug'  => 'acfw-loyalty-program',
+                    'label' => __( 'Loyalty Program', 'advanced-coupons-for-woocommerce-free' ),
+                    'page'  => 'loyalty_program',
+                ),
             ),
             $app_pages
         );
@@ -1653,9 +2023,9 @@ class Upsell implements Model_Interface, Initializable_Interface {
     public function register_loyalty_program_upsell_localized_data( $data ) {
         $data['loyalty_program'] = array(
             'title'         => __( 'Increase Customer Loyalty & Repeat Orders With A Loyalty Program', 'advanced-coupons-for-woocommerce-free' ),
-            'description'   => __( 'Loyalty Program for WooCommerce is proven to increase customer loyalty and help you get more repeat orders. It’s a great way to incentivize your customers without having to give steep discounts.', 'advanced-coupons-for-woocommerce-free' ),
+            'description'   => __( 'Advanced Loyalty Program is proven to increase customer loyalty and help you get more repeat orders. It’s a great way to incentivize your customers without having to give steep discounts.', 'advanced-coupons-for-woocommerce-free' ),
             'plugin_image'  => array(
-                'src' => $this->_constants->IMAGES_ROOT_URL() . 'lpfw-icon.png',
+                'src' => $this->_constants->IMAGES_ROOT_URL . 'lpfw-icon.png',
                 'alt' => __( 'Loyalty Program plugin icon', 'advanced-coupons-for-woocommerce-free' ),
             ),
             'features_list' => array(
@@ -1668,17 +2038,17 @@ class Upsell implements Model_Interface, Initializable_Interface {
             'steps_list'    => array(
                 array(
                     'step_count'  => '1',
-                    'title'       => __( 'Purchase & Install Loyalty Program for WooCommerce', 'advanced-coupons-for-woocommerce-free' ),
+                    'title'       => __( 'Purchase & Install Advanced Loyalty Program', 'advanced-coupons-for-woocommerce-free' ),
                     'description' => __( 'Your customers will love being able to earn points for their orders so they can redeem them for coupons on future orders. Get set up and running in a few minutes.', 'advanced-coupons-for-woocommerce-free' ),
                     'is_active'   => ! $this->_helper_functions->is_plugin_installed( Plugin_Constants::LOYALTY_PLUGIN ),
                     'action_text' => __( 'Get Loyalty Program', 'advanced-coupons-for-woocommerce-free' ),
-                    'link'        => 'https://advancedcouponsplugin.com/pricing/?tab=loyalty&utm_source=acfwf&utm_medium=upsell&utm_campaign=loyaltyprogrampage',
+                    'link'        => $this->_helper_functions->get_utm_url( 'pricing/loyalty/', 'acfwf', 'upsell', 'loyaltyprogrampage' ),
                     'is_external' => true,
                 ),
                 array(
                     'step_count'  => '2',
                     'title'       => __( 'Configure Loyalty Program Settings', 'advanced-coupons-for-woocommerce-free' ),
-                    'description' => __( 'Loyalty Program for WooCommerce lets you configure an amazing points & rewards program in minutes. It comes mostly configured out of the box, but there’s loads of great customizations you can deploy.', 'advanced-coupons-for-woocommerce-free' ),
+                    'description' => __( 'Advanced Loyalty Program lets you configure an amazing points & rewards program in minutes. It comes mostly configured out of the box, but there’s loads of great customizations you can deploy.', 'advanced-coupons-for-woocommerce-free' ),
                     'is_active'   => $this->_helper_functions->is_plugin_installed( Plugin_Constants::LOYALTY_PLUGIN ),
                     'action_text' => __( 'Start Setup', 'advanced-coupons-for-woocommerce-free' ),
                     'link'        => sprintf( 'plugins.php?action=activate&plugin=%s&plugin_status=all&s&_wpnonce=%s', 'loyalty-program-for-woocommerce%2Floyalty-program-for-woocommerce.php', wp_create_nonce( 'activate-plugin_' . Plugin_Constants::LOYALTY_PLUGIN ) ),
@@ -1708,11 +2078,11 @@ class Upsell implements Model_Interface, Initializable_Interface {
     public function register_advanced_gift_cards_menu( $app_pages ) {
         $merged = array_merge(
             array(
-				'acfw-advanced-gift-cards' => array(
-					'slug'  => 'acfw-advanced-gift-cards',
-					'label' => __( 'Advanced Gift Cards', 'advanced-coupons-for-woocommerce-free' ),
-					'page'  => 'advanced_gift_cards',
-				),
+                'acfw-advanced-gift-cards' => array(
+                    'slug'  => 'acfw-advanced-gift-cards',
+                    'label' => __( 'Advanced Gift Cards', 'advanced-coupons-for-woocommerce-free' ),
+                    'page'  => 'advanced_gift_cards',
+                ),
             ),
             $app_pages
         );
@@ -1734,7 +2104,7 @@ class Upsell implements Model_Interface, Initializable_Interface {
             'title'         => __( 'Sell WooCommerce Gift Cards On Your Store Easily', 'advanced-coupons-for-woocommerce-free' ),
             'description'   => __( 'Advanced Gift Cards for WooCommerce lets you sell digital gift cards on your WooCommerce store that are redeemable for store credits. It’s a great way to virally spread your store plus gain guaranteed sales.', 'advanced-coupons-for-woocommerce-free' ),
             'plugin_image'  => array(
-                'src' => $this->_constants->IMAGES_ROOT_URL() . 'agc-icon.png',
+                'src' => $this->_constants->IMAGES_ROOT_URL . 'agc-icon.png',
                 'alt' => __( 'Advanced Gift Cards plugin icon', 'advanced-coupons-for-woocommerce-free' ),
             ),
             'features_list' => array(
@@ -1751,7 +2121,7 @@ class Upsell implements Model_Interface, Initializable_Interface {
                     'description' => __( 'Your customers will love being able to purchase gift cards for their friends and family. It’s also a great way to virally spread your store while guaranteeing a future sale today.', 'advanced-coupons-for-woocommerce-free' ),
                     'is_active'   => ! $this->_helper_functions->is_plugin_installed( Plugin_Constants::GIFT_CARDS_PLUGIN ),
                     'action_text' => __( 'Get Advanced Gift Cards', 'advanced-coupons-for-woocommerce-free' ),
-                    'link'        => 'https://advancedcouponsplugin.com/pricing/?tab=gift-cards&utm_source=acfwf&utm_medium=upsell&utm_campaign=advancedgiftcardspage',
+                    'link'        => $this->_helper_functions->get_utm_url( 'pricing/gift-cards/', 'acfwf', 'upsell', 'advancedgiftcardspage' ),
                     'is_external' => true,
                 ),
                 array(
@@ -1762,6 +2132,169 @@ class Upsell implements Model_Interface, Initializable_Interface {
                     'action_text' => __( 'Start Setup', 'advanced-coupons-for-woocommerce-free' ),
                     'link'        => sprintf( 'plugins.php?action=activate&plugin=%s&plugin_status=all&s&_wpnonce=%s', 'advanced-gift-cards-for-woocommerce%2Fadvanced-gift-cards-for-woocommerce.php', wp_create_nonce( 'activate-plugin_' . Plugin_Constants::GIFT_CARDS_PLUGIN ) ),
                     'is_external' => false,
+                ),
+            ),
+        );
+
+        return $data;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Advanced Promo Kit Upsell
+    |--------------------------------------------------------------------------
+     */
+
+    /**
+     * Register Advanced Promo Kit upsell page.
+     *
+     * @since 4.7.3
+     * @access public
+     *
+     * @param array $app_pages List of app pages.
+     * @return array Filtered list of app pages.
+     */
+    public function register_advanced_promo_kit_menu( $app_pages ) {
+        $merged = array_merge(
+            array(
+                'advanced-promo-kit' => array(
+                    'slug'  => 'advanced-promo-kit',
+                    'label' => __( 'Advanced Promo Kit', 'advanced-coupons-for-woocommerce-free' ),
+                    'page'  => 'advanced_promo_kit',
+                ),
+            ),
+            $app_pages
+        );
+
+        return $merged;
+    }
+
+    /**
+     * Register Advanced Promo Kit upsell localized data on admin app.
+     *
+     * @since 4.7.3
+     * @access public
+     *
+     * @param array $data Localized data.
+     * @return array Filtered localized data.
+     */
+    public function register_advanced_promo_kit_upsell_localized_data( $data ) {
+        $data['advanced_promo_kit'] = array(
+            'title'         => __( 'Highlight Product Labels & Badges For Your Promotions', 'advanced-coupons-for-woocommerce-free' ),
+            'description'   => __( 'Advanced Promo Kit gives you powerful product label and badge features so you can draw attention to your promotions and boost conversions on your WooCommerce store.', 'advanced-coupons-for-woocommerce-free' ),
+            'plugin_image'  => array(
+                'src' => $this->_constants->IMAGES_ROOT_URL . 'apk-logo.png',
+                'alt' => __( 'Advanced Promo Kit plugin icon', 'advanced-coupons-for-woocommerce-free' ),
+            ),
+            'features_list' => array(
+                __( '🏷️ Add eye-catching product labels and badges', 'advanced-coupons-for-woocommerce-free' ),
+                __( '🎨 Fully customizable label designs and colors', 'advanced-coupons-for-woocommerce-free' ),
+                __( '🛒 Highlight sale items, new arrivals, and bestsellers', 'advanced-coupons-for-woocommerce-free' ),
+                __( '⚡ Conditional display rules for targeted promotions', 'advanced-coupons-for-woocommerce-free' ),
+                __( '🔗 Seamless integration with Advanced Coupons', 'advanced-coupons-for-woocommerce-free' ),
+            ),
+            'steps_list'    => array(
+                array(
+                    'step_count'  => '1',
+                    'title'       => __( 'Purchase & Install Advanced Promo Kit', 'advanced-coupons-for-woocommerce-free' ),
+                    'description' => __( 'Advanced Promo Kit lets you create product labels and badges that draw attention to your promotions and help boost conversions on your store.', 'advanced-coupons-for-woocommerce-free' ),
+                    'is_active'   => ! $this->_helper_functions->is_plugin_installed( Plugin_Constants::PROMO_KIT_PLUGIN ),
+                    'action_text' => __( 'Get Advanced Promo Kit', 'advanced-coupons-for-woocommerce-free' ),
+                    'link'        => $this->_helper_functions->get_utm_url( 'pricing/advanced-promo-kit/', 'acfwf', 'upsell', 'advancedpromokitpage' ),
+                    'is_external' => true,
+                ),
+                array(
+                    'step_count'  => '2',
+                    'title'       => __( 'Create Your First Label', 'advanced-coupons-for-woocommerce-free' ),
+                    'description' => __( 'Once installed, you can create product labels and badges in minutes. Draw attention to your best deals and watch your conversions grow.', 'advanced-coupons-for-woocommerce-free' ),
+                    'is_active'   => $this->_helper_functions->is_plugin_installed( Plugin_Constants::PROMO_KIT_PLUGIN ),
+                    'action_text' => __( 'Start Setup', 'advanced-coupons-for-woocommerce-free' ),
+                    'link'        => wp_nonce_url( admin_url( 'plugins.php?action=activate&plugin=' . rawurlencode( Plugin_Constants::PROMO_KIT_PLUGIN ) . '&plugin_status=all&s' ), 'activate-plugin_' . Plugin_Constants::PROMO_KIT_PLUGIN ),
+                    'is_external' => false,
+                ),
+            ),
+        );
+
+        return $data;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Uncanny Automator Upsell
+    |--------------------------------------------------------------------------
+     */
+
+    /**
+     * Append Uncanny Automator upsell data.
+     *
+     * @since 4.5.5
+     * @access public
+     *
+     * @param array $data ACFWF admin app data.
+     * @return array Filtered ACFWF admin app data.
+     */
+    public function append_uncanny_automator_upsell_data( $data ) {
+
+        $data['uncanny_automator'] = array(
+            'logo'               => $this->_constants->IMAGES_ROOT_URL . 'uncanny-automator-logo.svg',
+            /* Translators: %s: <br/> html. */
+            'main_content'       => sprintf( __( 'Put your store credits on autopilot with Uncanny Automator.%s It’s fully compatible with Advanced Coupons as one of our first-party integrations.', 'advanced-coupons-for-woocommerce-free' ), '<br/>' ),
+            'action_text'        => __( 'Install & Activate (FREE)', 'advanced-coupons-for-woocommerce-free' ),
+            'action_url'         => admin_url( 'post-new.php?post_type=uo-recipe' ),
+            'nonce'              => wp_create_nonce( 'acfw_install_plugin' ),
+            'is_plugin_active'   => $this->_helper_functions->is_plugin_active( Plugin_Constants::UNCANNY_AUTOMATOR_PLUGIN ),
+            'img_path'           => $this->_constants->IMAGES_ROOT_URL,
+            'labels'             => array(
+                'success_message'    => __( 'Plugin installed and activated successfully!', 'advanced-coupons-for-woocommerce-free' ),
+                'add_new_recipe'     => __( 'Add New Recipe', 'advanced-coupons-for-woocommerce-free' ),
+                'pro'                => __( 'PRO', 'advanced-coupons-for-woocommerce-free' ),
+                'sample_automations' => __( 'Sample automations:', 'advanced-coupons-for-woocommerce-free' ),
+                'requires'           => __( 'Requires:', 'advanced-coupons-for-woocommerce-free' ),
+            ),
+            'triggers_actions'   => array(
+                array(
+                    'type'   => __( 'Trigger', 'advanced-coupons-for-woocommerce-free' ),
+                    'desc'   => __( 'A user receives greater than, less than, or equal to a specific amount of store credit', 'advanced-coupons-for-woocommerce-free' ),
+                    'is_pro' => false,
+                ),
+                array(
+                    'type'   => __( 'Trigger', 'advanced-coupons-for-woocommerce-free' ),
+                    'desc'   => __( 'A user’s current store credit exceeds a specific amount', 'advanced-coupons-for-woocommerce-free' ),
+                    'is_pro' => true,
+                ),
+                array(
+                    'type'   => __( 'Trigger', 'advanced-coupons-for-woocommerce-free' ),
+                    'desc'   => __( 'A user spends greater than, less than, or equal to a specific amount of store credit', 'advanced-coupons-for-woocommerce-free' ),
+                    'is_pro' => false,
+                ),
+                array(
+                    'type'   => __( 'Trigger', 'advanced-coupons-for-woocommerce-free' ),
+                    'desc'   => __( 'A user’s lifetime store credit exceeds a specific amount', 'advanced-coupons-for-woocommerce-free' ),
+                    'is_pro' => true,
+                ),
+                array(
+                    'type'   => __( 'Action', 'advanced-coupons-for-woocommerce-free' ),
+                    'desc'   => __( 'Add a specific amount of store credit to the user’s account', 'advanced-coupons-for-woocommerce-free' ),
+                    'is_pro' => true,
+                ),
+                array(
+                    'type'   => __( 'Action', 'advanced-coupons-for-woocommerce-free' ),
+                    'desc'   => __( 'Remove a specific amount of store credit from the user’s account', 'advanced-coupons-for-woocommerce-free' ),
+                    'is_pro' => true,
+                ),
+            ),
+            'sample_automations' => array(
+                array(
+                    'title'    => __( 'When a users receive exactly $10 in store credit, notify them by SMS', 'advanced-coupons-for-woocommerce-free' ),
+                    'requires' => array( 'advanced_coupons', 'twilio' ),
+                ),
+                array(
+                    'title'    => __( 'When users spend any store credit, log the records in Google Sheets', 'advanced-coupons-for-woocommerce-free' ),
+                    'requires' => array( 'advanced_coupons', 'google_sheets' ),
+                ),
+                array(
+                    'title'    => __( 'When a user reviews a product, add $5 store credit to their account', 'advanced-coupons-for-woocommerce-free' ),
+                    'requires' => array( 'woocommerce', 'advanced_coupons' ),
                 ),
             ),
         );
@@ -1808,7 +2341,7 @@ class Upsell implements Model_Interface, Initializable_Interface {
             add_filter( 'acfw_bogo_trigger_apply_type_descs', array( $this, 'bogo_premium_trigger_apply_type_descs' ) );
             add_filter( 'acfw_bogo_trigger_type_options', array( $this, 'bogo_premium_trigger_type_options' ) );
             add_filter( 'acfw_bogo_apply_type_options', array( $this, 'bogo_premium_apply_type_options' ) );
-            add_action( 'acfw_bogo_before_additional_settings', array( $this, 'upsell_automatically_add_deal_products_feature' ), 10, 2 );
+            add_action( 'acfw_bogo_before_additional_settings', array( $this, 'upsell_bogo_additional_settings' ), 10, 2 );
             add_filter( 'woocommerce_get_sections_acfw_settings', array( $this, 'register_upsell_settings_section' ) );
             add_filter( 'woocommerce_get_settings_acfw_settings', array( $this, 'get_upsell_settings_section_fields' ), 10, 2 );
             add_action( 'acfw_settings_help_section_options', array( $this, 'help_settings_upgrade_section' ) );
@@ -1822,14 +2355,22 @@ class Upsell implements Model_Interface, Initializable_Interface {
             add_action( 'acfw_after_load_backend_scripts', array( $this, 'enqueue_upgrade_settings_scripts' ), 10, 2 );
             add_action( 'woocommerce_coupon_data_panels', array( $this, 'display_upsell_panel_views' ) );
             add_action( 'woocommerce_coupon_options_usage_limit', array( $this, 'upsell_advanced_usage_limits_fields' ) );
-            add_action( 'woocommerce_coupon_options_usage_restriction', array( $this, 'uspell_exclude_coupons_restriction' ) );
+            add_action( 'woocommerce_coupon_options_usage_restriction', array( $this, 'upsell_exclude_coupons_restriction' ) );
+            add_action( 'woocommerce_coupon_options_usage_restriction', array( $this, 'upsell_disallowed_emails_restriction' ) );
             add_action( 'woocommerce_coupon_options_usage_restriction', array( $this, 'upsell_allowed_customers_restriction' ) );
+            add_action( 'woocommerce_coupon_options_usage_restriction', array( $this, 'upsell_disallowed_customers_restriction' ) );
+            add_action( 'woocommerce_coupon_options_usage_restriction', array( $this, 'upsell_product_attributes_restriction' ) );
+            add_action( 'woocommerce_coupon_options_usage_restriction', array( $this, 'upsell_exclude_product_attributes_restriction' ) );
             add_action( 'woocommerce_coupon_options_usage_restriction', array( $this, 'usage_restrictions_add_help_link' ) );
             add_action( 'woocommerce_coupon_options_usage_limit', array( $this, 'usage_limits_add_help_link' ) );
             add_action( 'acfw_after_scheduler_panel', array( $this, 'display_day_time_scheduler_ui_upsell' ) );
+            add_action( 'in_admin_header', array( $this, 'display_admin_notice_bar_lite' ) );
+            add_filter( 'woocommerce_coupon_discount_types', array( $this, 'upsell_cashback_coupon_types' ) );
+            add_action( 'woocommerce_coupon_options_usage_restriction', array( $this, 'upsell_allowed_coupons' ) );
+            add_filter( 'acfw_url_coupons_admin_data_panel_fields', array( $this, 'upsell_defer_apply_url_coupon_field' ) );
 
             add_filter( 'acfw_edit_advanced_coupon_localize', array( $this, 'add_upsell_localized_script_data_on_edit_advanced_coupon_js' ) );
-            add_filter( 'plugin_action_links_' . $this->_constants->PLUGIN_BASENAME(), array( $this, 'plugin_upgrade_action_link' ), 20 );
+            add_filter( 'plugin_action_links_' . $this->_constants->PLUGIN_BASENAME, array( $this, 'plugin_upgrade_action_link' ), 20 );
 
             add_action( 'admin_init', array( $this, 'schedule_upgrade_notice_for_later' ) );
             add_action( Plugin_Constants::UPRADE_NOTICE_CRON, array( $this, 'trigger_show_upgrade_notice_for_later' ) );
@@ -1857,6 +2398,19 @@ class Upsell implements Model_Interface, Initializable_Interface {
             add_filter( 'acfw_admin_app_pages', array( $this, 'register_advanced_gift_cards_menu' ) );
             add_filter( 'acfwf_admin_app_localized', array( $this, 'register_advanced_gift_cards_upsell_localized_data' ) );
         }
-    }
 
+        // only run when advanced promo kit plugin is not active.
+        if ( ! $this->_helper_functions->is_plugin_active( Plugin_Constants::PROMO_KIT_PLUGIN ) ) {
+            add_filter( 'acfw_admin_app_pages', array( $this, 'register_advanced_promo_kit_menu' ) );
+            add_filter( 'acfwf_admin_app_localized', array( $this, 'register_advanced_promo_kit_upsell_localized_data' ) );
+        }
+
+        // only run when affiliate wp plugin is not active.
+        if ( ! $this->_helper_functions->is_plugin_active( 'affiliate-wp/affiliate-wp.php' ) ) {
+            add_action( 'woocommerce_coupon_options', array( $this, 'upsell_affiliate_discount_field' ), 11 );
+            add_filter( 'acfw_edit_advanced_coupon_localize', array( $this, 'add_affiliate_discount_localized_data' ) );
+        }
+
+        add_filter( 'acfwf_admin_app_localized', array( $this, 'append_uncanny_automator_upsell_data' ) );
+    }
 }

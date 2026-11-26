@@ -12,29 +12,32 @@
  *
  * @see https://docs.woocommerce.com/document/template-structure/
  * @package ACFWF\Templates
- * @version 4.2.1
+ * @version 4.5.7
  */
-
-if (!defined('ABSPATH')) {
-    exit; // Exit if accessed directly
+// Exit if accessed directly.
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
 }?>
 
+<?php
+if ( ! isset( $display_order_total ) ) {
+    $display_order_total = true;
+}
+?>
+
+<?php if ( $display_order_total ) : ?>
 <tr class="acfw-order-total">
-    <th><?php echo esc_html__('Order Total', 'advanced-coupons-for-woocommerce-free'); ?></th>
-    <td><strong><?php echo wc_price($order_total); ?></strong></td>
+    <th><?php echo esc_html__( 'Order Total', 'advanced-coupons-for-woocommerce-free' ); ?></th>
+    <td><strong><?php echo wc_price( $order_total ); ?></strong></td>
 </tr>
+<?php endif; ?>
 
 <tr class="acfw-store-credits-balance-row">
-    <th><?php echo esc_html__('Pay with Store Credits', 'advanced-coupons-for-woocommerce-free');?></th>
+    <th><?php echo esc_html__( 'Pay with Store Credits', 'advanced-coupons-for-woocommerce-free' ); ?></th>
     <td>
         <span class="balance-value">
-            <strong><?php echo wc_price($amount); ?></strong>
+            <strong><?php echo wc_price( $amount ); ?></strong>
+            <a class="acfw-remove-store-credits" href="javascript:void(0)"><?php echo esc_html__( '[Remove]', 'advanced-coupons-for-woocommerce-free' ); ?></a>
         </span>
-        <a id="acfw-apply-store-credits-discount" href="javascript:void(0)">
-            <?php echo esc_html__('Change', 'advanced-coupons-for-woocommerce-free');?>
-        </a>
-
-        <?php echo $redeem_form; ?>
     </td>
 </tr>
-

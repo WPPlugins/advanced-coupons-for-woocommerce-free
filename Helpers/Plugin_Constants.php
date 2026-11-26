@@ -21,29 +21,40 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Plugin_Constants {
     /*
     |--------------------------------------------------------------------------
+    | Traits
+    |--------------------------------------------------------------------------
+     */
+    use \ACFWF\Traits\Singleton;
+    use \ACFWF\Traits\Plugin_Constants_Legacy_Methods;
+
+    /*
+    |--------------------------------------------------------------------------
     | Class Properties
     |--------------------------------------------------------------------------
      */
-
     /**
-     * Property that holds the single main instance of URL_Coupon.
+     * Property that holds the class data.
      *
-     * @since 1.0
+     * @since 4.5.7
      * @access private
-     * @var Plugin_Constants
+     * @var array
      */
-    private static $_instance;
+    private $_data = array();
 
     // Plugin configuration constants.
     const TOKEN               = 'acfwf';
     const INSTALLED_VERSION   = 'acfwf_installed_version';
-    const VERSION             = '4.5.3';
+    const VERSION             = '4.7.7';
     const TEXT_DOMAIN         = 'advanced-coupons-for-woocommerce-free';
     const THEME_TEMPLATE_PATH = 'advanced-coupons-for-woocommerce-free';
     const META_PREFIX         = '_acfw_';
     const PREMIUM_PLUGIN      = 'advanced-coupons-for-woocommerce/advanced-coupons-for-woocommerce.php';
     const LOYALTY_PLUGIN      = 'loyalty-program-for-woocommerce/loyalty-program-for-woocommerce.php';
     const GIFT_CARDS_PLUGIN   = 'advanced-gift-cards-for-woocommerce/advanced-gift-cards-for-woocommerce.php';
+    const PROMO_KIT_PLUGIN    = 'advanced-promo-kit/advanced-promo-kit.php';
+    const AFFILIATE_WP_PLUGIN = 'affiliate-wp/affiliate-wp.php';
+    const INSTALLATION_DATE   = 'acfwf_plugin_installation_date';
+    const SITE_URL            = 'https://advancedcouponsplugin.com/';
 
     // License.
     const LICENSE_ACTIVATION_URL       = 'https://advancedcouponsplugin.com/wp-admin/admin-ajax.php?action=slmw_activate_license';
@@ -58,6 +69,13 @@ class Plugin_Constants {
     const SHOW_REVIEW_REQUEST_NOTICE  = 'acfwf_show_review_request_notice';
     const NOTICES_CRON                = 'acfwf_notices_cron';
     const SHOW_ALLOW_USAGE_NOTICE     = 'acfwf_show_allow_usage_notice';
+    const SAVETO_NOTICE_SHOW_AFTER    = 'acfwf_saveto_notice_show_after';
+    const SAVETO_NOTICE_DISMISSED     = 'acfwf_saveto_notice_dismissed';
+    const STOREAGENT_NOTICE_DISMISSED = 'acfwf_storeagent_notice_dismissed';
+
+    // License key notices (user meta keys that store the dismissal timestamp).
+    const UNOFFICIAL_COPY_NOTICE_DISMISSED = 'acfwf_unofficial_copy_notice_dismissed';
+    const INVALID_KEY_NOTICE_DISMISSED     = 'acfwf_invalid_license_key_notice_dismissed';
 
     // WC Admin.
     const REGISTER_WC_ADMIN_NOTE = 'acfwf_register_wc_admin_note';
@@ -89,25 +107,59 @@ class Plugin_Constants {
     const STORE_CREDIT_USER_BALANCE     = 'acfw_store_credit_balance';
     const STORE_CREDIT_WC_API_NAMESPACE = 'wc-store-credits/v1';
 
+    // Wishlist restriction.
+    const WISHLISTED_CART_ITEMS_SESSION     = 'acfwf_wishlisted_cart_items';
+    const WISHLIST_RESTRICTION_IN_USE_CACHE = 'acfwf_wishlist_restriction_in_use';
+
     // Store Credits.
-    const STORE_CREDITS_SESSION                    = 'acfw_store_credits_discount';
-    const STORE_CREDITS_COUPON_SESSION             = 'acfw_store_credits_coupon_discount';
-    const STORE_CREDITS_ORDER_META                 = 'acfw_store_credits_order_discount';
-    const STORE_CREDITS_ORDER_COUPON_META          = 'acfw_store_credits_order_coupon_meta';
-    const STORE_CREDITS_ORDER_PAID                 = 'acfw_store_credits_order_paid';
-    const STORE_CREDITS_VERSION                    = 'acfw_store_credits_version';
-    const STORE_CREDITS_ENDPOINT                   = 'store-credit';
-    const STORE_CREDITS_HIDE_CHECKOUT_ZERO_BALANCE = 'acfw_store_credits_hide_checkout_zero_balance';
-    const STORE_CREDIT_APPLY_TYPE                  = 'acfw_store_credit_apply_type';
-    const REFUND_ORDER_STORE_CREDIT_ENTRY          = 'acfw_refund_order_store_credit_entry_id';
+    const STORE_CREDITS_SESSION                      = 'acfw_store_credits_discount';
+    const STORE_CREDITS_SESSION_CHANGED_NOTICE       = 'acfw_store_credits_changed_notice';
+    const STORE_CREDITS_COUPON_SESSION               = 'acfw_store_credits_coupon_discount';
+    const STORE_CREDITS_ORDER_META                   = 'acfw_store_credits_order_discount';
+    const STORE_CREDITS_ORDER_COUPON_META            = 'acfw_store_credits_order_coupon_meta';
+    const STORE_CREDITS_ORDER_PAID                   = 'acfw_store_credits_order_paid';
+    const STORE_CREDITS_VERSION                      = 'acfw_store_credits_version';
+    const STORE_CREDITS_ENDPOINT                     = 'store-credit';
+    const STORE_CREDITS_HIDE_CHECKOUT_ZERO_BALANCE   = 'acfw_store_credits_hide_checkout_zero_balance';
+    const STORE_CREDITS_HIDE_MY_ACCOUNT_ZERO_BALANCE = 'acfw_store_credits_hide_my_account_zero_balance';
+    const STORE_CREDIT_APPLY_TYPE                    = 'acfw_store_credit_apply_type';
+    const STORE_CREDIT_EXPIRY                        = 'acfw_store_credit_expiry';
+    const STORE_CREDIT_EXPIRY_UNIT                   = 'acfw_store_credit_expiry_unit';
+    const STORE_CREDIT_MIN_ORDER_TOTAL_ALLOWED       = 'acfw_store_credit_minimal_order_total_allowed';
+    const REFUND_ORDER_STORE_CREDIT_ENTRY            = 'acfw_refund_order_store_credit_entry_id';
+    const REFUND_STORE_CREDIT_DISCOUNT_ENTRY         = 'acfw_refund_store_credit_discount_entry_id';
+    const DISPLAY_STORE_CREDITS_REDEEM_FORM          = 'acfw_display_store_credits_redeem_form';
+    const AUTO_DISPLAY_STORE_CREDITS_REDEEM_FORM     = 'acfw_auto_display_store_credits_redeem_form';
+    const SHOW_STORE_CREDITS_GUEST_NOTICE            = 'acfw_show_store_credits_guest_notice';
+    const ALLOW_STORE_CREDITS_FOR_RENEWAL            = 'acfw_allow_store_credits_for_renewal';
 
     // Settings Constants.
 
     // General Section.
-    const ALWAYS_USE_REGULAR_PRICE = 'acfw_always_use_regular_price';
+    const ALWAYS_USE_REGULAR_PRICE         = 'acfw_always_use_regular_price';
+    const REMOVE_COUPONS_FOR_FAILED_ORDERS = 'acfw_remove_coupons_for_failed_orders';
+    const HIDE_COUPON_CREATION_POPUP       = 'acfw_hide_coupon_creation_popup';
+    const PRODUCT_SEARCH_ADDITIONAL_TYPES  = 'acfw_product_search_additional_types';
+
+    /**
+     * Base product types the coupon product search always supports.
+     *
+     * Single source of truth consumed by both the product search allowlist and
+     * the additional product type settings option. The gift-card types are added
+     * separately where applicable.
+     *
+     * @since 4.7.5
+     * @var array
+     */
+    const PRODUCT_SEARCH_ALWAYS_SUPPORTED_TYPES = array(
+        'simple',
+        'variable',
+        'variation',
+        'subscription',
+        'subscription_variation',
+    );
 
     // Modules section.
-
     const URL_COUPONS_MODULE        = 'acfw_url_coupons_module';
     const SCHEDULER_MODULE          = 'acfw_scheduler_module';
     const ROLE_RESTRICT_MODULE      = 'acfw_role_restrict_module';
@@ -123,15 +175,18 @@ class Plugin_Constants {
     const PAYMENT_METHODS_RESTRICT  = 'acfw_payment_methods_restrict_module';
     const STORE_CREDITS_MODULE      = 'acfw_store_credits_module';
     const VIRTUAL_COUPONS_MODULE    = 'acfw_virtual_coupons_module';
+    const COUPON_TEMPLATES_MODULE   = 'acfw_coupon_templates_module';
 
     // URL Coupons section.
-
-    const COUPON_ENDPOINT                        = 'acfw_coupon_endpoint';
-    const AFTER_APPLY_COUPON_REDIRECT_URL_GLOBAL = 'acfw_after_apply_coupon_redirect_url_global';
-    const INVALID_COUPON_REDIRECT_URL            = 'acfw_invalid_coupon_redirect_url';
-    const HIDE_COUPON_UI_ON_CART_AND_CHECKOUT    = 'acfw_hide_coupon_ui_on_cart_and_checkout';
-    const CUSTOM_SUCCESS_MESSAGE_GLOBAL          = 'acfw_custom_success_message_global';
-    const CUSTOM_DISABLE_MESSAGE                 = 'acfw_custom_disable_message';
+    const COUPON_ENDPOINT                              = 'acfw_coupon_endpoint';
+    const AFTER_APPLY_COUPON_REDIRECT_URL_GLOBAL       = 'acfw_after_apply_coupon_redirect_url_global';
+    const INVALID_COUPON_REDIRECT_URL                  = 'acfw_invalid_coupon_redirect_url';
+    const HIDE_COUPON_UI_ON_CART_AND_CHECKOUT          = 'acfw_hide_coupon_ui_on_cart_and_checkout';
+    const ENABLE_COUPON_URL_QR_CODE                    = 'acfw_enable_coupon_url_qr_code';
+    const CUSTOM_SUCCESS_MESSAGE_GLOBAL                = 'acfw_custom_success_message_global';
+    const CUSTOM_DISABLE_MESSAGE                       = 'acfw_custom_disable_message';
+    const APPLY_COUPON_VIA_QUERY_STRING                = 'acfw_apply_coupon_via_query_string';
+    const REDIRECT_AFTER_APPLY_COUPON_VIA_QUERY_STRING = 'acfw_redirect_after_apply_coupon_via_query_string';
 
     // Scheduler section.
     const SCHEDULER_START_ERROR_MESSAGE  = 'acfw_scheduler_start_error_message';
@@ -151,13 +206,28 @@ class Plugin_Constants {
     const BOGO_DEALS_DEFAULT_VALUES  = 'acfw_bogo_deals_default_values_set';
     const BOGO_SELECT_DEALS_PAGE     = 'acfw_bogo_create_select_deals_page';
 
+    // Discount application mode (per feature: 'price' bakes the discount into item/rate prices, 'coupon' attributes it to the coupon amount).
+    const BOGO_DISCOUNT_APPLICATION_MODE = 'acfw_bogo_discount_application_mode';
+
+    // Reject a BOGO coupon apply/re-validation when its trigger products are not in the cart, instead of applying it and granting nothing.
+    const BOGO_PREVENT_APPLY_WHEN_TRIGGER_NOT_MET = 'acfw_bogo_prevent_apply_when_trigger_not_met';
+
     // Advance Usage Limits.
     const USAGE_LIMITS_CRON = 'acfw_advanced_usage_limits_cron';
 
     // Store Credits.
-    const STORE_CREDITS_DB_CREATED        = 'acfw_store_credits_db_created';
-    const STORE_CREDITS_DB_NAME           = 'acfw_store_credits';
-    const STORE_CREDITS_EXPIRY_CHECK_DATE = 'acfw_store_credits_expiry_check_date';
+    const STORE_CREDITS_DB_CREATED                            = 'acfw_store_credits_db_created';
+    const STORE_CREDITS_DB_NAME                               = 'acfw_store_credits';
+    const STORE_CREDITS_EXPIRY_CHECK_DATE                     = 'acfw_store_credits_expiry_check_date';
+    const STORE_CREDITS_DELETE_WITH_USER                      = 'acfw_store_credits_delete_with_user';
+    const STORE_CREDITS_DEDUCT_TOTAL_PAID_ON_COMPLETED_ORDERS = 'acfw_store_credits_deduct_total_paid_on_completed_order';
+
+    // Store Credits importer.
+    const IMPORT_STORE_CREDITS_SCHEDULE_HOOK   = 'acfw_import_third_party_store_credits';
+    const IMPORT_STORE_CREDITS_PROCESS_RUNNING = 'acfw_import_store_credits_process_data';
+
+    // Clear detached store credit entries (Advanced tool).
+    const CLEAR_DETACHED_STORE_CREDITS_SCHEDULE_HOOK = 'acfw_clear_detached_store_credit_entries';
 
     // Cache options.
     const AUTO_APPLY_COUPONS       = 'acfw_auto_apply_coupons';
@@ -167,11 +237,19 @@ class Plugin_Constants {
     const CLEAN_UP_PLUGIN_OPTIONS = 'acfw_clean_up_plugin_options';
 
     // Reports.
-    const ACFW_REPORTS_TAB   = 'acfw_reports';
-    const USAGE_ALLOW        = 'acfw_anonymous_data';
-    const USAGE_CRON_ACTION  = 'acfw_usage_tracking_cron';
-    const USAGE_CRON_CONFIG  = 'acfw_usage_tracking_config';
-    const USAGE_LAST_CHECKIN = 'acfw_usage_tracking_last_checkin';
+    const ACFW_REPORTS_TAB            = 'acfw_reports';
+    const USAGE_ALLOW                 = 'acfw_anonymous_data';
+    const USAGE_CRON_ACTION           = 'acfw_usage_tracking_cron';
+    const USAGE_CRON_CONFIG           = 'acfw_usage_tracking_config';
+    const USAGE_LAST_CHECKIN          = 'acfw_usage_tracking_last_checkin';
+    const USAGE_CRON_COUPON_TEMPLATES = 'acfw_usage_tracking_cron_coupon_templates';
+
+    // Coupon Templates.
+    const TOTAL_CREATED_WITH_COUPON_TEMPLATES = 'acfw_total_coupons_created_with_coupon_templates';
+    const MOST_POPULAR_TEMPLATES              = 'acfw_most_popular_templates';
+    const TOTAL_CREATED_WITH_AI_TEMPLATES     = 'acfw_total_coupons_created_with_ai_templates';
+    const TOTAL_SAVED_AI_TEMPLATES            = 'acfw_total_saved_ai_templates';
+    const COUPON_FROM_AI_TEMPLATE_META        = '_acfw_coupon_from_ai_template';
 
     // Emails.
     const SEND_COUPON_ACTION_SCHEDULE = 'acfwf_send_coupon_action_schedule';
@@ -185,6 +263,34 @@ class Plugin_Constants {
     // Permissions.
     const ALLOW_FETCH_CONTENT_REMOTE = 'acfw_allow_fetch_content_remote_server';
 
+    // 3rd party plugins
+    const UNCANNY_AUTOMATOR_PLUGIN    = 'uncanny-automator/uncanny-automator.php';
+    const FUNNEL_BUILDER_PLUGIN       = 'funnel-builder/funnel-builder.php';
+    const SPEED_OPTIMIZER_PLUGIN      = 'sg-cachepress/sg-cachepress.php';
+    const WC_SUBSCRIPTIONS            = 'woocommerce-subscriptions/woocommerce-subscriptions.php';
+    const PUSHENGAGE_PLUGIN           = 'pushengage/main.php';
+    const STOREAGENT_AI_PLUGIN        = 'storeagent-ai-for-woocommerce/storeagent-ai-for-woocommerce.php';
+    const SAVETO_WISHLIST_LITE_PLUGIN = 'saveto-wishlist-lite-for-woocommerce/saveto-wishlist-lite-for-woocommerce.php';
+    const PRODUCT_FEED_PRO_PLUGIN     = 'woo-product-feed-pro/woocommerce-sea.php';
+    const WC_VENDORS_PLUGIN           = 'wc-vendors/class-wc-vendors.php';
+    const INVOICE_GATEWAY_PLUGIN      = 'invoice-gateway-for-woocommerce/invoice-gateway-for-woocommerce.php';
+    const STORE_TOOLKIT_PLUGIN        = 'woocommerce-store-toolkit/store-toolkit.php';
+    const STORE_EXPORTER_PLUGIN       = 'woocommerce-exporter/exporter.php';
+    const ELEMENTOR_PLUGIN            = 'elementor/elementor.php';
+    const PAYPAL_PAYMENTS_PLUGIN      = 'woocommerce-paypal-payments/woocommerce-paypal-payments.php';
+
+    // Notifications.
+    const NOTIFICATIONS_SCHEDULE_HOOK = 'acfwf_fetch_notifications';
+    const NOTIFICATIONS_CACHE         = 'acfw_admin_notifications_cache';
+
+    // Getting Started.
+    const GETTING_STARTED_SHOW = 'acfw_admin_notice_getting_started_show';
+    const GETTING_STARTED_URL  = 'getting-started-with-advanced-coupons-for-woocommerce';
+
+    // Feature Custom Taxonomy.
+    const FEATURE_CUSTOM_TAXONOMY     = 'advanced_coupon_features';
+    const BULK_UPDATE_COUPON_FEATURES = 'acfw_bulk_update_coupon_features';
+
     // Others.
     const DISPLAY_DATE_FORMAT = 'F j, Y g:i a';
     const DB_DATE_FORMAT      = 'Y-m-d H:i:s';
@@ -196,104 +302,67 @@ class Plugin_Constants {
      */
 
     public function __construct( Abstract_Main_Plugin_Class $main_plugin ) {  // phpcs:ignore
-        // Path constants.
-        $this->_MAIN_PLUGIN_FILE_PATH = WP_PLUGIN_DIR . DIRECTORY_SEPARATOR . 'advanced-coupons-for-woocommerce-free' . DIRECTORY_SEPARATOR . 'advanced-coupons-for-woocommerce-free.php';
-        $this->_PLUGIN_DIR_PATH       = plugin_dir_path( $this->_MAIN_PLUGIN_FILE_PATH );
-        $this->_PLUGIN_DIR_URL        = plugin_dir_url( $this->_MAIN_PLUGIN_FILE_PATH );
-        $this->_PLUGIN_DIRNAME        = plugin_basename( dirname( $this->_MAIN_PLUGIN_FILE_PATH ) );
-        $this->_PLUGIN_BASENAME       = plugin_basename( $this->_MAIN_PLUGIN_FILE_PATH );
 
-        $this->_CSS_ROOT_URL    = $this->_PLUGIN_DIR_URL . 'css/';
-        $this->_IMAGES_ROOT_URL = $this->_PLUGIN_DIR_URL . 'images/';
-        $this->_JS_ROOT_URL     = $this->_PLUGIN_DIR_URL . 'js/';
+        $main_plugin_file_path = WP_PLUGIN_DIR . DIRECTORY_SEPARATOR . 'advanced-coupons-for-woocommerce-free' . DIRECTORY_SEPARATOR . 'advanced-coupons-for-woocommerce-free.php';
+        $plugin_dir_path       = plugin_dir_path( $main_plugin_file_path );
+        $plugin_dir_url        = plugin_dir_url( $main_plugin_file_path );
 
-        $this->_JS_ROOT_PATH        = $this->_PLUGIN_DIR_PATH . 'js/';
-        $this->_VIEWS_ROOT_PATH     = $this->_PLUGIN_DIR_PATH . 'views/';
-        $this->_TEMPLATES_ROOT_PATH = $this->_PLUGIN_DIR_PATH . 'templates/';
-        $this->_LOGS_ROOT_PATH      = $this->_PLUGIN_DIR_PATH . 'logs/';
+        $this->_data = array(
+            // Paths.
+            'MAIN_PLUGIN_FILE_PATH'        => $main_plugin_file_path,
+            'PLUGIN_DIR_PATH'              => $plugin_dir_path,
+            'PLUGIN_DIR_URL'               => $plugin_dir_url,
+            'PLUGIN_DIRNAME'               => plugin_basename( dirname( $main_plugin_file_path ) ),
+            'PLUGIN_BASENAME'              => plugin_basename( $main_plugin_file_path ),
+            'JS_ROOT_PATH'                 => $plugin_dir_path . 'js/',
+            'VIEWS_ROOT_PATH'              => $plugin_dir_path . 'views/',
+            'TEMPLATES_ROOT_PATH'          => $plugin_dir_path . 'templates/',
+            'LOGS_ROOT_PATH'               => $plugin_dir_path . 'logs/',
+            'THIRD_PARTY_PATH'             => $plugin_dir_path . 'Models/Third_Party_Integrations/',
+            'DIST_ROOT_PATH'               => $plugin_dir_path . 'dist/',
+            'DATA_ROOT_PATH'               => $plugin_dir_path . 'data/',
 
-        $this->_THIRD_PARTY_PATH = $this->_PLUGIN_DIR_PATH . 'Models/Third_Party_Integrations/';
-        $this->_THIRD_PARTY_URL  = $this->_PLUGIN_DIR_URL . 'Models/Third_Party_Integrations/';
+            // URLs.
+            'CSS_ROOT_URL'                 => $plugin_dir_url . 'css/',
+            'IMAGES_ROOT_URL'              => $plugin_dir_url . 'images/',
+            'JS_ROOT_URL'                  => $plugin_dir_url . 'js/',
+            'THIRD_PARTY_URL'              => $plugin_dir_url . 'Models/Third_Party_Integrations/',
+            'DIST_ROOT_URL'                => $plugin_dir_url . 'dist/',
 
-        $this->_PREMIUM_PLUGIN_BASENAME = 'advanced-coupons-for-woocommerce' . DIRECTORY_SEPARATOR . 'advanced-coupons-for-woocommerce.php';
+            // BOGO.
+            'ALLOWED_BOGO_COUPONS_COUNT'   => 'acfw_allowed_bogo_coupons_count',
+
+            // Basenames.
+            'PREMIUM_PLUGIN_BASENAME'      => 'advanced-coupons-for-woocommerce' . DIRECTORY_SEPARATOR . 'advanced-coupons-for-woocommerce.php',
+
+            // Coupon Templates.
+            'RECENT_COUPON_TEMPLATES'      => 'acfw_recent_coupon_templates',
+
+            // Settings.
+            'ENABLE_ASSET_INTEGRITY_CHECK' => 'acfw_enable_asset_integrity_check',
+        );
 
         $main_plugin->add_to_public_helpers( $this );
     }
 
     /**
-     * Class constructor.
+     * Get constant property.
+     * We use this magic method to automatically access data from the _data property so
+     * we do not need to create individual methods to expose each of the constant properties.
      *
-     * @since 1.0
+     * @since 2.0
      * @access public
      *
-     * @param Abstract_Main_Plugin_Class $main_plugin      Main plugin object.
+     * @param string $prop The name of the data property to access.
+     * @return mixed Data property value.
+     * @throws \Exception Error message.
      */
-    public static function get_instance( Abstract_Main_Plugin_Class $main_plugin ) {
-        if ( ! self::$_instance instanceof self ) {
-            self::$_instance = new self( $main_plugin );
+    public function __get( $prop ) {
+        if ( array_key_exists( $prop, $this->_data ) ) {
+            return $this->_data[ $prop ];
+        } else {
+            throw new \Exception( 'Trying to access unknown property' );
         }
-
-        return self::$_instance;
-    }
-
-    public function MAIN_PLUGIN_FILE_PATH() { // phpcs:ignore
-        return $this->_MAIN_PLUGIN_FILE_PATH;
-    }
-
-    public function PLUGIN_DIR_PATH() { // phpcs:ignore
-        return $this->_PLUGIN_DIR_PATH;
-    }
-
-    public function PLUGIN_DIR_URL() { // phpcs:ignore
-        return $this->_PLUGIN_DIR_URL;
-    }
-
-    public function PLUGIN_DIRNAME() { // phpcs:ignore
-        return $this->_PLUGIN_DIRNAME;
-    }
-
-    public function PLUGIN_BASENAME() { // phpcs:ignore
-        return $this->_PLUGIN_BASENAME;
-    }
-
-    public function CSS_ROOT_URL() { // phpcs:ignore
-        return $this->_CSS_ROOT_URL;
-    }
-
-    public function IMAGES_ROOT_URL() { // phpcs:ignore
-        return $this->_IMAGES_ROOT_URL;
-    }
-
-    public function JS_ROOT_URL() { // phpcs:ignore
-        return $this->_JS_ROOT_URL;
-    }
-
-    public function JS_ROOT_PATH() { // phpcs:ignore
-        return $this->_JS_ROOT_PATH;
-    }
-
-    public function VIEWS_ROOT_PATH() { // phpcs:ignore
-        return $this->_VIEWS_ROOT_PATH;
-    }
-
-    public function TEMPLATES_ROOT_PATH() { // phpcs:ignore
-        return $this->_TEMPLATES_ROOT_PATH;
-    }
-
-    public function LOGS_ROOT_PATH() { // phpcs:ignore
-        return $this->_LOGS_ROOT_PATH;
-    }
-
-    public function THIRD_PARTY_PATH() { // phpcs:ignore
-        return $this->_THIRD_PARTY_PATH;
-    }
-
-    public function THIRD_PARTY_URL() { // phpcs:ignore
-        return $this->_THIRD_PARTY_URL;
-    }
-
-    public function PREMIUM_PLUGIN_BASENAME() { // phpcs:ignore
-        return $this->_PREMIUM_PLUGIN_BASENAME;
     }
 
     public static function ALL_MODULES() { // phpcs:ignore
@@ -304,6 +373,7 @@ class Plugin_Constants {
             self::CART_CONDITIONS_MODULE,
             self::BOGO_DEALS_MODULE,
             self::STORE_CREDITS_MODULE,
+            self::COUPON_TEMPLATES_MODULE,
         );
     }
 
@@ -315,6 +385,7 @@ class Plugin_Constants {
             self::CART_CONDITIONS_MODULE,
             self::BOGO_DEALS_MODULE,
             self::STORE_CREDITS_MODULE,
+            self::COUPON_TEMPLATES_MODULE,
         );
     }
 }

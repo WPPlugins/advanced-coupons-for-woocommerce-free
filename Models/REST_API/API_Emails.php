@@ -84,7 +84,6 @@ class API_Emails implements Model_Interface {
 
         $main_plugin->add_to_all_plugin_models( $this );
         $main_plugin->add_to_public_models( $this );
-
     }
 
     /**
@@ -104,7 +103,6 @@ class API_Emails implements Model_Interface {
         }
 
         return self::$_instance;
-
     }
 
     /*
@@ -155,7 +153,7 @@ class API_Emails implements Model_Interface {
             return new \WP_Error( 'rest_forbidden_context', __( 'Sorry, you are not allowed to edit settings options.', 'advanced-coupons-for-woocommerce-free' ), array( 'status' => \rest_authorization_required_code() ) );
         }
 
-        return apply_filters( 'acfw_get_emails_admin_permissions_check', $this->_helper_functions->check_if_valid_api_request( $request ) );
+        return apply_filters( 'acfw_get_emails_admin_permissions_check', true, $request );
     }
 
     /*
@@ -183,8 +181,8 @@ class API_Emails implements Model_Interface {
                 'acfw_missing_params',
                 __( 'There was an error in the process of sending the email to the customer. Please try again.', 'advanced-coupons-for-woocommerce-free' ),
                 array(
-					'status' => 400,
-					'data'   => $params,
+                    'status' => 400,
+                    'data'   => $params,
                 )
             );
         }
@@ -197,8 +195,8 @@ class API_Emails implements Model_Interface {
                 'acfw_invalid_coupon',
                 __( 'Invalid coupon.', 'advanced-coupons-for-woocommerce-free' ),
                 array(
-					'status' => 400,
-					'data'   => $params,
+                    'status' => 400,
+                    'data'   => $params,
                 )
             );
         }
@@ -295,5 +293,4 @@ class API_Emails implements Model_Interface {
     public function run() {
         add_action( 'rest_api_init', array( $this, 'register_routes' ) );
     }
-
 }

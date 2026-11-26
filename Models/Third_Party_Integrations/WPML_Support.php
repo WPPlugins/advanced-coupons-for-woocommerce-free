@@ -73,7 +73,6 @@ class WPML_Support implements Model_Interface {
 
         $main_plugin->add_to_all_plugin_models( $this );
         $main_plugin->add_to_public_models( $this );
-
     }
 
     /**
@@ -93,7 +92,32 @@ class WPML_Support implements Model_Interface {
         }
 
         return self::$_instance;
+    }
 
+    /**
+     * Remove all filters related to currency settings when the "acfw_rest_api_context" action hook is triggered.
+     *
+     * @since 4.5.6
+     * @access public
+     *
+     * @param WP_REST_Request $request Full details about the request.
+     */
+    public function remove_currency_setting_filters( $request ) {
+        if ( 'admin' === $request->get_header( 'X-ACFW-Context' ) ) {
+            remove_all_filters( 'option_woocommerce_currency' );
+            remove_all_filters( 'woocommerce_currency' );
+            remove_all_filters( 'option_woocommerce_price_thousand_sep' );
+            remove_all_filters( 'option_woocommerce_price_decimal_sep' );
+            remove_all_filters( 'option_woocommerce_price_num_decimals' );
+            remove_all_filters( 'option_woocommerce_currency_pos' );
+            remove_all_filters( 'woocommerce_currency_symbol' );
+            remove_all_filters( 'woocommerce_price_format' );
+            remove_all_filters( 'acfw_filter_amount' );
+        } elseif ( 'frontend' === $request->get_header( 'X-ACFW-Context' ) ) {
+            // Force WCML to set the client currency for REST API requests.
+            add_filter( 'woocommerce_rest_is_request_to_rest_api', '__return_true' );
+            $this->_get_multi_currency()->set_request_currency( array(), array(), $request );
+        }
     }
 
     /**
@@ -106,10 +130,10 @@ class WPML_Support implements Model_Interface {
      */
     private function _is_wpml_admin_translation_pages() {
         $screens = array(
-			'wpml-package-management',
-			'wpml-string-translation/menu/string-translation.php',
-			'wpml-translation-management/menu/main.php',
-		);
+            'wpml-package-management',
+            'wpml-string-translation/menu/string-translation.php',
+            'wpml-translation-management/menu/main.php',
+        );
 
         return is_admin() && isset( $_GET['page'] ) && in_array( $_GET['page'], $screens, true ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
     }
@@ -127,10 +151,10 @@ class WPML_Support implements Model_Interface {
 
         $query = new \WP_Query(
             array(
-				'post_type'      => 'shop_coupon',
-				'posts_per_page' => -1,
-				'post_status'    => 'publish',
-				'fields'         => 'ids',
+                'post_type'      => 'shop_coupon',
+                'posts_per_page' => -1,
+                'post_status'    => 'publish',
+                'fields'         => 'ids',
             )
         );
 
@@ -275,9 +299,9 @@ class WPML_Support implements Model_Interface {
      */
     public function apply_translation_coupon_field( $value, $meta, $coupon ) {
         $package = array(
-			'kind' => 'Coupon',
-			'name' => $coupon instanceof Advanced_Coupon ? $coupon->get_id() : $coupon,
-		);
+            'kind' => 'Coupon',
+            'name' => $coupon instanceof Advanced_Coupon ? $coupon->get_id() : $coupon,
+        );
 
         $test = apply_filters( 'wpml_translate_string', $value, Plugin_Constants::META_PREFIX . $meta, $package );
         return $test;
@@ -303,54 +327,54 @@ class WPML_Support implements Model_Interface {
         $translate = apply_filters(
             'acfw_wpml_translate_setting_options',
             array(
-				array(
-					'value' => get_option( Plugin_Constants::BOGO_DEALS_NOTICE_MESSAGE ),
-					'name'  => Plugin_Constants::BOGO_DEALS_NOTICE_MESSAGE,
-					'label' => __( 'BOGO Deals: Global notice message', 'advanced-coupons-for-woocommerce-free' ),
-					'type'  => 'AREA',
-				),
-				array(
-					'value' => get_option( Plugin_Constants::BOGO_DEALS_NOTICE_BTN_TEXT ),
-					'name'  => Plugin_Constants::BOGO_DEALS_NOTICE_BTN_TEXT,
-					'label' => __( 'BOGO Deals: Global notice button text', 'advanced-coupons-for-woocommerce-free' ),
-					'type'  => 'LINE',
-				),
-				array(
-					'value' => get_option( Plugin_Constants::BOGO_DEALS_NOTICE_BTN_URL ),
-					'name'  => Plugin_Constants::BOGO_DEALS_NOTICE_BTN_URL,
-					'label' => __( 'BOGO Deals: Global notice button URL', 'advanced-coupons-for-woocommerce-free' ),
-					'type'  => 'LINE',
-				),
-				array(
-					'value' => get_option( Plugin_Constants::ROLE_RESTRICTIONS_ERROR_MESSAGE ),
-					'name'  => Plugin_Constants::ROLE_RESTRICTIONS_ERROR_MESSAGE,
-					'label' => __( 'Role Restrictions: Invalid user role error message (global)', 'advanced-coupons-for-woocommerce-free' ),
-					'type'  => 'AREA',
-				),
-				array(
-					'value' => get_option( Plugin_Constants::CUSTOM_SUCCESS_MESSAGE_GLOBAL ),
-					'name'  => Plugin_Constants::CUSTOM_SUCCESS_MESSAGE_GLOBAL,
-					'label' => __( 'URL Coupons: Custom success message', 'advanced-coupons-for-woocommerce-free' ),
-					'type'  => 'AREA',
-				),
-				array(
-					'value' => get_option( Plugin_Constants::CUSTOM_DISABLE_MESSAGE ),
-					'name'  => Plugin_Constants::CUSTOM_DISABLE_MESSAGE,
-					'label' => __( 'URL Coupons: Custom disable message', 'advanced-coupons-for-woocommerce-free' ),
-					'type'  => 'AREA',
-				),
-				array(
-					'value' => get_option( Plugin_Constants::AFTER_APPLY_COUPON_REDIRECT_URL_GLOBAL ),
-					'name'  => Plugin_Constants::AFTER_APPLY_COUPON_REDIRECT_URL_GLOBAL,
-					'label' => __( 'URL Coupons: Redirect to URL after applying coupon', 'advanced-coupons-for-woocommerce-free' ),
-					'type'  => 'LINE',
-				),
-				array(
-					'value' => get_option( Plugin_Constants::INVALID_COUPON_REDIRECT_URL ),
-					'name'  => Plugin_Constants::INVALID_COUPON_REDIRECT_URL,
-					'label' => __( 'URL Coupons: Redirect to URL if invalid coupon is visited', 'advanced-coupons-for-woocommerce-free' ),
-					'type'  => 'LINE',
-				),
+                array(
+                    'value' => get_option( Plugin_Constants::BOGO_DEALS_NOTICE_MESSAGE ),
+                    'name'  => Plugin_Constants::BOGO_DEALS_NOTICE_MESSAGE,
+                    'label' => __( 'BOGO Deals: Global notice message', 'advanced-coupons-for-woocommerce-free' ),
+                    'type'  => 'AREA',
+                ),
+                array(
+                    'value' => get_option( Plugin_Constants::BOGO_DEALS_NOTICE_BTN_TEXT ),
+                    'name'  => Plugin_Constants::BOGO_DEALS_NOTICE_BTN_TEXT,
+                    'label' => __( 'BOGO Deals: Global notice button text', 'advanced-coupons-for-woocommerce-free' ),
+                    'type'  => 'LINE',
+                ),
+                array(
+                    'value' => get_option( Plugin_Constants::BOGO_DEALS_NOTICE_BTN_URL ),
+                    'name'  => Plugin_Constants::BOGO_DEALS_NOTICE_BTN_URL,
+                    'label' => __( 'BOGO Deals: Global notice button URL', 'advanced-coupons-for-woocommerce-free' ),
+                    'type'  => 'LINE',
+                ),
+                array(
+                    'value' => get_option( Plugin_Constants::ROLE_RESTRICTIONS_ERROR_MESSAGE ),
+                    'name'  => Plugin_Constants::ROLE_RESTRICTIONS_ERROR_MESSAGE,
+                    'label' => __( 'Role Restrictions: Invalid user role error message (global)', 'advanced-coupons-for-woocommerce-free' ),
+                    'type'  => 'AREA',
+                ),
+                array(
+                    'value' => get_option( Plugin_Constants::CUSTOM_SUCCESS_MESSAGE_GLOBAL ),
+                    'name'  => Plugin_Constants::CUSTOM_SUCCESS_MESSAGE_GLOBAL,
+                    'label' => __( 'URL Coupons: Custom success message', 'advanced-coupons-for-woocommerce-free' ),
+                    'type'  => 'AREA',
+                ),
+                array(
+                    'value' => get_option( Plugin_Constants::CUSTOM_DISABLE_MESSAGE ),
+                    'name'  => Plugin_Constants::CUSTOM_DISABLE_MESSAGE,
+                    'label' => __( 'URL Coupons: Custom disable message', 'advanced-coupons-for-woocommerce-free' ),
+                    'type'  => 'AREA',
+                ),
+                array(
+                    'value' => get_option( Plugin_Constants::AFTER_APPLY_COUPON_REDIRECT_URL_GLOBAL ),
+                    'name'  => Plugin_Constants::AFTER_APPLY_COUPON_REDIRECT_URL_GLOBAL,
+                    'label' => __( 'URL Coupons: Redirect to URL after applying coupon', 'advanced-coupons-for-woocommerce-free' ),
+                    'type'  => 'LINE',
+                ),
+                array(
+                    'value' => get_option( Plugin_Constants::INVALID_COUPON_REDIRECT_URL ),
+                    'name'  => Plugin_Constants::INVALID_COUPON_REDIRECT_URL,
+                    'label' => __( 'URL Coupons: Redirect to URL if invalid coupon is visited', 'advanced-coupons-for-woocommerce-free' ),
+                    'type'  => 'LINE',
+                ),
             )
         );
 
@@ -360,7 +384,6 @@ class WPML_Support implements Model_Interface {
                 do_action( 'wpml_register_string', $t['value'], $t['name'], $package, $t['label'], $t['type'] );
             }
         }
-
     }
 
     /**
@@ -375,10 +398,10 @@ class WPML_Support implements Model_Interface {
      */
     public function apply_translation_setting_strings( $value, $option ) {
         $package = array(
-			'kind'  => 'ACFW Settings',
-			'name'  => 'acfw_settings',
-			'title' => 'ACFW Settings',
-		);
+            'kind'  => 'ACFW Settings',
+            'name'  => 'acfw_settings',
+            'title' => 'ACFW Settings',
+        );
 
         return apply_filters( 'wpml_translate_string', $value, $option, $package );
     }
@@ -458,7 +481,6 @@ class WPML_Support implements Model_Interface {
         } else {
             return $product_id;
         }
-
     }
 
     /**
@@ -503,6 +525,11 @@ class WPML_Support implements Model_Interface {
      * @return float Converted amount.
      */
     public function convert_amount_to_user_selected_currency( $amount, $is_reverse = false, $settings = array() ) {
+        // Check if amount is null before doing the conversion.
+        if ( null === $amount ) {
+            return $amount;
+        }
+
         $multi_currency = $this->_get_multi_currency();
 
         if ( ! $multi_currency ) {
@@ -522,7 +549,6 @@ class WPML_Support implements Model_Interface {
         } else { // convert from base to user.
             return $multi_currency->prices->convert_price_amount_by_currencies( $amount, $site_currency, $user_currency );
         }
-
     }
 
     /**
@@ -552,6 +578,13 @@ class WPML_Support implements Model_Interface {
      * @return array Filtered session data.
      */
     public function save_user_currency_to_store_credits_discount_session( $sc_discount ) {
+        global $woocommerce_wpml;
+
+        // if multi currency is disabled, return the session data as is.
+        if ( ! $woocommerce_wpml->settings['enable_multi_currency'] ) {
+            return $sc_discount;
+        }
+
         $sc_discount['currency'] = $this->_get_multi_currency()->get_client_currency();
         return $sc_discount;
     }
@@ -569,6 +602,13 @@ class WPML_Support implements Model_Interface {
      * @return float Filtered discount amount.
      */
     public function validate_user_currency_on_apply_store_credits_discount( $sc_discount, $session_name ) {
+        global $woocommerce_wpml;
+
+        // if multi currency is disabled, return the session data as is.
+        if ( ! $woocommerce_wpml->settings['enable_multi_currency'] ) {
+            return $sc_discount;
+        }
+
         if ( isset( $sc_discount['currency'] ) && $sc_discount['currency'] !== $this->_get_multi_currency()->get_client_currency() ) {
 
             // convert back from previously selected currency to site currency.
@@ -616,31 +656,163 @@ class WPML_Support implements Model_Interface {
         $fields = array_map(
             function ( $f ) use ( $sitepress ) {
 
-            if ( Plugin_Constants::META_PREFIX . 'coupon_url' === $f['args']['id'] ) {
+                if ( Plugin_Constants::META_PREFIX . 'coupon_url' === $f['args']['id'] ) {
 
-                $active_languages = $sitepress->get_active_languages();
-                $default_language = $sitepress->get_default_language();
-                $prepend_desc     = '';
-                $redirect_url     = $f['args']['value'];
+                    $active_languages = $sitepress->get_active_languages();
+                    $default_language = $sitepress->get_default_language();
+                    $prepend_desc     = '';
+                    $redirect_url     = $f['args']['value'];
+                    $language_format  = apply_filters( 'wpml_setting', 0, 'language_negotiation_type' ); // Get language format option.
+                    $language_format  = ( $language_format ) ? intval( $language_format ) : $language_format; // Convert to integer.
 
-                foreach ( $active_languages as $key => $lang ) {
+                    foreach ( $active_languages as $key => $lang ) {
+                        // Continue if the language is the default language.
+                        if ( $default_language === $key ) {
+                            continue;
+                        }
 
-                    if ( $default_language === $key ) {
-                        continue;
+                        /**
+                         * There are 3 types of language format:
+                         * 1. Directory format: http://example.com/en/
+                         * 2. Different domain per language (includes subdomains): http://example.fr/ or http://fr.example.com/
+                         * 3. Query format: http://example.com/?lang=en
+                         */
+                        $format = '';
+                        if ( 1 === $language_format ) {
+                            $translated_url = $redirect_url;
+
+                            // Remove the default language directory first to prevent double directories (e.g., /en/bn/).
+                            $translated_url = $this->_maybe_remove_default_language_directory( $translated_url, $sitepress, $default_language );
+
+                            // Add the secondary language directory.
+                            $translated_url = str_replace( '/coupon/', '/' . $key . '/coupon/', $translated_url );
+
+                            $format = sprintf(
+                                '<code>%s</code>',
+                                $translated_url
+                            );
+                        } elseif ( 2 === $language_format ) {
+                            // Different domain per language format.
+                            $language_domains = $sitepress->get_setting( 'language_domains' );
+                            if ( is_array( $language_domains ) && ! empty( $language_domains[ $key ] ) ) {
+                                $parsed_url      = wp_parse_url( $redirect_url );
+                                $language_domain = $language_domains[ $key ];
+
+                                // Remove protocol if present in the language domain.
+                                $language_domain = preg_replace( '#^https?://#', '', $language_domain );
+
+                                // Construct the translated URL with the language-specific domain.
+                                $translated_url = sprintf(
+                                    '%s://%s%s',
+                                    isset( $parsed_url['scheme'] ) ? $parsed_url['scheme'] : 'https',
+                                    $language_domain,
+                                    isset( $parsed_url['path'] ) ? $parsed_url['path'] : ''
+                                );
+
+                                $format = sprintf(
+                                    '<code>%s</code>',
+                                    $translated_url
+                                );
+                            }
+                        } elseif ( 3 === $language_format ) {
+                            $format = sprintf( '<code>%s?lang=%s</code>', $redirect_url, $key );
+                        }
+
+                        // Add the language format to the description.
+                        $prepend_desc .= sprintf( '<br><strong>%s:</strong> %s', $lang['display_name'], $format );
                     }
 
-                    $prepend_desc .= sprintf( '<br><strong>%s:</strong> <code>%s?lang=%s</code>', $lang['display_name'], $redirect_url, $key );
+                    $f['args']['description'] = $prepend_desc . $f['args']['description'];
                 }
 
-                $f['args']['description'] = $prepend_desc . $f['args']['description'];
-            }
-
-            return $f;
+                return $f;
             },
             $fields
         );
 
         return $fields;
+    }
+
+    /**
+     * Filter the priority level for implementing BOGO (Buy One Get One) deals.
+     *
+     * Ensures that advanced BOGO logic runs after WPML's recursive
+     * `calculate_totals()` adjustments, preventing duplicate processing
+     * and product ID mismatches.
+     *
+     * @since 4.6.9
+     * @access public
+     *
+     * @param int $priority The default priority value.
+     * @return int The filtered priority value (20) for stable BOGO execution.
+     */
+    public function filter_bogo_implementation_priority( $priority ) {
+        return 20;
+    }
+
+    /**
+     * Remove default language directory from coupon URL for secondary languages.
+     *
+     * When WPML is set to "Use directory for default language" and a secondary language is active,
+     * this removes the default language directory from the coupon URL to prevent URLs like
+     * /en/bn/coupon/code/ and ensures they become /bn/coupon/code/ instead.
+     *
+     * @since 4.6.8.1
+     * @access public
+     *
+     * @param string          $coupon_url Coupon URL.
+     * @param Advanced_Coupon $coupon     Coupon object.
+     * @return string Filtered coupon URL.
+     */
+    public function remove_default_language_directory_from_coupon_url( $coupon_url, $coupon ) {
+        global $sitepress;
+
+        // Return early if WPML is not active or sitepress is not available.
+        if ( ! $sitepress ) {
+            return $coupon_url;
+        }
+
+        $current_language = $sitepress->get_current_language();
+        $default_language = $sitepress->get_default_language();
+
+        // Only process if current language is not the default language.
+        if ( $current_language === $default_language ) {
+            return $coupon_url;
+        }
+
+        // Remove default language directory if the setting is enabled.
+        $coupon_url = $this->_maybe_remove_default_language_directory( $coupon_url, $sitepress, $default_language );
+
+        return $coupon_url;
+    }
+
+    /**
+     * Remove default language directory from URL if the WPML setting is enabled.
+     *
+     * This helper method checks if "Use directory for default language" option is enabled
+     * and removes the default language directory from the URL to prevent double directories.
+     *
+     * @since 4.7.1
+     * @access private
+     *
+     * @param string $url               The URL to process.
+     * @param object $sitepress         The WPML sitepress object.
+     * @param string $default_language  The default language code.
+     * @return string The processed URL with default language directory removed if applicable.
+     */
+    private function _maybe_remove_default_language_directory( $url, $sitepress, $default_language ) {
+        // Check if "Use directory for default language" option is enabled.
+        $language_settings = $sitepress->get_setting( 'urls' );
+        if ( ! isset( $language_settings['directory_for_default_language'] ) || 1 !== (int) $language_settings['directory_for_default_language'] ) {
+            return $url;
+        }
+
+        // Remove the default language directory from the URL.
+        // Example: https://wpml.test/en/bn/coupon/welcome10/ -> https://wpml.test/bn/coupon/welcome10/.
+        $pattern = '#/' . preg_quote( $default_language, '#' ) . '/#';
+        $url     = preg_replace( $pattern, '/', $url, 1 );
+
+        return $url;
     }
 
     /**
@@ -672,6 +844,29 @@ class WPML_Support implements Model_Interface {
         return $woocommerce_wpml ? $woocommerce_wpml->get_multi_currency() : null;
     }
 
+    /**
+     * Dequeue WPML styles and scripts on AGC admin pages.
+     *
+     * @since 1.4
+     * @access public
+     *
+     * @param string $handle Unique identifier of the current backend page.
+     */
+    public function dequeue_wpml_styles_scripts_agc_admin( $handle ) {
+        if ( ! did_action( 'acfw_admin_app_enqueue_scripts_after' ) ) {
+            return;
+        }
+
+        wp_dequeue_script( 'wpml-select-2' );
+        wp_dequeue_style( 'sitepress-style' );
+        wp_dequeue_style( 'otgs-dialogs' );
+        wp_dequeue_style( 'wpml-dialog' );
+        wp_dequeue_style( 'otgs-dialogs' );
+        wp_dequeue_style( 'otgs-icons' );
+        wp_dequeue_style( 'wpml-wizard' );
+        wp_dequeue_script( 'sitepress-scripts-js' );
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Fulfill implemented interface contracts
@@ -692,9 +887,12 @@ class WPML_Support implements Model_Interface {
         $this->register_translatable_strings_for_coupons();
         $this->register_translatable_setting_strings();
 
+        add_filter( 'acfw_bogo_implementation_priority', array( $this, 'filter_bogo_implementation_priority' ) );
+
         add_filter( 'acfw_string_meta', array( $this, 'apply_translation_coupon_field' ), 10, 3 );
         add_filter( 'acfw_string_option', array( $this, 'apply_translation_setting_strings' ), 10, 2 );
 
+        add_action( 'acfw_rest_api_context', array( $this, 'remove_currency_setting_filters' ) );
         add_filter( 'acfw_json_search_products_response', array( $this, 'remove_translated_versions_of_products' ) );
         add_filter( 'acfw_json_search_product_categories_response', array( $this, 'remove_translated_versions_of_categories' ) );
         add_filter( 'acfwf_cart_condition_category_option', array( $this, 'remove_translated_versions_of_categories' ) );
@@ -706,6 +904,7 @@ class WPML_Support implements Model_Interface {
         add_filter( 'acfw_before_apply_store_credit_discount', array( $this, 'validate_user_currency_on_apply_store_credits_discount' ), 10, 2 );
 
         add_filter( 'acfw_url_coupons_admin_data_panel_fields', array( $this, 'add_instructions_to_coupon_url_field' ) );
+        add_filter( 'acfw_coupon_url', array( $this, 'remove_default_language_directory_from_coupon_url' ), 10, 2 );
     }
 
     /**
@@ -718,6 +917,6 @@ class WPML_Support implements Model_Interface {
     public function run() {
         // priority is set to 110 so it runs after the WPML strings translation is loaded.
         add_action( 'wpml_loaded', array( $this, 'wpml_loaded' ), 110 );
+        add_action( 'admin_enqueue_scripts', array( $this, 'dequeue_wpml_styles_scripts_agc_admin' ), 999 );
     }
-
 }

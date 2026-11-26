@@ -5,13 +5,17 @@ namespace ACFWF\Models\Objects\BOGO;
 use ACFWF\Abstracts\Abstract_BOGO_Deal;
 use ACFWF\Models\Objects\Advanced_Coupon;
 
-// Exit if accessed directly
-if (!defined('ABSPATH')) {
+// Exit if accessed directly.
+if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-class Advanced extends Abstract_BOGO_Deal
-{
+/**
+ * Model that houses the data model of an advanced BOGO Deal.
+ *
+ * @since 1.4
+ */
+class Advanced extends Abstract_BOGO_Deal {
     /*
     |--------------------------------------------------------------------------
     | Class Properties
@@ -34,19 +38,6 @@ class Advanced extends Abstract_BOGO_Deal
      */
 
     /**
-     * Class constructor.
-     *
-     * @since 1.4
-     * @access public
-     *
-     * @param Advanced_Coupon $coupon Coupon object.
-     */
-    public function __construct(Advanced_Coupon $coupon)
-    {
-        parent::__construct($coupon);
-    }
-
-    /**
      * Initialize data types.
      *
      * @since 1.4
@@ -54,10 +45,10 @@ class Advanced extends Abstract_BOGO_Deal
      *
      * @param array $raw_data BOGO Deal raw data.
      */
-    protected function _init($raw_data)
-    {
-        $this->set_data('trigger_type', isset($raw_data['conditions_type']) ? $raw_data['conditions_type'] : 'specific-products');
-        $this->set_data('deal_type', isset($raw_data['deals_type']) ? $raw_data['deals_type'] : 'specific-products');
+    protected function _init( $raw_data ) {
+        parent::_init( $raw_data );
+        $this->set_data( 'trigger_type', isset( $raw_data['conditions_type'] ) ? $raw_data['conditions_type'] : 'specific-products' );
+        $this->set_data( 'deal_type', isset( $raw_data['deals_type'] ) ? $raw_data['deals_type'] : 'specific-products' );
     }
 
     /**
@@ -68,16 +59,15 @@ class Advanced extends Abstract_BOGO_Deal
      *
      * @param array $raw_data Raw BOGO Deals data.
      */
-    protected function _prepare_trigger_data($raw_data)
-    {
-        $raw_triggers = isset($raw_data['conditions']) ? $raw_data['conditions'] : array();
+    protected function _prepare_trigger_data( $raw_data ) {
+        $raw_triggers = isset( $raw_data['conditions'] ) ? $raw_data['conditions'] : array();
         $triggers     = array();
 
-        switch ($this->trigger_type) {
+        switch ( $this->trigger_type ) {
 
             case 'specific-products':
-                foreach ($raw_triggers as $raw_trigger) {
-                    $product_id = absint($raw_trigger['product_id']);
+                foreach ( $raw_triggers as $raw_trigger ) {
+                    $product_id = absint( $raw_trigger['product_id'] );
                     $triggers[] = \ACFWF()->Helper_Functions->format_bogo_trigger_deal_entry(
                         array(
                             'ids'      => $product_id,
@@ -88,11 +78,11 @@ class Advanced extends Abstract_BOGO_Deal
                 break;
 
             default:
-                $triggers = apply_filters('acfw_bogo_advanced_prepare_trigger_data', $triggers, $raw_triggers, $this->trigger_type, $this);
+                $triggers = apply_filters( 'acfw_bogo_advanced_prepare_trigger_data', $triggers, $raw_triggers, $this->trigger_type, $this );
                 break;
         }
 
-        $this->set_data('triggers', $triggers);
+        $this->set_data( 'triggers', $triggers );
     }
 
     /**
@@ -103,16 +93,15 @@ class Advanced extends Abstract_BOGO_Deal
      *
      * @param array $raw_data Raw BOGO Deals data.
      */
-    protected function _prepare_deal_data($raw_data)
-    {
-        $raw_deals = isset($raw_data['deals']) ? $raw_data['deals'] : array();
+    protected function _prepare_deal_data( $raw_data ) {
+        $raw_deals = isset( $raw_data['deals'] ) ? $raw_data['deals'] : array();
         $deals     = array();
 
-        switch ($this->deal_type) {
+        switch ( $this->deal_type ) {
 
             case 'specific-products':
-                foreach ($raw_deals as $raw_deal) {
-                    $product_id = absint($raw_deal['product_id']);
+                foreach ( $raw_deals as $raw_deal ) {
+                    $product_id = absint( $raw_deal['product_id'] );
                     $deals[]    = \ACFWF()->Helper_Functions->format_bogo_trigger_deal_entry(
                         array(
                             'ids'      => $product_id,
@@ -126,36 +115,54 @@ class Advanced extends Abstract_BOGO_Deal
                 break;
 
             default:
-                $deals = apply_filters('acfw_bogo_advanced_prepare_deal_data', $deals, $raw_deals, $this->deal_type, $this);
+                $deals = apply_filters( 'acfw_bogo_advanced_prepare_deal_data', $deals, $raw_deals, $this->deal_type, $this );
                 break;
         }
 
-        $this->set_data('deals', $deals);
+        $this->set_data( 'deals', $deals );
     }
 
     /**
      * Check if the provided cart item matches the items set in the trigger/deal entry.
      *
      * @since 1.4
+     * @since 4.7.7 Applies acfw_bogo_is_cart_item_match_entries to the specific-products match as well,
+     *              passing the computed match as the filter value.
      * @access public
      *
      * @param array   $cart_item Cart item data.
-     * @param array   $entries   Trigger/deal entry.
+     * @param array   $entry     Trigger/deal entry.
      * @param boolean $is_deal   Flag if entry is for deal or not.
      * @return int|boolean The cart item compare value if matched, false otherwise.
      */
-    public function is_cart_item_match_entries($cart_item, $entry, $is_deal = false)
-    {
+    public function is_cart_item_match_entries( $cart_item, $entry, $is_deal = false ) {
         $type = $is_deal ? $this->deal_type : $this->trigger_type;
 
-        switch ($type) {
+        switch ( $type ) {
             case 'specific-products':
-                $item_id = isset($cart_item['variation_id']) && $cart_item['variation_id'] ? $cart_item['variation_id'] : $cart_item['product_id'];
-                $item_id = apply_filters('acfw_filter_cart_item_product_id', $item_id); // filter for WPML support.=
-                return in_array($item_id, $entry['ids']) ? $item_id : false;
+                $ids_to_check = ! empty( $cart_item['variation_id'] )
+                    ? array( $cart_item['variation_id'], $cart_item['product_id'] ) // should check the parent product.
+                    : array( $cart_item['product_id'] );
+
+                $matched = false;
+
+                foreach ( $ids_to_check as $item_id ) {
+                    $filtered_id = apply_filters( 'acfw_filter_cart_item_product_id', $item_id );
+                    if ( in_array( $filtered_id, $entry['ids'], true ) ) {
+                        $matched = $filtered_id;
+                        break;
+                    }
+                }
+
+                // This type is matched here rather than by an add-on, so the answer is handed to
+                // the same filter the other types go through instead of being returned straight
+                // away. The match that was just computed is the starting value, so with nothing
+                // hooked the result is exactly what it has always been -- the matched id, or
+                // false -- and an add-on can narrow it without having to redo the matching.
+                return apply_filters( 'acfw_bogo_is_cart_item_match_entries', $matched, $cart_item, $entry, $is_deal, $type, $this );
 
             default:
-                return apply_filters('acfw_bogo_is_cart_item_match_entries', false, $cart_item, $entry, $is_deal, $type, $this);
+                return apply_filters( 'acfw_bogo_is_cart_item_match_entries', false, $cart_item, $entry, $is_deal, $type, $this );
         }
     }
 
@@ -167,17 +174,15 @@ class Advanced extends Abstract_BOGO_Deal
      *
      * @param array $raw_data Raw BOGO Deals data.
      */
-    protected function _set_repeat($raw_data)
-    {
-        if (isset($raw_data['repeat'])) {
+    protected function _set_repeat( $raw_data ) {
+        if ( isset( $raw_data['repeat'] ) ) {
             $is_repeat = 'repeat' === $raw_data['repeat'];
-        } elseif (isset($raw_data['type'])) {
+        } elseif ( isset( $raw_data['type'] ) ) {
             $is_repeat = 'repeat' === $raw_data['type'];
         } else {
             $is_repeat = false;
         }
 
-        $this->set_data('is_repeat', $is_repeat);
-
+        $this->set_data( 'is_repeat', $is_repeat );
     }
 }

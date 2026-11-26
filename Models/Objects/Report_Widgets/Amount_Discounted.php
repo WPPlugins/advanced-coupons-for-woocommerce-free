@@ -3,14 +3,19 @@
 namespace ACFWF\Models\Objects\Report_Widgets;
 
 use ACFWF\Abstracts\Abstract_Report_Widget;
+use ACFWF\Models\Objects\Report_Coupon_Usage_Query;
 
-// Exit if accessed directly
-if (!defined('ABSPATH')) {
+// Exit if accessed directly.
+if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-class Amount_Discounted extends Abstract_Report_Widget
-{
+/**
+ * Amounts discounted report widget data.
+ *
+ * @since 4.3
+ */
+class Amount_Discounted extends Abstract_Report_Widget {
     /*
     |--------------------------------------------------------------------------
     | Class Methods
@@ -22,18 +27,17 @@ class Amount_Discounted extends Abstract_Report_Widget
      *
      * @since 4.3
      * @access public
-     * 
+     *
      * @param Date_Period_Range $report_period Date period range object.
      */
-    public function __construct($report_period)
-    {
+    public function __construct( $report_period ) {
         $this->key         = 'amount_discounted';
-        $this->widget_name = __('Amount Discounted', 'advanced-coupons-for-woocommerce-free');
+        $this->widget_name = __( 'Amount Discounted', 'advanced-coupons-for-woocommerce-free' );
         $this->type        = 'big_number';
-        $this->description = __('Amount Discounted', 'advanced-coupons-for-woocommerce-free');
+        $this->description = __( 'Amount Discounted', 'advanced-coupons-for-woocommerce-free' );
 
         // build report data.
-        parent::__construct($report_period);
+        parent::__construct( $report_period );
     }
 
     /*
@@ -44,44 +48,28 @@ class Amount_Discounted extends Abstract_Report_Widget
 
     /**
      * Query report data freshly from the database.
-     * 
+     *
      * @since 4.3
      * @since 4.5.1 Add support for BOGO, Add Products and Shipping overrides discounts.
+     * @since 4.5.6 Refactor query so it is valid for HPOS.
+     * @since 4.7.6   Source from the shared coupon-usage dataset instead of hydrating every order.
      * @access protected
      */
-    protected function _query_report_data()
-    {
-        global $wpdb;
+    protected function _query_report_data() {
+        $total_discount = wc_add_number_precision( 0.0 );
 
-        $start_period  = $this->report_period->start_period->format('Y-m-d H:i:s');
-        $end_period    = $this->report_period->end_period->format('Y-m-d H:i:s');
-        $site_currency = get_option('woocommerce_currency');
-        $statuses      = implode("','wc-", array_map( 'esc_sql', wc_get_is_paid_statuses() ));
+        /**
+         * Get total discounts.
+         * - The formula to get total discounts is : discount + discount_tax + extra_discount.
+         */
+        foreach ( $this->_get_coupon_usage_rows() as $row ) {
+            $discount        = (float) apply_filters( 'acfw_query_report_get_discount', $row['discount'], $row['item'], $row['order'] );
+            $discount_tax    = (float) apply_filters( 'acfw_query_report_get_discount_tax', $row['discount_tax'], $row['item'], $row['order'] );
+            $extra_discount  = (float) apply_filters( 'acfw_query_report_extra_discount', Report_Coupon_Usage_Query::get_extra_discount( $row, true ), $row['item'], $row['order'] );
+            $total_discount += wc_add_number_precision( $discount ) + wc_add_number_precision( $discount_tax ) + $extra_discount;
+        }
 
-        $query = "SELECT DISTINCT d.order_item_id AS coupon_item_id, CONVERT(d.meta_value, DECIMAL(19,2)) AS discount_total, 
-            CONVERT(tax.meta_value, DECIMAL(19, 2)) AS discount_tax_total, om1.meta_value AS order_currency
-            FROM {$wpdb->prefix}woocommerce_order_items AS oi
-            INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta AS d ON (oi.order_item_id = d.order_item_id AND d.meta_key = 'discount_amount')
-            INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta AS tax ON (oi.order_item_id = tax.order_item_id AND tax.meta_key = 'discount_amount_tax')
-            INNER JOIN {$wpdb->posts} AS o ON (o.ID = oi.order_id)
-            INNER JOIN {$wpdb->postmeta} AS om ON (om.post_id = o.ID AND om.meta_key = '_paid_date')
-            INNER JOIN {$wpdb->postmeta} AS om1 ON (om1.post_id = o.ID AND om1.meta_key = '_order_currency')
-            WHERE oi.order_item_type = 'coupon'
-                AND CONVERT(om.meta_value, DATETIME) BETWEEN '{$start_period}' AND '{$end_period}'
-                AND o.post_status IN ('wc-{$statuses}')
-        ";
-
-        $results        = $wpdb->get_results($query, ARRAY_A);
-        $this->raw_data = \wc_remove_number_precision(
-            array_reduce($results, function($c, $r) {
-                $settings        = array('user_currency' => $r['order_currency']);
-                $total           = apply_filters('acfw_filter_amount', floatval($r['discount_total']), true, $settings);
-                $tax             = apply_filters('acfw_filter_amount', floatval($r['discount_tax_total']), true, $settings);
-                $extra_discounts = \ACFWF()->Helper_Functions->get_coupon_order_item_extra_discounts(absint($r['coupon_item_id']));
-
-                return $c + \wc_add_number_precision($total) + \wc_add_number_precision($tax) + $extra_discounts;
-            }, 0)
-        );
+        $this->raw_data = wc_remove_number_precision( $total_discount );
     }
 
     /*
@@ -92,12 +80,11 @@ class Amount_Discounted extends Abstract_Report_Widget
 
     /**
      * NOTE: This method needs to be override on the child class.
-     * 
+     *
      * @since 4.3
      * @access public
      */
-    protected function _format_report_data()
-    {
-        $this->title = $this->_format_price($this->raw_data);
+    protected function _format_report_data() {
+        $this->title = $this->_format_price( $this->raw_data );
     }
 }

@@ -2,12 +2,14 @@
 namespace ACFWF\Models\Store_Credits;
 
 use ACFWF\Abstracts\Abstract_Main_Plugin_Class;
+use ACFWF\Abstracts\Base_Model;
 use ACFWF\Helpers\Helper_Functions;
 use ACFWF\Helpers\Plugin_Constants;
 use ACFWF\Interfaces\Activatable_Interface;
+use ACFWF\Interfaces\Initializable_Interface;
 use ACFWF\Interfaces\Model_Interface;
 use ACFWF\Models\Objects\Store_Credit_Entry;
-use Automattic\WooCommerce\Utilities\NumberUtil;
+use ACFWF\Models\Store_Credits\Queries;
 
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -15,11 +17,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Model that houses the logic of the Admin module.
+ * Model that houses the logic of the Store Credits Admin module.
  *
  * @since 4.0
  */
-class Admin implements Model_Interface, Activatable_Interface {
+class Admin extends Base_Model implements Model_Interface, Activatable_Interface, Initializable_Interface {
+    use \ACFWF\Models\Store_Credits\Traits\Admin_Apply_Store_Credits;
+    use \ACFWF\Models\Store_Credits\Traits\Admin_Refund_Store_Credits_Discount;
+
     /*
     |--------------------------------------------------------------------------
     | Class Properties
@@ -36,31 +41,13 @@ class Admin implements Model_Interface, Activatable_Interface {
     private $_model_name = 'Store_Credits_Admin';
 
     /**
-     * Property that holds the single main instance of URL_Coupon.
+     * Model that houses all the store credit query methods.
      *
-     * @since 4.0
+     * @since 4.5.5
      * @access private
-     * @var Admin
+     * @var Queries
      */
-    private static $_instance;
-
-    /**
-     * Model that houses all the plugin constants.
-     *
-     * @since 4.0
-     * @access private
-     * @var Plugin_Constants
-     */
-    private $_constants;
-
-    /**
-     * Property that houses all the helper functions of the plugin.
-     *
-     * @since 4.0
-     * @access private
-     * @var Helper_Functions
-     */
-    private $_helper_functions;
+    private $_queries;
 
     /*
     |--------------------------------------------------------------------------
@@ -79,31 +66,11 @@ class Admin implements Model_Interface, Activatable_Interface {
      * @param Helper_Functions           $helper_functions Helper functions object.
      */
     public function __construct( Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions ) {
-        $this->_constants        = $constants;
-        $this->_helper_functions = $helper_functions;
+        parent::__construct( $main_plugin, $constants, $helper_functions );
+        $this->_queries = Queries::get_instance( $constants, $helper_functions );
 
         $main_plugin->add_to_all_plugin_models( $this, $this->_model_name );
         $main_plugin->add_to_public_models( $this, $this->_model_name );
-
-    }
-
-    /**
-     * Ensure that only one instance of this class is loaded or can be loaded ( Singleton Pattern ).
-     *
-     * @since 4.0
-     * @access public
-     *
-     * @param Abstract_Main_Plugin_Class $main_plugin      Main plugin object.
-     * @param Plugin_Constants           $constants        Plugin constants object.
-     * @param Helper_Functions           $helper_functions Helper functions object.
-     * @return Admin
-     */
-    public static function get_instance( Abstract_Main_Plugin_Class $main_plugin, Plugin_Constants $constants, Helper_Functions $helper_functions ) {
-        if ( ! self::$_instance instanceof self ) {
-            self::$_instance = new self( $main_plugin, $constants, $helper_functions );
-        }
-
-        return self::$_instance;
     }
 
     /*
@@ -121,12 +88,14 @@ class Admin implements Model_Interface, Activatable_Interface {
     private function _create_db_table() {
         global $wpdb;
 
-        if ( get_option( Plugin_Constants::STORE_CREDITS_DB_CREATED ) === 'yes' ) {
+        $store_credits_db = $wpdb->prefix . Plugin_Constants::STORE_CREDITS_DB_NAME;
+
+        // Check if the table exists in the database before proceeding.
+        if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $store_credits_db ) ) === $store_credits_db ) {
             return;
         }
 
-        $store_credits_db = $wpdb->prefix . Plugin_Constants::STORE_CREDITS_DB_NAME;
-        $charset_collate  = $wpdb->get_charset_collate();
+        $charset_collate = $wpdb->get_charset_collate();
 
         $sql = "CREATE TABLE $store_credits_db (
             entry_id bigint(20) NOT NULL AUTO_INCREMENT,
@@ -143,7 +112,7 @@ class Admin implements Model_Interface, Activatable_Interface {
         require_once ABSPATH . 'wp-admin/includes/upgrade.php';
         dbDelta( $sql );
 
-        update_option( Plugin_Constants::STORE_CREDITS_DB_CREATED, 'yes' );
+        update_option( Plugin_Constants::STORE_CREDITS_DB_CREATED, 'yes', false );
     }
 
     /**
@@ -205,15 +174,14 @@ class Admin implements Model_Interface, Activatable_Interface {
      * @param int $order_id Order ID.
      */
     public function display_store_credits_discount_on_edit_order( $order_id ) {
-        $sc_discount = get_post_meta( $order_id, Plugin_Constants::STORE_CREDITS_ORDER_META, true );
+        $order       = wc_get_order( $order_id );
+        $sc_discount = $order->get_meta( Plugin_Constants::STORE_CREDITS_ORDER_META, true );
 
         if ( ! $sc_discount ) {
             return;
         }
 
-        $order = wc_get_order( $order_id );
-
-        include $this->_constants->VIEWS_ROOT_PATH() . 'store-credits' . DIRECTORY_SEPARATOR . 'view-edit-order-store-credit-discounts-row.php';
+        include $this->_constants->VIEWS_ROOT_PATH . 'store-credits' . DIRECTORY_SEPARATOR . 'view-edit-order-store-credit-discounts-row.php';
     }
 
     /**
@@ -226,15 +194,14 @@ class Admin implements Model_Interface, Activatable_Interface {
      * @param int $order_id Order ID.
      */
     public function display_paid_in_store_credits_row( $order_id ) {
-        $sc_data = get_post_meta( $order_id, Plugin_Constants::STORE_CREDITS_ORDER_PAID, true );
+        $order   = wc_get_order( $order_id );
+        $sc_data = $order->get_meta( Plugin_Constants::STORE_CREDITS_ORDER_PAID, true );
 
         if ( ! $sc_data ) {
             return;
         }
 
-        $order = wc_get_order( $order_id );
-
-        include $this->_constants->VIEWS_ROOT_PATH() . 'store-credits' . DIRECTORY_SEPARATOR . 'view-edit-order-store-credit-paid-row.php';
+        include $this->_constants->VIEWS_ROOT_PATH . 'store-credits' . DIRECTORY_SEPARATOR . 'view-edit-order-store-credit-paid-row.php';
     }
 
     /**
@@ -246,14 +213,16 @@ class Admin implements Model_Interface, Activatable_Interface {
      * @param int $order_id Order ID.
      */
     public function display_store_credits_payment_summary( $order_id ) {
-        $sc_data = get_post_meta( $order_id, Plugin_Constants::STORE_CREDITS_ORDER_PAID, true );
+        $order   = wc_get_order( $order_id );
+        $sc_data = $order->get_meta( Plugin_Constants::STORE_CREDITS_ORDER_PAID, true );
 
         if ( ! $sc_data ) {
             return;
         }
 
-        $order         = wc_get_order( $order_id );
-        $non_sc_amount = wc_remove_number_precision( wc_add_number_precision( $sc_data['cart_total'] ) - wc_add_number_precision( $sc_data['amount'] ) ); // amount after deducting store credits from the order total.
+        // Use the order total (source of truth) rather than the session's cart_total snapshot, which can
+        // be stale when a dynamic tax plugin (e.g. TaxJar) recalculates taxes after SC was applied.
+        $non_sc_amount = (float) $order->get_total();
         $is_order_paid = in_array( $order->get_status(), array( 'processing', 'completed', 'refunded' ), true ) && ! empty( $order->get_date_paid() );
 
         if ( $is_order_paid ) {
@@ -263,11 +232,15 @@ class Admin implements Model_Interface, Activatable_Interface {
                 $order->get_date_paid()->date_i18n( get_option( 'date_format' ) ),
                 $order->get_payment_method_title()
             );
+
+            if ( 'yes' === get_option( Plugin_Constants::STORE_CREDITS_DEDUCT_TOTAL_PAID_ON_COMPLETED_ORDERS, 'no' ) ) {
+                $sc_data['cart_total'] = $non_sc_amount;
+            }
         } else {
             $non_sc_label = __( 'Pending amount to be paid', 'advanced-coupons-for-woocommerce-free' );
         }
 
-        include $this->_constants->VIEWS_ROOT_PATH() . 'store-credits' . DIRECTORY_SEPARATOR . 'view-edit-order-store-credit-payment-summary.php';
+        include $this->_constants->VIEWS_ROOT_PATH . 'store-credits' . DIRECTORY_SEPARATOR . 'view-edit-order-store-credit-payment-summary.php';
     }
 
     /**
@@ -276,18 +249,18 @@ class Admin implements Model_Interface, Activatable_Interface {
      * @since 4.0
      * @since 4.2   Add hook to trigger actions based on user's new balance after an order was refunded.
      * @since 4.5.1 Save store credit entry ID to the refund order post meta.
+     * @since 4.6.6 Change hook from `woocommerce_order_refunded` to `woocommerce_create_refund`.
      * @access public
      *
-     * @param int $order_id  Order ID.
-     * @param int $refund_id Refund ID.
+     * @param \WC_Order_Refund $refund  Refund order object.
+     * @param array            $args    Refund arguments.
      */
-    public function manual_refund_via_store_credits( $order_id, $refund_id ) {
+    public function manual_refund_via_store_credits( $refund, $args ) {
         if ( ! isset( $_POST['acfw_store_credits'] ) || ! $_POST['acfw_store_credits'] ) { // phpcs:ignore
             return;
         }
 
-        $refund             = new \WC_Order_Refund( $refund_id );
-        $order              = wc_get_order( $order_id );
+        $order              = wc_get_order( $args['order_id'] );
         $store_credit_entry = new Store_Credit_Entry();
 
         // filter for currency conversion, converting from order currency to site currency.
@@ -296,8 +269,8 @@ class Admin implements Model_Interface, Activatable_Interface {
             (float) $refund->get_amount(),
             true,
             array(
-				'user_currency' => $order->get_currency(),
-				'site_currency' => get_option( 'woocommerce_currency' ),
+                'user_currency' => $order->get_currency(),
+                'site_currency' => get_option( 'woocommerce_currency' ),
             )
         );
 
@@ -388,7 +361,7 @@ class Admin implements Model_Interface, Activatable_Interface {
             return;
         }
 
-        echo sprintf(
+        printf(
             '<button type="button" class="button button-primary calculate-action">%s</button>',
             esc_html__( 'Recalculate', 'advanced-coupons-for-woocommerce-free' )
         );
@@ -406,7 +379,7 @@ class Admin implements Model_Interface, Activatable_Interface {
      */
     public function deduct_store_credit_amount_from_total_discounts_on_edit_order_page( $total_discount, $order ) {
 
-        if ( ! is_admin() || ! isset( $_GET['post'] ) || ! did_action( 'woocommerce_admin_order_items_after_line_items' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        if ( ! is_admin() || ! did_action( 'woocommerce_admin_order_items_after_line_items' ) ) {
             return $total_discount;
         }
 
@@ -434,8 +407,35 @@ class Admin implements Model_Interface, Activatable_Interface {
         $sc_data = $order->get_meta( Plugin_Constants::STORE_CREDITS_ORDER_PAID, true );
 
         if ( is_array( $sc_data ) && isset( $sc_data['amount'] ) ) {
-            include $this->_constants->VIEWS_ROOT_PATH() . 'orders' . DIRECTORY_SEPARATOR . 'order-preview-popup-store-credit-summary.php';
+            include $this->_constants->VIEWS_ROOT_PATH . 'orders' . DIRECTORY_SEPARATOR . 'order-preview-popup-store-credit-summary.php';
         }
+    }
+
+    /**
+     * Delete store credit entries when a user is deleted.
+     *
+     * @since 4.6.0
+     * @access public
+     *
+     * @param int $user_id ID of the deleted user.
+     */
+    public function delete_user_store_credit_entries( $user_id ) {
+        // Skip if setting is not enabled.
+        if ( 'yes' !== get_option( Plugin_Constants::STORE_CREDITS_DELETE_WITH_USER, 'no' ) ) {
+            return;
+        }
+
+        global $wpdb;
+
+        // Delete all store credit entries for this user.
+        $wpdb->delete(
+            $wpdb->prefix . Plugin_Constants::STORE_CREDITS_DB_NAME,
+            array( 'user_id' => $user_id ),
+            array( '%d' )
+        );
+
+        // Delete user balance meta.
+        delete_user_meta( $user_id, Plugin_Constants::STORE_CREDIT_USER_BALANCE );
     }
 
     /*
@@ -457,6 +457,22 @@ class Admin implements Model_Interface, Activatable_Interface {
     }
 
     /**
+     * Execute codes that needs to run plugin activation.
+     *
+     * @since 4.5.4
+     * @access public
+     * @implements ACFWF\Interfaces\Initializable_Interface
+     */
+    public function initialize() {
+        if ( ! $this->_helper_functions->is_module( Plugin_Constants::STORE_CREDITS_MODULE ) ) {
+            return;
+        }
+
+        add_action( 'wp_ajax_acfwf_apply_store_credits_to_order', array( $this, 'ajax_apply_store_credits_to_order' ) );
+        add_action( 'wp_ajax_acfwf_refund_store_credits_discount_from_order', array( $this, 'ajax_refund_store_credits_discount_from_order' ) );
+    }
+
+    /**
      * Execute Store_Credits class.
      *
      * @since 4.0
@@ -469,15 +485,18 @@ class Admin implements Model_Interface, Activatable_Interface {
         }
 
         add_action( 'user_register', array( $this, 'set_zero_balance_for_new_registered_user' ) );
+        add_action( 'deleted_user', array( $this, 'delete_user_store_credit_entries' ) );
         add_action( 'woocommerce_admin_order_totals_after_tax', array( $this, 'display_store_credits_discount_on_edit_order' ) );
-        add_action( 'woocommerce_order_refunded', array( $this, 'manual_refund_via_store_credits' ), 10, 2 );
+        add_action( 'woocommerce_create_refund', array( $this, 'manual_refund_via_store_credits' ), 10, 2 );
         add_action( 'woocommerce_after_order_refund_item_name', array( $this, 'append_store_credits_to_refund_item_name' ) );
         add_action( 'woocommerce_order_after_calculate_totals', array( $this, 'order_recalculate_store_credit_discounts' ), 90, 2 ); // run late so it's calculated last.
         add_action( 'woocommerce_admin_order_totals_after_tax', array( $this, 'display_paid_in_store_credits_row' ) );
         add_action( 'woocommerce_admin_order_totals_after_total', array( $this, 'display_store_credits_payment_summary' ) );
+        add_action( 'woocommerce_admin_order_totals_after_total', array( $this, 'display_refunded_store_credits_discount_summary' ), 99 );
         add_filter( 'woocommerce_order_item_add_action_buttons', array( $this, 'display_recalculate_button_for_old_orders_store_credits_discount' ) );
         add_filter( 'woocommerce_order_get_total_discount', array( $this, 'deduct_store_credit_amount_from_total_discounts_on_edit_order_page' ), 10, 2 );
         add_filter( 'acfw_after_order_preview_popup_summary', array( $this, 'display_store_credits_summary_in_order_preview_popup' ), 10, 2 );
+        add_action( 'woocommerce_order_item_add_action_buttons', array( $this, 'display_apply_store_credits_discount_in_edit_order_page' ) );
+        add_action( 'woocommerce_order_item_add_action_buttons', array( $this, 'display_refund_store_credits_discount_button' ) );
     }
-
 }
